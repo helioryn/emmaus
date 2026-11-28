@@ -131,7 +131,8 @@ open dist/Emmaus.app
 
 macOS needs the Xcode Command Line Tools and macOS 14+. The build script probes
 the installed SDKs and picks one whose SwiftUI macros the toolchain can load; set
-`EMMAUS_SDK=/path/to/SDK.sdk` to force one.
+`EMMAUS_SDK=/path/to/SDK.sdk` to force one. To make a signed, notarized DMG:
+`bash tools/release_macos.sh` — see [docs/RELEASE-macOS.md](docs/RELEASE-macOS.md).
 
 For Android, one command copies the library into the app and verifies it:
 
