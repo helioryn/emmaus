@@ -26,3 +26,7 @@ android/.idea/
 *.iml
 
 .DS_Store
+
+android/emmaus-upload.jks
+android/keystore.properties
+android_emulator.log
