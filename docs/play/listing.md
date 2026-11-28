@@ -58,4 +58,5 @@ security@helioryn.com
 
 ## Privacy policy URL
 
-https://helioryn.com/privacy
+Not currently hosted. Play requires a URL before production; `docs/play/privacy-policy.md`
+is the draft to publish.
