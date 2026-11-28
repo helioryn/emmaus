@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// Play upload key. Kept out of the repository; see tools/make-upload-key.sh.
+val uploadPropsFile = rootProject.file("keystore.properties")
+val uploadProps = Properties().apply {
+    if (uploadPropsFile.exists()) uploadPropsFile.inputStream().use { load(it) }
+}
+val hasUploadKey = uploadPropsFile.exists()
 
 android {
     namespace = "com.btaylor.emmaus"
@@ -34,7 +43,20 @@ android {
                 keyPassword = providers.gradleProperty("EMMAUS_KEY_PASSWORD").getOrElse("emmaus-testing")
             }
         }
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = rootProject.file(uploadProps.getProperty("storeFile"))
+                storePassword = uploadProps.getProperty("storePassword")
+                keyAlias = uploadProps.getProperty("keyAlias")
+                keyPassword = uploadProps.getProperty("keyPassword")
+            }
+        }
     }
+
+    // The sideload APK keeps the testing key so existing installs upgrade. The
+    // Play bundle uses the upload key when you ask for it:
+    //   ./gradlew :app:bundleRelease -PplayUpload
+    val playUpload = providers.gradleProperty("playUpload").isPresent && hasUploadKey
 
     buildTypes {
         debug {
@@ -43,7 +65,12 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (hasTestKeystore) signingConfig = signingConfigs.getByName("testing")
+            val config = when {
+                playUpload -> signingConfigs.getByName("upload")
+                hasTestKeystore -> signingConfigs.getByName("testing")
+                else -> null
+            }
+            if (config != null) signingConfig = config
         }
     }
 

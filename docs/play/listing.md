@@ -58,4 +58,4 @@ security@helioryn.com
 
 ## Privacy policy URL
 
-Host `privacy-policy.md` (GitHub Pages is fine) and paste the URL here.
+https://helioryn.com/privacy
