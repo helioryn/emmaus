@@ -30,11 +30,6 @@ own free API.Bible key:
   terms require.
 - The key is never included in exports, logs or cloud backups.
 
-## Children
-
-The app does not collect personal information from anyone, including children
-under 13.
-
 ## Changes
 
 If this policy changes, the new version will be published at this address and the
