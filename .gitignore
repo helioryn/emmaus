@@ -30,3 +30,5 @@ android/.idea/
 android/emmaus-upload.jks
 android/keystore.properties
 android_emulator.log
+__pycache__/
+*.pyc
