@@ -120,8 +120,11 @@ final class AppState: ObservableObject {
         if let bible {
             self.bible = bible
         } else {
+            let env = ProcessInfo.processInfo.environment
             let dbURL: URL
-            if let bundled = Bundle.main.url(forResource: "bible", withExtension: "db") {
+            if let override = env["EMMAUS_DB"], !override.isEmpty {
+                dbURL = URL(fileURLWithPath: override)
+            } else if let bundled = Bundle.main.url(forResource: "bible", withExtension: "db") {
                 dbURL = bundled
             } else {
                 dbURL = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
@@ -130,7 +133,9 @@ final class AppState: ObservableObject {
             guard let db = try? Database(path: dbURL.path, readonly: true) else {
                 fatalError("Emmaus could not open its Bible library at \(dbURL.path)")
             }
-            self.bible = BibleStore(db: db)
+            let packsURL = env["EMMAUS_PACKS"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
+                ?? AppPaths.packsDirectory
+            self.bible = BibleStore(db: db, packs: PackStore(directory: packsURL))
         }
         self.user = user ?? UserStore()
         speech = SpeechService()
@@ -504,6 +509,49 @@ final class AppState: ObservableObject {
     func cancelSearch() {
         searchToken += 1
         isSearching = false
+    }
+
+    // MARK: - Translation packs
+
+    var installedPackCount: Int { bible.packs?.packs.count ?? 0 }
+
+    func importPacks(_ urls: [URL]) {
+        guard let packs = bible.packs else { return }
+        var imported: [String] = []
+        var failures: [String] = []
+        for url in urls {
+            do {
+                imported.append(try packs.install(from: url))
+            } catch {
+                failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+            }
+        }
+        bible.reloadPacks()
+        objectWillChange.send()
+        if failures.isEmpty {
+            toastMessage("Imported \(imported.count) translation\(imported.count == 1 ? "" : "s").")
+        } else {
+            toastMessage("Imported \(imported.count). \(failures.first ?? "")")
+        }
+    }
+
+    func removePack(_ code: String) {
+        guard let packs = bible.packs else { return }
+        try? packs.remove(code)
+        bible.reloadPacks()
+        objectWillChange.send()
+        toastMessage("Removed the \(code) pack.")
+    }
+
+    func reloadPacks() {
+        bible.reloadPacks()
+        objectWillChange.send()
+    }
+
+    func openPacksFolder() {
+        guard let packs = bible.packs else { return }
+        try? FileManager.default.createDirectory(at: packs.directory, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(packs.directory)
     }
 
     func runWordStudy() {

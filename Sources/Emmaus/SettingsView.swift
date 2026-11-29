@@ -26,6 +26,7 @@ struct SettingsView: View {
                 readingCard
                 apiCard
                 pronunciationCard
+                packsCard
                 dataCard
                 aboutCard
                 Spacer(minLength: 30)
@@ -310,6 +311,81 @@ struct SettingsView: View {
         .padding(.vertical, 3)
     }
 
+    private var packsCard: some View {
+        let t = app.theme
+        let installed = app.bible.packs?.packs.values.sorted { $0.code < $1.code } ?? []
+        let local = app.bible.translations.filter { !$0.isRemote }
+        let missing = local.filter { app.bible.needsPack($0.code) }
+        return card(
+            "Offline translations",
+            subtitle: "\(local.count - missing.count) of \(local.count) installed. Packs are data files; import the ones you read."
+        ) {
+            if missing.isEmpty {
+                Text("Every bundled translation is installed.")
+                    .font(.system(size: 10.5))
+                    .foregroundColor(t.secondary)
+            } else {
+                Text("Not installed: " + missing.map(\.short).joined(separator: ", "))
+                    .font(.system(size: 10.5))
+                    .foregroundColor(t.secondary)
+                    .lineLimit(3)
+            }
+
+            HStack(spacing: 10) {
+                Button("Import pack…") { importPacks() }
+                    .buttonStyle(SoftButtonStyle(theme: t))
+                Button("Open packs folder") { app.openPacksFolder() }
+                    .buttonStyle(SoftButtonStyle(theme: t))
+                Button("Rescan") { app.reloadPacks() }
+                    .buttonStyle(SoftButtonStyle(theme: t))
+                Spacer()
+                Text("\(app.installedPackCount) packs")
+                    .font(.system(size: 9.5))
+                    .foregroundColor(t.secondary)
+            }
+
+            if !installed.isEmpty {
+                Divider().overlay(t.border.opacity(0.5))
+                ForEach(installed, id: \.code) { pack in
+                    HStack(spacing: 8) {
+                        Text(pack.code)
+                            .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                            .foregroundColor(t.accent)
+                            .frame(width: 44, alignment: .leading)
+                        Text(pack.name)
+                            .font(.system(size: 10.5))
+                            .foregroundColor(t.ink)
+                            .lineLimit(1)
+                        Spacer()
+                        Button {
+                            app.removePack(pack.code)
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.system(size: 9.5))
+                                .foregroundColor(t.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .help("Remove the \(pack.code) pack")
+                        .accessibilityLabel("Remove \(pack.name)")
+                    }
+                }
+            }
+        }
+    }
+
+    private func importPacks() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = true
+        panel.message = "Choose translation packs (.db) made by tools/build_packs.py."
+        if let type = UTType(filenameExtension: "db") {
+            panel.allowedContentTypes = [type]
+        }
+        if panel.runModal() == .OK {
+            app.importPacks(panel.urls)
+        }
+    }
+
     private var dataCard: some View {
         let t = app.theme
         let attrs = try? FileManager.default.attributesOfItem(atPath: app.bible.db.path)
@@ -351,7 +427,7 @@ struct SettingsView: View {
     private var aboutCard: some View {
         let t = app.theme
         return card("About Emmaus") {
-            Text("Emmaus 1.0 · a personal study Bible for macOS")
+            Text("Emmaus 1.1.0 · a personal study Bible for macOS")
                 .font(Typography.reading(size: 15, serif: true, weight: .medium))
                 .foregroundColor(t.ink)
             Text("""

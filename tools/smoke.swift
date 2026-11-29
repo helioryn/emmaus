@@ -91,6 +91,44 @@ struct Smoke {
         }
         check("hostile queries do not crash", true)
 
+        print("Packs")
+        let packsRoot = FileManager.default.currentDirectoryPath + "/dist/packs"
+        if FileManager.default.fileExists(atPath: packsRoot + "/core.db") {
+            let coreOnly = BibleStore(db: try Database(path: packsRoot + "/core.db", readonly: true))
+            check("core chapter loads", coreOnly.chapter(translation: "KJV", book: 43, chapter: 1) != nil)
+            check("core search works", !coreOnly.search("love", translation: "KJV").isEmpty)
+            check("missing pack is reported", coreOnly.needsPack("LUT"))
+            check("missing pack chapter is nil", coreOnly.chapter(translation: "LUT", book: 43, chapter: 1) == nil)
+
+            let withPacks = BibleStore(
+                db: try Database(path: packsRoot + "/core.db", readonly: true),
+                packs: PackStore(directory: URL(fileURLWithPath: packsRoot))
+            )
+            check("pack listed as installed", withPacks.isInstalled("LUT"))
+            check("pack chapter loads", withPacks.chapter(translation: "LUT", book: 43, chapter: 1) != nil)
+            check("pack search finds Liebe", !withPacks.search("Liebe", translation: "LUT").isEmpty)
+            check("core search still works with packs", !withPacks.search("love", translation: "KJV").isEmpty)
+            check("original language stays in core", withPacks.chapter(translation: "HEB", book: 1, chapter: 1) != nil)
+
+            // One installed pack, everything else missing.
+            let oneDir = FileManager.default.temporaryDirectory
+                .appendingPathComponent("emmaus-one-pack-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: oneDir, withIntermediateDirectories: true)
+            try FileManager.default.copyItem(
+                at: URL(fileURLWithPath: packsRoot + "/LUT.db"),
+                to: oneDir.appendingPathComponent("LUT.db")
+            )
+            let onePack = BibleStore(
+                db: try Database(path: packsRoot + "/core.db", readonly: true),
+                packs: PackStore(directory: oneDir)
+            )
+            check("only the copied pack is installed", onePack.installedPackCodes == ["LUT"])
+            check("Thai is still missing", onePack.needsPack("THA"))
+            try? FileManager.default.removeItem(at: oneDir)
+        } else {
+            print("  skip dist/packs is not built")
+        }
+
         print("Library")
         check("no empty verses", db.scalarInt("SELECT COUNT(*) FROM verses WHERE text IS NULL OR TRIM(text) = ''") == 0)
         check("66 books", db.scalarInt("SELECT COUNT(*) FROM books") == 66)

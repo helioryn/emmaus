@@ -73,7 +73,10 @@ cp .build/release/Emmaus "$APP/Contents/MacOS/Emmaus"
 if [ "$NO_DB" = "1" ]; then
   echo "Skipping bible.db (--no-db). This build is for inspection only."
 else
-  cp Resources/bible.db "$APP/Contents/Resources/bible.db"
+  DB_SOURCE="${EMMAUS_DB_SOURCE:-Resources/bible.db}"
+  [ -f "$DB_SOURCE" ] || { echo "missing database: $DB_SOURCE" >&2; exit 1; }
+  cp "$DB_SOURCE" "$APP/Contents/Resources/bible.db"
+  echo "Library: $DB_SOURCE"
 fi
 
 if [ -f Resources/AppIcon.icns ]; then cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"; fi

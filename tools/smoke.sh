@@ -12,6 +12,7 @@ swiftc -O -parse-as-library \
   Sources/Emmaus/Plans.swift \
   Sources/Emmaus/SearchQuery.swift \
   Sources/Emmaus/BibleStore.swift \
+  Sources/Emmaus/PackStore.swift \
   tools/smoke.swift \
   -lsqlite3 \
   -o "$OUT/emmaus-smoke"

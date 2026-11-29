@@ -2,13 +2,48 @@ import Foundation
 
 final class BibleStore {
     let db: Database
+    /// Optional translation packs, attached by code. Core translations live in `db`.
+    let packs: PackStore?
     private(set) var translations: [Translation] = []
     private(set) var books: [Book] = []
     private(set) var bookById: [Int: Book] = [:]
+    private let coreTranslations: Set<String>
 
-    init(db: Database) {
+    init(db: Database, packs: PackStore? = nil) {
         self.db = db
+        self.packs = packs
+        self.coreTranslations = Set(
+            db.rows("SELECT DISTINCT translation FROM verses").compactMap { $0["translation"] as? String }
+        )
         loadMetadata()
+    }
+
+    /// The database that holds a translation's verses: its pack when installed, else the core.
+    private func store(for translation: String) -> Database {
+        packs?.database(for: translation) ?? db
+    }
+
+    func isInstalled(_ code: String) -> Bool {
+        if packs?.isInstalled(code) == true { return true }
+        return coreTranslations.contains(code)
+    }
+
+    /// True for a bundled-style translation whose pack is not installed.
+    func needsPack(_ code: String) -> Bool {
+        guard let t = translation(code) else { return false }
+        return !t.isRemote && !isInstalled(code)
+    }
+
+    var installedPackCodes: [String] {
+        (packs?.packs.keys.sorted() ?? [])
+    }
+
+    /// Re-scan the packs directory after an import or removal.
+    func reloadPacks() {
+        packs?.reload()
+        indexLock.lock()
+        indexedTranslations.removeAll()
+        indexLock.unlock()
     }
 
     private func loadMetadata() {
@@ -62,7 +97,7 @@ final class BibleStore {
     // MARK: - Reading
 
     func chapter(translation: String, book: Int, chapter: Int) -> ChapterData? {
-        let rows = db.rows(
+        let rows = store(for: translation).rows(
             "SELECT verse, text, tokens, has_red FROM verses WHERE translation=? AND book=? AND chapter=? ORDER BY verse",
             [translation, book, chapter]
         )
@@ -84,7 +119,7 @@ final class BibleStore {
     }
 
     func verse(translation: String, book: Int, chapter: Int, verse: Int) -> Verse? {
-        let rows = db.rows(
+        let rows = store(for: translation).rows(
             "SELECT verse, text, tokens, has_red FROM verses WHERE translation=? AND book=? AND chapter=? AND verse=?",
             [translation, book, chapter, verse]
         )
@@ -102,7 +137,10 @@ final class BibleStore {
     }
 
     func chapterCount(translation: String, book: Int) -> Int {
-        db.scalarInt("SELECT COUNT(*) FROM verses WHERE translation=? AND book=?", [translation, book])
+        store(for: translation).scalarInt(
+            "SELECT COUNT(*) FROM verses WHERE translation=? AND book=?",
+            [translation, book]
+        )
     }
 
     func displayVerseText(translation: String, book: Int, chapter: Int, verse: Int) -> String? {
@@ -117,7 +155,7 @@ final class BibleStore {
     }
 
     func verseText(translation: String, book: Int, chapter: Int, verse: Int) -> String? {
-        db.scalarString(
+        store(for: translation).scalarString(
             "SELECT text FROM verses WHERE translation=? AND book=? AND chapter=? AND verse=?",
             [translation, book, chapter, verse]
         )
@@ -390,18 +428,19 @@ final class BibleStore {
         let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return [] }
 
-        if isIndexed(translation) {
-            let hits = fullTextSearch(query, translation: translation, scope: scope)
+        let store = store(for: translation)
+        if isIndexed(translation, in: store) {
+            let hits = fullTextSearch(query, translation: translation, scope: scope, in: store)
             if !hits.isEmpty { return Array(hits.prefix(limit)) }
             return []
         }
 
         // Translations imported from eBible.org are not tokenised into the FTS
         // index. Scan their verses directly instead of returning nothing.
-        return literalSearch(query, translation: translation, scope: scope, limit: limit)
+        return literalSearch(query, translation: translation, scope: scope, limit: limit, in: store)
     }
 
-    private func isIndexed(_ translation: String) -> Bool {
+    private func isIndexed(_ translation: String, in store: Database) -> Bool {
         indexLock.lock()
         if let cached = indexedTranslations[translation] {
             indexLock.unlock()
@@ -409,7 +448,7 @@ final class BibleStore {
         }
         indexLock.unlock()
 
-        let found = !db.rows("SELECT 1 FROM search WHERE translation = ? LIMIT 1", [translation]).isEmpty
+        let found = !store.rows("SELECT 1 FROM search WHERE translation = ? LIMIT 1", [translation]).isEmpty
 
         indexLock.lock()
         indexedTranslations[translation] = found
@@ -417,7 +456,12 @@ final class BibleStore {
         return found
     }
 
-    private func fullTextSearch(_ raw: String, translation: String, scope: SearchScope) -> [SearchHit] {
+    private func fullTextSearch(
+        _ raw: String,
+        translation: String,
+        scope: SearchScope,
+        in store: Database
+    ) -> [SearchHit] {
         let expr = SearchQuery.ftsExpression(raw)
         guard !expr.isEmpty else { return [] }
         var sql = """
@@ -434,7 +478,7 @@ final class BibleStore {
         case .book(let b): sql += " AND book=?"; params.append(b)
         }
         sql += " LIMIT 400"
-        let rows = db.rows(sql, params)
+        let rows = store.rows(sql, params)
         var hits: [SearchHit] = []
         hits.reserveCapacity(rows.count)
         for r in rows {
@@ -460,7 +504,13 @@ final class BibleStore {
 
     /// Plain substring search for translations the FTS index does not cover.
     /// The verses table is keyed by translation, so this stays a narrow scan.
-    private func literalSearch(_ raw: String, translation: String, scope: SearchScope, limit: Int) -> [SearchHit] {
+    private func literalSearch(
+        _ raw: String,
+        translation: String,
+        scope: SearchScope,
+        limit: Int,
+        in store: Database
+    ) -> [SearchHit] {
         var terms = SearchQuery.literalTerms(raw)
         if terms.isEmpty,
            let phrase = SearchQuery.sanitize(raw, allowSpaces: true) {
@@ -483,9 +533,9 @@ final class BibleStore {
         sql += " ORDER BY book, chapter, verse LIMIT ?"
         params.append(max(limit, 1))
 
-        let rows = db.rows(sql, params)
+        let rows = store.rows(sql, params)
         if rows.isEmpty, usesDiacritics(translation) {
-            return normalizedSearch(raw, translation: translation, scope: scope, limit: limit)
+            return normalizedSearch(raw, translation: translation, scope: scope, limit: limit, in: store)
         }
 
         return rows.map { r in
@@ -523,11 +573,11 @@ final class BibleStore {
 
     /// Folded verses for one translation, built once. A few megabytes at most,
     /// and only for the languages that need it.
-    private func plainCorpus(_ code: String) -> [PlainVerse] {
+    private func plainCorpus(_ code: String, in store: Database) -> [PlainVerse] {
         plainLock.lock()
         defer { plainLock.unlock() }
         if let cached = plainCorpora[code] { return cached }
-        let corpus = db.rows(
+        let corpus = store.rows(
             "SELECT book, chapter, verse, text FROM verses WHERE translation = ? ORDER BY book, chapter, verse",
             [code]
         ).compactMap { r -> PlainVerse? in
@@ -546,7 +596,13 @@ final class BibleStore {
 
     /// Matches an unpointed query against pointed text. Runs only when the plain
     /// scan found nothing, and only for Hebrew, Greek and Arabic.
-    private func normalizedSearch(_ raw: String, translation: String, scope: SearchScope, limit: Int) -> [SearchHit] {
+    private func normalizedSearch(
+        _ raw: String,
+        translation: String,
+        scope: SearchScope,
+        limit: Int,
+        in store: Database
+    ) -> [SearchHit] {
         var needles = SearchQuery.literalTerms(raw).map(SearchQuery.plain).filter { !$0.isEmpty }
         if needles.isEmpty {
             let phrase = SearchQuery.plain(raw)
@@ -555,7 +611,7 @@ final class BibleStore {
         guard !needles.isEmpty else { return [] }
 
         var hits: [SearchHit] = []
-        for verse in plainCorpus(translation) {
+        for verse in plainCorpus(translation, in: store) {
             switch scope {
             case .all: break
             case .oldTestament: if verse.book > 39 { continue }

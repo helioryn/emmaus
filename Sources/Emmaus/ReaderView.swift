@@ -65,7 +65,7 @@ struct ReaderView: View {
                             app.changeTranslation(tr.code)
                         } label: {
                             HStack {
-                                Text("\(tr.short) — \(tr.name)")
+                                Text("\(tr.short) — \(tr.name)" + (app.bible.needsPack(tr.code) ? "  · not installed" : ""))
                                 if tr.code == app.translationCode { Image(systemName: "checkmark") }
                             }
                         }
@@ -224,6 +224,18 @@ struct ReaderView: View {
                         }
                     } else if app.activeTranslation.isRemote, let err = app.remoteError {
                         remoteUnavailable(err)
+                    } else if app.bible.needsPack(app.translationCode) {
+                        VStack(spacing: 12) {
+                            EmptyState(
+                                icon: "shippingbox",
+                                title: "\(app.activeTranslation.short) is not installed",
+                                message: "This translation is a separate pack. Import it in Settings and it will open here.",
+                                theme: t
+                            )
+                            Button("Open Settings") { app.section = .settings }
+                                .buttonStyle(PrimaryButtonStyle(theme: t))
+                        }
+                        .frame(height: 300)
                     } else {
                         EmptyState(icon: "book.closed", title: "Chapter unavailable",
                                    message: "This chapter is not available in the selected translation.",

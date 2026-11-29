@@ -1,7 +1,9 @@
 # On-demand translation packs
 
-Status: **splitter done, runtime integration not landed.** The apps still open the
-single `bible.db`. This document is the design and the measured groundwork.
+Status: **splitter and macOS runtime landed; Android pending.** macOS opens core
+plus any packs in its packs folder, imports them from Settings and routes every
+translation-specific read. The shipped build still bundles the full database;
+a core-only app is opt-in until the packs are hosted.
 
 ## Why
 
@@ -50,6 +52,26 @@ python3 tools/build_packs.py            # writes dist/packs/ (4 seconds)
 python3 tools/build_packs.py --verify   # counts + sha256
 ```
 
+## Try the core-only macOS build
+
+```bash
+python3 tools/build_packs.py
+EMMAUS_DB_SOURCE=dist/packs/core.db bash build_app.sh
+open dist/Emmaus.app
+```
+
+It starts with KJV, Hebrew, Greek and the reference library. In Settings →
+Offline translations, “Import pack…” adds any `dist/packs/<CODE>.db`; the
+translation menu marks anything not installed, and choosing it explains where to
+get it. Without rebuilding, the same files can be tested with:
+
+```bash
+EMMAUS_DB=dist/packs/core.db EMMAUS_PACKS=dist/packs .build/release/Emmaus
+```
+
+The env overrides exist for development only; a downloaded app uses
+`~/Library/Application Support/Emmaus/packs`.
+
 The splitter runs entirely in SQLite (`CREATE TABLE … ; INSERT … SELECT`), so it
 is fast and does not load the text into Python.
 
@@ -95,10 +117,12 @@ the routing mirrors macOS.
 ## Phases
 
 1. **Builder + manifest + verification** — done (`tools/build_packs.py`).
-2. **macOS attach + table routing** — read packs from Application Support; test
-   against a core-only build in `dist/`.
-3. **Pack management UI** — list installed/available, import from file, delete.
-4. **Android attach + same UI**, then a core-only APK (≈40 MB + core compression).
+2. ~~macOS attach + table routing~~ — done: `PackStore`, per-translation routing
+   in `BibleStore`, core-only app via `EMMAUS_DB_SOURCE`.
+3. ~~Pack management UI~~ — done for macOS: Settings lists packs, imports `.db`
+   files, removes them, opens the folder and rescans.
+4. **Android equivalent** — pack files in `filesDir/packs`, same routing, a
+   Settings import screen; then a core-only APK.
 5. **Distribution** — GitHub release assets first, Play Asset Delivery later.
 
 ## Risks

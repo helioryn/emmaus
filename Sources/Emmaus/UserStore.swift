@@ -14,6 +14,10 @@ enum AppPaths {
         supportDirectory.appendingPathComponent("config.json")
     }
 
+    static var packsDirectory: URL {
+        supportDirectory.appendingPathComponent("packs", isDirectory: true)
+    }
+
     static func migrateIfNeeded() {
         let fm = FileManager.default
         let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
