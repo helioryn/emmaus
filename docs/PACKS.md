@@ -1,9 +1,9 @@
 # On-demand translation packs
 
-Status: **splitter and macOS runtime landed; Android pending.** macOS opens core
-plus any packs in its packs folder, imports them from Settings and routes every
-translation-specific read. The shipped build still bundles the full database;
-a core-only app is opt-in until the packs are hosted.
+Status: **splitter, macOS and Android runtimes landed.** Both apps open core plus
+any packs in their packs folder, import them from Settings and route every
+translation-specific read. The shipped builds still bundle the full database;
+core-only builds are opt-in until the packs are hosted.
 
 ## Why
 
@@ -121,8 +121,10 @@ the routing mirrors macOS.
    in `BibleStore`, core-only app via `EMMAUS_DB_SOURCE`.
 3. ~~Pack management UI~~ — done for macOS: Settings lists packs, imports `.db`
    files, removes them, opens the folder and rescans.
-4. **Android equivalent** — pack files in `filesDir/packs`, same routing, a
-   Settings import screen; then a core-only APK.
+4. ~~Android equivalent~~ — done: `PackStore.kt`, routing in `BibleDb`, packs in
+   `filesDir/packs`, import through the system file picker. Verified on a Pixel 8
+   emulator with a core-only APK: Luther chapter loads, `Liebe` returns 200 hits,
+   an uninstalled translation explains itself. Then: core-only APK distribution.
 5. **Distribution** — GitHub release assets first, Play Asset Delivery later.
 
 ## Risks

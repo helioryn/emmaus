@@ -12,6 +12,10 @@ import java.nio.ByteOrder
 import kotlin.math.max
 
 class BibleDb(private val context: Context) {
+    val packs = PackStore(context)
+    @Volatile
+    private var coreTranslations: Set<String> = emptySet()
+
     @Volatile
     private var database: SQLiteDatabase? = null
 
@@ -34,7 +38,39 @@ class BibleDb(private val context: Context) {
         val opened = synchronized(this) {
             database ?: openDatabase(onProgress).also { database = it }
         }
+        coreTranslations = runCatching {
+            val out = HashSet<String>()
+            opened.rawQuery("SELECT DISTINCT translation FROM verses", null).use { c ->
+                while (c.moveToNext()) c.getString(0)?.let { out += it }
+            }
+            out
+        }.getOrDefault(emptySet())
+        packs.reload()
         return opened.path?.let { File(it).length() } ?: 0L
+    }
+
+    /** Core translations live in the app database; everything else comes from a pack. */
+    private fun storeFor(translation: String): SQLiteDatabase =
+        packs.database(translation) ?: db
+
+    fun isInstalled(code: String): Boolean =
+        packs.isInstalled(code) || coreTranslations.contains(code)
+
+    fun needsPack(code: String): Boolean =
+        translation(code)?.let { !it.isOnline && !isInstalled(code) } ?: false
+
+    fun installedPackCodes(): List<String> = packs.installed().map { it.code }
+
+    fun reloadPacks() {
+        packs.reload()
+        synchronized(plainCorpora) { plainCorpora.clear() }
+    }
+
+    fun installPack(uri: android.net.Uri, displayName: String?): String = packs.install(uri, displayName)
+
+    fun removePack(code: String) {
+        packs.remove(code)
+        synchronized(plainCorpora) { plainCorpora.clear() }
     }
 
     fun isPrepared(): Boolean = database != null
@@ -169,7 +205,7 @@ class BibleDb(private val context: Context) {
 
     fun chapter(translation: String, book: Int, chapter: Int): ChapterData? {
         val verses = mutableListOf<Verse>()
-        db.rawQuery(
+        storeFor(translation).rawQuery(
             "SELECT verse,text,tokens,has_red FROM verses WHERE translation=? AND book=? AND chapter=? ORDER BY verse",
             arrayOf(translation, book.toString(), chapter.toString())
         ).use { c ->
@@ -187,7 +223,7 @@ class BibleDb(private val context: Context) {
     }
 
     fun verseText(translation: String, book: Int, chapter: Int, verse: Int): String? {
-        db.rawQuery(
+        storeFor(translation).rawQuery(
             "SELECT text FROM verses WHERE translation=? AND book=? AND chapter=? AND verse=?",
             arrayOf(translation, book.toString(), chapter.toString(), verse.toString())
         ).use { c -> if (c.moveToFirst()) return c.getString(0) }
@@ -373,6 +409,7 @@ class BibleDb(private val context: Context) {
         limit: Int = 200
     ): List<SearchHit> {
         val expr = SearchQuery.ftsExpression(raw) ?: return emptyList()
+        val store = storeFor(translation)
         val scopeSql = when (scope.kind) {
             SearchScopeKind.ALL -> ""
             SearchScopeKind.OLD -> " AND book<=39"
@@ -385,7 +422,7 @@ class BibleDb(private val context: Context) {
             arrayOf(expr, translation)
         }
         val out = mutableListOf<SearchHit>()
-        db.rawQuery(
+        store.rawQuery(
             """
             SELECT book,chapter,verse,text,
                    snippet(search,'⟦','⟧','…',-1,14) AS snip,
@@ -411,7 +448,7 @@ class BibleDb(private val context: Context) {
         }
         if (out.isEmpty()) {
             // Translations imported from eBible.org are not in the FTS index.
-            return literalSearch(raw, translation, scope, limit)
+            return literalSearch(raw, translation, scope, limit, store)
         }
         return out.sortedWith(compareByDescending<SearchHit> { it.score }.thenBy { it.book }.thenBy { it.chapter }.thenBy { it.verse })
             .take(limit)
@@ -422,7 +459,8 @@ class BibleDb(private val context: Context) {
         raw: String,
         translation: String,
         scope: SearchScope = SearchScope.All,
-        limit: Int
+        limit: Int,
+        store: SQLiteDatabase
     ): List<SearchHit> {
         var terms = SearchQuery.literalTerms(raw)
         if (terms.isEmpty()) SearchQuery.sanitize(raw, allowSpaces = true)?.let { terms = listOf(it) }
@@ -446,7 +484,7 @@ class BibleDb(private val context: Context) {
         args += limit.toString()
 
         val out = mutableListOf<SearchHit>()
-        db.rawQuery(
+        store.rawQuery(
             "SELECT book,chapter,verse,text FROM verses WHERE $where ORDER BY book,chapter,verse LIMIT ?",
             args.toTypedArray()
         ).use { c ->
@@ -463,7 +501,7 @@ class BibleDb(private val context: Context) {
             }
         }
         if (out.isEmpty() && usesDiacritics(translation)) {
-            return normalizedSearch(raw, translation, scope, limit)
+            return normalizedSearch(raw, translation, scope, limit, store)
         }
         return out
     }
@@ -485,11 +523,10 @@ class BibleDb(private val context: Context) {
     private val plainCorpora = HashMap<String, List<PlainVerse>>()
 
     /** Folded verses for one translation, built once and kept in memory. */
-    @Synchronized
-    private fun plainCorpus(code: String): List<PlainVerse> {
-        plainCorpora[code]?.let { return it }
+    private fun plainCorpus(code: String, store: SQLiteDatabase): List<PlainVerse> {
+        synchronized(plainCorpora) { plainCorpora[code] }?.let { return it }
         val out = ArrayList<PlainVerse>()
-        db.rawQuery(
+        store.rawQuery(
             "SELECT book,chapter,verse,text FROM verses WHERE translation=? ORDER BY book,chapter,verse",
             arrayOf(code)
         ).use { c ->
@@ -504,7 +541,7 @@ class BibleDb(private val context: Context) {
                 )
             }
         }
-        plainCorpora[code] = out
+        synchronized(plainCorpora) { plainCorpora[code] = out }
         return out
     }
 
@@ -513,7 +550,8 @@ class BibleDb(private val context: Context) {
         raw: String,
         translation: String,
         scope: SearchScope,
-        limit: Int
+        limit: Int,
+        store: SQLiteDatabase
     ): List<SearchHit> {
         var needles = SearchQuery.literalTerms(raw)
             .map { SearchQuery.plain(it) }
@@ -525,7 +563,7 @@ class BibleDb(private val context: Context) {
         if (needles.isEmpty()) return emptyList()
 
         val out = mutableListOf<SearchHit>()
-        for (verse in plainCorpus(translation)) {
+        for (verse in plainCorpus(translation, store)) {
             if (scope.matches(verse.book) && needles.all { verse.plain.contains(it) }) {
                 out += SearchHit(
                     book = verse.book,

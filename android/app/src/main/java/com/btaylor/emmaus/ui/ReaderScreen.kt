@@ -80,13 +80,32 @@ fun ReaderScreen(vm: AppViewModel, listState: LazyListState) {
             }
             vm.chapterData == null -> Box(Modifier.fillMaxSize().padding(30.dp), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Chapter unavailable", color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Text(vm.error ?: "This chapter is not in the selected translation.", color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(14.dp))
-                    if (vm.activeTranslation.isOnline) {
-                        OutlinedButton(onClick = { vm.settingsOpen = true }) { Text("Add an API.Bible key") }
+                    if (vm.needsPack(vm.translationCode)) {
+                        Text(
+                            "${vm.activeTranslation.short} is not installed",
+                            color = c.ink,
+                            fontFamily = ReadingFont,
+                            fontSize = 22.sp,
+                            textAlign = TextAlign.Center
+                        )
                         Spacer(Modifier.height(8.dp))
+                        Text(
+                            "This translation is a separate pack. Import it in Settings and it opens here.",
+                            color = c.muted,
+                            fontSize = 12.sp,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        OutlinedButton(onClick = { vm.settingsOpen = true }) { Text("Open settings") }
+                    } else {
+                        Text("Chapter unavailable", color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp)
+                        Spacer(Modifier.height(8.dp))
+                        Text(vm.error ?: "This chapter is not in the selected translation.", color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(14.dp))
+                        if (vm.activeTranslation.isOnline) {
+                            OutlinedButton(onClick = { vm.settingsOpen = true }) { Text("Add an API.Bible key") }
+                            Spacer(Modifier.height(8.dp))
+                        }
                     }
                     OutlinedButton(onClick = { vm.changeTranslation("KJV") }) { Text("Open KJV") }
                 }
@@ -164,7 +183,12 @@ private fun ReaderTopBar(vm: AppViewModel) {
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "${tr.short} — ${tr.name}" + if (tr.isOnline) "  · online" else "",
+                                    "${tr.short} — ${tr.name}" +
+                                        when {
+                                            tr.isOnline -> "  · online"
+                                            vm.needsPack(tr.code) -> "  · not installed"
+                                            else -> ""
+                                        },
                                     fontSize = 12.sp
                                 )
                             },

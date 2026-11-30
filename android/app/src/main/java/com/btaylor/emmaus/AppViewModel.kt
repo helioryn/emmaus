@@ -1,6 +1,7 @@
 package com.btaylor.emmaus
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -140,6 +141,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     var toast by mutableStateOf<String?>(null)
 
+    /** Codes of installed translation packs; updated after import/removal. */
+    var installedPacks by mutableStateOf<List<String>>(emptyList())
+        private set
+
     val activeTranslation: Translation
         get() = bible.translation(translationCode) ?: bible.translations.first()
     val activeBook: Book?
@@ -168,8 +173,43 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             prepared = true
+            refreshPacks()
             loadChapter(record = true)
         }
+    }
+
+    private fun refreshPacks() {
+        installedPacks = bible.installedPackCodes()
+    }
+
+    fun needsPack(code: String): Boolean = bible.needsPack(code)
+
+    fun isPackInstalled(code: String): Boolean = bible.isInstalled(code)
+
+    fun importPacks(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            val results = withContext(Dispatchers.IO) {
+                uris.map { uri -> runCatching { bible.installPack(uri, null) } }
+            }
+            bible.reloadPacks()
+            refreshPacks()
+            val imported = results.count { it.isSuccess }
+            val failure = results.firstOrNull { it.isFailure }?.exceptionOrNull()
+            toast = if (imported > 0) {
+                "Imported $imported translation${if (imported == 1) "" else "s"}."
+            } else {
+                "Could not import: ${failure?.message ?: "unknown error"}"
+            }
+            if (bible.isInstalled(translationCode)) loadChapter(record = false)
+        }
+    }
+
+    fun removePack(code: String) {
+        bible.removePack(code)
+        refreshPacks()
+        toast = "Removed the $code pack."
+        if (translationCode == code) loadChapter(record = false)
     }
 
     /** Try the first-run unpack again after an error, e.g. once space is freed. */

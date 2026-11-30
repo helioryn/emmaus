@@ -1,6 +1,8 @@
 package com.btaylor.emmaus.ui
 
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -44,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -58,6 +62,9 @@ fun SettingsSheet(vm: AppViewModel) {
     val c = Emmaus.colors
     val context = LocalContext.current
     var exportOpen by remember { mutableStateOf(false) }
+    val packPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        vm.importPacks(uris)
+    }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val themes = listOf(
         Triple("parchment", "Parchment", Color(0xFFF4EFE5)),
@@ -244,6 +251,56 @@ fun SettingsSheet(vm: AppViewModel) {
                 fontSize = 9.sp,
                 lineHeight = 12.5.sp,
                 modifier = Modifier.padding(top = 6.dp)
+            )
+
+            Spacer(Modifier.height(18.dp))
+            SectionLabel("Offline translations")
+            Spacer(Modifier.height(6.dp))
+            val localTranslations = vm.bible.translations.filter { !it.isOnline }
+            val missing = localTranslations.filter { vm.needsPack(it.code) }
+            Text(
+                when {
+                    missing.isEmpty() && vm.installedPacks.isEmpty() ->
+                        "All ${localTranslations.size} translations are bundled in this build."
+                    missing.isEmpty() ->
+                        "All ${localTranslations.size} translations installed, including ${vm.installedPacks.size} imported packs."
+                    else ->
+                        "${localTranslations.size - missing.size} of ${localTranslations.size} installed. Not installed: " +
+                            missing.take(8).joinToString(", ") { it.short } +
+                            if (missing.size > 8) "…" else ""
+                },
+                color = c.muted,
+                fontSize = 9.5.sp,
+                lineHeight = 13.sp
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { packPicker.launch(arrayOf("*/*")) }) {
+                    Text("Import packs", fontSize = 10.5.sp)
+                }
+                if (vm.installedPacks.isNotEmpty()) {
+                    OutlinedButton(onClick = { /* packs live in app storage; shown below */ }) {
+                        Text("${vm.installedPacks.size} imported", fontSize = 10.5.sp)
+                    }
+                }
+            }
+            vm.installedPacks.forEach { code ->
+                val tr = vm.bible.translation(code)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(code, color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr?.name ?: code, color = c.ink, fontSize = 10.5.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    IconButton(onClick = { vm.removePack(code) }) {
+                        Icon(Icons.Outlined.Delete, contentDescription = "Remove $code", tint = c.muted)
+                    }
+                }
+            }
+            Text(
+                "Packs are data files: same verses and search tables as the library, no code. Import the translations you read; removing one deletes only that file.",
+                color = c.muted,
+                fontSize = 9.sp,
+                lineHeight = 12.5.sp,
+                modifier = Modifier.padding(top = 4.dp)
             )
 
             Spacer(Modifier.height(18.dp))
