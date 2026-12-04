@@ -11,10 +11,10 @@ commit.
 files are verified; old history archived as `helioryn/emmaus-archive`)
 **Working branch:** `feature/study-depth` (pushed) — **contains the sermon work
 too** (`feature/sermons`, `0e077fc`, is its ancestor)
-**Main:** `25dea0a` (1.6.9, green) · **Installed on this Mac:** `/Applications/Emmaus.app`
-1.7.6 (build 27), ad-hoc signed, from `feature/study-depth`. A fresh local build
-`dist/Emmaus.app` 1.7.7 (build 28) has the smaller core library and no API.Bible.
-**DMGs:** `dist/Emmaus-1.7.6.dmg` is the last full-library DMG; rebuild before shipping.
+**Main:** `main` starts at `1.0.0` (one commit, tag `v1.0.0`). **Installed on
+this Mac:** the old 1.7.6 app was moved to the Trash as the reset requires;
+`dist/Emmaus.app` is 1.0.0 (build 1), core library, ad-hoc signed.
+**DMGs:** the 1.7.x DMGs are obsolete; build a 1.0.0 DMG before shipping.
 
 **Licensing and repo reset (4 Dec 2026):** the app is moving to PolyForm
 Noncommercial 1.0.0 and a fresh 1.0.0 repository. Read
@@ -146,6 +146,18 @@ A local sermon desk, reachable from **Library → Sermons** and Home.
   promise and links to the project; a Donate button appears only when
   `Support.DONATION_URL` (Android `data/Support.kt`, macOS `Support.swift`) is
   set. No popups, nags or gates.
+- **Licence reset.** 1.0.0 is PolyForm Noncommercial 1.0.0, with `NOTICE`,
+  `COMMERCIAL.md`, `CLA.md` and `LICENSE-HISTORY.md`. The old GPL history is
+  archived at `helioryn/emmaus-archive` (public, frozen) and in
+  `../emmaus-pre-1.0.bundle` (verified, 29 refs). The new
+  `helioryn/emmaus` is **private** and holds a single 1.0.0 commit; make it
+  public only after the licence files are reviewed.
+- **Packs.** The `packs-v1` release (40 assets, 460 MB, including `core.db` and
+  `manifest.json`) was re-uploaded to the new repo. While the repo is private,
+  anonymous pack URLs return 404 — the app needs the repo public before pack
+  downloads work. Sparkle (`helioryn.github.io/emmaus/appcast.xml`) and the
+  Android updater still point at the old paths; leave the TODO until the website
+  host is decided.
 - **Faster reads.** Read-only connections now set `cache_size` and `mmap_size`
   (and `query_only` on macOS) for the library and packs.
 
