@@ -483,7 +483,8 @@ struct SettingsView: View {
                 }
                 Spacer()
                 if let project = Support.projectLink {
-                    Link("Open the project", destination: project)
+                    Link(Support.donationLink == nil ? "Ways to support" : "Open the project",
+                         destination: Support.donationLink == nil ? (Support.sponsorsLink ?? project) : project)
                         .buttonStyle(SoftButtonStyle(theme: t))
                 }
             }

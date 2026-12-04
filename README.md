@@ -223,6 +223,13 @@ support directory. The only network requests are the ones you start: downloading
 a translation pack or checking for an app update. Packs are verified by SHA-256
 before they are opened, and no personal data is sent.
 
+## Support
+
+Emmaus has no ads, accounts, or paid features. If it has been useful, you can
+help cover notarization, hosting, and pack storage — entirely optional, with no
+effect on what you can use. See [SPONSORS.md](SPONSORS.md) or
+[GitHub Sponsors](https://github.com/sponsors/helioryn).
+
 ## Acknowledgements
 
 Emmaus stands on work done by others and given away freely: the

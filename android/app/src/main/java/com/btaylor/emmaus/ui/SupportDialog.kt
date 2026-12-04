@@ -74,7 +74,7 @@ fun SupportDialog(vm: AppViewModel, onClose: () -> Unit) {
                 )
             } else {
                 Text(
-                    "A donation page is not open yet. Until then, starring or sharing the project helps more people find it.",
+                    "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps.",
                     color = c.muted,
                     fontSize = 10.5.sp,
                     lineHeight = 15.sp
@@ -82,14 +82,17 @@ fun SupportDialog(vm: AppViewModel, onClose: () -> Unit) {
             }
             HorizontalDivider(color = c.border.copy(alpha = 0.6f))
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val label = if (Support.hasDonationPage) "Open the project" else "Ways to support"
                 Text(
-                    "Open the project",
+                    label,
                     color = c.accent,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable { open(Support.PROJECT_URL) }
+                        .clickable {
+                            open(if (Support.hasDonationPage) Support.PROJECT_URL else Support.SPONSORS_URL)
+                        }
                         .padding(vertical = 6.dp, horizontal = 2.dp)
                 )
                 Spacer(Modifier.weight(1f))

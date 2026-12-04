@@ -18,4 +18,8 @@ enum Support {
     static var licensingLink: URL? {
         URL(string: projectURL + "/blob/main/COMMERCIAL.md")
     }
+
+    static var sponsorsLink: URL? {
+        URL(string: projectURL + "/blob/main/SPONSORS.md")
+    }
 }
