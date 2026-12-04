@@ -1,0 +1,143 @@
+import Foundation
+
+/// A translation pack: one SQLite file with `verses` and `search` for a single
+/// translation. Packs are data only; they are never executed.
+struct TranslationPack {
+    let code: String
+    let name: String
+    let url: URL
+    let db: Database
+}
+
+/// Finds packs in a directory, validates their schema and keeps them open.
+///
+/// A pack is trusted only if its `meta` table declares schema 1 and a
+/// translation code. The core database has no `translation` key and is skipped.
+final class PackStore: @unchecked Sendable {
+    let directory: URL
+    private var packs: [String: TranslationPack] = [:]
+    private let lock = NSLock()
+
+    init(directory: URL) {
+        self.directory = directory
+        reload()
+    }
+
+    func database(for code: String) -> Database? {
+        lock.lock()
+        defer { lock.unlock() }
+        return packs[code]?.db
+    }
+
+    func isInstalled(_ code: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return packs[code] != nil
+    }
+
+    func installed() -> [TranslationPack] {
+        lock.lock()
+        defer { lock.unlock() }
+        return packs.values.sorted { $0.code < $1.code }
+    }
+
+    var count: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return packs.count
+    }
+
+    func codes() -> [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        return packs.keys.sorted()
+    }
+
+    func reload() {
+        lock.lock()
+        defer { lock.unlock() }
+        var found: [String: TranslationPack] = [:]
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: nil
+        )) ?? []
+
+        for file in files where file.pathExtension.lowercased() == "db" {
+            guard let pack = Self.open(file) else { continue }
+            found[pack.code] = pack
+        }
+        packs = found
+    }
+
+    static func open(_ url: URL, requireNameMatch: Bool = true) -> TranslationPack? {
+        guard let db = try? Database(path: url.path, readonly: true) else { return nil }
+        guard let schema = db.scalarString("SELECT value FROM meta WHERE key='schema'"),
+              schema == "1",
+              let code = db.scalarString("SELECT value FROM meta WHERE key='translation'"),
+              !code.isEmpty
+        else { return nil }
+
+        // The filename is not authoritative, but a mismatch is worth refusing.
+        // Installed packs are named <CODE>.db, but a file being imported can
+        // have any name (browser downloads add "(1)", SAF copies keep labels).
+        let stem = url.deletingPathExtension().lastPathComponent
+        if requireNameMatch && stem != code { return nil }
+
+        let name = db.scalarString("SELECT name FROM translations WHERE code=? LIMIT 1", [code])
+            ?? db.scalarString("SELECT value FROM meta WHERE key='name'")
+            ?? code
+        let verses = db.scalarInt("SELECT COUNT(*) FROM verses WHERE translation=?", [code])
+        guard verses > 0 else { return nil }
+        return TranslationPack(code: code, name: name, url: url, db: db)
+    }
+
+    /// Copies a downloaded pack into the directory after validating it.
+    @discardableResult
+    func install(from source: URL) throws -> String {
+        lock.lock()
+        defer { lock.unlock() }
+        guard source.pathExtension.lowercased() == "db" else {
+            throw PackError.notADatabase
+        }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let staging = directory.appendingPathComponent(".incoming-\(UUID().uuidString).db")
+
+        do {
+            try FileManager.default.copyItem(at: source, to: staging)
+            guard let pack = Self.open(staging, requireNameMatch: false) else { throw PackError.invalidPack }
+            // Installed packs must be named by code so the next scan finds them.
+            let target = directory.appendingPathComponent("\(pack.code).db")
+            // Renaming after validation keeps a half-copied file out of the pack set.
+            if FileManager.default.fileExists(atPath: target.path) {
+                try FileManager.default.removeItem(at: target)
+            }
+            try FileManager.default.moveItem(at: staging, to: target)
+            packs[pack.code] = TranslationPack(code: pack.code, name: pack.name, url: target, db: pack.db)
+            return pack.code
+        } catch {
+            try? FileManager.default.removeItem(at: staging)
+            throw error
+        }
+    }
+
+    func remove(_ code: String) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let pack = packs[code] else { return }
+        packs.removeValue(forKey: code)
+        try FileManager.default.removeItem(at: pack.url)
+    }
+}
+
+enum PackError: LocalizedError {
+    case notADatabase
+    case invalidPack
+
+    var errorDescription: String? {
+        switch self {
+        case .notADatabase: return "That file is not a database."
+        case .invalidPack: return "That file is not an Emmaus translation pack."
+        }
+    }
+}

@@ -1,0 +1,1131 @@
+package com.btaylor.emmaus
+
+import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.btaylor.emmaus.audio.TtsManager
+import com.btaylor.emmaus.data.BibleDb
+import com.btaylor.emmaus.data.DictionaryEntry
+import com.btaylor.emmaus.data.Book
+import com.btaylor.emmaus.data.BookNote
+import com.btaylor.emmaus.data.ChapterData
+import com.btaylor.emmaus.data.CommentaryEntry
+import com.btaylor.emmaus.data.CrossRef
+import com.btaylor.emmaus.data.DailyVerse
+import com.btaylor.emmaus.data.InterlinearWord
+import com.btaylor.emmaus.data.Morphology
+import com.btaylor.emmaus.data.Occurrence
+import com.btaylor.emmaus.data.PackCatalog
+import com.btaylor.emmaus.data.PlanDay
+import com.btaylor.emmaus.data.PlanDefinition
+import com.btaylor.emmaus.data.PlanLibrary
+import com.btaylor.emmaus.data.ReadingLocation
+import com.btaylor.emmaus.data.ReadingPlan
+import com.btaylor.emmaus.data.AvailableUpdate
+import com.btaylor.emmaus.data.RemotePack
+import com.btaylor.emmaus.data.UpdateChecker
+import com.btaylor.emmaus.data.UpdateInstaller
+import com.btaylor.emmaus.data.SearchHit
+import com.btaylor.emmaus.data.SearchScope
+import com.btaylor.emmaus.data.StrongsEntry
+import com.btaylor.emmaus.data.Translation
+import com.btaylor.emmaus.data.Token
+import com.btaylor.emmaus.data.Trail
+import com.btaylor.emmaus.data.TrailLocation
+import com.btaylor.emmaus.data.UserStore
+import com.btaylor.emmaus.data.Verse
+import com.btaylor.emmaus.data.refLabel
+import com.btaylor.emmaus.data.verseKey
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.time.LocalDate
+
+enum class Screen { HOME, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS }
+enum class SheetTab(val label: String) {
+    STUDY("Study"), WORD("Word"), ORIGINAL("Original"), COMPARE("Compare"), NOTES("Notes")
+}
+
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    val bible = BibleDb(app)
+    val user = UserStore(app)
+    val tts = TtsManager(app)
+
+    /** False until the bundled library has been unpacked on first launch. */
+    var prepared by mutableStateOf(false)
+        private set
+    var preparing by mutableStateOf(true)
+        private set
+    /** 0..1 while the bundled library is being unpacked. */
+    val prepareProgress = MutableStateFlow(0f)
+
+    var screen by mutableStateOf(Screen.HOME)
+    var translationCode by mutableStateOf(user.setting("translation", "BSB"))
+    var bookId by mutableStateOf(user.intSetting("book", 43))
+    var chapter by mutableStateOf(user.intSetting("chapter", 1))
+
+    var chapterData by mutableStateOf<ChapterData?>(null)
+    var loading by mutableStateOf(true)
+    var error by mutableStateOf<String?>(null)
+
+    var selectedVerse by mutableStateOf<Int?>(null)
+    var sheetOpen by mutableStateOf(false)
+    var sheetTab by mutableStateOf(SheetTab.STUDY)
+    var overviewOpen by mutableStateOf(false)
+    var bookPickerOpen by mutableStateOf(false)
+    var settingsOpen by mutableStateOf(false)
+
+    var selectedStrongs by mutableStateOf<StrongsEntry?>(null)
+    var crossRefs by mutableStateOf<List<CrossRef>>(emptyList())
+    var commentary by mutableStateOf<List<CommentaryEntry>>(emptyList())
+    var interlinear by mutableStateOf<List<InterlinearWord>>(emptyList())
+    var studyWords by mutableStateOf<List<StrongsEntry>>(emptyList())
+    var selectedWork by mutableStateOf("tyndale")
+
+    // Reading plans
+
+    /** Which plan the Plans screen is showing; null means the list. */
+    var openPlanId by mutableStateOf<String?>(null)
+    var activePlanId by mutableStateOf(user.setting("activePlan", "bible-year"))
+        private set
+    private val planCache = mutableMapOf<String, ReadingPlan>()
+
+    /** The plan behind an id, including the user-built "custom" plan. */
+    fun planDefinition(id: String): PlanDefinition? =
+        PlanLibrary.definition(id) ?: if (id == PlanLibrary.CUSTOM_PLAN_ID) customPlanDefinition() else null
+
+    fun customPlanDefinition(): PlanDefinition? {
+        val scope = PlanLibrary.parseScope(user.setting("customPlan.scope")) ?: return null
+        val days = user.intSetting("customPlan.days", 0)
+        if (days <= 0) return null
+        return PlanLibrary.customDefinition(scope, days)
+    }
+
+    /** Saves the scope and length, starts the plan from day one, and makes it active. */
+    fun createCustomPlan(scope: IntRange, days: Int) {
+        val definition = PlanLibrary.customDefinition(scope, days)
+        user.setSetting("customPlan.scope", "${definition.bookRange.first}-${definition.bookRange.last}")
+        user.setSetting("customPlan.days", definition.days)
+        user.clearPlanDays(PlanLibrary.CUSTOM_PLAN_ID)
+        planCache.remove(PlanLibrary.CUSTOM_PLAN_ID)
+        selectPlan(definition)
+        openPlanId = null
+    }
+
+    fun readingPlan(definition: PlanDefinition): ReadingPlan =
+        planCache.getOrPut(definition.id) { PlanLibrary.plan(definition, bible.books) }
+
+    fun planCompleted(definition: PlanDefinition): Int = user.completedPlanDays(definition.id)
+
+    fun currentPlanDay(definition: PlanDefinition): PlanDay? {
+        val plan = readingPlan(definition)
+        return plan.days.firstOrNull { !user.isPlanDayDone(definition.id, it.day) }
+    }
+
+    fun togglePlanDay(definition: PlanDefinition, day: Int) {
+        user.setPlanDay(definition.id, day, !user.isPlanDayDone(definition.id, day))
+    }
+
+    fun selectPlan(definition: PlanDefinition) {
+        activePlanId = definition.id
+        user.setSetting("activePlan", definition.id)
+    }
+
+    fun openPlanDay(day: PlanDay) {
+        val first = day.readings.firstOrNull() ?: return
+        open(first.book, first.chapter)
+    }
+
+    var searchQuery by mutableStateOf("")
+    var searchScope by mutableStateOf(SearchScope.All)
+    var searchResults by mutableStateOf<List<SearchHit>>(emptyList())
+    /** The same query across the pastor's own notes, commentary and the dictionary. */
+    var noteHits by mutableStateOf<List<BookNote>>(emptyList())
+        private set
+    var commentaryHits by mutableStateOf<List<CommentaryEntry>>(emptyList())
+        private set
+    var dictionaryHits by mutableStateOf<List<DictionaryEntry>>(emptyList())
+        private set
+    /** Set when the last search failed. Distinct from "no results". */
+    var searchError by mutableStateOf<String?>(null)
+        private set
+    var searching by mutableStateOf(false)
+    var hasSearched by mutableStateOf(false)
+    /** Guards against a slower earlier query landing after a newer one. */
+    private var searchGeneration = 0
+
+    var wordQuery by mutableStateOf("")
+    var wordResults by mutableStateOf<List<StrongsEntry>>(emptyList())
+    var wordSelected by mutableStateOf<StrongsEntry?>(null)
+
+    var themeName by mutableStateOf(user.setting("theme", "parchment"))
+    var fontSize by mutableStateOf(user.intSetting("fontSize", 19))
+    var showStrongs by mutableStateOf(user.boolSetting("showStrongs", true))
+    var redLetter by mutableStateOf(user.boolSetting("redLetter", true))
+
+    /** English gloss for every word, under each verse in the reader. */
+    var glossReader by mutableStateOf(user.boolSetting("glossReader", false))
+        private set
+    var chapterGlosses by mutableStateOf<Map<Int, List<String>>>(emptyMap())
+        private set
+
+    fun updateGlossReader(on: Boolean) {
+        glossReader = on
+        user.setSetting("glossReader", on)
+        refreshGlosses()
+    }
+
+    private fun refreshGlosses() {
+        val data = if (glossReader) chapterData else null
+        if (data == null) {
+            chapterGlosses = emptyMap()
+            return
+        }
+        val book = data.book
+        val chapter = data.chapter
+        viewModelScope.launch {
+            val glosses = withContext(Dispatchers.IO) {
+                runCatching { bible.chapterGlosses(book, chapter) }.getOrDefault(emptyMap())
+            }
+            val current = chapterData
+            if (current?.book == book && current.chapter == chapter) chapterGlosses = glosses
+        }
+    }
+
+    var toast by mutableStateOf<String?>(null)
+
+    /** True until the first-run walkthrough is finished. */
+    var onboarding by mutableStateOf(!user.boolSetting("onboarded", false))
+        private set
+
+    /** Codes of installed translation packs; updated after import/removal. */
+    var installedPacks by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    var catalog by mutableStateOf<List<RemotePack>>(emptyList())
+        private set
+    var catalogLoading by mutableStateOf(false)
+        private set
+    var catalogError by mutableStateOf<String?>(null)
+        private set
+    var downloadProgress by mutableStateOf<Map<String, Float>>(emptyMap())
+        private set
+    private val downloadLock = Any()
+
+    var availableUpdate by mutableStateOf<AvailableUpdate?>(null)
+        private set
+    var updateChecking by mutableStateOf(false)
+        private set
+    var updateDownloading by mutableStateOf(false)
+        private set
+    var updateProgress by mutableStateOf(0f)
+        private set
+    var updateError by mutableStateOf<String?>(null)
+        private set
+
+    val activeTranslation: Translation
+        get() = bible.translation(translationCode) ?: bible.translations.first()
+    val activeBook: Book?
+        get() = bible.book(bookId)
+
+    init {
+        startPrepare()
+    }
+
+    private fun startPrepare() {
+        viewModelScope.launch {
+            preparing = true
+            prepared = false
+            error = null
+            prepareProgress.value = 0f
+            val failure = withContext(Dispatchers.IO) {
+                runCatching {
+                    bible.prepare { fraction -> prepareProgress.value = fraction }
+                }.exceptionOrNull()
+            }
+            preparing = false
+            if (failure != null) {
+                this@AppViewModel.error = failure.message?.takeIf { it.isNotBlank() }
+                    ?: "Could not open the Bible library."
+                loading = false
+                return@launch
+            }
+            prepared = true
+            refreshPacks()
+            loadChapter(record = true)
+            maybeCheckForUpdates()
+        }
+    }
+
+    private fun maybeCheckForUpdates() {
+        val context = getApplication<Application>()
+        if (UpdateInstaller.isPlayInstall(context)) return
+        val last = user.setting("lastUpdateCheck", "0").toLongOrNull() ?: 0
+        val now = System.currentTimeMillis() / 1000
+        if (now - last > 24 * 60 * 60) checkForUpdates(manual = false)
+    }
+
+    fun checkForUpdates(manual: Boolean) {
+        if (updateChecking || updateDownloading) return
+        val context = getApplication<Application>()
+        if (UpdateInstaller.isPlayInstall(context)) {
+            if (manual) toast = "Google Play handles updates for this install."
+            return
+        }
+        updateChecking = true
+        updateError = null
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { UpdateChecker.fetch(UpdateInstaller.currentVersion(context)) }
+            }
+            updateChecking = false
+            user.setSetting("lastUpdateCheck", (System.currentTimeMillis() / 1000).toString())
+            val update = result.getOrNull()
+            val failure = result.exceptionOrNull()
+            when {
+                failure != null -> if (manual) {
+                    toast = "Update check failed: ${failure.message ?: "network error"}"
+                }
+                update == null -> if (manual) toast = "Emmaus is up to date."
+                else -> availableUpdate = update
+            }
+        }
+    }
+
+    fun dismissUpdate() {
+        availableUpdate = null
+        updateError = null
+    }
+
+    fun installUpdate() {
+        val update = availableUpdate ?: return
+        if (updateDownloading) return
+        updateDownloading = true
+        updateProgress = 0f
+        updateError = null
+        viewModelScope.launch {
+            val context = getApplication<Application>()
+            val target = File(context.cacheDir, "updates/Emmaus-${update.version}.apk")
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    UpdateChecker.download(update, target) { fraction -> updateProgress = fraction }
+                }
+            }
+            val file = result.getOrNull()
+            if (file == null) {
+                updateDownloading = false
+                updateError = result.exceptionOrNull()?.message ?: "The download failed."
+                return@launch
+            }
+            val trusted = withContext(Dispatchers.IO) {
+                UpdateInstaller.isTrustedUpdate(context, file)
+            }
+            updateDownloading = false
+            if (!trusted) {
+                file.delete()
+                updateError = "The downloaded file did not match this app's signature or version."
+                return@launch
+            }
+            UpdateInstaller.install(context, file)
+            availableUpdate = null
+            updateProgress = 0f
+        }
+    }
+
+    private fun refreshPacks() {
+        installedPacks = bible.installedPackCodes()
+    }
+
+    fun needsPack(code: String): Boolean = bible.needsPack(code)
+
+    fun isPackInstalled(code: String): Boolean = bible.isInstalled(code)
+
+    fun importPacks(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            val results = withContext(Dispatchers.IO) {
+                uris.map { uri -> runCatching { bible.installPack(uri, null) } }
+            }
+            bible.reloadPacks()
+            refreshPacks()
+            val imported = results.count { it.isSuccess }
+            val failure = results.firstOrNull { it.isFailure }?.exceptionOrNull()
+            toast = if (imported > 0) {
+                "Imported $imported translation${if (imported == 1) "" else "s"}."
+            } else {
+                "Could not import: ${failure?.message ?: "unknown error"}"
+            }
+            if (bible.isInstalled(translationCode)) loadChapter(record = false)
+        }
+    }
+
+    fun loadCatalog(force: Boolean = false) {
+        if (catalogLoading) return
+        if (catalog.isNotEmpty() && !force) return
+        catalogLoading = true
+        catalogError = null
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { PackCatalog.fetch() } }
+            catalog = result.getOrDefault(emptyList())
+            catalogError = result.exceptionOrNull()?.message
+            catalogLoading = false
+        }
+    }
+
+    fun downloadPack(pack: RemotePack) {
+        synchronized(downloadLock) {
+            if (downloadProgress.containsKey(pack.code)) return
+            downloadProgress = downloadProgress + (pack.code to 0f)
+        }
+        viewModelScope.launch {
+            val target = File(getApplication<Application>().cacheDir, "${pack.code}.db")
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    PackCatalog.download(pack, target) { fraction ->
+                        synchronized(downloadLock) {
+                            downloadProgress = downloadProgress + (pack.code to fraction)
+                        }
+                    }
+                }
+            }
+            val downloaded = result.getOrNull()
+            if (downloaded == null) {
+                synchronized(downloadLock) { downloadProgress = downloadProgress - pack.code }
+                toast = "Download failed: ${result.exceptionOrNull()?.message ?: "unknown error"}"
+                return@launch
+            }
+            val installed = withContext(Dispatchers.IO) {
+                runCatching { bible.installPack(downloaded, pack.name) }
+            }
+            downloaded.delete()
+            synchronized(downloadLock) { downloadProgress = downloadProgress - pack.code }
+            if (installed.isSuccess) {
+                bible.reloadPacks()
+                refreshPacks()
+                toast = "Installed ${pack.code}."
+                if (bible.isInstalled(translationCode)) loadChapter(record = false)
+            } else {
+                toast = "Could not install ${pack.code}: ${installed.exceptionOrNull()?.message ?: ""}"
+            }
+        }
+    }
+
+    fun finishOnboarding() {
+        user.setSetting("onboarded", true)
+        onboarding = false
+        screen = Screen.HOME
+    }
+
+    fun restartOnboarding() {
+        user.setSetting("onboarded", false)
+        onboarding = true
+        settingsOpen = false
+        sheetOpen = false
+        bookPickerOpen = false
+    }
+
+    fun removePack(code: String) {
+        bible.removePack(code)
+        refreshPacks()
+        toast = "Removed the $code pack."
+        if (translationCode == code) loadChapter(record = false)
+    }
+
+    /** Try the first-run unpack again after an error, e.g. once space is freed. */
+    fun retryPrepare() {
+        if (preparing) return
+        startPrepare()
+    }
+
+    fun loadChapter(record: Boolean = false) {
+        if (!prepared) return
+        loading = true
+        error = null
+        val requestedBook = bookId
+        val requestedChapter = chapter
+        val requestedTranslation = translationCode
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching { bible.chapter(requestedTranslation, requestedBook, requestedChapter) }
+            }
+            if (requestedBook != bookId || requestedChapter != chapter || requestedTranslation != translationCode) {
+                return@launch
+            }
+            chapterData = outcome.getOrNull()
+            loading = false
+            refreshParallel()
+            refreshGlosses()
+            if (chapterData == null) {
+                error = outcome.exceptionOrNull()?.message ?: "This chapter is not available in ${activeTranslation.short}."
+            }
+            user.setSetting("book", bookId)
+            user.setSetting("chapter", chapter)
+            user.setSetting("translation", translationCode)
+            if (record) user.recordRead(requestedBook, requestedChapter)
+            val verse = selectedVerse
+            if (sheetOpen && verse != null) loadStudy(verse)
+        }
+    }
+
+    fun showBookOverview(book: Int = bookId) {
+        val target = book.coerceIn(1, 66)
+        screen = Screen.READ
+        sheetOpen = false
+        selectedVerse = null
+        selectedStrongs = null
+        overviewOpen = true
+        if (target != bookId) {
+            bookId = target
+            chapter = user.lastChapter(target) ?: 1
+            user.setSetting("book", bookId)
+            user.setSetting("chapter", chapter)
+            loadChapter(record = false)
+        }
+    }
+
+    fun closeOverview() {
+        overviewOpen = false
+    }
+
+    /** Reading position, so a chapter reopens where it was left. */
+    private var positionSavedAt = 0L
+
+    /** Set by next/previous so a chapter change starts at the top, not at an old mark. */
+    private var suppressResume = false
+
+    fun resumeIndex(): Int {
+        if (suppressResume) {
+            suppressResume = false
+            return 0
+        }
+        val data = chapterData ?: return 0
+        val verse = user.setting("pos.${data.book}.${data.chapter}").toIntOrNull() ?: return 0
+        val index = data.verses.indexOfFirst { it.number == verse }
+        return if (index >= 0) index + 1 else 0
+    }
+
+    /** Index 0 is the chapter heading, so verse rows start at 1. */
+    fun noteTopVerse(index: Int) {
+        val data = chapterData ?: return
+        if (index <= 0) return
+        val verse = data.verses.getOrNull(index - 1)?.number ?: return
+        val now = System.currentTimeMillis()
+        if (now - positionSavedAt < 1500) return
+        positionSavedAt = now
+        user.setSetting("pos.${data.book}.${data.chapter}", verse)
+    }
+
+    fun open(book: Int, chapter: Int, verse: Int? = null) {
+        overviewOpen = false
+        bookId = book.coerceIn(1, 66)
+        this.chapter = chapter.coerceAtLeast(1)
+        selectedVerse = verse
+        if (verse != null) user.setSetting("pos.${book.coerceIn(1, 66)}.${chapter.coerceAtLeast(1)}", verse)
+        sheetOpen = false
+        screen = Screen.READ
+        loadChapter(record = true)
+    }
+
+    fun openNote(book: Int, chapter: Int, verse: Int) {
+        open(book, chapter, verse)
+        sheetTab = SheetTab.NOTES
+        sheetOpen = true
+        loadStudy(verse)
+    }
+
+    fun continueReading(book: Int) {
+        open(book, user.lastChapter(book) ?: 1)
+    }
+
+    fun readChapters(book: Int): Set<Int> = user.readChapters(book)
+    fun lastChapter(book: Int): Int? = user.lastChapter(book)
+    fun chapterHasMarks(book: Int, chapter: Int): Boolean = user.chapterHasMarks(book, chapter)
+    fun notesInBook(book: Int): List<BookNote> = user.notesInBook(book)
+
+    /** The chapter on screen as the inputs shared by every handout format. */
+    fun handoutInputs(): com.btaylor.emmaus.data.HandoutInputs? {
+        val data = chapterData ?: return null
+        val notes = user.noteKeys().mapNotNull { key ->
+            val (book, chapter, verse) = user.parseKey(key) ?: return@mapNotNull null
+            if (book == data.book && chapter == data.chapter) verse to user.note(book, chapter, verse).orEmpty() else null
+        }.toMap()
+        val translation = bible.translation(data.translation)
+        return com.btaylor.emmaus.data.HandoutInputs(
+            reference = "${bible.book(data.book)?.name ?: "Book ${data.book}"} ${data.chapter}",
+            translationName = translation?.name ?: data.translation,
+            credit = bible.credit(data.translation),
+            verses = data.verses.map { it.number to it.text },
+            notes = notes,
+            exportedOn = LocalDate.now()
+        )
+    }
+    fun recentNotes(limit: Int = 4): List<BookNote> = user.recentNotes(limit)
+    fun recentReadings(limit: Int = 6): List<ReadingLocation> = user.recentReadings(limit)
+    val streak: Int get() = user.streak
+    val startedBooks: Int get() = user.startedBooks
+
+    fun versePreview(book: Int, chapter: Int): String =
+        bible.verseText(translationCode, book, chapter, 1)
+            ?: bible.verseText("KJV", book, chapter, 1)
+            ?: ""
+
+    private val dailyReferences = listOf(
+        Triple(43, 3, 16), Triple(45, 8, 28), Triple(19, 23, 1), Triple(23, 40, 31),
+        Triple(24, 29, 11), Triple(40, 11, 28), Triple(50, 4, 13), Triple(48, 2, 8),
+        Triple(49, 2, 8), Triple(58, 11, 1), Triple(20, 3, 5), Triple(19, 46, 1),
+        Triple(19, 27, 1), Triple(19, 91, 1), Triple(19, 121, 1), Triple(23, 53, 5),
+        Triple(26, 36, 26), Triple(43, 14, 6), Triple(43, 15, 5), Triple(44, 1, 8),
+        Triple(45, 12, 1), Triple(46, 13, 4), Triple(47, 5, 17), Triple(48, 5, 22),
+        Triple(50, 4, 6), Triple(51, 3, 23), Triple(52, 5, 16), Triple(53, 2, 16),
+        Triple(55, 1, 7), Triple(58, 4, 12), Triple(59, 1, 5), Triple(60, 5, 7),
+        Triple(62, 1, 9), Triple(62, 4, 18), Triple(63, 1, 7), Triple(65, 1, 24),
+        Triple(66, 21, 4), Triple(42, 6, 31), Triple(41, 10, 45), Triple(40, 6, 33),
+        Triple(19, 34, 8), Triple(19, 37, 4), Triple(19, 119, 105), Triple(23, 41, 10),
+        Triple(24, 33, 3)
+    )
+
+    fun dailyVerse(): DailyVerse {
+        val reference = dailyReferences[LocalDate.now().dayOfYear % dailyReferences.size]
+        val (book, chapter, verse) = reference
+        val text = bible.verseText(translationCode, book, chapter, verse)
+            ?: bible.verseText("KJV", book, chapter, verse)
+            ?: ""
+        return DailyVerse(book, chapter, verse, text)
+    }
+
+    fun openReference(reference: String): Boolean {
+        val r = parseReference(reference) ?: return false
+        open(r.first, r.second, r.third)
+        return true
+    }
+
+    fun nextChapter() {
+        suppressResume = true
+        val book = activeBook ?: return
+        if (chapter < book.chapters) open(bookId, chapter + 1)
+        else if (bookId < 66) open(bookId + 1, 1)
+    }
+
+    fun previousChapter() {
+        suppressResume = true
+        if (chapter > 1) open(bookId, chapter - 1)
+        else if (bookId > 1) {
+            val prev = bible.book(bookId - 1)
+            open(bookId - 1, prev?.chapters ?: 1)
+        }
+    }
+
+    /** Second translation shown beside the first. Blank means off. */
+    var parallelCode by mutableStateOf(user.setting("parallel"))
+        private set
+    /** Verse number -> text of [parallelCode] for the chapter on screen. */
+    var parallelVerses by mutableStateOf<Map<Int, String>>(emptyMap())
+        private set
+
+    fun setParallel(code: String) {
+        parallelCode = code
+        user.setSetting("parallel", code)
+        refreshParallel()
+    }
+
+    private fun refreshParallel() {
+        val code = parallelCode
+        val book = bookId
+        val ch = chapter
+        val tr = bible.translation(code)
+        if (code.isBlank() || code == translationCode || tr == null) {
+            parallelVerses = emptyMap()
+            return
+        }
+        viewModelScope.launch {
+            val verses = withContext(Dispatchers.IO) {
+                runCatching { bible.chapter(code, book, ch)?.verses?.associate { it.number to it.text } }
+                    .getOrNull()
+            }
+            if (code == parallelCode && book == bookId && ch == chapter) {
+                parallelVerses = verses ?: emptyMap()
+            }
+        }
+    }
+
+    fun changeTranslation(code: String) {
+        if (bible.translation(code) == null) return
+        translationCode = code
+        selectedStrongs = null
+        user.setSetting("translation", code)
+        loadChapter()
+    }
+
+    /** Clears the selected verse, so its tint and action bar go away. */
+    fun clearSelection() {
+        selectedVerse = null
+    }
+
+    /** Selects a verse and shows its actions. Tapping it again clears the selection. */
+    fun pickVerse(verse: Int) {
+        selectedVerse = if (selectedVerse == verse) null else verse
+        selectedStrongs = null
+    }
+
+    /** A word lookup for translations without Strong's tags. */
+    var wordTextQuery by mutableStateOf<String?>(null)
+        private set
+    var wordTextHits by mutableStateOf<List<SearchHit>>(emptyList())
+        private set
+    var wordTextDictionary by mutableStateOf<List<DictionaryEntry>>(emptyList())
+        private set
+
+    fun lookupWord(raw: String) {
+        val cleaned = raw.trim { !it.isLetterOrDigit() }
+        if (cleaned.isBlank()) return
+        wordTextQuery = cleaned
+        selectedStrongs = null
+        sheetTab = SheetTab.WORD
+        sheetOpen = true
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { bible.search(cleaned, translationCode, limit = 40) to bible.dictionarySearch(cleaned, limit = 6) }
+            }
+            result.getOrNull()?.let { (hits, dictionary) ->
+                wordTextHits = hits
+                wordTextDictionary = dictionary
+            }
+        }
+    }
+
+    /** Full text of a dictionary entry, shown when the inline preview is clipped. */
+    var dictionaryDetail by mutableStateOf<DictionaryEntry?>(null)
+
+    fun clearWordLookup() {
+        wordTextQuery = null
+        wordTextHits = emptyList()
+        wordTextDictionary = emptyList()
+    }
+
+    fun selectVerse(verse: Int) {
+        clearWordLookup()
+        selectedVerse = verse
+        selectedStrongs = null
+        loadStudy(verse)
+        sheetTab = SheetTab.STUDY
+        sheetOpen = true
+    }
+
+    fun selectWord(verse: Int, strongsId: String) {
+        clearWordLookup()
+        selectedVerse = verse
+        selectedStrongs = bible.strongs(strongsId)
+        loadStudy(verse)
+        sheetTab = SheetTab.WORD
+        sheetOpen = true
+    }
+
+    fun openStrongs(id: String) {
+        selectedStrongs = bible.strongs(id)
+        sheetTab = SheetTab.WORD
+        sheetOpen = true
+    }
+
+    /**
+     * Plain-English parsing for the selected Strong's word as it appears in the verse
+     * on screen, using the interlinear morphology code. Null outside a verse.
+     */
+    fun selectedWordParsing(): String? {
+        val entry = selectedStrongs ?: return null
+        val verseNumber = selectedVerse ?: return null
+        val target = bible.normalizeStrong(entry.id)
+
+        val interlinearWord = interlinear.firstOrNull { candidate ->
+            candidate.morph.isNotBlank() &&
+                strongsIds(candidate.strongs).any { bible.normalizeStrong(it) == target }
+        }
+        if (interlinearWord != null) {
+            return Morphology.describe(interlinearWord.lang, interlinearWord.morph) { code ->
+                bible.morphExpansion(code)
+            }
+        }
+
+        // Tagged translations also carry a morphology code next to each Strong's number.
+        val token = chapterData?.verses?.firstOrNull { it.number == verseNumber }
+            ?.tokens?.firstOrNull { candidate ->
+                candidate.strongs.any { bible.normalizeStrong(it) == target }
+            } ?: return null
+        val index = token.strongs.indexOfFirst { bible.normalizeStrong(it) == target }
+        val code = token.morph.getOrNull(index) ?: token.morph.firstOrNull() ?: return null
+        return Morphology.describe(if (entry.isHebrew) "he" else "grc", code) { value ->
+            bible.morphExpansion(value)
+        }
+    }
+
+    private fun strongsIds(raw: String): List<String> =
+        raw.split(' ', ',', '/', ';').map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun loadStudy(verse: Int) {
+        selectedVerse = verse
+        viewModelScope.launch {
+            val b = bookId
+            val c = chapter
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val refs = bible.crossReferences(b, c, verse, 30)
+                    val comm = bible.commentary(b, c, verse)
+                    val inter = bible.interlinear(b, c, verse)
+                    val v = chapterData?.verses?.firstOrNull { it.number == verse }
+                    val ids = v?.tokens?.flatMap { it.strongs }?.distinct() ?: emptyList()
+                    val words = ids.mapNotNull { bible.strongs(it) }
+                    Quad(refs, comm, inter, words)
+                }
+            }.getOrElse {
+                toast = "Study notes could not be loaded."
+                return@launch
+            }
+            crossRefs = result.refs
+            commentary = result.commentary
+            interlinear = result.interlinear
+            studyWords = result.words
+            if (commentary.isNotEmpty()) {
+                val works = commentary.map { it.work }.distinct()
+                if (selectedWork !in works) selectedWork = preferredWork(works)
+            }
+            if (selectedStrongs == null) studyWords.firstOrNull()?.let { selectedStrongs = it }
+        }
+    }
+
+    fun selectTab(tab: SheetTab) {
+        sheetTab = tab
+        if (tab == SheetTab.WORD && selectedStrongs == null) {
+            selectedStrongs = studyWords.firstOrNull()
+        }
+    }
+
+    fun preferenceWork(work: String) {
+        selectedWork = work
+    }
+
+    fun commentaryWorks(): List<String> = commentary.map { it.work }.distinct()
+
+    fun commentaryForSelected(): List<CommentaryEntry> =
+        commentary.filter { it.work == selectedWork }
+
+    private fun preferredWork(works: List<String>): String {
+        for (w in listOf("tyndale", "matthew-henry", "jamieson-fausset-brown", "geneva", "scofield")) {
+            if (w in works) return w
+        }
+        return works.firstOrNull() ?: "tyndale"
+    }
+
+    // Trails
+
+    /** The chain of passages followed out of the one being studied, newest last. */
+    var trail by mutableStateOf<List<TrailLocation>>(emptyList())
+        private set
+
+    fun addCurrentToTrail() {
+        val verse = selectedVerse ?: return
+        follow(bookId, chapter, verse)
+    }
+
+    fun follow(book: Int, chapter: Int, verse: Int?) {
+        trail = Trail.add(trail, TrailLocation(book, chapter, verse))
+    }
+
+    fun clearTrail() {
+        trail = emptyList()
+    }
+
+    /** Appends the trail to this verse's note, so the path survives the session. */
+    fun saveTrailToNotes() {
+        if (trail.isEmpty()) return
+        val verse = selectedVerse ?: 1
+        val existing = user.note(bookId, chapter, verse) ?: ""
+        user.saveNote(
+            bookId, chapter, verse,
+            Trail.noteBody(existing, trail) { location ->
+                refLabel(bible.book(location.book), location.chapter, location.verse ?: 1)
+            }
+        )
+        toast = "Trail saved to this verse's note"
+    }
+
+    // Search
+
+    fun runSearch() {
+        val q = searchQuery.trim()
+        searchGeneration++
+        searchError = null
+        if (q.isEmpty()) {
+            searchResults = emptyList()
+            noteHits = emptyList()
+            commentaryHits = emptyList()
+            dictionaryHits = emptyList()
+            hasSearched = false
+            searching = false
+            return
+        }
+        if (q.uppercase().matches(Regex("^[HG]\\s*0*\\d{1,5}[A-Z]?$"))) {
+            searching = false
+            wordQuery = q
+            screen = Screen.WORD
+            runWordStudy()
+            return
+        }
+        if (parseReference(q) != null && q.any { it.isDigit() }) {
+            searching = false
+            openReference(q)
+            return
+        }
+        val translation = translationCode
+        val scope = searchScope
+        val generation = searchGeneration
+        searching = true
+        hasSearched = true
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    SearchOutcome(
+                        hits = bible.search(q, translation, scope),
+                        notes = user.notesMatching(q),
+                        commentary = bible.searchCommentary(q),
+                        dictionary = bible.dictionarySearch(q, limit = 8)
+                    )
+                }
+            }
+            if (generation != searchGeneration) return@launch
+            val found = outcome.getOrNull()
+            searchResults = found?.hits ?: emptyList()
+            noteHits = found?.notes ?: emptyList()
+            commentaryHits = found?.commentary ?: emptyList()
+            dictionaryHits = found?.dictionary ?: emptyList()
+            searchError = outcome.exceptionOrNull()?.let {
+                it.message?.takeIf { m -> m.isNotBlank() } ?: "The library could not be searched."
+            }
+            searching = false
+        }
+    }
+
+    private data class SearchOutcome(
+        val hits: List<SearchHit>,
+        val notes: List<BookNote>,
+        val commentary: List<CommentaryEntry>,
+        val dictionary: List<DictionaryEntry>
+    )
+
+    // Parsing search
+
+    var morphOpen by mutableStateOf(false)
+    var morphResults by mutableStateOf<List<Occurrence>>(emptyList())
+        private set
+    var morphSearched by mutableStateOf(false)
+        private set
+    var morphSearching by mutableStateOf(false)
+        private set
+
+    /** Opens the sheet and runs the unfiltered query the first time, like the Mac. */
+    fun openMorphSearch() {
+        morphOpen = true
+        if (!morphSearched) runMorphSearch(Morphology.GreekFilter())
+    }
+
+    fun runMorphSearch(filter: Morphology.GreekFilter) {
+        if (morphSearching) return
+        morphSearching = true
+        viewModelScope.launch {
+            val results = withContext(Dispatchers.IO) {
+                runCatching {
+                    bible.morphologicalOccurrences(
+                        filter.sqlPattern(),
+                        filter.book,
+                        Morphology.SEARCH_LIMIT
+                    )
+                }.getOrDefault(emptyList())
+            }
+            morphResults = results
+            morphSearched = true
+            morphSearching = false
+        }
+    }
+
+    // Word study
+
+    fun runWordStudy() {
+        val q = wordQuery.trim()
+        if (q.isEmpty()) {
+            wordResults = emptyList()
+            wordSelected = null
+            return
+        }
+        val strongMatch = Regex("^[HG]\\s*0*\\d{1,5}[A-Z]?$").matches(q.uppercase())
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    if (strongMatch) {
+                        listOfNotNull(bible.strongs(q))
+                    } else {
+                        bible.searchStrongs(q)
+                    }
+                }
+            }.getOrElse {
+                toast = "Word study could not be loaded."
+                return@launch
+            }
+            wordResults = result
+            wordSelected = result.firstOrNull()
+        }
+    }
+
+    // Notes & marks
+
+    fun note(verse: Int): String = user.note(bookId, chapter, verse) ?: ""
+    fun saveNote(verse: Int, text: String) = user.saveNote(bookId, chapter, verse, text)
+    fun highlight(verse: Int): Int? = user.highlight(bookId, chapter, verse)
+    fun setHighlight(verse: Int, color: Int?) = user.setHighlight(bookId, chapter, verse, color)
+    fun isBookmarked(verse: Int): Boolean = user.isBookmarked(bookId, chapter, verse)
+    fun toggleBookmark(verse: Int) {
+        user.toggleBookmark(bookId, chapter, verse)
+        toast = if (isBookmarked(verse)) "Bookmarked" else "Bookmark removed"
+    }
+
+    // Tags and backlinks
+
+    fun noteTags(verse: Int): List<String> = user.tags(bookId, chapter, verse)
+
+    fun addNoteTag(verse: Int, tag: String): Boolean = user.addTag(bookId, chapter, verse, tag)
+
+    fun removeNoteTag(verse: Int, tag: String) = user.removeTag(bookId, chapter, verse, tag)
+
+    /** Other notes that cite this passage by reference. */
+    fun notesMentioning(verse: Int): List<BookNote> =
+        user.notesMentioning(refLabel(activeBook, chapter, verse), bookId, chapter, verse)
+
+    // Appearance
+
+    fun setTheme(theme: String) {
+        themeName = theme
+        user.setSetting("theme", theme)
+    }
+
+    fun updateFontSize(size: Int) {
+        fontSize = size.coerceIn(15, 28)
+        user.setSetting("fontSize", fontSize)
+    }
+
+    fun updateShowStrongs(value: Boolean) {
+        showStrongs = value
+        user.setSetting("showStrongs", value)
+    }
+
+    /** reading, study or teach. Studying and teaching start with word study marks on. */
+    fun setRole(role: String) {
+        user.setSetting("role", role)
+        updateShowStrongs(role != "reading")
+    }
+
+    fun updateRedLetter(value: Boolean) {
+        redLetter = value
+        user.setSetting("redLetter", value)
+    }
+
+    // Audio
+
+    fun speakWord(text: String, lang: String, slow: Boolean = false) {
+        tts.speakWord(text, lang, slow, voiceFor(lang))
+    }
+
+    /** The voice chosen for a language, or null for the engine's default. */
+    fun voiceFor(lang: String): String? =
+        user.setting("voice.${lang.take(2)}").takeIf { it.isNotBlank() }
+
+    fun setVoice(lang: String, voiceId: String?) {
+        val key = "voice.${lang.take(2)}"
+        if (voiceId.isNullOrBlank()) user.removeSetting(key) else user.setSetting(key, voiceId)
+    }
+
+    /** Offline voices for the language being read, as (id, label) pairs. */
+    fun voiceChoices(lang: String): List<Pair<String, String>> =
+        tts.voiceLabels(lang).map { (voice, label) -> voice.name to label }
+
+    fun speakChapter() {
+        val verses = chapterData?.verses ?: return
+        if (verses.isEmpty()) return
+        tts.speakChapter(verses.map { it.number to it.text }, activeTranslation.langCode, voiceFor(activeTranslation.langCode))
+    }
+
+    fun toggleSpeech() {
+        if (tts.speaking) tts.stop() else speakChapter()
+    }
+
+    // Reference parser
+
+    private val aliases: Map<String, Int> by lazy {
+        buildMap {
+        bible.books.forEach { b ->
+            put(b.name.lowercase(), b.id)
+            put(b.short.lowercase(), b.id)
+        }
+        val extra = mapOf(
+            "gen" to 1, "ge" to 1, "ex" to 2, "exo" to 2, "lev" to 3, "num" to 4, "deut" to 5,
+            "josh" to 6, "judg" to 7, "ruth" to 8, "1sa" to 9, "2sa" to 10, "1ki" to 11, "2ki" to 12,
+            "1ch" to 13, "2ch" to 14, "ezr" to 15, "neh" to 16, "est" to 17, "job" to 18,
+            "ps" to 19, "psa" to 19, "prov" to 20, "eccl" to 21, "song" to 22, "isa" to 23,
+            "jer" to 24, "lam" to 25, "ezek" to 26, "dan" to 27, "hos" to 28, "joel" to 29,
+            "amos" to 30, "obad" to 31, "jonah" to 32, "mic" to 33, "nah" to 34, "hab" to 35,
+            "zeph" to 36, "hag" to 37, "zech" to 38, "mal" to 39, "matt" to 40, "mt" to 40,
+            "mark" to 41, "mk" to 41, "luke" to 42, "lk" to 42, "john" to 43, "jn" to 43,
+            "acts" to 44, "rom" to 45, "1cor" to 46, "2cor" to 47, "gal" to 48, "eph" to 49,
+            "phil" to 50, "col" to 51, "1thess" to 52, "2thess" to 53, "1tim" to 54, "2tim" to 55,
+            "titus" to 56, "phlm" to 57, "heb" to 58, "jas" to 59, "1pet" to 60, "2pet" to 61,
+            "1john" to 62, "2john" to 63, "3john" to 64, "jude" to 65, "rev" to 66
+        )
+        putAll(extra)
+        }
+    }
+
+    fun parseReference(input: String): Triple<Int, Int, Int?>? {
+        val s = input.trim().lowercase().replace(Regex("\\s+"), " ")
+        val m = Regex("^([1-3]?\\s*[a-z][a-z ]*?)\\s*(\\d+)(?:\\s*[:.]\\s*(\\d+))?$").find(s) ?: return null
+        val rawBook = m.groupValues[1].trim()
+        val book = aliases[rawBook] ?: aliases[rawBook.replace(" ", "")]
+        val chapter = m.groupValues[2].toIntOrNull() ?: return null
+        val verse = m.groupValues[3].toIntOrNull()
+        if (book == null) return null
+        return Triple(book, chapter, verse)
+    }
+
+    fun refLabel(verse: Int? = null): String = refLabel(activeBook, chapter, verse)
+
+    fun openUrl(context: android.content.Context, url: String) {
+        try {
+            context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        } catch (_: Exception) {
+        }
+    }
+
+    fun theologianUrl(name: String): String {
+        val q = refLabel(selectedVerse).replace(" ", "+")
+        return when (name) {
+            "Grace to You" -> "https://www.gty.org/search?q=$q"
+            "Desiring God" -> "https://www.desiringgod.org/search/results?q=$q"
+            "Ligonier" -> "https://learn.ligonier.org/search?q=$q"
+            "The Gospel Coalition" -> "https://www.thegospelcoalition.org/search/?q=$q"
+            else -> "https://biblehub.com/search/?q=$q"
+        }
+    }
+
+    override fun onCleared() {
+        tts.shutdown()
+        super.onCleared()
+    }
+
+    private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D) {
+        val refs: A get() = a
+        val commentary: B get() = b
+        val interlinear: C get() = c
+        val words: D get() = d
+    }
+}
