@@ -47,6 +47,21 @@ enum PackCatalog {
         }
         let manifest = try JSONDecoder().decode(PackManifest.self, from: data)
         guard manifest.schema == 1 else { throw PackCatalogError.badManifest }
+        let codePattern = try NSRegularExpression(pattern: "^[A-Z0-9]{2,8}$")
+        let hashPattern = try NSRegularExpression(pattern: "^[0-9a-fA-F]{64}$")
+        func full(_ regex: NSRegularExpression, _ value: String) -> Bool {
+            regex.firstMatch(in: value, range: NSRange(value.startIndex..., in: value))?.range == NSRange(value.startIndex..., in: value)
+        }
+        for pack in manifest.packs {
+            guard full(codePattern, pack.code),
+                  !pack.file.isEmpty,
+                  !pack.file.contains("/"),
+                  !pack.file.contains("\\"),
+                  !pack.file.contains(".."),
+                  pack.file.hasSuffix(".db"),
+                  full(hashPattern, pack.sha256)
+            else { throw PackCatalogError.badManifest }
+        }
         return manifest.packs.sorted { $0.code < $1.code }
     }
 
