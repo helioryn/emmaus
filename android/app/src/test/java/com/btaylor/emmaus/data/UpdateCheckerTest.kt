@@ -38,6 +38,28 @@ class UpdateCheckerTest {
     }
 
     @Test
+    fun parsesAVersionTagWithoutTheAndroidSuffix() {
+        val json = """
+            {
+              "tag_name": "v1.0.0",
+              "body": "First release",
+              "assets": [
+                {"name":"Emmaus-1.0.0.apk","size":76,"browser_download_url":"https://example/app.apk"}
+              ]
+            }
+        """.trimIndent()
+        val update = UpdateChecker.parseRelease(json)!!
+        assertEquals("1.0.0", update.version)
+        assertEquals("https://example/app.apk", update.apkUrl)
+    }
+
+    @Test
+    fun ignoresThePacksRelease() {
+        val json = """{"tag_name":"packs-v1","assets":[{"name":"WEB.db"}]}"""
+        assertNull(UpdateChecker.parseRelease(json))
+    }
+
+    @Test
     fun ignoresOtherPlatformReleases() {
         val json = """{"tag_name":"v1.5.0-macos","assets":[{"name":"Emmaus.dmg"}]}"""
         assertNull(UpdateChecker.parseRelease(json))
