@@ -108,8 +108,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
-  <!-- TODO(1.0.0): point at the new website host once the Sparkle feed exists. -->
-  <key>SUFeedURL</key><string>https://helioryn.github.io/emmaus/appcast.xml</string>
+  <key>SUFeedURL</key><string>https://helioryn.com/appcast.xml</string>
   <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Helioryn. All rights reserved.</string>
   <key>SUPublicEDKey</key><string>FlvZfJ0qNItraJW1s7iAqOjSx9f2BXtSl0gmzDsnt7s=</string>
   <key>SUEnableAutomaticChecks</key><true/>

@@ -57,7 +57,7 @@ Consolidated gates for both platforms. Platform-specific detail lives in
       contact.
 - [ ] Graphics: 512×512 icon, 1024×500 feature graphic, phone screenshots
       (`docs/play/`).
-- [ ] Privacy policy URL: https://helioryn.github.io/emmaus/privacy/
+- [ ] Privacy policy URL: https://helioryn.com/privacy
 - [ ] Data safety answers (`docs/play/data-safety.md`); content rating; ads
       declaration (none).
 - [ ] Target audience and app access declarations.

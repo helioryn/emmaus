@@ -152,12 +152,14 @@ A local sermon desk, reachable from **Library → Sermons** and Home.
   `../emmaus-pre-1.0.bundle` (verified, 29 refs). The new
   `helioryn/emmaus` is **private** and holds a single 1.0.0 commit; make it
   public only after the licence files are reviewed.
-- **Packs.** The `packs-v1` release (40 assets, 460 MB, including `core.db` and
-  `manifest.json`) was re-uploaded to the new repo. While the repo is private,
-  anonymous pack URLs return 404 — the app needs the repo public before pack
-  downloads work. Sparkle (`helioryn.github.io/emmaus/appcast.xml`) and the
-  Android updater still point at the old paths; leave the TODO until the website
-  host is decided.
+- **Release and packs.** `v1.0.0` is published with `Emmaus-1.0.0.dmg`,
+  `Emmaus-1.0.0.apk` and `SHA256SUMS.txt`; the `packs-v1` release (40 assets,
+  460 MB) was re-uploaded to the same repo. Both releases are public, and
+  `https://helioryn.com/emmaus` links to them.
+- **Update feed.** Android checks `releases/latest` and now sees `v1.0.0`.
+  macOS points at `https://helioryn.com/appcast.xml`; the site serves an empty
+  feed, so Sparkle reports "up to date". Add the DMG item with `sign_update`
+  once the keychain prompt can be approved.
 - **Faster reads.** Read-only connections now set `cache_size` and `mmap_size`
   (and `query_only` on macOS) for the library and packs.
 
@@ -223,9 +225,9 @@ Databases: `Resources/bible.db` is the 227 MB core that ships; the untracked
 `tools/build_packs.py` (which writes `dist/packs/` for the `packs-v1` release).
 `./sync_assets.sh` copies the core into the Android assets.
 
-Installed app on this Mac is still 1.7.6; `dist/Emmaus.app` is 1.7.7 (build 28)
-from the core build. Branch builds use `EMMAUS_VERSION`/`EMMAUS_BUILD` because the
-script defaults still say 1.6.9.
+`dist/Emmaus.app` and the published DMG are 1.0.0 (build 1) from the core build.
+The scripts default to 1.0.0 now; override with `EMMAUS_VERSION`/`EMMAUS_BUILD`
+only for a deliberate bump.
 
 Snapshot hooks (dev only): `SELAH_SNAPSHOT_SECTION`, `_BOOK`, `_CHAPTER`,
 `_VERSE`, `_TRANSLATION`, `_QUERY`, `_THEME`, `_CARD`, `_CARD_BG`, `_JUMP`,

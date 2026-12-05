@@ -58,4 +58,4 @@ security@helioryn.com
 
 ## Privacy policy URL
 
-https://helioryn.github.io/emmaus/privacy/
+https://helioryn.com/privacy

@@ -15,7 +15,7 @@ study desk — on your own device. No account. No ads. No subscription.
 [![Status](https://img.shields.io/badge/status-beta-orange.svg)](#project-status)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[Website](https://helioryn.github.io/emmaus/) · [The library](#the-library) · [Screenshots](#screenshots) · [Download](#download) · [Contributing](CONTRIBUTING.md) · [Roadmap](#roadmap)
+[Website](https://helioryn.com/emmaus) · [The library](#the-library) · [Screenshots](#screenshots) · [Download](#download) · [Contributing](CONTRIBUTING.md) · [Roadmap](#roadmap)
 
 </div>
 
@@ -100,14 +100,15 @@ rest. Nothing copyrighted is shipped in the app.
 
 | Platform | Status | How |
 |---|---|---|
-| **macOS 14+** | Beta | Build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
-| **Android 8+** | Alpha | Download the [latest APK](../../releases/latest) (full or core) or build it (below). Play closed testing pending — see [the release checklist](docs/play/release-checklist.md). |
+| **macOS 14+** | Beta | [Download `Emmaus-1.0.0.dmg`](../../releases/download/v1.0.0/Emmaus-1.0.0.dmg) (240 MB, unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
+| **Android 8+** | Beta | [Download `Emmaus-1.0.0.apk`](../../releases/download/v1.0.0/Emmaus-1.0.0.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending — see [the release checklist](docs/play/release-checklist.md). |
 
 Both platforms are the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android. No Electron, no web view, no shared runtime.
 
-The Android app is an early alpha. It reads, searches, studies, and takes notes,
-but it has not shipped to Play yet. Expect rough edges and tell us about them.
+The Android app is a beta sideload. It reads, searches, studies, and takes notes
+with the same library, but it has not shipped to Play yet. Expect rough edges
+and tell us about them.
 
 ## Build from source
 
@@ -153,8 +154,8 @@ build.
 
 | | |
 |---|---|
-| **macOS** | Feature-complete beta. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, Sparkle updates. |
-| **Android** | Alpha. Reader, study sheet, word study, notes, plans with reminders, search, packs, Markdown export, tablet side panel, in-app updates. |
+| **macOS** | Beta 1.0.0. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
+| **Android** | Beta 1.0.0. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, Markdown export, tablet side panel, in-app updates. Sermons are macOS-only for now. |
 | **iOS** | Not started. |
 | **Sync** | Not built. Personal data is local-only, exportable as JSON and Markdown. |
 
@@ -164,12 +165,13 @@ useful, not ceremonial.
 
 ## Roadmap
 
-- [ ] Notarized macOS `.dmg` and a signed Android release with automatic updates
+- [ ] Notarized macOS `.dmg`
+- [x] Signed Android sideload with in-app updates
 - [ ] iOS app
 - [x] Full-text search across all 41 translations on macOS
 - [ ] Opt-in, end-to-end encrypted sync (never a required account)
 - [ ] VoiceOver and TalkBack pass
-- [ ] Shrink the install: on-demand translation packs instead of one 454 MB database
+- [x] Shrink the install: a 227 MB core plus on-demand translation packs
 - [ ] More public-domain translations, as licenses allow
 
 Have a look at the [open issues](../../issues) — anything labelled

@@ -6,7 +6,7 @@ self-promotion is usually tolerated only when it is disclosed and useful.
 
 ## Canonical links
 
-- Website / screenshots: **https://helioryn.github.io/emmaus/**
+- Website / screenshots: **https://helioryn.com/emmaus**
 - Source: https://github.com/helioryn/emmaus
 - Latest download: https://github.com/helioryn/emmaus/releases/latest
 - Full APK (141 MB): https://github.com/helioryn/emmaus/releases/download/v1.3.3-android/Emmaus-1.3.3.apk
@@ -28,7 +28,7 @@ self-promotion is usually tolerated only when it is disclosed and useful.
 > cross-references, commentary, notes and reading plans. No account, no ads, no
 > telemetry — free for personal and church use, source-available.
 >
-> macOS and Android. https://helioryn.github.io/emmaus/
+> macOS and Android. https://helioryn.com/emmaus
 
 **Show HN**
 

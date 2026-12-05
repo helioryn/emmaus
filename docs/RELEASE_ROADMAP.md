@@ -38,7 +38,7 @@ public release of that platform.
 - **Problem:** no Play listing; personal accounts need 12 testers for 14 continuous days.
 - **Why:** calendar gate, cannot be compressed later.
 - **Solution:** create the app, upload the signed AAB, listing, privacy URL
-  (https://helioryn.github.io/emmaus/privacy/), data safety, content rating, assets
+  (https://helioryn.com/privacy), data safety, content rating, assets
   from `docs/play/`, start the closed test.
 - **Complexity:** S code, 14+ days calendar. **Depends on:** Play account, P0.1/P0.2.
 - **Blocks:** Play release.

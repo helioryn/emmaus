@@ -32,7 +32,8 @@ object UpdateChecker {
     fun parseRelease(json: String): AvailableUpdate? {
         val root = runCatching { JSONObject(json) }.getOrNull() ?: return null
         val tag = root.optString("tag_name")
-        if (!tag.endsWith("-android")) return null
+        // Tags are vX.Y.Z (older builds used vX.Y.Z-android). Non-version
+        // releases such as the packs tag are ignored.
         val version = Regex("""v?(\d+(?:\.\d+){1,3})""").find(tag)?.groupValues?.get(1) ?: return null
 
         val assets = root.optJSONArray("assets") ?: return null

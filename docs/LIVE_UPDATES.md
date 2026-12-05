@@ -43,7 +43,7 @@ GitHub APK has a different certificate, so it would be rejected by design.
 
 ## macOS (Sparkle 2)
 
-The app embeds Sparkle 2 and checks `https://helioryn.github.io/emmaus/appcast.xml`
+The app embeds Sparkle 2 and checks `https://helioryn.com/appcast.xml`
 daily. Updates are EdDSA-signed; the public key is in `Info.plist`
 (`SUPublicEDKey`). “Check for Updates…” is in the app menu and Settings → Updates.
 
