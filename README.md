@@ -100,7 +100,7 @@ rest. Nothing copyrighted is shipped in the app.
 
 | Platform | Status | How |
 |---|---|---|
-| **macOS 14+** | Beta | [Download `Emmaus-1.0.0.dmg`](../../releases/download/v1.0.0/Emmaus-1.0.0.dmg) (240 MB, unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
+| **macOS 14+** | Beta | [Download `Emmaus-1.0.0.dmg`](../../releases/download/v1.0.0/Emmaus-1.0.0.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
 | **Android 8+** | Beta | [Download `Emmaus-1.0.0.apk`](../../releases/download/v1.0.0/Emmaus-1.0.0.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending — see [the release checklist](docs/play/release-checklist.md). |
 
 Both platforms are the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
