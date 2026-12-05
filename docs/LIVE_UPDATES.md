@@ -30,11 +30,12 @@ GitHub APK has a different certificate, so it would be rejected by design.
 
 ### Known limitations
 
-- The full APK is ~141 MB; the download is not resumable.
+- The APK is ~76 MB; the download is not resumable.
 - GitHub's unauthenticated API allows 60 requests/hour. Daily checks stay far
   below that; manual checks use the same quota.
-- The release tag must end in `-android` and include a full APK asset named with
-  the version.
+- The release tag is `vX.Y.Z` (older builds used `vX.Y.Z-android`) and must
+  include an APK asset named with the version. Non-version tags such as
+  `packs-v1` are ignored.
 - `versionCode` must increase; the updater refuses equal or lower versions.
 - The `REQUEST_INSTALL_PACKAGES` permission is required for the system installer.
   Play may ask for a declaration; Play builds do not use this path.
@@ -50,7 +51,9 @@ daily. Updates are EdDSA-signed; the public key is in `Info.plist`
 - The Sparkle release zip is downloaded and checksum-verified by
   `tools/ensure_sparkle.sh`, then embedded by `build_app.sh`.
 - The appcast is generated with Sparkle’s `generate_appcast` from the DMG and
-  published on the `gh-pages` branch.
+  published at `https://helioryn.com/appcast.xml` (the `public/appcast.xml` file
+  in the website repo). The current feed is intentionally empty until the first
+  signed DMG is added.
 - The private signing key lives in the login keychain (Sparkle account
   `ed25519`); an exported copy must be backed up securely and never committed.
 - The DMG is ad-hoc signed today. Sparkle can deliver the update, but **new
@@ -72,7 +75,7 @@ daily. Updates are EdDSA-signed; the public key is in `Info.plist`
 
 1. Bump `EMMAUS_VERSION` / `EMMAUS_BUILD` and build the DMG with
    `bash tools/release_macos.sh`.
-2. Create a `vX.Y.Z-macos` release and upload the DMG.
+2. Create a `vX.Y.Z` release and upload the DMG.
 3. Generate the feed with the Sparkle tools (the private key is in the login
    keychain under the `ed25519` account; an exported key can be passed with
    `--ed-key-file`):
@@ -80,12 +83,12 @@ daily. Updates are EdDSA-signed; the public key is in `Info.plist`
    ```bash
    mkdir -p /tmp/appcast && cp dist/Emmaus-X.Y.Z.dmg /tmp/appcast/
    /path/to/generate_appcast --ed-key-file /secure/sparkle.key \
-     --download-url-prefix "https://github.com/helioryn/emmaus/releases/download/vX.Y.Z-macos/" \
+     --download-url-prefix "https://github.com/helioryn/emmaus/releases/download/vX.Y.Z/" \
      /tmp/appcast
    ```
 
-4. Copy `appcast.xml` to the root of the `gh-pages` branch and push. The feed URL
-   never changes.
+4. Copy `appcast.xml` to `public/appcast.xml` in `helioryn-web`, commit, and let
+   the Cloudflare Pages deploy run. The feed URL never changes.
 5. Back up the private key somewhere durable and offline. Losing it means future
    releases cannot update existing installs.
 
