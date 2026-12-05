@@ -12,7 +12,8 @@ Include:
 - What the issue is and where (file, screen, or endpoint)
 - Steps to reproduce, or a proof of concept
 - The version, platform, and build (macOS or Android)
-- Whether it can expose a user's notes, reading history, or API key
+- Whether it can expose a user's notes or reading history, or make the app run
+  code or install an update it should not
 
 You will get an acknowledgement within **3 business days** and an assessment within
 **10 business days**. If the report is valid, a fix and a coordinated disclosure
@@ -24,7 +25,8 @@ In scope:
 
 - The macOS and Android applications in this repository
 - Data handling: notes, highlights, bookmarks, reading history
-- API key storage and transmission
+- Translation-pack download and verification
+- Update checks and installation (Android APK, macOS Sparkle)
 - The import and database-generation scripts in `tools/` (for example, path
   traversal or unexpected code execution from a malicious source file)
 - Anything that could silently send user data off-device
@@ -42,19 +44,50 @@ Out of scope:
 - **Bible text, notes, highlights, and history** are stored locally in
   `~/Library/Application Support/Emmaus/user.db` on macOS and in app-private
   storage on Android. Nothing is uploaded.
-- **The API.Bible key**, if you add one, is stored locally — in `config.json` with
-  mode `0600` on macOS, in app-private storage on Android. It is sent only to
-  `rest.api.bible` over HTTPS and never logged or included in exports.
+- **No credentials are stored.** The former API.Bible key integration was removed
+  in 1.0.0; the app has no accounts, tokens, or API keys.
 - **Export** (JSON and Markdown) is initiated by the user and written wherever they
-  choose. It does not include the API key. Android cloud backup is disabled, so
-  notes and keys are not copied to a Google account.
+  choose. Android cloud backup is disabled, so notes are not copied to a Google
+  account.
+- **Translation packs** are downloaded over HTTPS from this repository's releases.
+  The manifest is validated (translation code, file name, 64-hex SHA-256) and every
+  pack is hashed before it is opened. A missing checksum fails closed.
+- **Android updates** must have the same package name and signing certificate as the
+  installed app and a higher `versionCode`; GitHub's SHA-256 digest is checked when
+  present.
+- **macOS updates** use Sparkle 2.10.1 with EdDSA-signed archives. The app now sets
+  `SURequireSignedFeed`, so an unsigned appcast item is refused. The DMG itself is
+  ad-hoc signed and not notarized yet; Gatekeeper trust for the first install comes
+  from the website and the published SHA-256.
 - There is **no telemetry, crash uploader, or analytics SDK** in the project. A pull
   request that adds one will be rejected.
+
+### Cryptography used
+
+No custom cryptography is implemented. The app relies on:
+
+- **SHA-256** (`MessageDigest` / CryptoKit) for pack and download integrity.
+- **Ed25519** (Sparkle) for macOS update authenticity.
+- **Android APK signature verification** (the platform `PackageManager`) for update
+  authenticity.
+- **TLS** through the platform HTTP stacks; cleartext traffic is disabled on Android.
+
+### Known limitations
+
+- Notes and reading history are stored in plaintext in app-private storage. They are
+  not encrypted at rest; rely on the device's full-disk encryption and lock screen.
+  Any change to add a passphrase or SQLCipher would be a separate feature.
+- Pack trust is anchored in GitHub over HTTPS plus SHA-256. The manifest is not
+  separately signed, so a compromise of the GitHub release could publish a
+  malicious pack. Packs are data-only SQLite files, schema-validated and opened
+  read-only; they cannot execute code, but they can supply wrong text or metadata.
+- The macOS build is ad-hoc signed, so the first download is trusted only through
+  the website and the published checksum. Notarization remains the fix.
 
 ## Supported versions
 
 The `main` branch and the latest release are supported. There are no long-term
-support branches; fixes ship forward.
+support branches; fixes ship forward. This policy covers 1.0.x.
 
 ## Safe harbour
 

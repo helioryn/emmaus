@@ -4,18 +4,18 @@
 **Licence:** PolyForm Noncommercial 1.0.0 from 1.0.0 onward (not open source;
 commercial use needs a paid licence, `COMMERCIAL.md`). Versions up to 1.7.x were
 GPL-3.0 — see `LICENSE-HISTORY.md`.
-**Version:** 1.0.0 (build 1) on both platforms. The repository history was reset:
+**Version:** 1.0.1 (build 2) on both platforms. The repository history was reset:
 the old GPL history is archived, the new repository starts at a single 1.0.0
 commit.
 **Repository:** https://github.com/helioryn/emmaus (public; old GPL history is
 frozen at `helioryn/emmaus-archive`)
 **Working branch:** `main`. The old `feature/study-depth` work is included; the
 local GPL branches remain only in the pre-reset bundle.
-**Main:** `1.0.0` plus release/handoff commits; tag `v1.0.0`. **Installed on
-this Mac:** the old 1.7.6 app was moved to the Trash. `dist/Emmaus.app` is 1.0.0
-(build 1), core library, ad-hoc signed.
-**Downloads:** `v1.0.0` release has `Emmaus-1.0.0.dmg` (83 MB DMG / 240 MB app,
-unsigned beta) and `Emmaus-1.0.0.apk` (76 MB, signed). Website:
+**Main:** `1.0.1` plus release/handoff commits; tags `v1.0.0`, `v1.0.1`. **Installed on
+this Mac:** the old 1.7.6 app was moved to the Trash. `dist/Emmaus.app` is 1.0.1
+(build 2), core library, ad-hoc signed.
+**Downloads:** `v1.0.1` release has `Emmaus-1.0.1.dmg` (83 MB DMG / 240 MB app,
+unsigned beta) and `Emmaus-1.0.1.apk` (76 MB, signed). Website:
 <https://helioryn.com/emmaus>.
 
 **Licensing and repo reset (4 Dec 2026):** the app is moving to PolyForm
@@ -163,6 +163,12 @@ A local sermon desk, reachable from **Library → Sermons** and Home.
   once the keychain prompt can be approved.
 - **Faster reads.** Read-only connections now set `cache_size` and `mmap_size`
   (and `query_only` on macOS) for the library and packs.
+- **Security hardening (1.0.1).** Sparkle now requires a signed feed
+  (`SURequireSignedFeed`). Pack manifests are validated (code, file name,
+  64-hex SHA-256) and a missing checksum fails closed on Android and macOS.
+  Read-only SQLite, no credentials, parameterized queries, HTTPS-only
+  networking, APK signature/version checks, and the website's enforced CSP,
+  pinned Actions, and `npm audit` gate are documented in `SECURITY.md`.
 
 ---
 
@@ -226,8 +232,8 @@ Databases: `Resources/bible.db` is the 227 MB core that ships; the untracked
 `tools/build_packs.py` (which writes `dist/packs/` for the `packs-v1` release).
 `./sync_assets.sh` copies the core into the Android assets.
 
-`dist/Emmaus.app` and the published DMG are 1.0.0 (build 1) from the core build.
-The scripts default to 1.0.0 now; override with `EMMAUS_VERSION`/`EMMAUS_BUILD`
+`dist/Emmaus.app` and the published DMG are 1.0.1 (build 2) from the core build.
+The scripts default to 1.0.1 now; override with `EMMAUS_VERSION`/`EMMAUS_BUILD`
 only for a deliberate bump.
 
 Snapshot hooks (dev only): `SELAH_SNAPSHOT_SECTION`, `_BOOK`, `_CHAPTER`,

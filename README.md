@@ -100,8 +100,8 @@ rest. Nothing copyrighted is shipped in the app.
 
 | Platform | Status | How |
 |---|---|---|
-| **macOS 14+** | Beta | [Download `Emmaus-1.0.0.dmg`](../../releases/download/v1.0.0/Emmaus-1.0.0.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
-| **Android 8+** | Beta | [Download `Emmaus-1.0.0.apk`](../../releases/download/v1.0.0/Emmaus-1.0.0.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending — see [the release checklist](docs/play/release-checklist.md). |
+| **macOS 14+** | Beta 1.0.1 | [Download `Emmaus-1.0.1.dmg`](../../releases/download/v1.0.0/Emmaus-1.0.0.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
+| **Android 8+** | Beta 1.0.1 | [Download `Emmaus-1.0.1.apk`](../../releases/download/v1.0.0/Emmaus-1.0.0.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending — see [the release checklist](docs/play/release-checklist.md). |
 
 Both platforms are the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android. No Electron, no web view, no shared runtime.
@@ -154,7 +154,7 @@ build.
 
 | | |
 |---|---|
-| **macOS** | Beta 1.0.0. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
+| **macOS** | Beta 1.0.1. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
 | **Android** | Beta 1.0.0. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, Markdown export, tablet side panel, in-app updates. Sermons are macOS-only for now. |
 | **iOS** | Not started. |
 | **Sync** | Not built. Personal data is local-only, exportable as JSON and Markdown. |

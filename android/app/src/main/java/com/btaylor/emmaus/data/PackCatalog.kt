@@ -23,6 +23,9 @@ object PackCatalog {
     const val MANIFEST_URL =
         "https://github.com/helioryn/emmaus/releases/download/packs-v1/manifest.json"
 
+    private val codePattern = Regex("^[A-Z0-9]{2,8}$")
+    private val hashPattern = Regex("^[0-9a-fA-F]{64}$")
+
     fun fetch(): List<RemotePack> {
         val body = get(MANIFEST_URL, 20_000)
         val root = JSONObject(body)
@@ -34,13 +37,20 @@ object PackCatalog {
             val o = packs.getJSONObject(i)
             val code = o.optString("code")
             val file = o.optString("file")
-            if (code.isBlank() || file.isBlank()) continue
+            val sha256 = o.optString("sha256").trim()
+            // A manifest is remote input: reject path tricks and entries without
+            // a full SHA-256 instead of trusting them later.
+            if (!codePattern.matches(code)) throw IOException("Unsupported pack code.")
+            if (file.isBlank() || file.contains('/') || file.contains('\\') || file.contains("..") || !file.endsWith(".db")) {
+                throw IOException("Unsupported pack file name.")
+            }
+            if (!hashPattern.matches(sha256)) throw IOException("Pack manifest is missing a checksum.")
             out += RemotePack(
                 code = code,
                 name = o.optString("name", code),
                 file = file,
                 bytes = o.optLong("bytes", 0),
-                sha256 = o.optString("sha256")
+                sha256 = sha256
             )
         }
         return out.sortedBy { it.code }
@@ -81,8 +91,13 @@ object PackCatalog {
                     }
                 }
             }
+            val expected = pack.sha256.trim()
+            if (!hashPattern.matches(expected)) {
+                target.delete()
+                throw IOException("The pack manifest is missing its checksum.")
+            }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
-            if (pack.sha256.isNotBlank() && !actual.equals(pack.sha256, ignoreCase = true)) {
+            if (!actual.equals(expected, ignoreCase = true)) {
                 target.delete()
                 throw IOException("The download did not match its checksum.")
             }
