@@ -1,31 +1,32 @@
 # Handoff — Emmaus (new agent session)
 
-**Date:** 4 December 2026
+**Date:** 5 December 2026
 **Licence:** PolyForm Noncommercial 1.0.0 from 1.0.0 onward (not open source;
 commercial use needs a paid licence, `COMMERCIAL.md`). Versions up to 1.7.x were
 GPL-3.0 — see `LICENSE-HISTORY.md`.
 **Version:** 1.0.0 (build 1) on both platforms. The repository history was reset:
 the old GPL history is archived, the new repository starts at a single 1.0.0
 commit.
-**Repository:** https://github.com/helioryn/emmaus (new, private until the licence
-files are verified; old history archived as `helioryn/emmaus-archive`)
-**Working branch:** `feature/study-depth` (pushed) — **contains the sermon work
-too** (`feature/sermons`, `0e077fc`, is its ancestor)
-**Main:** `main` starts at `1.0.0` (one commit, tag `v1.0.0`). **Installed on
-this Mac:** the old 1.7.6 app was moved to the Trash as the reset requires;
-`dist/Emmaus.app` is 1.0.0 (build 1), core library, ad-hoc signed.
-**DMGs:** the 1.7.x DMGs are obsolete; build a 1.0.0 DMG before shipping.
+**Repository:** https://github.com/helioryn/emmaus (public; old GPL history is
+frozen at `helioryn/emmaus-archive`)
+**Working branch:** `main`. The old `feature/study-depth` work is included; the
+local GPL branches remain only in the pre-reset bundle.
+**Main:** `1.0.0` plus release/handoff commits; tag `v1.0.0`. **Installed on
+this Mac:** the old 1.7.6 app was moved to the Trash. `dist/Emmaus.app` is 1.0.0
+(build 1), core library, ad-hoc signed.
+**Downloads:** `v1.0.0` release has `Emmaus-1.0.0.dmg` (83 MB DMG / 240 MB app,
+unsigned beta) and `Emmaus-1.0.0.apk` (76 MB, signed). Website:
+<https://helioryn.com/emmaus>.
 
 **Licensing and repo reset (4 Dec 2026):** the app is moving to PolyForm
 Noncommercial 1.0.0 and a fresh 1.0.0 repository. Read
 [`docs/handoff/HANDOFF-2026-12-04.md`](docs/handoff/HANDOFF-2026-12-04.md)
 before changing the licence, version numbers, or repository visibility.
 
-This replaces the older handoff. It describes two unreleased branches on top of
-main: the sermon desk and the study-depth work, plus the Android parity slices
-(parsing, plans, trails, gloss reader, one search box), note tags/backlinks, the
-removal of API.Bible, the core+packs install, and the Support card.
-**Nothing from these branches is in `main` yet.**
+This replaces the older handoff. Everything it describes — the sermon desk,
+study depth, Android parity slices (parsing, plans, trails, gloss reader, one
+search box), note tags/backlinks, the removal of API.Bible, the core+packs
+install, and the Support card — is in the public 1.0.0 history.
 
 ---
 
