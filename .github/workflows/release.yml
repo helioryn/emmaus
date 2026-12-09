@@ -1,0 +1,388 @@
+name: Release
+
+# Build and publish a release from a vX.Y.Z tag.
+#
+#   git tag v1.0.4 && git push origin v1.0.4
+#
+# Every job runs from the tag, so the binaries match the source. The Bible
+# library is not committed (238 MB); it is downloaded from the release named by
+# `db_tag` (the latest release by default). If a release changes translations,
+# rebuild and upload bible.db first, then pass its tag as `db_tag`.
+#
+# Assets published: DMG (ad-hoc), signed APK, Linux .deb, bible.db, checksums.
+# Notarization still happens locally; see docs/RELEASE-macOS.md.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build, for example v1.0.4"
+        required: true
+      db_tag:
+        description: "Release tag that carries bible.db (blank uses the latest release)"
+        required: false
+      dry_run:
+        description: "Build and keep the assets as workflow artifacts; do not create a release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Check tag and versions
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      version: ${{ steps.check.outputs.version }}
+      mac_build: ${{ steps.check.outputs.mac_build }}
+      db_tag: ${{ steps.check.outputs.db_tag }}
+      dry_run: ${{ steps.check.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+      - name: Check tag and versions
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RAW_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          DB_TAG_INPUT: ${{ inputs.db_tag }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          TAG="$RAW_TAG"
+          VERSION="${TAG#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag must look like v1.2.3 (got: $TAG)" >&2
+            exit 1
+          fi
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG does not exist in this repository." >&2
+            exit 1
+          fi
+
+          # Manual runs are dry runs unless the box was cleared.
+          DRY_RUN="false"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "${DRY_RUN_INPUT:-true}" = "true" ]; then DRY_RUN="true"; fi
+          fi
+
+          if [ "$DRY_RUN" != "true" ] && gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; bump the version instead of rebuilding it." >&2
+            exit 1
+          fi
+
+          value() { grep -m1 "$1" "$2" | sed -E 's/.*"([^"]+)".*/\1/'; }
+          default() { grep -m1 "^$1=" "$2" | sed -E 's/.*:-([0-9.]+)\}.*/\1/'; }
+
+          ANDROID_VERSION=$(value 'versionName =' android/app/build.gradle.kts)
+          ANDROID_CODE=$(grep -m1 'versionCode =' android/app/build.gradle.kts | grep -oE '[0-9]+')
+          MAC_VERSION=$(default APP_VERSION build_app.sh)
+          MAC_BUILD=$(default APP_BUILD build_app.sh)
+          DMG_VERSION=$(default VERSION tools/release_macos.sh)
+          DESKTOP_VERSION=$(grep -m1 '^version = ' desktop/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+
+          echo "tag $TAG · android $ANDROID_VERSION ($ANDROID_CODE) · macOS $MAC_VERSION ($MAC_BUILD) · DMG $DMG_VERSION · Linux $DESKTOP_VERSION"
+
+          failed=0
+          [ "$ANDROID_VERSION" = "$VERSION" ] || { echo "android versionName $ANDROID_VERSION != $VERSION" >&2; failed=1; }
+          [ "$MAC_VERSION" = "$VERSION" ] || { echo "build_app.sh APP_VERSION $MAC_VERSION != $VERSION" >&2; failed=1; }
+          [ "$DMG_VERSION" = "$VERSION" ] || { echo "release_macos.sh VERSION $DMG_VERSION != $VERSION" >&2; failed=1; }
+          [ "$DESKTOP_VERSION" = "$VERSION" ] || { echo "desktop version $DESKTOP_VERSION != $VERSION" >&2; failed=1; }
+          [ "$failed" = 0 ] || { echo "Bump every version to $VERSION before tagging." >&2; exit 1; }
+
+          # Android refuses to install over an install with a lower versionCode,
+          # so a release must move it forward.
+          PREV_TAG=$(gh release list --exclude-drafts --limit 30 --json tagName \
+            --jq "map(.tagName) | map(select(. != \"$TAG\")) | .[0]")
+          if [ -n "$PREV_TAG" ]; then
+            PREV_GRADLE=$(git show "$PREV_TAG:android/app/build.gradle.kts" 2>/dev/null || true)
+            PREV_CODE=$(sed -nE 's/.*versionCode = ([0-9]+).*/\1/p' <<< "$PREV_GRADLE" | head -1)
+            if [ -n "$PREV_CODE" ] && [ "$ANDROID_CODE" -le "$PREV_CODE" ]; then
+              echo "versionCode $ANDROID_CODE must be greater than $PREV_CODE from $PREV_TAG." >&2
+              exit 1
+            fi
+            echo "versionCode $PREV_CODE ($PREV_TAG) -> $ANDROID_CODE"
+          fi
+
+          DB_TAG="${DB_TAG_INPUT:-}"
+          if [ -z "$DB_TAG" ]; then
+            DB_TAG=$(gh release list --exclude-drafts --exclude-pre-releases --limit 30 \
+              --json tagName --jq '.[0].tagName')
+          fi
+          ASSETS=$(gh release view "$DB_TAG" --json assets --jq '.assets[].name')
+          if ! grep -qx 'bible.db' <<< "$ASSETS"; then
+            echo "Release $DB_TAG has no bible.db asset." >&2
+            exit 1
+          fi
+          echo "Bible library from $DB_TAG"
+
+          {
+            echo "tag=$TAG"
+            echo "version=$VERSION"
+            echo "mac_build=$MAC_BUILD"
+            echo "db_tag=$DB_TAG"
+            echo "dry_run=$DRY_RUN"
+          } >> "$GITHUB_OUTPUT"
+
+  macos:
+    name: macOS DMG
+    needs: preflight
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.preflight.outputs.tag }}
+
+      - name: Fetch the Bible library
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DB_TAG: ${{ needs.preflight.outputs.db_tag }}
+        run: |
+          set -euo pipefail
+          gh release download "$DB_TAG" --repo "$GITHUB_REPOSITORY" --pattern bible.db --dir .
+          mv bible.db Resources/bible.db
+          python3 - <<'PY'
+          import sqlite3
+          con = sqlite3.connect("file:Resources/bible.db?mode=ro", uri=True)
+          check = con.execute("pragma quick_check").fetchone()[0]
+          verses = con.execute("select count(*) from verses").fetchone()[0]
+          con.close()
+          if check != "ok":
+              raise SystemExit(f"bible.db failed quick_check: {check}")
+          print(f"bible.db ok: {verses:,} verses")
+          PY
+
+      - name: Build the DMG
+        env:
+          EMMAUS_VERSION: ${{ needs.preflight.outputs.version }}
+          EMMAUS_BUILD: ${{ needs.preflight.outputs.mac_build }}
+        run: |
+          set -euo pipefail
+          bash tools/release_macos.sh
+          hdiutil verify "dist/Emmaus-${EMMAUS_VERSION}.dmg"
+          ls -lh "dist/Emmaus-${EMMAUS_VERSION}.dmg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg
+          path: dist/Emmaus-${{ needs.preflight.outputs.version }}.dmg
+          if-no-files-found: error
+
+  android:
+    name: Android APK
+    needs: preflight
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.preflight.outputs.tag }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKM="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -1)"
+          if [ -z "$SDKM" ]; then
+            echo "sdkmanager not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          dirname "$SDKM" >> "$GITHUB_PATH"
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Fetch the Bible library
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DB_TAG: ${{ needs.preflight.outputs.db_tag }}
+        run: |
+          set -euo pipefail
+          gh release download "$DB_TAG" --repo "$GITHUB_REPOSITORY" --pattern bible.db --dir .
+          mv bible.db Resources/bible.db
+          bash ./sync_assets.sh
+
+      - name: Install the sideload key
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.EMMAUS_TESTING_KEYSTORE_BASE64 }}
+          DRY_RUN: ${{ needs.preflight.outputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            if [ "$DRY_RUN" != "true" ]; then
+              echo "EMMAUS_TESTING_KEYSTORE_BASE64 is missing; a sideload APK must keep the testing key." >&2
+              exit 1
+            fi
+            echo "dry run: building an unsigned APK (no testing keystore)"
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > emmaus-testing.jks
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Build the release APK
+        env:
+          SIGNED: ${{ steps.key.outputs.signed }}
+          STORE_PASSWORD: ${{ secrets.EMMAUS_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.EMMAUS_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.EMMAUS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ "$SIGNED" = "true" ]; then
+            ./gradlew :app:assembleRelease --no-daemon \
+              -PEMMAUS_KEYSTORE_PASSWORD="$STORE_PASSWORD" \
+              -PEMMAUS_KEY_ALIAS="${KEY_ALIAS:-emmaus}" \
+              -PEMMAUS_KEY_PASSWORD="$KEY_PASSWORD"
+          else
+            ./gradlew :app:assembleRelease --no-daemon
+          fi
+
+      - name: Verify and rename the APK
+        env:
+          SIGNED: ${{ steps.key.outputs.signed }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$SIGNED" = "true" ]; then
+            APK=app/build/outputs/apk/release/app-release.apk
+          else
+            APK=app/build/outputs/apk/release/app-release-unsigned.apk
+          fi
+          test -f "$APK"
+          if [ "$SIGNED" = "true" ]; then
+            SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+            APKSIGNER=$(find "$SDK_ROOT/build-tools" -name apksigner -type f | sort | tail -1)
+            "$APKSIGNER" verify --print-certs "$APK" | sed -n '1,5p'
+          fi
+          mkdir -p ../dist
+          cp "$APK" "../dist/Emmaus-${VERSION}.apk"
+          ls -lh "../dist/Emmaus-${VERSION}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: dist/Emmaus-${{ needs.preflight.outputs.version }}.apk
+          if-no-files-found: error
+
+  linux:
+    name: Linux .deb
+    needs: preflight
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.preflight.outputs.tag }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and package
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew test packageDeb --no-daemon --stacktrace
+
+      - name: Collect the package
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p ../dist
+          cp build/compose/binaries/main/deb/*.deb "../dist/emmaus_${VERSION}_amd64.deb"
+          ls -lh "../dist/emmaus_${VERSION}_amd64.deb"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/emmaus_${{ needs.preflight.outputs.version }}_amd64.deb
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: [preflight, macos, android, linux]
+    if: needs.preflight.outputs.dry_run != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Add the Bible library
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DB_TAG: ${{ needs.preflight.outputs.db_tag }}
+        run: |
+          set -euo pipefail
+          gh release download "$DB_TAG" --repo "$GITHUB_REPOSITORY" --pattern bible.db --dir dist
+
+      - name: Write checksums
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum ./* > "../SHA256SUMS-${VERSION}.txt"
+          cat "../SHA256SUMS-${VERSION}.txt"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.preflight.outputs.tag }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" \
+            --verify-tag \
+            --title "Emmaus $VERSION" \
+            --generate-notes \
+            dist/* "SHA256SUMS-${VERSION}.txt"
+
+  notify:
+    name: Notify the website
+    needs: [preflight, publish]
+    if: needs.preflight.outputs.dry_run != 'true'
+    uses: ./.github/workflows/notify-website.yml
+    with:
+      tag: ${{ needs.preflight.outputs.tag }}
+    secrets: inherit
