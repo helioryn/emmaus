@@ -36,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -117,6 +119,8 @@ fun HomeScreen(vm: AppViewModel) {
                     bookmarks = vm.user.bookmarks.size
                 )
             }
+
+            item { ActivityCard(vm) }
 
             item { HomePlanCard(vm) }
             item { HomeSermonsCard(vm) }
@@ -392,6 +396,86 @@ private fun StatsRow(chapters: Int, notes: Int, bookmarks: Int) {
         StatCard(chapters, "Chapters", Modifier.weight(1f))
         StatCard(notes, "Notes", Modifier.weight(1f))
         StatCard(bookmarks, "Bookmarks", Modifier.weight(1f))
+    }
+}
+
+/**
+ * Consistency rather than volume: how many days this year had a reading, the
+ * last fortnight as a strip, and the streak. All of it comes from the local
+ * activity days in `user.json`; nothing leaves the device.
+ */
+@Composable
+private fun ActivityCard(vm: AppViewModel) {
+    val c = Emmaus.colors
+    val days = vm.user.readingDaysThisYear
+    val elapsed = LocalDate.now().dayOfYear
+    val fraction = if (elapsed > 0) (days.toFloat() / elapsed).coerceIn(0f, 1f) else 0f
+    val recent = vm.user.recentActivityDays(14)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(c.surface)
+            .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
+            .padding(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Reading rhythm")
+            Spacer(Modifier.weight(1f))
+            Text("$days of $elapsed days", color = c.muted, fontSize = 9.5.sp)
+        }
+        Spacer(Modifier.height(8.dp))
+        LinearProgressIndicator(
+            progress = { fraction },
+            modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+            color = c.accent,
+            trackColor = c.border.copy(alpha = 0.6f)
+        )
+        Spacer(Modifier.height(9.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            recent.forEach { day ->
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(16.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(
+                            if (day.read) c.accent.copy(alpha = 0.85f)
+                            else c.border.copy(alpha = 0.45f)
+                        )
+                        .semantics {
+                            contentDescription =
+                                "${day.date.monthValue}/${day.date.dayOfMonth}: " +
+                                    if (day.read) "read" else "no reading"
+                        }
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ActivityStat(vm.streak, "day streak", Modifier.weight(1f))
+            ActivityStat(vm.user.readingDaysTotal, "days read", Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ActivityStat(vm.user.chaptersRead, "chapters", Modifier.weight(1f))
+            ActivityStat(vm.user.appOpens, "app opens", Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun ActivityStat(value: Int, label: String, modifier: Modifier = Modifier) {
+    val c = Emmaus.colors
+    Column(modifier) {
+        Text(
+            "$value",
+            color = c.ink,
+            fontFamily = ReadingFont,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(label, color = c.muted, fontSize = 8.5.sp)
     }
 }
 

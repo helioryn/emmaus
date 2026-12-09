@@ -20,6 +20,7 @@ import com.btaylor.emmaus.data.InterlinearWord
 import com.btaylor.emmaus.data.Morphology
 import com.btaylor.emmaus.data.Occurrence
 import com.btaylor.emmaus.data.PackCatalog
+import com.btaylor.emmaus.data.PassageHistory
 import com.btaylor.emmaus.data.PlanDay
 import com.btaylor.emmaus.data.PlanDefinition
 import com.btaylor.emmaus.data.PlanLibrary
@@ -85,6 +86,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var overviewOpen by mutableStateOf(false)
     var bookPickerOpen by mutableStateOf(false)
     var settingsOpen by mutableStateOf(false)
+
+    // Reader back/forward history
+
+    private val passageHistory = PassageHistory().apply {
+        start(PassageHistory.Entry(bookId, chapter, null))
+    }
+    var canGoBackInHistory by mutableStateOf(false)
+        private set
+    var canGoForwardInHistory by mutableStateOf(false)
+        private set
 
     var selectedStrongs by mutableStateOf<StrongsEntry?>(null)
     var crossRefs by mutableStateOf<List<CrossRef>>(emptyList())
@@ -248,6 +259,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         get() = bible.book(bookId)
 
     init {
+        user.recordAppOpen()
         startPrepare()
     }
 
@@ -542,7 +554,40 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (verse != null) user.setSetting("pos.${book.coerceIn(1, 66)}.${chapter.coerceAtLeast(1)}", verse)
         sheetOpen = false
         screen = Screen.READ
+        passageHistory.push(PassageHistory.Entry(bookId, this.chapter, verse))
+        syncPassageHistory()
         loadChapter(record = true)
+    }
+
+    /** Moves to the previous passage in the reader history. */
+    fun goBackInHistory() {
+        val entry = passageHistory.back() ?: return
+        showHistoryEntry(entry)
+    }
+
+    /** Moves to the next passage in the reader history. */
+    fun goForwardInHistory() {
+        val entry = passageHistory.forward() ?: return
+        showHistoryEntry(entry)
+    }
+
+    private fun showHistoryEntry(entry: PassageHistory.Entry) {
+        overviewOpen = false
+        bookId = entry.book
+        chapter = entry.chapter
+        selectedVerse = entry.verse
+        if (entry.verse != null) user.setSetting("pos.${entry.book}.${entry.chapter}", entry.verse)
+        sheetOpen = false
+        screen = Screen.READ
+        // A verse-specific stop reopens at that verse; a chapter stop starts at the top.
+        suppressResume = entry.verse == null
+        loadChapter(record = true)
+        syncPassageHistory()
+    }
+
+    private fun syncPassageHistory() {
+        canGoBackInHistory = passageHistory.canGoBack
+        canGoForwardInHistory = passageHistory.canGoForward
     }
 
     fun openNote(book: Int, chapter: Int, verse: Int) {

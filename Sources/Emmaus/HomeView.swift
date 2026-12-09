@@ -30,11 +30,13 @@ struct HomeView: View {
                     VStack(spacing: 18) {
                         continueCard
                         dailyCard
+                        jumpBackCard
                         recentNotes
                     }
                     .frame(maxWidth: .infinity)
                     VStack(spacing: 18) {
                         planCard
+                        activityCard
                         studyCard
                         quickCard
                     }
@@ -161,6 +163,83 @@ struct HomeView: View {
             }
         }
         .padding(18)
+        .background(RoundedRectangle(cornerRadius: 12).fill(t.card))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(t.border.opacity(0.7), lineWidth: 0.7))
+    }
+
+    /// Chapters visited recently, so the reader can step back to them without
+    /// rebuilding the reference by hand.
+    @ViewBuilder
+    private var jumpBackCard: some View {
+        let t = app.theme
+        let recent = Array(user.recentReadings.prefix(6))
+        if !recent.isEmpty {
+            VStack(alignment: .leading, spacing: 9) {
+                SectionLabel(text: "Jump Back In", theme: t)
+                FlowLayout(spacing: 6, lineSpacing: 6) {
+                    ForEach(Array(recent.enumerated()), id: \.offset) { _, loc in
+                        Button {
+                            app.open(loc)
+                        } label: {
+                            Text("\(app.bible.book(loc.book)?.short ?? "") \(loc.chapter)")
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundColor(t.accent)
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(t.accent.opacity(0.09)))
+                        }
+                        .buttonStyle(.plain)
+                        .help("Open \(app.bible.book(loc.book)?.name ?? "") \(loc.chapter)")
+                    }
+                }
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 12).fill(t.card))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(t.border.opacity(0.7), lineWidth: 0.7))
+        }
+    }
+
+    /// Consistency, not volume: how many days this year had a reading, plus the
+    /// last fortnight as a strip. Everything is computed from the local
+    /// `activity_days` table.
+    private var activityCard: some View {
+        let t = app.theme
+        let calendar = Calendar.current
+        let elapsed = calendar.ordinality(of: .day, in: .year, for: Date()) ?? 1
+        let days = user.readingDaysThisYear
+        let fraction = elapsed > 0 ? Double(days) / Double(elapsed) : 0
+        let recent = user.recentActivity(14)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                SectionLabel(text: "Reading Rhythm", theme: t)
+                Spacer()
+                Text("\(days) of \(elapsed) days")
+                    .font(.system(size: 9.5, weight: .medium))
+                    .foregroundColor(t.secondary)
+            }
+            ProgressBar(value: fraction, theme: t)
+                .frame(height: 6)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Reading days this year")
+                .accessibilityValue("\(days) of \(elapsed) days")
+            HStack(spacing: 3) {
+                ForEach(recent) { day in
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(day.read ? t.accent.opacity(0.85) : t.border.opacity(0.45))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 16)
+                        .accessibilityLabel(
+                            "\(day.date.formatted(.dateTime.month().day())): \(day.read ? "read" : "no reading")"
+                        )
+                }
+            }
+            HStack(spacing: 8) {
+                stat("\(user.streak)", "day streak", "flame")
+                stat("\(user.readingDaysTotal)", "days read", "calendar")
+                stat("\(user.appOpens)", "app opens", "arrow.clockwise")
+            }
+        }
+        .padding(16)
         .background(RoundedRectangle(cornerRadius: 12).fill(t.card))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(t.border.opacity(0.7), lineWidth: 0.7))
     }
@@ -306,8 +385,8 @@ struct HomeView: View {
                 stat("\(user.highlights.count)", "highlights", "highlighter")
             }
             HStack(spacing: 8) {
-                stat("\(user.streak)", "day streak", "flame")
                 stat("\(user.bookmarks.count)", "bookmarks", "bookmark")
+                stat("\(user.sermons.count)", "sermons", "text.book.closed")
             }
         }
         .padding(16)

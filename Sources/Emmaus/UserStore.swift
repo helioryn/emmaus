@@ -40,6 +40,13 @@ enum AppPaths {
     }
 }
 
+/// One day in the reading-activity strip: whether a chapter was opened.
+struct ActivityDay: Identifiable {
+    let date: Date
+    let read: Bool
+    var id: Date { date }
+}
+
 final class UserStore: ObservableObject {
     let db: Database
 
@@ -357,6 +364,36 @@ final class UserStore: ObservableObject {
 
     var chaptersRead: Int {
         db.scalarInt("SELECT COUNT(*) FROM history")
+    }
+
+    /// Days a chapter was opened in the current calendar year.
+    var readingDaysThisYear: Int {
+        let prefix = "\(Calendar.current.component(.year, from: Date()))-"
+        return activityDays.filter { $0.hasPrefix(prefix) }.count
+    }
+
+    /// Every day a chapter has been opened, across all years.
+    var readingDaysTotal: Int { activityDays.count }
+
+    /// How many times Emmaus has been opened on this Mac.
+    var appOpens: Int { int("appOpens", 0) }
+
+    func recordAppOpen() {
+        setSetting("appOpens", appOpens + 1)
+    }
+
+    func didRead(on date: Date) -> Bool {
+        activityDays.contains(Self.dayKey(date))
+    }
+
+    /// The last `count` days, oldest first, for the activity strip on Home.
+    func recentActivity(_ count: Int = 14) -> [ActivityDay] {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        return (0..<max(0, count)).reversed().compactMap { offset in
+            guard let date = cal.date(byAdding: .day, value: -offset, to: today) else { return nil }
+            return ActivityDay(date: date, read: activityDays.contains(Self.dayKey(date)))
+        }
     }
 
     func lastChapter(book: Int) -> Int? {

@@ -44,7 +44,36 @@ struct ReaderView: View {
 
     private var header: some View {
         let t = app.theme
-        return HStack(spacing: 12) {
+        return HStack(spacing: 10) {
+            Button(action: app.goBack) {
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(app.canGoBack ? t.secondary : t.secondary.opacity(0.35))
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(t.card))
+            }
+            .buttonStyle(.plain)
+            .disabled(!app.canGoBack)
+            .help("Back (⌘[)")
+            .accessibilityLabel("Back")
+
+            Button(action: app.goForward) {
+                Image(systemName: "arrow.uturn.forward")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(app.canGoForward ? t.secondary : t.secondary.opacity(0.35))
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(t.card))
+            }
+            .buttonStyle(.plain)
+            .disabled(!app.canGoForward)
+            .help("Forward (⌘])")
+            .accessibilityLabel("Forward")
+
+            Rectangle()
+                .fill(t.border.opacity(0.6))
+                .frame(width: 1, height: 18)
+                .padding(.horizontal, 1)
+
             Button(action: app.previousChapter) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 13, weight: .semibold))

@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Headphones
@@ -55,6 +57,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -229,6 +232,28 @@ private fun ReaderTopBar(vm: AppViewModel) {
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            IconButton(
+                onClick = { vm.goBackInHistory() },
+                enabled = vm.canGoBackInHistory,
+                modifier = Modifier.width(30.dp)
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = "Back",
+                    tint = if (vm.canGoBackInHistory) c.muted else c.muted.copy(alpha = 0.3f)
+                )
+            }
+            IconButton(
+                onClick = { vm.goForwardInHistory() },
+                enabled = vm.canGoForwardInHistory,
+                modifier = Modifier.width(30.dp)
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.ArrowForward,
+                    contentDescription = "Forward",
+                    tint = if (vm.canGoForwardInHistory) c.muted else c.muted.copy(alpha = 0.3f)
+                )
+            }
             Text(
                 if (vm.activeTranslation.hasStrongs) {
                     "Tap a word for Strong's  ·  tap a verse for actions"
@@ -236,9 +261,12 @@ private fun ReaderTopBar(vm: AppViewModel) {
                     "Tap a verse for actions"
                 },
                 color = c.muted.copy(alpha = 0.85f),
-                fontSize = 9.5.sp
+                fontSize = 9.5.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(4.dp))
             IconButton(onClick = { vm.previousChapter() }, modifier = Modifier.width(34.dp)) {
                 Icon(Icons.Outlined.ChevronLeft, contentDescription = "Previous", tint = c.muted)
             }

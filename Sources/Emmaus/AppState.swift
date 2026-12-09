@@ -170,6 +170,7 @@ final class AppState: ObservableObject {
             self.bible = BibleStore(db: db, packs: PackStore(directory: packsURL))
         }
         self.user = user ?? UserStore()
+        self.user.recordAppOpen()
         speech = SpeechService()
 
         loadSettings()

@@ -1,5 +1,7 @@
 package com.btaylor.emmaus.data
 
+import java.time.LocalDate
+
 data class Translation(
     val code: String,
     val name: String,
@@ -33,6 +35,12 @@ data class BookNote(
 data class ReadingLocation(
     val book: Int,
     val chapter: Int
+)
+
+/** One day in the reading-activity strip: whether a chapter was opened. */
+data class ActivityDay(
+    val date: LocalDate,
+    val read: Boolean
 )
 
 data class DailyVerse(

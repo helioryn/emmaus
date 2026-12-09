@@ -9,6 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.LocalDate
 
 class UserStoreTest {
     @get:Rule
@@ -173,5 +174,31 @@ class UserStoreTest {
         store.saveNote(43, 3, 16, "God so loved the world")
 
         assertTrue(store.notesMentioning("Jhn", 1, 1, 1).isEmpty())
+    }
+
+    @Test
+    fun activityDaysPowerTheRhythmCard() {
+        val store = UserStore(File(temp.root, "user.json"))
+        val today = LocalDate.now()
+        store.activityDays[today.toString()] = 1L
+        store.activityDays[today.minusDays(3).toString()] = 1L
+
+        assertEquals(2, store.readingDaysTotal)
+        val thisYear = listOf(today, today.minusDays(3)).count { it.year == today.year }
+        assertEquals(thisYear, store.readingDaysThisYear)
+        assertTrue(store.didRead(today))
+        assertFalse(store.didRead(today.minusDays(1)))
+
+        val recent = store.recentActivityDays(4)
+        assertEquals(4, recent.size)
+        assertEquals(today, recent.last().date)
+        assertTrue(recent.last().read)
+        assertFalse(recent[recent.size - 2].read)
+        assertTrue(recent.first().read)
+
+        assertEquals(0, store.appOpens)
+        store.recordAppOpen()
+        store.recordAppOpen()
+        assertEquals(2, store.appOpens)
     }
 }
