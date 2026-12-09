@@ -31,9 +31,12 @@ import com.btaylor.emmaus.data.UpdateChecker
 import com.btaylor.emmaus.data.UpdateInstaller
 import com.btaylor.emmaus.data.SearchHit
 import com.btaylor.emmaus.data.SearchScope
+import com.btaylor.emmaus.data.Sermon
+import com.btaylor.emmaus.data.SermonBuilder
 import com.btaylor.emmaus.data.StrongsEntry
 import com.btaylor.emmaus.data.Translation
 import com.btaylor.emmaus.data.Token
+import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.Trail
 import com.btaylor.emmaus.data.TrailLocation
 import com.btaylor.emmaus.data.UserStore
@@ -47,7 +50,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 
-enum class Screen { HOME, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS }
+enum class Screen {
+    HOME, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS, DICTIONARY, TOPICS
+}
 enum class SheetTab(val label: String) {
     STUDY("Study"), WORD("Word"), ORIGINAL("Original"), COMPARE("Compare"), NOTES("Notes")
 }
@@ -168,6 +173,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var fontSize by mutableStateOf(user.intSetting("fontSize", 19))
     var showStrongs by mutableStateOf(user.boolSetting("showStrongs", true))
     var redLetter by mutableStateOf(user.boolSetting("redLetter", true))
+    var serif by mutableStateOf(user.boolSetting("serif", true))
+    var lineSpacing by mutableStateOf(user.intSetting("lineSpacing", 8))
+    var verseNumbers by mutableStateOf(user.boolSetting("verseNumbers", true))
 
     /** English gloss for every word, under each verse in the reader. */
     var glossReader by mutableStateOf(user.boolSetting("glossReader", false))
@@ -991,6 +999,88 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         toast = if (isBookmarked(verse)) "Bookmarked" else "Bookmark removed"
     }
 
+    // Dictionary and topics
+
+    fun dictionarySources(): List<String> = bible.dictionarySources()
+
+    fun dictionaryEntries(query: String, source: String?): List<DictionaryEntry> =
+        bible.dictionarySearch(query, source, 200)
+
+    fun topicSections(): List<String> = bible.topicSections()
+
+    fun topics(section: String): List<TopicEntry> = bible.topics(section)
+
+    fun searchTopics(query: String): List<TopicEntry> = bible.topicSearch(query)
+
+    // Sermons
+
+    fun saveSermon(sermon: Sermon): Sermon = user.saveSermon(sermon)
+
+    fun deleteSermon(id: String) = user.deleteSermon(id)
+
+    fun sermonMarkdown(sermon: Sermon): String =
+        SermonBuilder.markdown(sermon, activeTranslation.short)
+
+    data class SermonRange(val book: Int, val chapter: Int, val start: Int?, val end: Int?)
+
+    data class SermonPassage(
+        val verses: List<Pair<Int, String>>,
+        val crossRefs: List<CrossRef>,
+        val commentary: List<CommentaryEntry>
+    )
+
+    /** "John 15:1-11", "Psalm 23" or "1 Cor 13:4-7". */
+    fun parseSermonRange(input: String): SermonRange? {
+        val trimmed = input.trim()
+        parseReference(trimmed)?.let { (book, chapter, verse) ->
+            return SermonRange(book, chapter, verse, verse)
+        }
+        val m = Regex("""^(.+?)\s+(\d+)\s*:\s*(\d+)\s*[-–—]\s*(\d+)$""")
+            .find(trimmed) ?: return null
+        val book = parseReference("${m.groupValues[1]} ${m.groupValues[2]}")?.first ?: return null
+        val chapter = m.groupValues[2].toIntOrNull() ?: return null
+        val start = m.groupValues[3].toIntOrNull() ?: return null
+        val end = m.groupValues[4].toIntOrNull() ?: return null
+        return SermonRange(book, chapter, start, maxOf(start, end))
+    }
+
+    fun sermonPassage(reference: String): SermonPassage? {
+        val range = parseSermonRange(reference) ?: return null
+        val chapter = bible.chapter(translationCode, range.book, range.chapter) ?: return null
+        val verses = chapter.verses
+            .filter { verse ->
+                val start = range.start ?: return@filter true
+                val end = range.end ?: start
+                verse.number in start..end
+            }
+            .map { it.number to it.text }
+        val first = range.start ?: 1
+        return SermonPassage(
+            verses = verses,
+            crossRefs = bible.crossReferences(range.book, range.chapter, first, 10),
+            commentary = bible.commentary(range.book, range.chapter, first)
+        )
+    }
+
+    fun sermonCrossRefNotes(refs: List<CrossRef>): String {
+        val lines = refs.take(8).mapNotNull { ref ->
+            val text = bible.verseText(
+                translationCode, ref.toBook, ref.toChapter, ref.toVerseStart
+            ).orEmpty()
+            if (text.isBlank()) null
+            else "• ${refLabel(bible.book(ref.toBook), ref.toChapter, ref.toVerseStart)} — $text"
+        }
+        if (lines.isEmpty()) return ""
+        return "\n\nCross-references\n" + lines.joinToString("\n")
+    }
+
+    fun sermonCommentaryNote(entries: List<CommentaryEntry>): String {
+        val entry = entries.firstOrNull() ?: return ""
+        val body = entry.body.trim()
+        val excerpt = if (body.length > 800) body.take(800).trimEnd() + "…" else body
+        return "\n\n${entry.work}\n$excerpt"
+    }
+
     // Tags and backlinks
 
     fun noteTags(verse: Int): List<String> = user.tags(bookId, chapter, verse)
@@ -1029,6 +1119,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun updateRedLetter(value: Boolean) {
         redLetter = value
         user.setSetting("redLetter", value)
+    }
+
+    fun updateSerif(value: Boolean) {
+        serif = value
+        user.setSetting("serif", value)
+    }
+
+    fun updateLineSpacing(value: Int) {
+        lineSpacing = value.coerceIn(3, 16)
+        user.setSetting("lineSpacing", lineSpacing)
+    }
+
+    fun updateVerseNumbers(value: Boolean) {
+        verseNumbers = value
+        user.setSetting("verseNumbers", value)
     }
 
     // Audio

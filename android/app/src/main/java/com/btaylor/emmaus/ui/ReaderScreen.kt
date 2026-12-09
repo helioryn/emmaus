@@ -314,8 +314,8 @@ private fun VerseRow(
         highlight != null -> c.highlights.getOrNull(highlight) ?: Color.Transparent
         else -> Color.Transparent
     }
-    val runs = remember(verse, vm.showStrongs, vm.redLetter) {
-        buildRuns(verse)
+    val runs = remember(verse, vm.showStrongs, vm.redLetter, vm.verseNumbers) {
+        buildRuns(verse).let { all -> if (vm.verseNumbers) all else all.filterNot { it.verseNumber } }
     }
     val direction = if (vm.activeTranslation.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val wide = LocalConfiguration.current.screenWidthDp >= 720
@@ -416,9 +416,9 @@ private fun WordChip(vm: AppViewModel, run: WordRun, onSelect: () -> Unit, onWor
         },
         style = TextStyle(
             color = color,
-            fontFamily = ReadingFont,
+            fontFamily = if (vm.serif) ReadingFont else FontFamily.SansSerif,
             fontSize = if (run.verseNumber) 11.sp else vm.fontSize.sp,
-            lineHeight = (if (run.verseNumber) 16 else vm.fontSize + 8).sp,
+            lineHeight = (if (run.verseNumber) 16 else vm.fontSize + vm.lineSpacing).sp,
             fontWeight = if (run.verseNumber || run.heading) FontWeight.SemiBold else FontWeight.Normal,
             fontStyle = if (run.italic) FontStyle.Italic else FontStyle.Normal
         )

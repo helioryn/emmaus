@@ -19,6 +19,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.FormatListBulleted
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -42,10 +44,28 @@ private data class LibraryEntry(
 
 private val libraryEntries = listOf(
     LibraryEntry(
+        Screen.SERMONS,
+        "Sermons",
+        "Prepare a sermon from the text, the cross-references and the commentary",
+        Icons.Outlined.MenuBook
+    ),
+    LibraryEntry(
         Screen.WORD,
         "Word study",
         "Strong's numbers, original words and every occurrence",
         Icons.Outlined.Translate
+    ),
+    LibraryEntry(
+        Screen.DICTIONARY,
+        "Dictionary",
+        "Easton, Smith, Hitchcock and Nave's, searchable",
+        Icons.Outlined.MenuBook
+    ),
+    LibraryEntry(
+        Screen.TOPICS,
+        "Topics",
+        "Nave's Topical Bible, by subject",
+        Icons.Outlined.FormatListBulleted
     ),
     LibraryEntry(
         Screen.PLANS,

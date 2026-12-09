@@ -177,6 +177,35 @@ fun SettingsSheet(vm: AppViewModel) {
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Serif type", color = c.ink, fontSize = 13.sp)
+                Spacer(Modifier.weight(1f))
+                Switch(
+                    checked = vm.serif,
+                    onCheckedChange = { vm.updateSerif(it) },
+                    colors = SwitchDefaults.colors(checkedTrackColor = c.accent)
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Verse numbers", color = c.ink, fontSize = 13.sp)
+                Spacer(Modifier.weight(1f))
+                Switch(
+                    checked = vm.verseNumbers,
+                    onCheckedChange = { vm.updateVerseNumbers(it) },
+                    colors = SwitchDefaults.colors(checkedTrackColor = c.accent)
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Line spacing", color = c.ink, fontSize = 13.sp)
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { vm.updateLineSpacing(vm.lineSpacing - 1) }) {
+                    Icon(Icons.Outlined.Remove, contentDescription = "Tighter", tint = c.accent)
+                }
+                Text("${vm.lineSpacing}", color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                IconButton(onClick = { vm.updateLineSpacing(vm.lineSpacing + 1) }) {
+                    Icon(Icons.Outlined.Add, contentDescription = "Looser", tint = c.accent)
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Interlinear glosses", color = c.ink, fontSize = 13.sp)
                     Text(

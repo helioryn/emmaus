@@ -4,18 +4,18 @@
 **Licence:** PolyForm Noncommercial 1.0.0 from 1.0.0 onward (not open source;
 commercial use needs a paid licence, `COMMERCIAL.md`). Versions up to 1.7.x were
 GPL-3.0 — see `LICENSE-HISTORY.md`.
-**Version:** 1.0.1 (build 2) on both platforms. The repository history was reset:
+**Version:** 1.0.2 (build 3) on both platforms. The repository history was reset:
 the old GPL history is archived, the new repository starts at a single 1.0.0
 commit.
 **Repository:** https://github.com/helioryn/emmaus (public; old GPL history is
 frozen at `helioryn/emmaus-archive`)
 **Working branch:** `main`. The old `feature/study-depth` work is included; the
 local GPL branches remain only in the pre-reset bundle.
-**Main:** `1.0.1` plus release/handoff commits; tags `v1.0.0`, `v1.0.1`. **Installed on
-this Mac:** the old 1.7.6 app was moved to the Trash. `dist/Emmaus.app` is 1.0.1
-(build 2), core library, ad-hoc signed.
-**Downloads:** `v1.0.1` release has `Emmaus-1.0.1.dmg` (83 MB DMG / 240 MB app,
-unsigned beta) and `Emmaus-1.0.1.apk` (76 MB, signed). Website:
+**Main:** `1.0.2` plus release/handoff commits; tags `v1.0.0`–`v1.0.2`. **Installed on
+this Mac:** the old 1.7.6 app was moved to the Trash. `dist/Emmaus.app` is 1.0.2
+(build 3), core library, ad-hoc signed.
+**Downloads:** `v1.0.2` release has `Emmaus-1.0.2.dmg` (83 MB DMG / 240 MB app,
+unsigned beta) and `Emmaus-1.0.2.apk` (76 MB, signed). Website:
 <https://helioryn.com/emmaus>.
 
 **Licensing and repo reset (4 Dec 2026):** the app is moving to PolyForm
@@ -125,7 +125,16 @@ A local sermon desk, reachable from **Library → Sermons** and Home.
   included in export/import, and survive a deleted note body like the Mac's
   separate table.
 
-**Not yet ported to Android:** sermons (large).
+**Android parity (1.0.2):** sermons (list, seven templates, Study/Shape/
+Proclamation editor, passage card with cross-reference/commentary insertion,
+outline points, word count/speaking time, preview, Markdown export), a
+searchable dictionary, Nave's topics, and the macOS reading settings (serif,
+verse numbers, line spacing). The Android Library now matches the Mac's:
+Sermons, Word study, Dictionary, Topics, Reading plans, Translations.
+
+**Remaining platform differences:** macOS has the command palette, focus mode,
+reference jump and Sparkle updates; Android has in-app updates and the custom
+plan builder. Those are interface choices, not missing study tools.
 
 ### Across both platforms
 
@@ -178,8 +187,8 @@ Run on this machine after the last change:
 
 - **110 Swift tests** (Xcode 27.2), 0 failures (the 4 API parsing tests were
   removed with the client).
-- **107 Android JVM tests** (includes 16 morphology, 6 parsing filter, 11 plan,
-  6 trail, 5 note search, 13 tags/backlinks, 2 updater), 0 failures;
+- **114 Android JVM tests** (includes 16 morphology, 6 parsing filter, 11 plan,
+  6 trail, 5 note search, 13 tags/backlinks, 7 sermons, 2 updater), 0 failures;
   a clean `:app:assembleRelease` succeeds, and `:app:lintDebug` is clean.
 - **13 Android instrumented tests** on the API 36 emulator, 0 failures.
 - Snapshots checked: sermon editor (Study/Shape/Proclamation groups, growing
@@ -206,8 +215,14 @@ Run on this machine after the last change:
   John 1:1 that cites Genesis 1:1, and opened Genesis 1:1 to see it under
   "Mentioned in your notes"; tapping the backlink opened John 1:1 with the
   verse selected.
+- **Verified on the emulator (9 Dec, 1.0.2)**: created an Expository sermon,
+  typed the title, loaded John 15:1-11, inserted cross-references and Geneva
+  commentary into Study notes, previewed the outline, exported a Markdown file
+  (1.6 KB) to Downloads, and confirmed it survived a process restart. The
+  Dictionary and Topics screens load and open their detail views.
 - **Not verified:** the core+packs flow on macOS (same code path, but not
   clicked through); Android parsing in the Word tab on a tagged translation;
+  the new Android reading settings by hand (compiled and unit-tested);
   macOS tags/backlinks/gloss-reader and the parsing-search sheet by hand;
   share menus/PDF typography as before.
 
@@ -237,8 +252,8 @@ Databases: `Resources/bible.db` is the 227 MB core that ships; the untracked
 `tools/build_packs.py` (which writes `dist/packs/` for the `packs-v1` release).
 `./sync_assets.sh` copies the core into the Android assets.
 
-`dist/Emmaus.app` and the published DMG are 1.0.1 (build 2) from the core build.
-The scripts default to 1.0.1 now; override with `EMMAUS_VERSION`/`EMMAUS_BUILD`
+`dist/Emmaus.app` and the published DMG are 1.0.2 (build 3) from the core build.
+The scripts default to 1.0.2 now; override with `EMMAUS_VERSION`/`EMMAUS_BUILD`
 only for a deliberate bump.
 
 Snapshot hooks (dev only): `SELAH_SNAPSHOT_SECTION`, `_BOOK`, `_CHAPTER`,
