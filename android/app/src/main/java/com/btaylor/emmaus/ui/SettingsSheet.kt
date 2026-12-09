@@ -195,6 +195,19 @@ fun SettingsSheet(vm: AppViewModel) {
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Study text size", color = c.ink, fontSize = 13.sp)
+                    Text("Panels, commentary and notes", color = c.muted, fontSize = 9.sp)
+                }
+                IconButton(onClick = { vm.adjustPanelScale(-0.1f) }) {
+                    Icon(Icons.Outlined.Remove, contentDescription = "Smaller panels", tint = c.accent)
+                }
+                Text("${(vm.panelScale * 100).toInt()}%", color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                IconButton(onClick = { vm.adjustPanelScale(0.1f) }) {
+                    Icon(Icons.Outlined.Add, contentDescription = "Larger panels", tint = c.accent)
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Line spacing", color = c.ink, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { vm.updateLineSpacing(vm.lineSpacing - 1) }) {

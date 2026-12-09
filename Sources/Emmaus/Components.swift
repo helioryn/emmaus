@@ -73,10 +73,11 @@ extension View {
 struct SectionLabel: View {
     var text: String
     var theme: Theme
+    @Environment(\.panelScale) private var panelScale
 
     var body: some View {
         Text(text.uppercased())
-            .font(.system(size: 10.5, weight: .semibold))
+            .font(.system(size: 10.5 * panelScale, weight: .semibold))
             .tracking(1.1)
             .foregroundColor(theme.secondary)
     }

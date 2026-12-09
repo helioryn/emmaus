@@ -62,8 +62,8 @@ SDKROOT="$SDK" swift build -c release \
 APP="dist/Emmaus.app"
 BUNDLE_ID="com.btaylor.emmaus"
 DISPLAY_NAME="Emmaus"
-APP_VERSION="${EMMAUS_VERSION:-1.0.2}"
-APP_BUILD="${EMMAUS_BUILD:-3}"
+APP_VERSION="${EMMAUS_VERSION:-1.0.3}"
+APP_BUILD="${EMMAUS_BUILD:-4}"
 if [ "$NO_DB" = "1" ]; then
   # A build without the library cannot start. Keep it out of the path people
   # launch, and give it its own identifier so LaunchServices never picks it
@@ -112,7 +112,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>SURequireSignedFeed</key><true/>
   <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Helioryn. All rights reserved.</string>
   <key>SUPublicEDKey</key><string>FlvZfJ0qNItraJW1s7iAqOjSx9f2BXtSl0gmzDsnt7s=</string>
-  <key>SUEnableAutomaticChecks</key><true/>
+  <key>SUEnableAutomaticChecks</key><false/>
   <key>SUAllowsAutomaticUpdates</key><true/>
   <key>SUScheduledCheckInterval</key><integer>86400</integer>
 </dict>

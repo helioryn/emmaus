@@ -33,3 +33,5 @@ android/keystore.properties
 android_emulator.log
 __pycache__/
 *.pyc
+desktop/.gradle/
+desktop/build/

@@ -50,6 +50,7 @@ struct StudyPanel: View {
         }
         .frame(width: 376)
         .background(t.panel)
+        .environment(\.panelScale, app.panelScale)
         .task(id: refKey) { reload() }
         .onChange(of: app.inspectorTab) { _, tab in
             if tab == .notes { loadNote() }
@@ -71,11 +72,21 @@ struct StudyPanel: View {
                 SectionLabel(text: "Study", theme: t)
                 Spacer()
                 if app.selectedVerse != nil {
+                    Button("A−") { app.adjustPanelScale(-0.1) }
+                        .buttonStyle(.plain)
+                        .panelFont(10)
+                        .foregroundColor(t.secondary)
+                        .help("Smaller panel text")
+                    Button("A+") { app.adjustPanelScale(0.1) }
+                        .buttonStyle(.plain)
+                        .panelFont(11, weight: .semibold)
+                        .foregroundColor(t.accent)
+                        .help("Larger panel text")
                     Button {
                         app.toggleBookmark()
                     } label: {
                         Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
-                            .font(.system(size: 12))
+                            .panelFont(12)
                             .foregroundColor(isBookmarked ? t.accent : t.secondary)
                     }
                     .buttonStyle(.plain)
@@ -85,7 +96,7 @@ struct StudyPanel: View {
                         app.requestNoteFocus()
                     } label: {
                         Image(systemName: user.note(book: app.bookId, chapter: app.chapter, verse: app.selectedVerse ?? 0) == nil ? "note.text" : "note.text.badge.plus")
-                            .font(.system(size: 12))
+                            .panelFont(12)
                             .foregroundColor(t.secondary)
                     }
                     .buttonStyle(.plain)
@@ -96,18 +107,18 @@ struct StudyPanel: View {
                     app.showInspector = false
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .semibold))
+                        .panelFont(11, weight: .semibold)
                         .foregroundColor(t.secondary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close study panel")
             }
             Text(ref)
-                .font(Typography.reading(size: 23, serif: true, weight: .semibold))
+                .panelFont(23, weight: .semibold, design: .serif)
                 .foregroundColor(t.ink)
             if let text = app.selectedVerseText {
                 Text(text)
-                    .font(Typography.reading(size: 13, serif: true))
+                    .panelFont(13, design: .serif)
                     .foregroundColor(t.secondary)
                     .lineSpacing(3)
                     .lineLimit(4)
@@ -136,9 +147,9 @@ struct StudyPanel: View {
                 } label: {
                     VStack(spacing: 5) {
                         Image(systemName: tab.icon)
-                            .font(.system(size: 11.5, weight: .medium))
+                            .panelFont(11.5, weight: .medium)
                         Text(tab.title)
-                            .font(.system(size: 9.5, weight: .medium))
+                            .panelFont(9.5, weight: .medium)
                     }
                     .foregroundColor(app.inspectorTab == tab ? t.accent : t.secondary)
                     .frame(maxWidth: .infinity)
@@ -168,7 +179,7 @@ struct StudyPanel: View {
                         SectionLabel(text: "Cross References", theme: t)
                         Spacer()
                         Text("\(crossRefs.count)")
-                            .font(.system(size: 10, weight: .medium))
+                            .panelFont(10, weight: .medium)
                             .foregroundColor(t.secondary)
                     }
                     VStack(spacing: 0) {
@@ -189,20 +200,20 @@ struct StudyPanel: View {
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "book.pages")
-                            .font(.system(size: 13))
+                            .panelFont(13)
                             .foregroundColor(t.accent)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Commentary")
-                                .font(.system(size: 11.5, weight: .semibold))
+                                .panelFont(11.5, weight: .semibold)
                                 .foregroundColor(t.ink)
                             Text(commentary.map { BibleStore.commentaryNames[$0.work] ?? $0.work }.uniqued().joined(separator: " · "))
-                                .font(.system(size: 9.5))
+                                .panelFont(9.5)
                                 .foregroundColor(t.secondary)
                                 .lineLimit(1)
                         }
                         Spacer()
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 9))
+                            .panelFont(9)
                             .foregroundColor(t.secondary)
                     }
                     .padding(11)
@@ -221,15 +232,15 @@ struct StudyPanel: View {
                             HStack(spacing: 10) {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(link.name)
-                                        .font(.system(size: 12, weight: .medium))
+                                        .panelFont(12, weight: .medium)
                                         .foregroundColor(t.ink)
                                     Text(link.subtitle)
-                                        .font(.system(size: 10))
+                                        .panelFont(10)
                                         .foregroundColor(t.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "arrow.up.right")
-                                    .font(.system(size: 9.5))
+                                    .panelFont(9.5)
                                     .foregroundColor(t.secondary)
                             }
                             .padding(.horizontal, 11)
@@ -244,7 +255,7 @@ struct StudyPanel: View {
                 }
                 .background(RoundedRectangle(cornerRadius: 10).fill(t.card))
                 Text("Opens the passage in your browser. MacArthur's study notes are copyrighted and are not bundled.")
-                    .font(.system(size: 9.5))
+                    .panelFont(9.5)
                     .foregroundColor(t.secondary.opacity(0.8))
             }
         }
@@ -267,7 +278,7 @@ struct StudyPanel: View {
                     }
                 } label: {
                     Text(BibleStore.commentaryNames[current] ?? current)
-                        .font(.system(size: 10, weight: .medium))
+                        .panelFont(10, weight: .medium)
                         .foregroundColor(t.accent)
                 }
                 .menuStyle(.borderlessButton)
@@ -277,10 +288,10 @@ struct StudyPanel: View {
                 ForEach(entries) { e in
                     VStack(alignment: .leading, spacing: 5) {
                         Text(ReferenceParser.label(book: e.book, chapter: e.chapter, verse: e.verseStart))
-                            .font(.system(size: 9.5, weight: .semibold))
+                            .panelFont(9.5, weight: .semibold)
                             .foregroundColor(t.accent)
                         Text(e.body)
-                            .font(Typography.reading(size: 12.5, serif: true))
+                            .panelFont(12.5, design: .serif)
                             .foregroundColor(t.ink.opacity(0.92))
                             .lineSpacing(3.5)
                             .textSelection(.enabled)
@@ -304,13 +315,13 @@ struct StudyPanel: View {
                     ForEach(tags, id: \.self) { tag in
                         HStack(spacing: 4) {
                             Text(tag)
-                                .font(.system(size: 9.5))
+                                .panelFont(9.5)
                                 .foregroundColor(t.ink.opacity(0.9))
                             Button {
                                 user.removeTag(tag, book: app.bookId, chapter: app.chapter, verse: verse)
                             } label: {
                                 Image(systemName: "xmark")
-                                    .font(.system(size: 6.5, weight: .bold))
+                                    .panelFont(6.5, weight: .bold)
                                     .foregroundColor(t.secondary)
                             }
                             .buttonStyle(.plain)
@@ -324,11 +335,11 @@ struct StudyPanel: View {
             HStack(spacing: 6) {
                 TextField("Add a tag", text: $tagInput)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 10.5))
+                    .panelFont(10.5)
                     .onSubmit { commitTag(verse: verse) }
                 Button("Add") { commitTag(verse: verse) }
                     .buttonStyle(.plain)
-                    .font(.system(size: 10, weight: .medium))
+                    .panelFont(10, weight: .medium)
                     .foregroundColor(t.accent)
                     .disabled(tagInput.trimmingCharacters(in: .whitespaces).isEmpty)
             }
@@ -354,10 +365,10 @@ struct StudyPanel: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(ReferenceParser.label(book: note.book, chapter: note.chapter, verse: note.verse))
-                                    .font(.system(size: 9, weight: .semibold))
+                                    .panelFont(9, weight: .semibold)
                                     .foregroundColor(t.accent)
                                 Text(note.body.replacingOccurrences(of: "\n", with: " "))
-                                    .font(.system(size: 10.5))
+                                    .panelFont(10.5)
                                     .foregroundColor(t.secondary)
                                     .lineLimit(2)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -384,7 +395,7 @@ struct StudyPanel: View {
                 VStack(alignment: .leading, spacing: 2) {
                     SectionLabel(text: "This word", theme: t)
                     Text(plain)
-                        .font(Typography.reading(size: 12, serif: true))
+                        .panelFont(12, design: .serif)
                         .foregroundColor(t.ink.opacity(0.9))
                 }
             }
@@ -398,10 +409,10 @@ struct StudyPanel: View {
                         } label: {
                             HStack(spacing: 3) {
                                 Text(word.id)
-                                    .font(.system(size: 8.5, weight: .bold))
+                                    .panelFont(8.5, weight: .bold)
                                     .foregroundColor(t.accent)
                                 Text(word.gloss.isEmpty ? word.translit : String(word.gloss.prefix(18)))
-                                    .font(.system(size: 10))
+                                    .panelFont(10)
                                     .foregroundColor(t.ink.opacity(0.9))
                             }
                             .padding(.horizontal, 7)
@@ -419,16 +430,16 @@ struct StudyPanel: View {
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(BibleStore.commentaryNames[first.work] ?? first.work)
-                                .font(.system(size: 9.5, weight: .semibold))
+                                .panelFont(9.5, weight: .semibold)
                                 .foregroundColor(t.accent)
                             Text("·")
                                 .foregroundColor(t.secondary.opacity(0.5))
                             Text(ReferenceParser.label(book: first.book, chapter: first.chapter, verse: first.verseStart))
-                                .font(.system(size: 9))
+                                .panelFont(9)
                                 .foregroundColor(t.secondary)
                         }
                         Text(first.body.replacingOccurrences(of: "\n", with: " "))
-                            .font(Typography.reading(size: 11.5, serif: true))
+                            .panelFont(11.5, design: .serif)
                             .foregroundColor(t.ink.opacity(0.85))
                             .lineLimit(4)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -445,11 +456,11 @@ struct StudyPanel: View {
                     ForEach(glanceTranslations, id: \.0) { item in
                         HStack(alignment: .top, spacing: 7) {
                             Text(item.1)
-                                .font(.system(size: 9, weight: .semibold))
+                                .panelFont(9, weight: .semibold)
                                 .foregroundColor(t.accent)
                                 .frame(width: 34, alignment: .leading)
                             Text(item.2)
-                                .font(Typography.reading(size: 11, serif: true))
+                                .panelFont(11, design: .serif)
                                 .foregroundColor(t.secondary)
                                 .lineLimit(2)
                         }
@@ -479,10 +490,10 @@ struct StudyPanel: View {
                                 } label: {
                                     HStack(spacing: 3) {
                                         Text(w.id)
-                                            .font(.system(size: 10.5, weight: .semibold))
+                                            .panelFont(10.5, weight: .semibold)
                                         if !w.gloss.isEmpty {
                                             Text(w.gloss.prefix(22))
-                                                .font(.system(size: 10))
+                                                .panelFont(10)
                                         }
                                     }
                                     .foregroundColor(w.id == id ? t.card : t.accent)
@@ -508,18 +519,18 @@ struct StudyPanel: View {
                         } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Text(w.id)
-                                    .font(.system(size: 10, weight: .bold))
+                                    .panelFont(10, weight: .bold)
                                     .foregroundColor(t.accent)
                                     .frame(width: 44, alignment: .leading)
                                 Text(w.lemma)
                                     .font(w.isHebrew ? .system(size: 18) : .system(size: 15))
                                     .foregroundColor(t.ink)
                                 Text(w.translit)
-                                    .font(.system(size: 11, design: .serif))
+                                    .panelFont(11, design: .serif)
                                     .foregroundColor(t.secondary)
                                 Spacer()
                                 Text(w.gloss)
-                                    .font(.system(size: 10.5))
+                                    .panelFont(10.5)
                                     .foregroundColor(t.secondary)
                                     .lineLimit(1)
                             }
@@ -540,10 +551,10 @@ struct StudyPanel: View {
     private func textLookup(_ query: String, _ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Look up “\(query)”")
-                .font(Typography.reading(size: 21, serif: true, weight: .semibold))
+                .panelFont(21, weight: .semibold, design: .serif)
                 .foregroundColor(t.ink)
             Text("\(app.wordTextHits.count) verse\(app.wordTextHits.count == 1 ? "" : "s") in \(app.activeTranslation.short)")
-                .font(.system(size: 10))
+                .panelFont(10)
                 .foregroundColor(t.secondary)
 
             let matching = app.wordTextDictionary.filter { $0.headword.localizedCaseInsensitiveContains(query) }
@@ -557,20 +568,20 @@ struct StudyPanel: View {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(entry.headword)
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .panelFont(12, weight: .semibold)
                                     .foregroundColor(t.ink)
                                 Spacer()
                                 Text(entry.source)
-                                    .font(.system(size: 8.5))
+                                    .panelFont(8.5)
                                     .foregroundColor(t.secondary)
                             }
                             Text(entry.body)
-                                .font(.system(size: 10.5))
+                                .panelFont(10.5)
                                 .foregroundColor(t.secondary)
                                 .lineLimit(3)
                                 .multilineTextAlignment(.leading)
                             Text("Read the full entry")
-                                .font(.system(size: 9.5, weight: .medium))
+                                .panelFont(9.5, weight: .medium)
                                 .foregroundColor(t.accent)
                         }
                         .padding(10)
@@ -590,10 +601,10 @@ struct StudyPanel: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(ReferenceParser.label(book: hit.book, chapter: hit.chapter, verse: hit.verse))
-                                .font(.system(size: 10, weight: .semibold))
+                                .panelFont(10, weight: .semibold)
                                 .foregroundColor(t.accent)
                             Text(hit.snippet.replacingOccurrences(of: "⟦", with: "").replacingOccurrences(of: "⟧", with: ""))
-                                .font(.system(size: 10.5))
+                                .panelFont(10.5)
                                 .foregroundColor(t.ink.opacity(0.85))
                                 .lineLimit(2)
                         }
@@ -607,7 +618,7 @@ struct StudyPanel: View {
 
             if !app.activeTranslation.hasStrongs {
                 Text("This translation is not tagged with Strong's numbers. Open KJV to study the original words.")
-                    .font(.system(size: 9.5))
+                    .panelFont(9.5)
                     .foregroundColor(t.secondary)
                 Button("Open KJV") { app.changeTranslation("KJV") }
                     .buttonStyle(SoftButtonStyle(theme: t))
@@ -625,11 +636,11 @@ struct StudyPanel: View {
                 if !app.trail.isEmpty {
                     Button("Save to note") { app.saveTrailToNotes() }
                         .buttonStyle(.plain)
-                        .font(.system(size: 10))
+                        .panelFont(10)
                         .foregroundColor(t.accent)
                     Button("Clear") { app.clearTrail() }
                         .buttonStyle(.plain)
-                        .font(.system(size: 10))
+                        .panelFont(10)
                         .foregroundColor(t.secondary)
                 }
             }
@@ -638,7 +649,7 @@ struct StudyPanel: View {
                     app.addCurrentToTrail()
                 } label: {
                     Text("Start a trail from this verse")
-                        .font(.system(size: 10.5))
+                        .panelFont(10.5)
                         .foregroundColor(t.accent)
                 }
                 .buttonStyle(.plain)
@@ -665,23 +676,23 @@ struct StudyPanel: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(e.id)
-                            .font(.system(size: 10.5, weight: .bold))
+                            .panelFont(10.5, weight: .bold)
                             .foregroundColor(t.accent)
                         Text(e.languageName)
-                            .font(.system(size: 9.5, weight: .medium))
+                            .panelFont(9.5, weight: .medium)
                             .foregroundColor(t.secondary)
                     }
                     Text(e.lemma)
-                        .font(.system(size: e.isHebrew ? 34 : 28))
+                        .panelFont(e.isHebrew ? 34 : 28)
                         .foregroundColor(t.ink)
                         .environment(\.layoutDirection, e.isHebrew ? .rightToLeft : .leftToRight)
                     HStack(spacing: 8) {
                         Text(e.translit)
-                            .font(Typography.reading(size: 16, serif: true, italic: true))
+                            .panelFont(16, design: .serif, italic: true)
                             .foregroundColor(t.secondary)
                         if !e.pronounce.isEmpty {
                             Text("· \(e.pronounce)")
-                                .font(.system(size: 11))
+                                .panelFont(11)
                                 .foregroundColor(t.secondary.opacity(0.8))
                         }
                     }
@@ -692,7 +703,7 @@ struct StudyPanel: View {
                         speech.speakWord(e.lemma, language: e.languageCode)
                     } label: {
                         Label("Say", systemImage: "speaker.wave.2.fill")
-                            .font(.system(size: 10.5, weight: .medium))
+                            .panelFont(10.5, weight: .medium)
                             .foregroundColor(t.card)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 5)
@@ -702,7 +713,7 @@ struct StudyPanel: View {
                     Button {
                         speech.speakWord(e.lemma, language: e.languageCode)
                     } label: {
-                        Text("slow").font(.system(size: 9.5)).foregroundColor(t.secondary)
+                        Text("slow").panelFont(9.5).foregroundColor(t.secondary)
                     }
                     .buttonStyle(.plain)
                     .help("Slow playback")
@@ -714,10 +725,10 @@ struct StudyPanel: View {
                 VStack(alignment: .leading, spacing: 3) {
                     SectionLabel(text: "Here in this verse", theme: t)
                     Text(plain)
-                        .font(Typography.reading(size: 12.5, serif: true))
+                        .panelFont(12.5, design: .serif)
                         .foregroundColor(t.ink.opacity(0.9))
                     Text(code)
-                        .font(.system(size: 9))
+                        .panelFont(9)
                         .foregroundColor(t.secondary.opacity(0.7))
                 }
                 .padding(9)
@@ -727,19 +738,19 @@ struct StudyPanel: View {
 
             if !e.gloss.isEmpty {
                 Text(e.gloss)
-                    .font(.system(size: 12, weight: .medium))
+                    .panelFont(12, weight: .medium)
                     .foregroundColor(t.ink)
             }
             if !e.definition.isEmpty {
                 Text(e.definition)
-                    .font(Typography.reading(size: 12.5, serif: true))
+                    .panelFont(12.5, design: .serif)
                     .foregroundColor(t.ink.opacity(0.9))
                     .lineSpacing(3.2)
                     .textSelection(.enabled)
             }
             if !e.derivation.isEmpty {
                 Text(e.derivation)
-                    .font(.system(size: 11))
+                    .panelFont(11)
                     .foregroundColor(t.secondary)
                     .textSelection(.enabled)
             }
@@ -747,7 +758,7 @@ struct StudyPanel: View {
                 VStack(alignment: .leading, spacing: 3) {
                     SectionLabel(text: "KJV usage", theme: t)
                     Text(e.kjvUsage)
-                        .font(.system(size: 11.5))
+                        .panelFont(11.5)
                         .foregroundColor(t.secondary)
                         .textSelection(.enabled)
                 }
@@ -759,7 +770,7 @@ struct StudyPanel: View {
                         Pill(text: e.morph, theme: t)
                         if let exp = app.bible.morphExpansion(e.morph) {
                             Text(exp)
-                                .font(.system(size: 10.5))
+                                .panelFont(10.5)
                                 .foregroundColor(t.secondary)
                         }
                     }
@@ -775,9 +786,9 @@ struct StudyPanel: View {
                                 app.lookupStrongs(f.id)
                             } label: {
                                 HStack(alignment: .top, spacing: 6) {
-                                    Text(f.id).font(.system(size: 9.5, weight: .semibold)).foregroundColor(t.accent)
+                                    Text(f.id).panelFont(9.5, weight: .semibold).foregroundColor(t.accent)
                                     Text(f.gloss.isEmpty ? String(f.definition.prefix(120)) : f.gloss)
-                                        .font(.system(size: 11))
+                                        .panelFont(11)
                                         .foregroundColor(t.secondary)
                                         .multilineTextAlignment(.leading)
                                 }
@@ -787,7 +798,7 @@ struct StudyPanel: View {
                     }
                     .padding(.top, 5)
                 }
-                .font(.system(size: 11, weight: .medium))
+                .panelFont(11, weight: .medium)
                 .foregroundColor(t.ink)
             }
 
@@ -805,7 +816,7 @@ struct StudyPanel: View {
                 SectionLabel(text: "Concordance", theme: t)
                 Spacer()
                 Text("\(app.bible.occurrenceCount(strongs: e.id)) occurrences")
-                    .font(.system(size: 9.5))
+                    .panelFont(9.5)
                     .foregroundColor(t.secondary)
             }
             VStack(spacing: 0) {
@@ -815,11 +826,11 @@ struct StudyPanel: View {
                     } label: {
                         HStack(spacing: 8) {
                             Text(ReferenceParser.label(book: o.book, chapter: o.chapter, verse: o.verse))
-                                .font(.system(size: 10.5, weight: .medium))
+                                .panelFont(10.5, weight: .medium)
                                 .foregroundColor(t.accent)
                                 .frame(width: 104, alignment: .leading)
                             Text(o.form)
-                                .font(Typography.reading(size: 11.5, serif: true, italic: true))
+                                .panelFont(11.5, design: .serif, italic: true)
                                 .foregroundColor(t.ink.opacity(0.85))
                                 .lineLimit(1)
                             Spacer()
@@ -832,7 +843,7 @@ struct StudyPanel: View {
             }
             if !showAllOccurrences && app.bible.occurrenceCount(strongs: e.id) > 40 {
                 Button("Show all occurrences") { showAllOccurrences = true }
-                    .font(.system(size: 10.5, weight: .medium))
+                    .panelFont(10.5, weight: .medium)
                     .foregroundColor(t.accent)
                     .buttonStyle(.plain)
             }
@@ -850,14 +861,14 @@ struct StudyPanel: View {
                 Spacer()
                 Toggle("Gloss first", isOn: $app.glossFirst)
                     .toggleStyle(EmmausToggleStyle(theme: t))
-                    .font(.system(size: 10))
+                    .panelFont(10)
                     .fixedSize()
                 if !interlinear.isEmpty {
                     Button {
                         let text = interlinear.map { $0.text }.joined(separator: " ")
                         speech.speakWord(text, language: isHebrew ? "he" : "grc")
                     } label: {
-                        Image(systemName: "speaker.wave.2").font(.system(size: 11))
+                        Image(systemName: "speaker.wave.2").panelFont(11)
                     }
                     .buttonStyle(.plain)
                     .foregroundColor(t.accent)
@@ -876,7 +887,7 @@ struct StudyPanel: View {
                                 speech.speakWord(w.text, language: w.lang)
                             } label: {
                                 Image(systemName: "speaker.wave.1")
-                                    .font(.system(size: 9))
+                                    .panelFont(9)
                                     .foregroundColor(t.secondary.opacity(0.7))
                                     .frame(width: 16, height: 20)
                             }
@@ -885,30 +896,30 @@ struct StudyPanel: View {
                             if app.glossFirst {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(w.gloss.isEmpty ? w.translit : w.gloss)
-                                        .font(Typography.reading(size: 13, serif: true))
+                                        .panelFont(13, design: .serif)
                                         .foregroundColor(t.ink)
                                     HStack(spacing: 5) {
                                         Text(w.text)
-                                            .font(.system(size: isHebrew ? 14 : 12.5))
+                                            .panelFont(isHebrew ? 14 : 12.5)
                                             .foregroundColor(t.secondary)
                                             .environment(\.layoutDirection, isHebrew ? .rightToLeft : .leftToRight)
                                         Text(w.translit)
-                                            .font(Typography.reading(size: 10.5, serif: true, italic: true))
+                                            .panelFont(10.5, design: .serif, italic: true)
                                             .foregroundColor(t.accent.opacity(0.75))
                                     }
                                 }
                             } else {
                                 Text(w.text)
-                                    .font(.system(size: isHebrew ? 19 : 16))
+                                    .panelFont(isHebrew ? 19 : 16)
                                     .foregroundColor(t.ink)
                                     .environment(\.layoutDirection, isHebrew ? .rightToLeft : .leftToRight)
                                     .frame(minWidth: 78, alignment: .leading)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(w.translit)
-                                        .font(Typography.reading(size: 11.5, serif: true, italic: true))
+                                        .panelFont(11.5, design: .serif, italic: true)
                                         .foregroundColor(t.accent.opacity(0.85))
                                     Text(w.gloss)
-                                        .font(.system(size: 10.5))
+                                        .panelFont(10.5)
                                         .foregroundColor(t.secondary)
                                 }
                             }
@@ -917,11 +928,11 @@ struct StudyPanel: View {
                                 if !w.strongs.isEmpty {
                                     Button(w.strongs) { app.lookupStrongs(w.strongs) }
                                         .buttonStyle(.plain)
-                                        .font(.system(size: 9, weight: .semibold))
+                                        .panelFont(9, weight: .semibold)
                                         .foregroundColor(t.accent)
                                 }
                                 Text(Morph.short(w.morph))
-                                    .font(.system(size: 8.5, design: .monospaced))
+                                    .panelFont(8.5, design: .monospaced)
                                     .foregroundColor(t.secondary.opacity(0.7))
                             }
                         }
@@ -934,7 +945,7 @@ struct StudyPanel: View {
                 .padding(.horizontal, 9)
                 .background(RoundedRectangle(cornerRadius: 10).fill(t.card))
                 Text("Tap a speaker to hear the word. Hebrew uses a modern Israeli voice; Greek uses a modern Greek voice.")
-                    .font(.system(size: 9.5))
+                    .panelFont(9.5)
                     .foregroundColor(t.secondary.opacity(0.8))
             }
         }
@@ -965,21 +976,21 @@ struct StudyPanel: View {
             HStack(spacing: 6) {
                 Pill(text: tr.short, theme: t)
                 Text(tr.name)
-                    .font(.system(size: 9.5))
+                    .panelFont(9.5)
                     .foregroundColor(t.secondary)
                     .lineLimit(1)
                 Spacer()
                 Button {
                     speech.speakWord(text, language: tr.langCode)
                 } label: {
-                    Image(systemName: "speaker.wave.1").font(.system(size: 9.5))
+                    Image(systemName: "speaker.wave.1").panelFont(9.5)
                 }
                 .buttonStyle(.plain)
                 .foregroundColor(t.secondary)
                 .accessibilityLabel("Read this verse in \(tr.short) aloud")
             }
             Text(text)
-                .font(Typography.reading(size: 12.5, serif: true))
+                .panelFont(12.5, design: .serif)
                 .foregroundColor(t.ink.opacity(0.92))
                 .lineSpacing(2.5)
         }
@@ -999,7 +1010,7 @@ struct StudyPanel: View {
             } else {
                 commentarySection
                 Text("Matthew Henry, Jamieson–Fausset–Brown, Geneva, Scofield, and Tyndale Open Study Notes are public domain or openly licensed. MacArthur's study notes are copyrighted and are linked, not bundled.")
-                    .font(.system(size: 9.5))
+                    .panelFont(9.5)
                     .foregroundColor(t.secondary.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1023,13 +1034,13 @@ struct StudyPanel: View {
                             noteText = ""
                         }
                     }
-                    .font(.system(size: 10, weight: .medium))
+                    .panelFont(10, weight: .medium)
                     .buttonStyle(.plain)
                     .foregroundColor(t.red.opacity(0.8))
                 }
             }
             TextEditor(text: $noteText)
-                .font(Typography.reading(size: 13, serif: true))
+                .panelFont(13, design: .serif)
                 .scrollContentBackground(.hidden)
                 .padding(8)
                 .frame(minHeight: 150)
@@ -1041,7 +1052,7 @@ struct StudyPanel: View {
                     user.saveNote(book: app.bookId, chapter: app.chapter, verse: verse, body: newValue)
                 }
             Text("Saved automatically on this Mac.")
-                .font(.system(size: 9.5))
+                .panelFont(9.5)
                 .foregroundColor(t.secondary.opacity(0.8))
 
             tagSection(t, verse: verse)
@@ -1068,7 +1079,7 @@ struct StudyPanel: View {
                     user.setHighlight(book: app.bookId, chapter: app.chapter, verse: verse, color: nil)
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 8, weight: .bold))
+                        .panelFont(8, weight: .bold)
                         .foregroundColor(t.secondary)
                         .frame(width: 22, height: 22)
                         .background(Circle().fill(t.card))
@@ -1084,7 +1095,7 @@ struct StudyPanel: View {
                 set: { _ in app.toggleBookmark() }
             )) {
                 Label("Bookmark this verse", systemImage: "bookmark")
-                    .font(.system(size: 11.5))
+                    .panelFont(11.5)
             }
             .toggleStyle(EmmausToggleStyle(theme: t))
 
@@ -1097,7 +1108,7 @@ struct StudyPanel: View {
                     Spacer()
                     Image(systemName: "arrow.right")
                 }
-                .font(.system(size: 11.5, weight: .medium))
+                .panelFont(11.5, weight: .medium)
                 .foregroundColor(t.accent)
                 .padding(10)
                 .background(RoundedRectangle(cornerRadius: 8).fill(t.accent.opacity(0.08)))
@@ -1175,17 +1186,17 @@ struct CrossRefRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 5) {
                         Text(ReferenceParser.label(book: ref.toBook, chapter: ref.toChapter, verse: ref.toVerseStart))
-                            .font(.system(size: 10.5, weight: .semibold))
+                            .panelFont(10.5, weight: .semibold)
                             .foregroundColor(theme.accent)
                         if ref.votes > 0 {
                             Text("\(ref.votes)")
-                                .font(.system(size: 8.5, weight: .medium))
+                                .panelFont(8.5, weight: .medium)
                                 .foregroundColor(theme.secondary.opacity(0.6))
                         }
                     }
                     if !ref.preview.isEmpty {
                         Text(ref.preview)
-                            .font(Typography.reading(size: 10.5, serif: true))
+                            .panelFont(10.5, design: .serif)
                             .foregroundColor(theme.secondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
@@ -1193,7 +1204,7 @@ struct CrossRefRow: View {
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "arrow.up.right")
-                    .font(.system(size: 8))
+                    .panelFont(8)
                     .foregroundColor(theme.secondary.opacity(0.35))
                     .padding(.top, 2)
             }
@@ -1217,11 +1228,11 @@ private struct YourTrailChip: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Text("\(index)")
-                    .font(.system(size: 8.5, weight: .bold))
+                    .panelFont(8.5, weight: .bold)
                     .foregroundColor(theme.accent)
                 Text(ReferenceParser.label(book: location.book, chapter: location.chapter,
                                             verse: location.verse ?? 1))
-                    .font(.system(size: 10))
+                    .panelFont(10)
                     .foregroundColor(theme.ink.opacity(0.9))
             }
             .padding(.horizontal, 7)

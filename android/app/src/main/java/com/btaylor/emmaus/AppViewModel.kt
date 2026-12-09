@@ -176,6 +176,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var serif by mutableStateOf(user.boolSetting("serif", true))
     var lineSpacing by mutableStateOf(user.intSetting("lineSpacing", 8))
     var verseNumbers by mutableStateOf(user.boolSetting("verseNumbers", true))
+    /** Text scale for the study sheet and other panels; the reader has its own size. */
+    var panelScale by mutableStateOf(
+        (user.setting("panelScale", "1").toFloatOrNull() ?: 1f).coerceIn(0.85f, 1.5f)
+    )
+        private set
 
     /** English gloss for every word, under each verse in the reader. */
     var glossReader by mutableStateOf(user.boolSetting("glossReader", false))
@@ -1134,6 +1139,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun updateVerseNumbers(value: Boolean) {
         verseNumbers = value
         user.setSetting("verseNumbers", value)
+    }
+
+    fun adjustPanelScale(delta: Float) {
+        panelScale = (panelScale + delta).coerceIn(0.85f, 1.5f)
+        user.setSetting("panelScale", panelScale.toString())
     }
 
     // Audio

@@ -81,6 +81,41 @@ struct Theme {
     var subtleBorder: Color { border.opacity(0.7) }
 }
 
+private struct PanelScaleKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 1
+}
+
+extension EnvironmentValues {
+    /// Text scale for the study inspector and other side panels.
+    var panelScale: CGFloat {
+        get { self[PanelScaleKey.self] }
+        set { self[PanelScaleKey.self] = newValue }
+    }
+}
+
+private struct PanelFontModifier: ViewModifier {
+    @Environment(\.panelScale) private var scale
+    let size: CGFloat
+    let weight: Font.Weight
+    let design: Font.Design
+    let italic: Bool
+
+    func body(content: Content) -> some View {
+        var font = Font.system(size: size * scale, weight: weight, design: design)
+        if italic { font = font.italic() }
+        return content.font(font)
+    }
+}
+
+extension View {
+    /// A font that follows the panel text scale, so commentary and parsing can
+    /// be enlarged without changing the reader's own type size.
+    func panelFont(_ size: CGFloat, weight: Font.Weight = .regular,
+                   design: Font.Design = .default, italic: Bool = false) -> some View {
+        modifier(PanelFontModifier(size: size, weight: weight, design: design, italic: italic))
+    }
+}
+
 struct Typography {
     static func reading(size: CGFloat, serif: Bool = true, weight: Font.Weight = .regular, italic: Bool = false) -> Font {
         var f = Font.system(size: size, weight: weight, design: serif ? .serif : .default)

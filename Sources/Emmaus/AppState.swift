@@ -107,6 +107,8 @@ final class AppState: ObservableObject {
     @Published var showStrongs: Bool = true
     @Published var showRedLetter: Bool = true
     @Published var showVerseNumbers: Bool = true
+    /// Text scale for the study panel and other side panels.
+    @Published var panelScale: CGFloat = 1
 
     @Published var showCommandPalette = false
     @Published var focusMode = false
@@ -247,6 +249,7 @@ final class AppState: ObservableObject {
         showStrongs = user.bool("showStrongs", true)
         showRedLetter = user.bool("redLetter", true)
         showVerseNumbers = user.bool("verseNumbers", true)
+        panelScale = min(1.5, max(0.85, user.double("panelScale", 1)))
         showInspector = user.bool("showInspector", true)
         translationCode = user.string("translation", "BSB")
         bookId = user.int("book", 43)
@@ -270,6 +273,7 @@ final class AppState: ObservableObject {
         user.setSetting("glossFirst", glossFirst)
         user.setSetting("glossReader", glossReader)
         user.setSetting("searchTranslation", searchTranslation)
+        user.setSetting("panelScale", Double(panelScale))
     }
 
     private func savePosition() {
@@ -389,6 +393,11 @@ final class AppState: ObservableObject {
 
     /// Set by next/previous so a chapter change starts at the top.
     var suppressResumeOnce = false
+
+    func adjustPanelScale(_ delta: CGFloat) {
+        panelScale = min(1.5, max(0.85, panelScale + delta))
+        user.setSetting("panelScale", Double(panelScale))
+    }
 
     func setGlossReader(_ on: Bool) {
         glossReader = on
