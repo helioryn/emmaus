@@ -298,6 +298,32 @@ class UserStore(private val file: File) {
 
     val chaptersRead: Int get() = history.size
 
+    /** Days a chapter was opened in the current calendar year. */
+    val readingDaysThisYear: Int
+        get() {
+            val prefix = "${LocalDate.now().year}-"
+            return activityDays.keys.count { it.startsWith(prefix) }
+        }
+
+    /** Every day a chapter has been opened, across all years. */
+    val readingDaysTotal: Int get() = activityDays.size
+
+    /** How many times Emmaus has been opened on this device. */
+    val appOpens: Int get() = intSetting("appOpens", 0)
+
+    fun recordAppOpen() = setSetting("appOpens", appOpens + 1)
+
+    fun didRead(date: LocalDate): Boolean = activityDays[date.toString()] != null
+
+    /** The last [count] days, oldest first, for the activity strip on Home. */
+    fun recentActivityDays(count: Int = 14): List<ActivityDay> {
+        val today = LocalDate.now()
+        return (count - 1 downTo 0).map { offset ->
+            val day = today.minusDays(offset.toLong())
+            ActivityDay(day, activityDays[day.toString()] != null)
+        }
+    }
+
     val lastReading: ReadingLocation?
         get() {
             val entry = history.maxByOrNull { it.value } ?: return null
