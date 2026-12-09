@@ -2,6 +2,7 @@ package com.btaylor.emmaus.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -35,6 +36,8 @@ class UserStore(private val file: File) {
     val planDays = mutableStateMapOf<String, Long>()
     /** Tags on a verse's note, keyed by verse key; independent of the note body. */
     val noteTags = mutableStateMapOf<String, List<String>>()
+    /** Sermons, newest edit first. */
+    val sermons = mutableStateListOf<Sermon>()
 
     init {
         load()
@@ -88,6 +91,7 @@ class UserStore(private val file: File) {
             o.keys().forEach { k -> planDays[k] = o.optLong(k) }
         }
         readNoteTags(root.optJSONObject("noteTags"))
+        root.optJSONArray("sermons")?.let { readSermons(it) }
     }
 
     private fun readNoteTags(objects: JSONObject?) {
@@ -159,6 +163,7 @@ class UserStore(private val file: File) {
         root.put("activityDays", JSONObject(activityDays.toMap() as Map<*, *>))
         root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
         root.put("noteTags", noteTagsJson())
+        root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
         return root.toString()
     }
 
@@ -400,6 +405,7 @@ class UserStore(private val file: File) {
         root.put("activityDays", JSONObject(activityDays.toMap() as Map<*, *>))
         root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
         root.put("noteTags", noteTagsJson())
+        root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
         return root.toString(2)
     }
 
@@ -432,8 +438,38 @@ class UserStore(private val file: File) {
             o.keys().forEach { k -> planDays[k] = o.optLong(k) }
         }
         readNoteTags(root.optJSONObject("noteTags"))
+        root.optJSONArray("sermons")?.let { readSermons(it) }
         return save()
     }
+
+    // Sermons
+
+    private fun readSermons(array: JSONArray) {
+        val byId = sermons.associateBy { it.id }.toMutableMap()
+        for (i in 0 until array.length()) {
+            val sermon = array.optJSONObject(i)?.let { SermonBuilder.fromJson(it) } ?: continue
+            byId[sermon.id] = sermon
+        }
+        sermons.clear()
+        sermons.addAll(byId.values.sortedByDescending { it.updated })
+    }
+
+    /** Saves a sermon, stamping its edit time. Returns the stored copy. */
+    fun saveSermon(sermon: Sermon): Sermon {
+        val saved = sermon.copy(updated = System.currentTimeMillis() / 1000.0)
+        val next = (sermons.filter { it.id != saved.id } + saved)
+            .sortedByDescending { it.updated }
+        sermons.clear()
+        sermons.addAll(next)
+        save()
+        return saved
+    }
+
+    fun deleteSermon(id: String) {
+        if (sermons.removeAll { it.id == id }) save()
+    }
+
+    fun sermon(id: String): Sermon? = sermons.firstOrNull { it.id == id }
 
     // Reading plans
 

@@ -88,7 +88,10 @@ fun EmmausApp(vm: AppViewModel) {
         ) { vm.closeOverview() }
         BackHandler(enabled = vm.screen != Screen.HOME && !vm.sheetOpen && !vm.bookPickerOpen && !vm.settingsOpen) {
             // Study tools live under Library, so back returns there rather than Home.
-            vm.screen = if (vm.screen in listOf(Screen.WORD, Screen.PLANS, Screen.PACKS)) Screen.LIBRARY else Screen.HOME
+            vm.screen = if (vm.screen in listOf(
+                    Screen.WORD, Screen.PLANS, Screen.PACKS, Screen.SERMONS,
+                    Screen.DICTIONARY, Screen.TOPICS
+                )) Screen.LIBRARY else Screen.HOME
         }
         BackHandler(
             enabled = vm.screen == Screen.PLANS && vm.openPlanId != null &&
@@ -150,6 +153,9 @@ fun EmmausApp(vm: AppViewModel) {
                         Screen.PACKS -> PacksScreen(vm)
                         Screen.LIBRARY -> LibraryScreen(vm)
                         Screen.WORD -> WordStudyScreen(vm)
+                        Screen.SERMONS -> SermonsScreen(vm)
+                        Screen.DICTIONARY -> DictionaryScreen(vm)
+                        Screen.TOPICS -> TopicsScreen(vm)
                         Screen.NOTEBOOK -> NotebookScreen(vm)
                     }
                 }
@@ -299,7 +305,7 @@ private fun PreparingScreen(vm: AppViewModel) {
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "First launch only — unpacking the bundled Bibles. Needs about 600 MB free and can take a minute.",
+                        "First launch only — unpacking the bundled Bibles. Needs about 350 MB free and can take a moment.",
                         color = c.muted,
                         fontSize = 10.sp,
                         textAlign = TextAlign.Center,

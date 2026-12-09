@@ -119,6 +119,7 @@ fun HomeScreen(vm: AppViewModel) {
             }
 
             item { HomePlanCard(vm) }
+            item { HomeSermonsCard(vm) }
 
             if (recentReads.isNotEmpty()) {
                 item {
@@ -479,6 +480,41 @@ private fun RecentNotesCard(vm: AppViewModel, notes: List<BookNote>) {
     }
 }
 
+
+@Composable
+private fun HomeSermonsCard(vm: AppViewModel) {
+    val c = Emmaus.colors
+    val latest = vm.user.sermons.firstOrNull()
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.surface)
+            .clickable { vm.screen = Screen.SERMONS }
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Sermons")
+            Spacer(Modifier.weight(1f))
+            Text("${vm.user.sermons.size}", color = c.muted, fontSize = 9.5.sp)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            latest?.displayTitle ?: "Prepare a sermon",
+            color = c.ink,
+            fontFamily = ReadingFont,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            latest?.let { "${it.reference.ifBlank { "No text" }} · ${it.status.replaceFirstChar { c -> c.uppercase() }}" }
+                ?: "Start from a template; the text and study tools are here.",
+            color = c.muted,
+            fontSize = 10.5.sp,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+    }
+}
 
 @Composable
 private fun HomePlanCard(vm: AppViewModel) {
