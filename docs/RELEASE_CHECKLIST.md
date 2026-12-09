@@ -8,6 +8,34 @@ Consolidated gates for both platforms. Platform-specific detail lives in
 
 ---
 
+## CI release (optional)
+
+`.github/workflows/release.yml` builds and publishes from a tag:
+
+```bash
+# rehearse: builds and keeps the assets as artifacts, publishes nothing
+gh workflow run release.yml -f tag=v1.0.4
+
+# release: publish through the tag
+git tag v1.0.4 && git push origin v1.0.4
+```
+
+- Preflight refuses a tag whose version does not match all four version files, or
+  whose `versionCode` did not move forward.
+- `bible.db` is downloaded from the previous release (`db_tag` overrides it). If
+  the release changes translations, rebuild and upload `bible.db` first.
+- Needs the `EMMAUS_TESTING_KEYSTORE_BASE64`, `EMMAUS_KEYSTORE_PASSWORD`,
+  `EMMAUS_KEY_ALIAS` and `EMMAUS_KEY_PASSWORD` secrets for the signed APK.
+- The DMG is ad-hoc signed; notarization stays local (see `RELEASE-macOS.md`).
+- After publishing it calls `notify-website.yml`, which needs
+  `WEBSITE_DISPATCH_TOKEN` (fine-grained PAT for `helioryn/helioryn-web`,
+  Contents: read and write).
+
+The manual checks below still apply to the release you are about to call
+production; CI builds the binaries, it does not verify them by hand.
+
+---
+
 ## macOS
 
 ### One-time
