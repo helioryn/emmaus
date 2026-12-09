@@ -112,6 +112,22 @@ struct SettingsView: View {
                 .font(.system(size: 11.5))
                 Spacer()
             }
+            HStack(spacing: 10) {
+                Text("Study panel text").font(.system(size: 11.5)).foregroundColor(t.secondary)
+                Button("A−") { app.adjustPanelScale(-0.1) }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 10))
+                    .foregroundColor(t.secondary)
+                Text("\(Int(app.panelScale * 100))%")
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundColor(t.ink)
+                    .frame(width: 38)
+                Button("A+") { app.adjustPanelScale(0.1) }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(t.accent)
+                Spacer()
+            }
             HStack(spacing: 12) {
                 Text("Parallel translation").font(.system(size: 11.5)).foregroundColor(t.secondary)
                 Picker("", selection: Binding(get: { app.parallelCode }, set: { app.setParallel($0) })) {

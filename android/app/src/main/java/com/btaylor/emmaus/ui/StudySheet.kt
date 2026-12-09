@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -59,6 +60,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -97,6 +99,10 @@ fun StudySheetBody(vm: AppViewModel, modifier: Modifier = Modifier) {
     val verse = vm.selectedVerse ?: return
     val context = LocalContext.current
 
+    val density = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale * vm.panelScale)
+    ) {
     Column(modifier) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 2.dp),
@@ -127,6 +133,25 @@ fun StudySheetBody(vm: AppViewModel, modifier: Modifier = Modifier) {
                         tint = if (vm.isBookmarked(verse)) c.accent else c.muted
                     )
                 }
+                Text(
+                    "A−",
+                    color = c.muted,
+                    fontSize = 10.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { vm.adjustPanelScale(-0.1f) }
+                        .padding(horizontal = 4.dp, vertical = 8.dp)
+                )
+                Text(
+                    "A+",
+                    color = c.accent,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { vm.adjustPanelScale(0.1f) }
+                        .padding(horizontal = 4.dp, vertical = 8.dp)
+                )
                 IconButton(onClick = { vm.sheetOpen = false }) {
                     Icon(Icons.Outlined.Close, contentDescription = "Close", tint = c.muted)
                 }
@@ -157,6 +182,7 @@ fun StudySheetBody(vm: AppViewModel, modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
     }
 
 @Composable
