@@ -178,9 +178,10 @@ Run on this machine after the last change:
 
 - **110 Swift tests** (Xcode 27.2), 0 failures (the 4 API parsing tests were
   removed with the client).
-- **105 Android JVM tests** (includes 16 morphology, 6 parsing filter, 11 plan,
-  6 trail, 5 note search, 13 tags/backlinks), 0 failures;
-  `:app:assembleDebug` succeeds and `:app:lintDebug` is clean.
+- **107 Android JVM tests** (includes 16 morphology, 6 parsing filter, 11 plan,
+  6 trail, 5 note search, 13 tags/backlinks, 2 updater), 0 failures;
+  a clean `:app:assembleRelease` succeeds, and `:app:lintDebug` is clean.
+- **13 Android instrumented tests** on the API 36 emulator, 0 failures.
 - Snapshots checked: sermon editor (Study/Shape/Proclamation groups, growing
   fields), the composed Study panel with word chips/commentary/translations,
   the unified search result sections.
@@ -193,18 +194,22 @@ Run on this machine after the last change:
   Verses / Your notes / Commentary / Dictionary sections, and "beginning"
   fills all four; parsing search with Aorist + Passive + Participle + "Only
   John" returns the 3 occurrences in John and opens John 5:13 on the verse.
-- **Verified on the Android emulator** after a clean install: the translation
-  menu lists 41 with the four bundled texts unmarked and the rest "not
-  installed"; switching to WEB shows the download explanation; Library →
-  Translations & packs loads the hosted catalog; downloading WEB (16.8 MB,
-  SHA-256 checked) marks it installed; John 1 then reads from the pack; a search
-  for "beginning" returns 88 WEB verses with highlights.
+- **Verified on the Android emulator** after a clean install of the 1.0.1
+  release APK: the translation menu lists 41 with the four bundled texts
+  unmarked and the rest "not installed"; switching to WEB shows the download
+  explanation; Library → Translations & packs loads the hosted catalog;
+  downloading WEB (16.8 MB, SHA-256 checked) marks it installed; John 1 then
+  reads from the pack; a search for "beginning" returns 88 WEB verses with
+  highlights.
+- **Verified on the emulator (9 Dec)**: added a `grace` tag in the Notes tab,
+  saw it as a chip, filtered the Notebook by it (1 match), wrote a note on
+  John 1:1 that cites Genesis 1:1, and opened Genesis 1:1 to see it under
+  "Mentioned in your notes"; tapping the backlink opened John 1:1 with the
+  verse selected.
 - **Not verified:** the core+packs flow on macOS (same code path, but not
   clicked through); Android parsing in the Word tab on a tagged translation;
-  note tags/backlinks only have JVM coverage and a rendered Android Notes tab so
-  far; macOS tags/backlinks/gloss-reader and the parsing-search sheet by hand;
-  instrumented Android tests were last green (16) before these changes and were
-  not rerun; share menus/PDF typography as before.
+  macOS tags/backlinks/gloss-reader and the parsing-search sheet by hand;
+  share menus/PDF typography as before.
 
 ---
 
