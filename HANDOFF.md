@@ -1,5 +1,7 @@
 # Handoff — Emmaus (new agent session)
 
+**Latest session handoff:** [docs/handoff/HANDOFF-2026-12-09.md](docs/handoff/HANDOFF-2026-12-09.md)
+
 **Date:** 5 December 2026
 **Licence:** PolyForm Noncommercial 1.0.0 from 1.0.0 onward (not open source;
 commercial use needs a paid licence, `COMMERCIAL.md`). Versions up to 1.7.x were
