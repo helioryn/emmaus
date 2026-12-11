@@ -29,6 +29,9 @@ The site is a separate repo at `../Project-Harpoon-Website`
 (`helioryn/helioryn-web`). Read it there; do not clone it inside this
 repository — a nested copy goes stale without anyone noticing.
 
+Full release chain, failure modes and commands:
+[`docs/WEBSITE-RELEASE.md`](docs/WEBSITE-RELEASE.md).
+
 - Its `lib/emmaus.ts` is the only place the site's version and installer links
   live. Do not hand-edit the website from here; the release workflow asks the
   site to update itself.
