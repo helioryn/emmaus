@@ -3,8 +3,8 @@
 Consolidated gates for all three builds. Platform-specific detail lives in
 [`RELEASE-macOS.md`](RELEASE-macOS.md) and [`play/release-checklist.md`](play/release-checklist.md).
 
-**Current builds:** macOS 1.0.4 build 5 · Android 1.0.4 versionCode 5 · Linux
-1.0.4 preview. **Released as a beta** (ad-hoc DMG, signed sideload APK, Linux
+**Current builds:** macOS 1.0.5 build 6 · Android 1.0.5 versionCode 6 · Linux
+1.0.5 preview. **Released as a beta** (ad-hoc DMG, signed sideload APK, Linux
 `.deb`). Notarization is deferred by choice; Play closed testing is still open.
 
 ---
@@ -15,10 +15,10 @@ Consolidated gates for all three builds. Platform-specific detail lives in
 
 ```bash
 # rehearse: builds and keeps the assets as artifacts, publishes nothing
-gh workflow run release.yml -f tag=v1.0.4
+gh workflow run release.yml -f tag=v1.0.5
 
 # release: publish through the tag
-git tag v1.0.4 && git push origin v1.0.4
+git tag v1.0.5 && git push origin v1.0.5
 ```
 
 - Preflight refuses a tag whose version does not match all four version files, or
