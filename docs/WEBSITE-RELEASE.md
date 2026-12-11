@@ -6,7 +6,8 @@ break.
 
 **Short version:** push a `vX.Y.Z` tag → the release workflow builds and publishes
 the binaries → the site is asked to update itself → a pull request appears in
-`helioryn/helioryn-web` → merge it → the site deploys. If that request is missing
+`helioryn/helioryn-web` → merge it → the site deploys → regenerate the signed
+Sparkle feed so installed Macs are offered the update. If that request is missing
 or fails, the site finds the new release by itself within a day.
 
 ---
@@ -104,7 +105,8 @@ stale link.
 `npm run check:emmaus` then verifies the version matches the latest release,
 every download URL resolves, displayed sizes match the assets, no entry points at
 a different tag, and (on a machine that has this repo) that all four version
-files agree with the site.
+files agree with the site. It also warns when `public/appcast.xml` carries a
+different version from the site, which is the stale-update-feed case.
 
 ## 4. Merging the PR
 
@@ -116,7 +118,37 @@ Pages.
 fails the `check:emmaus` gate until the version bump lands — including unrelated
 copy changes.
 
-## 5. Automatic vs manual
+## 5. The macOS update feed (appcast)
+
+The download page and the Sparkle update feed are separate. Installed Macs check
+`https://helioryn.com/appcast.xml` daily; it is `public/appcast.xml` in the
+website repo, signed with the EdDSA key in the login keychain (account
+`ed25519`). It does **not** update itself when a release publishes — regenerate
+it after the DMG exists:
+
+```sh
+bash tools/publish_appcast.sh X.Y.Z
+```
+
+The script downloads the DMG if needed, generates and signs the feed, commits
+`public/appcast.xml` to the site's `main` through the GitHub API, then waits for
+the feed to serve the new version.
+
+**Order matters.** The site's deploy gate fails while `lib/emmaus.ts` is behind
+the latest release, so:
+
+1. tag and publish the release;
+2. merge the site version-bump PR (the automatic one, or the daily run's);
+3. run `publish_appcast.sh`.
+
+Run it before step 2 and the commit lands, but the deploy fails `check:emmaus`,
+so the feed never reaches Cloudflare and the script times out.
+
+`npm run check:emmaus` now warns when the feed's version differs from the site's,
+so a stale feed shows up in deploy logs. Never hand-edit `public/appcast.xml`:
+the signature covers the file.
+
+## 6. Automatic vs manual
 
 Automatic once the PR merges:
 
@@ -131,11 +163,13 @@ Still written by hand, per release:
 - **Changelog entry** in `content/changelog/emmaus-X.Y.Z.mdx`.
 - **Production mark**, only when the build is the one you stand behind:
   `npm run release -- mark emmaus X.Y.Z` (requires the changelog entry).
-- Installed-size wording (currently 240 MB for the macOS app) if the bundle
-  changed a lot, and any new feature copy on `/emmaus` or `lib/projects.ts`.
+- `installedSize` in the site's `lib/emmaus.ts` (currently 240 MB) if the app
+  bundle changed, and the per-platform download summaries or `/emmaus` /
+  `lib/projects.ts` copy if the release changes what the app does.
+- The signed Sparkle feed, `bash tools/publish_appcast.sh X.Y.Z` (section 5).
 - This repo's `README.md` / `HANDOFF.md`.
 
-## 6. Secrets and current state
+## 7. Secrets and current state
 
 In `helioryn/emmaus`:
 
@@ -149,10 +183,15 @@ In `helioryn/emmaus`:
 
 In `helioryn/helioryn-web`: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 
+The appcast publisher runs on your machine, not in CI: it uses your `gh` login
+(write access to `helioryn-web`) and the Sparkle `ed25519` key in the login
+keychain. Back that key up offline; losing it means existing installs cannot be
+updated.
+
 The DMG is ad-hoc signed. Notarization still needs an Apple Developer account and
 is done locally; CI does not do it.
 
-## 7. When things go wrong
+## 8. When things go wrong
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -161,9 +200,10 @@ is done locally; CI does not do it.
 | Site PR not created | dispatch failed and the daily run has not fired yet | run `gh workflow run emmaus-release-dispatch.yml -R helioryn/helioryn-web` |
 | Dispatch job fails in `update` | the release is missing `.deb` or `bible.db`, or a download label changed | publish the missing asset, or update the updater and the site together |
 | Deploys fail after a release | `check:emmaus` sees the site behind the latest release | merge the version-bump PR |
+| Macs are never offered the update | the appcast was not regenerated, or it was published before the version bump merged | run `bash tools/publish_appcast.sh X.Y.Z` after the PR merges |
 | APK will not install over the old one | built with a different key | build with `emmaus-testing.jks` in `android/` (CI does this from the secrets) |
 
-## 8. Commands
+## 9. Commands
 
 App side:
 
@@ -179,6 +219,9 @@ gh workflow run release.yml -f tag=vX.Y.Z -f dry_run=false
 
 # custom library
 gh workflow run release.yml -f tag=vX.Y.Z -f db_tag=<db-release>
+
+# after the site PR merges: sign and publish the Sparkle feed
+bash tools/publish_appcast.sh X.Y.Z
 ```
 
 Site side (`../Project-Harpoon-Website`):
@@ -189,7 +232,7 @@ npm run check:emmaus              # the gate
 npm run build                     # static export
 ```
 
-## 9. Version bumps
+## 10. Version bumps
 
 Bump all of these together or preflight will refuse the tag:
 
@@ -201,7 +244,7 @@ Bump all of these together or preflight will refuse the tag:
 
 Never rebuild or re-upload an existing version. Bump the patch number.
 
-## 10. Working alongside the website
+## 11. Working alongside the website
 
 - One agent per checkout. If another session may be using a repo, use a
   `git worktree`; never `git checkout` a branch in a tree someone else is using.
