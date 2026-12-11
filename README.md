@@ -4,13 +4,13 @@
 
 **Scripture, opened.**
 
-A free, offline-first study Bible for macOS and Android.
+A free, offline-first study Bible for macOS and Android, with a Linux preview.
 41 translations, the original languages, 344,000 cross-references, and a real
 study desk — on your own device. No account. No ads. No subscription.
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
 [![CI](https://github.com/helioryn/emmaus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/helioryn/emmaus/actions/workflows/ci.yml)
-[![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Android%208%2B-lightgrey.svg)](#download)
+[![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Android%208%2B%20%7C%20Linux%20preview-lightgrey.svg)](#download)
 [![Bibles](https://img.shields.io/badge/offline%20Bibles-41-8a6d3b.svg)](#the-library)
 [![Status](https://img.shields.io/badge/status-beta-orange.svg)](#project-status)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -102,9 +102,11 @@ rest. Nothing copyrighted is shipped in the app.
 |---|---|---|
 | **macOS 14+** | Beta 1.0.3 | [Download `Emmaus-1.0.3.dmg`](../../releases/download/v1.0.3/Emmaus-1.0.3.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
 | **Android 8+** | Beta 1.0.3 | [Download `Emmaus-1.0.3.apk`](../../releases/download/v1.0.3/Emmaus-1.0.3.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending — see [the release checklist](docs/play/release-checklist.md). |
+| **Linux (preview)** | Preview 1.0.3 | [Download `emmaus_1.0.3_amd64.deb`](../../releases/download/v1.0.3/emmaus_1.0.3_amd64.deb) (66 MB) and the [library](../../releases/download/v1.0.3/bible.db) (227 MB); place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
 
-Both platforms are the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
-Compose on Android. No Electron, no web view, no shared runtime.
+All three share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
+Compose on Android, and Compose Multiplatform for the Linux preview. No Electron,
+no web view, no shared runtime.
 
 The Android app is a beta sideload. It reads, searches, studies, and takes notes
 with the same library, but it has not shipped to Play yet. Expect rough edges
@@ -156,6 +158,7 @@ build.
 |---|---|
 | **macOS** | Beta 1.0.3. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
 | **Android** | Beta 1.0.3. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
+| **Linux** | Preview 1.0.3. Reader, study panel, search, dictionary and topics from the same library; plans, sermons, notes, packs and TTS are next. |
 | **iOS** | Not started. |
 | **Sync** | Not built. Personal data is local-only, exportable as JSON and Markdown. |
 
@@ -165,7 +168,8 @@ useful, not ceremonial.
 
 ## Roadmap
 
-- [ ] Linux desktop app (preview builds from `desktop/`)
+- [x] Linux desktop preview: reader, study panel, search, dictionary, topics
+- [ ] Linux parity: plans, sermons, notes, packs, TTS, AppImage
 - [ ] Notarized macOS `.dmg`
 - [x] Signed Android sideload with in-app updates
 - [ ] iOS app
