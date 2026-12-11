@@ -1,10 +1,11 @@
 # Emmaus — release checklist
 
-Consolidated gates for both platforms. Platform-specific detail lives in
+Consolidated gates for all three builds. Platform-specific detail lives in
 [`RELEASE-macOS.md`](RELEASE-macOS.md) and [`play/release-checklist.md`](play/release-checklist.md).
 
-**Current builds:** macOS 1.4.0 build 9 · Android 1.4.0 versionCode 11.
-**Not yet release-ready on either platform.**
+**Current builds:** macOS 1.0.3 build 4 · Android 1.0.3 versionCode 4 · Linux
+1.0.3 preview. **Released as a beta** (ad-hoc DMG, signed sideload APK, Linux
+`.deb`). Notarization and Play closed testing are still open.
 
 ---
 
@@ -123,6 +124,18 @@ production; CI builds the binaries, it does not verify them by hand.
 
 - Play production availability, device matrix beyond the emulator/one phone,
   TalkBack pass.
+
+---
+
+## Linux (preview)
+
+- [ ] `cd desktop && ./gradlew test packageDeb` passes; CI attaches the `.deb`
+      to the release as `emmaus_X.Y.Z_amd64.deb`.
+- [ ] On a Linux desktop, open it with `--db=/path/bible.db` (or place the
+      library beside the app): reader, study panel, search, dictionary, topics.
+- [ ] `bible.db` is attached to the release; the `.deb` does not bundle it.
+- Not claimed yet: plans, sermons, notes, packs, TTS, AppImage, automatic
+  library bundling.
 
 ---
 
