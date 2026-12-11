@@ -198,6 +198,7 @@ is done locally; CI does not do it.
 | Publish fails with `failed to run git: ... not a git repository` | the publish job has no checkout | pass `--repo "$GITHUB_REPOSITORY"` to `gh release create` (fixed in 547d8c0) |
 | Release publishes, "Notify the website" fails | `WEBSITE_DISPATCH_TOKEN` missing or expired | add/refresh the PAT; the daily run covers the gap |
 | Site PR not created | dispatch failed and the daily run has not fired yet | run `gh workflow run emmaus-release-dispatch.yml -R helioryn/helioryn-web` |
+| Dispatch pushes `release/emmaus-X.Y.Z`, then fails at "Open a pull request" | the site repo does not allow Actions to create PRs | enable *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests* in `helioryn-web` |
 | Dispatch job fails in `update` | the release is missing `.deb` or `bible.db`, or a download label changed | publish the missing asset, or update the updater and the site together |
 | Deploys fail after a release | `check:emmaus` sees the site behind the latest release | merge the version-bump PR |
 | Macs are never offered the update | the appcast was not regenerated, or it was published before the version bump merged | run `bash tools/publish_appcast.sh X.Y.Z` after the PR merges |
