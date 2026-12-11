@@ -110,6 +110,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
   <key>SUFeedURL</key><string>https://helioryn.com/appcast.xml</string>
   <key>SURequireSignedFeed</key><true/>
+  <key>SUVerifyUpdateBeforeExtraction</key><true/>
   <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Helioryn. All rights reserved.</string>
   <key>SUPublicEDKey</key><string>FlvZfJ0qNItraJW1s7iAqOjSx9f2BXtSl0gmzDsnt7s=</string>
   <key>SUEnableAutomaticChecks</key><false/>
