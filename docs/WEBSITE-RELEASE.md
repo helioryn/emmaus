@@ -10,6 +10,25 @@ the binaries → the site is asked to update itself → a pull request appears i
 Sparkle feed so installed Macs are offered the update. If that request is missing
 or fails, the site finds the new release by itself within a day.
 
+## Definition of done
+
+A release is finished when all of these are true:
+
+- [ ] all four version files bumped and committed to `main`;
+- [ ] `vX.Y.Z` pushed and the Release workflow green, with the DMG, APK, `.deb`,
+      `bible.db` and checksums attached;
+- [ ] the site PR merged and the deploy green — `lib/emmaus.ts` is `X.Y.Z` and
+      the download cards match;
+- [ ] the site changelog has an `emmaus-X.Y.Z` entry and the production mark
+      points at it;
+- [ ] `https://helioryn.com/appcast.xml` carries `X.Y.Z` (publish **after** the
+      site version merge);
+- [ ] `/emmaus` and `/projects/emmaus` read correctly: installed size, platform
+      summaries, any headline changes.
+
+The first three are wired end to end. The rest are yours; sections 4–6 explain
+each. Keep this checklist in step with the release, not the other way round.
+
 ---
 
 ## 1. The contract
@@ -158,9 +177,12 @@ Automatic once the PR merges:
 
 Still written by hand, per release:
 
-- **"New in this release"** on `/emmaus` (`newFeatures` in
-  `app/emmaus/page.tsx`). The auto-PR body asks you to update it.
-- **Changelog entry** in `content/changelog/emmaus-X.Y.Z.mdx`.
+- **"What's new"** on `/emmaus` (`newFeatures` in `app/emmaus/page.tsx`). It is
+  the product story, not a changelog: extend it only when the release adds a
+  headline capability. The auto-PR body asks you to look.
+- **Changelog entry** in `content/changelog/emmaus-X.Y.Z.mdx`. The quickest
+  route is `npm run release -- note emmaus X.Y.Z --summary "…" --change "…"`
+  from the site repo.
 - **Production mark**, only when the build is the one you stand behind:
   `npm run release -- mark emmaus X.Y.Z` (requires the changelog entry).
 - `installedSize` in the site's `lib/emmaus.ts` (currently 240 MB) if the app
@@ -187,8 +209,9 @@ The appcast publisher runs on your machine, not in CI: it uses your `gh` login
 keychain. Back that key up offline; losing it means existing installs cannot be
 updated.
 
-The DMG is ad-hoc signed. Notarization still needs an Apple Developer account and
-is done locally; CI does not do it.
+The DMG is ad-hoc signed. Notarization is **deferred by choice** (11 December
+2026): Sparkle updates and the website work, but a new install needs
+right-click → Open. Do not block a release on a Developer ID.
 
 ## 8. When things go wrong
 
@@ -231,6 +254,10 @@ Site side (`../Project-Harpoon-Website`):
 npm run update:emmaus -- vX.Y.Z   # rewrite the version and links
 npm run check:emmaus              # the gate
 npm run build                     # static export
+
+npm run release -- note emmaus X.Y.Z --summary "…" --change "…"
+npm run release -- mark emmaus X.Y.Z
+npm run release -- status
 ```
 
 ## 10. Version bumps

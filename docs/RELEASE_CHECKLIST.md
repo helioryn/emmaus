@@ -5,7 +5,7 @@ Consolidated gates for all three builds. Platform-specific detail lives in
 
 **Current builds:** macOS 1.0.4 build 5 · Android 1.0.4 versionCode 5 · Linux
 1.0.4 preview. **Released as a beta** (ad-hoc DMG, signed sideload APK, Linux
-`.deb`). Notarization and Play closed testing are still open.
+`.deb`). Notarization is deferred by choice; Play closed testing is still open.
 
 ---
 
@@ -40,6 +40,10 @@ production; CI builds the binaries, it does not verify them by hand.
 ## macOS
 
 ### One-time
+
+> **Notarization is deferred by choice (11 December 2026).** Releases ship
+> ad-hoc signed. Skip the three items below until a Developer ID is wanted; do
+> not block a release on them.
 
 - [ ] Apple Developer Program active ($99/year).
 - [ ] Developer ID Application certificate in the login keychain
@@ -138,6 +142,22 @@ production; CI builds the binaries, it does not verify them by hand.
   library bundling.
 
 ---
+
+## Website (helioryn.com)
+
+Full runbook: [`WEBSITE-RELEASE.md`](WEBSITE-RELEASE.md). A release is not done
+until:
+
+- [ ] Release workflow green; DMG, APK, `.deb`, `bible.db` and checksums attached.
+- [ ] Site PR merged (`release/emmaus-X.Y.Z`); `lib/emmaus.ts` and the download
+      cards show `X.Y.Z`.
+- [ ] Changelog entry `content/changelog/emmaus-X.Y.Z.mdx` and the production
+      mark in `lib/releases.json` (`../Project-Harpoon-Website`).
+- [ ] Per-platform summaries, installed size and any headline copy reviewed on
+      `/emmaus`.
+- [ ] `bash tools/publish_appcast.sh X.Y.Z` run **after** the site merge; the
+      live feed carries `X.Y.Z`.
+- [ ] `npm run check:emmaus` green in the site repo.
 
 ## Cross-platform checks
 

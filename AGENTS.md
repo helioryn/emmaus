@@ -26,27 +26,43 @@ Key rules:
 ## Website (helioryn.com)
 
 The site is a separate repo at `../Project-Harpoon-Website`
-(`helioryn/helioryn-web`). Read it there; do not clone it inside this
-repository — a nested copy goes stale without anyone noticing.
+(`helioryn/helioryn-web`). Read it there; never keep a clone inside this repo.
 
-Full release chain, failure modes and commands:
-[`docs/WEBSITE-RELEASE.md`](docs/WEBSITE-RELEASE.md).
+**A release is not done until the website and the update feed both carry it.**
+Runbook, failure modes and commands: [`docs/WEBSITE-RELEASE.md`](docs/WEBSITE-RELEASE.md).
 
-- Its `lib/emmaus.ts` is the only place the site's version and installer links
-  live. Do not hand-edit the website from here; the release workflow asks the
-  site to update itself.
-- Release assets must keep these names: `Emmaus-X.Y.Z.dmg`, `Emmaus-X.Y.Z.apk`,
+After `vX.Y.Z` builds and publishes, in this order:
+
+1. **Merge the site PR** (`release/emmaus-X.Y.Z`) that the dispatch opens. If it
+   is missing, run
+   `gh workflow run emmaus-release-dispatch.yml -R helioryn/helioryn-web`;
+   the same workflow also retries daily at 09:17 UTC.
+2. **Write the site copy** in `../Project-Harpoon-Website` (run these there): a
+   changelog entry (`content/changelog/emmaus-X.Y.Z.mdx`), the production mark
+   (`npm run release -- note emmaus X.Y.Z …` then `mark`), and any changed copy
+   (`installedSize` in `lib/emmaus.ts`, per-platform summaries on `/emmaus`,
+   `lib/projects.ts` prose).
+3. **Publish the Sparkle feed after step 1 merges**, not before, or the deploy
+   gate blocks it: `bash tools/publish_appcast.sh X.Y.Z`, then confirm
+   `https://helioryn.com/appcast.xml` carries `X.Y.Z`.
+4. **Verify:** `npm run check:emmaus` in the site repo, `/emmaus` shows `X.Y.Z`,
+   and every download link resolves.
+
+Facts the workflow relies on:
+
+- Asset names are a contract: `Emmaus-X.Y.Z.dmg`, `Emmaus-X.Y.Z.apk`,
   `emmaus_X.Y.Z_amd64.deb`, `bible.db`, `SHA256SUMS-X.Y.Z.txt`.
-- Tagging `vX.Y.Z` runs `.github/workflows/release.yml`: it checks the four
-  version files and that `versionCode` moved forward, builds from the previous
-  release's `bible.db` (`db_tag` overrides), publishes, then calls
-  `.github/workflows/notify-website.yml` (`repository_dispatch`,
-  `event_type: emmaus-release`).
-- `release.yml` needs `EMMAUS_TESTING_KEYSTORE_BASE64`,
-  `EMMAUS_KEYSTORE_PASSWORD`, `EMMAUS_KEY_ALIAS` and `EMMAUS_KEY_PASSWORD`; the
-  notify step needs `WEBSITE_DISPATCH_TOKEN` (fine-grained PAT for
-  `helioryn-web`, Contents: read and write). Rehearse with
-  `gh workflow run release.yml -f tag=vX.Y.Z`.
+- Tagging runs `.github/workflows/release.yml`: preflight checks the four
+  version files and `versionCode`, builds from the previous release's
+  `bible.db` (`db_tag` overrides), publishes, then calls
+  `.github/workflows/notify-website.yml`.
+- Secrets: `EMMAUS_TESTING_KEYSTORE_BASE64`, `EMMAUS_KEYSTORE_PASSWORD`,
+  `EMMAUS_KEY_ALIAS`, `EMMAUS_KEY_PASSWORD`, `WEBSITE_DISPATCH_TOKEN`.
+  Rehearse with `gh workflow run release.yml -f tag=vX.Y.Z` (dry run).
+- **Notarization is deferred by choice (11 Dec 2026).** The DMG ships ad-hoc
+  signed; Sparkle updates and the website are unaffected. Gatekeeper still
+  needs right-click → Open for a new install. Do not block a release on a
+  Developer ID.
 
 ## Two agents, one machine
 

@@ -20,6 +20,10 @@ this Mac:** the old 1.7.6 app is in the Trash. `/Applications/Emmaus.app` and
 **Downloads:** `v1.0.4` release has `Emmaus-1.0.4.dmg` (83 MB DMG / 240 MB app,
 unsigned beta), `Emmaus-1.0.4.apk` (76 MB, signed) and `emmaus_1.0.4_amd64.deb`
 (66 MB, Linux preview). Website: <https://helioryn.com/emmaus>.
+**Releasing:** a release is not done until the website and the Sparkle feed carry
+it. Runbook [`docs/WEBSITE-RELEASE.md`](docs/WEBSITE-RELEASE.md); checklist
+[`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) → Website. Notarization
+is deferred by choice.
 
 **Licensing and repo reset (4 Dec 2026):** the app is moving to PolyForm
 Noncommercial 1.0.0 and a fresh 1.0.0 repository. Read

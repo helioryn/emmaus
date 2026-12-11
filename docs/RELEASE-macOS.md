@@ -8,6 +8,10 @@ Two signatures matter, and they are different:
 - **Developer ID + notarization** is what a download needs. The app still is not
   in the Mac App Store; this is the outside-the-store route.
 
+> **Status (11 December 2026):** notarization is deferred by choice. Releases
+> ship ad-hoc signed. Sparkle updates work; a new install still needs
+> right-click → Open. Do not block a release on a Developer ID.
+
 ## One-time setup
 
 Requires an [Apple Developer Program](https://developer.apple.com/programs/)
