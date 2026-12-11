@@ -120,14 +120,19 @@ enum VerseCardShare {
     @MainActor
     static func share(_ spec: VerseCardSpec) -> Bool {
         guard let image = image(spec) else { return false }
+        let name = spec.reference
+            .replacingOccurrences(of: ":", with: "-")
+            .replacingOccurrences(of: "/", with: "-")
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("Emmaus Verse.png")
+            .appendingPathComponent("Emmaus \(name).png")
         guard let tiff = image.tiffRepresentation,
               let rep = NSBitmapImageRep(data: tiff),
               let png = rep.representation(using: .png, properties: [:]) else { return false }
         do { try png.write(to: url) } catch { return false }
         guard let view = NSApp.keyWindow?.contentView else { return false }
-        NSSharingServicePicker(items: [image, url]).show(relativeTo: .zero, of: view, preferredEdge: .minY)
+        // Share the PNG once. Passing both the image and its file URL made some
+        // destinations attach the same card twice.
+        NSSharingServicePicker(items: [url]).show(relativeTo: .zero, of: view, preferredEdge: .minY)
         return true
     }
 }

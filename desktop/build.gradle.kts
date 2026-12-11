@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.btaylor.emmaus"
-version = "1.0.4"
+version = "1.0.5"
 
 repositories {
     google()
@@ -60,7 +60,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Deb)
             packageName = "Emmaus"
-            packageVersion = "1.0.4"
+            packageVersion = "1.0.5"
             description = "A free, offline study Bible"
             vendor = "Helioryn"
         }
