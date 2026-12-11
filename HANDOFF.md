@@ -6,7 +6,8 @@
 **Licence:** PolyForm Noncommercial 1.0.0 from 1.0.0 onward (not open source;
 commercial use needs a paid licence, `COMMERCIAL.md`). Versions up to 1.7.x were
 GPL-3.0 — see `LICENSE-HISTORY.md`.
-**Version:** 1.0.3 (build 4) on both platforms. The repository history was reset:
+**Version:** 1.0.4 (build 5) in the working tree; the latest published release is
+v1.0.3. The repository history was reset:
 the old GPL history is archived, the new repository starts at a single 1.0.0
 commit.
 **Repository:** https://github.com/helioryn/emmaus (public; old GPL history is
@@ -14,8 +15,8 @@ frozen at `helioryn/emmaus-archive`)
 **Working branch:** `main`. The old `feature/study-depth` work is included; the
 local GPL branches remain only in the pre-reset bundle.
 **Main:** `1.0.3` plus release/handoff commits; tags `v1.0.0`–`v1.0.3`. **Installed on
-this Mac:** the old 1.7.6 app was moved to the Trash. `dist/Emmaus.app` is 1.0.3
-(build 4), core library, ad-hoc signed.
+this Mac:** the old 1.7.6 app is in the Trash. `/Applications/Emmaus.app` and
+`dist/Emmaus.app` are 1.0.4 (build 5), core library, ad-hoc signed.
 **Downloads:** `v1.0.3` release has `Emmaus-1.0.3.dmg` (83 MB DMG / 240 MB app,
 unsigned beta) and `Emmaus-1.0.3.apk` (76 MB, signed). Website:
 <https://helioryn.com/emmaus>.
@@ -296,9 +297,15 @@ Snapshot hooks (dev only): `SELAH_SNAPSHOT_SECTION`, `_BOOK`, `_CHAPTER`,
 - **Packs carry their own FTS:** each pack has `verses` and `search` tables for
   its translation, so `storeFor()` search works after install. The core lists
   metadata for all 41 translations; pack DBs have only `meta` + text tables.
-- **Sparkle:** automatic checks are off for now (`SUEnableAutomaticChecks` false)
-  so an empty/unsigned appcast cannot show a launch error; manual Check for
-  Updates still works. Turn it back on with the first signed appcast item.
+- **Sparkle:** manual Check for Updates works again. `SURequireSignedFeed` requires
+  `SUVerifyUpdateBeforeExtraction`; without the companion key (1.0.1–1.0.3) the
+  updater failed to start. The hosted `public/appcast.xml` in `helioryn-web` is
+  now signed and carries the 1.0.3 item, so an up-to-date app shows the "You're
+  up to date!" alert. Never hand-edit that file: after publishing a DMG, run
+  Sparkle's `generate_appcast` with
+  `--download-url-prefix https://github.com/helioryn/emmaus/releases/download/vX.Y.Z/`
+  and the DMG in the folder, then copy the generated `appcast.xml` over it.
+  Automatic checks are still off (`SUEnableAutomaticChecks` false).
 - **Linux preview:** `desktop/` is a Compose Multiplatform JVM app sharing the
   Android models, morphology, plans and search parser. It reads the same
   `bible.db`, and covers reader, study panel, search, dictionary and topics.
