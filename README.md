@@ -100,9 +100,9 @@ rest. Nothing copyrighted is shipped in the app.
 
 | Platform | Status | How |
 |---|---|---|
-| **macOS 14+** | Beta 1.0.4 | [Download `Emmaus-1.0.4.dmg`](../../releases/download/v1.0.4/Emmaus-1.0.4.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
-| **Android 8+** | Beta 1.0.4 | [Download `Emmaus-1.0.4.apk`](../../releases/download/v1.0.4/Emmaus-1.0.4.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending — see [the release checklist](docs/play/release-checklist.md). |
-| **Linux (preview)** | Preview 1.0.4 | [Download `emmaus_1.0.4_amd64.deb`](../../releases/download/v1.0.4/emmaus_1.0.4_amd64.deb) (66 MB) and the [library](../../releases/download/v1.0.4/bible.db) (227 MB); place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
+| **macOS 14+** | Beta 1.0.5 | [Download `Emmaus-1.0.5.dmg`](../../releases/download/v1.0.5/Emmaus-1.0.5.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
+| **Android 8+** | Beta 1.0.5 | [Download `Emmaus-1.0.5.apk`](../../releases/download/v1.0.5/Emmaus-1.0.5.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending — see [the release checklist](docs/play/release-checklist.md). |
+| **Linux (preview)** | Preview 1.0.5 | [Download `emmaus_1.0.5_amd64.deb`](../../releases/download/v1.0.5/emmaus_1.0.5_amd64.deb) (66 MB) and the [library](../../releases/download/v1.0.5/bible.db) (227 MB); place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
 
 All three share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android, and Compose Multiplatform for the Linux preview. No Electron,
@@ -156,9 +156,9 @@ build.
 
 | | |
 |---|---|
-| **macOS** | Beta 1.0.4. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
-| **Android** | Beta 1.0.4. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
-| **Linux** | Preview 1.0.4. Reader, study panel, search, dictionary and topics from the same library; plans, sermons, notes, packs and TTS are next. |
+| **macOS** | Beta 1.0.5. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
+| **Android** | Beta 1.0.5. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
+| **Linux** | Preview 1.0.5. Reader, study panel, search, dictionary and topics from the same library; plans, sermons, notes, packs and TTS are next. |
 | **iOS** | Not started. |
 | **Sync** | Not built. Personal data is local-only, exportable as JSON and Markdown. |
 
