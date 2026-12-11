@@ -17,8 +17,9 @@ The site is a separate repository at `../Project-Harpoon-Website`
 (`helioryn/helioryn-web`). It is read from there; it must not be cloned inside
 this repository — the old `.web/` copy was removed because it went stale.
 
-The site's `lib/emmaus.ts` owns the version and every installer link. It expects
-these asset names on every release:
+The site's `lib/emmaus.ts` owns the version and every installer link. The release
+workflow produces these assets; the site reads the four downloads and ignores the
+checksum file (it is for people):
 
 | Platform | Asset |
 |---|---|
