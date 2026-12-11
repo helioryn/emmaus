@@ -6,20 +6,20 @@
 **Licence:** PolyForm Noncommercial 1.0.0 from 1.0.0 onward (not open source;
 commercial use needs a paid licence, `COMMERCIAL.md`). Versions up to 1.7.x were
 GPL-3.0 — see `LICENSE-HISTORY.md`.
-**Version:** 1.0.4 (build 5) in the working tree; the latest published release is
-v1.0.3. The repository history was reset:
+**Version:** 1.0.4 (build 5); the latest published release is v1.0.4. The
+repository history was reset:
 the old GPL history is archived, the new repository starts at a single 1.0.0
 commit.
 **Repository:** https://github.com/helioryn/emmaus (public; old GPL history is
 frozen at `helioryn/emmaus-archive`)
 **Working branch:** `main`. The old `feature/study-depth` work is included; the
 local GPL branches remain only in the pre-reset bundle.
-**Main:** `1.0.3` plus release/handoff commits; tags `v1.0.0`–`v1.0.3`. **Installed on
+**Main:** `1.0.4` plus release/handoff commits; tags `v1.0.0`–`v1.0.4`. **Installed on
 this Mac:** the old 1.7.6 app is in the Trash. `/Applications/Emmaus.app` and
 `dist/Emmaus.app` are 1.0.4 (build 5), core library, ad-hoc signed.
-**Downloads:** `v1.0.3` release has `Emmaus-1.0.3.dmg` (83 MB DMG / 240 MB app,
-unsigned beta) and `Emmaus-1.0.3.apk` (76 MB, signed). Website:
-<https://helioryn.com/emmaus>.
+**Downloads:** `v1.0.4` release has `Emmaus-1.0.4.dmg` (83 MB DMG / 240 MB app,
+unsigned beta), `Emmaus-1.0.4.apk` (76 MB, signed) and `emmaus_1.0.4_amd64.deb`
+(66 MB, Linux preview). Website: <https://helioryn.com/emmaus>.
 
 **Licensing and repo reset (4 Dec 2026):** the app is moving to PolyForm
 Noncommercial 1.0.0 and a fresh 1.0.0 repository. Read
@@ -262,9 +262,9 @@ Databases: `Resources/bible.db` is the 227 MB core that ships; the untracked
 `tools/build_packs.py` (which writes `dist/packs/` for the `packs-v1` release).
 `./sync_assets.sh` copies the core into the Android assets.
 
-`dist/Emmaus.app` and the published DMG are 1.0.3 (build 4) from the core build.
-The scripts default to 1.0.3 now; override with `EMMAUS_VERSION`/`EMMAUS_BUILD`
-only for a deliberate bump.
+`dist/Emmaus.app` and the published DMG are 1.0.4 (build 5) from the core build.
+The scripts default to 1.0.4 / build 5 now; override with
+`EMMAUS_VERSION`/`EMMAUS_BUILD` only for a deliberate bump.
 
 Snapshot hooks (dev only): `SELAH_SNAPSHOT_SECTION`, `_BOOK`, `_CHAPTER`,
 `_VERSE`, `_TRANSLATION`, `_QUERY`, `_THEME`, `_CARD`, `_CARD_BG`, `_JUMP`,
@@ -303,7 +303,7 @@ Snapshot hooks (dev only): `SELAH_SNAPSHOT_SECTION`, `_BOOK`, `_CHAPTER`,
 - **Sparkle:** manual Check for Updates works again. `SURequireSignedFeed` requires
   `SUVerifyUpdateBeforeExtraction`; without the companion key (1.0.1–1.0.3) the
   updater failed to start. The hosted `public/appcast.xml` in `helioryn-web` is
-  now signed and carries the 1.0.3 item, so an up-to-date app shows the "You're
+  now signed and carries the 1.0.4 item, so an up-to-date app shows the "You're
   up to date!" alert. Never hand-edit that file: after the DMG is on a GitHub
   release, run `bash tools/publish_appcast.sh X.Y.Z`. It regenerates the signed
   feed with the Keychain key and pushes it to `helioryn-web`. Automatic checks

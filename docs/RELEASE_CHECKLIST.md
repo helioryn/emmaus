@@ -3,8 +3,8 @@
 Consolidated gates for all three builds. Platform-specific detail lives in
 [`RELEASE-macOS.md`](RELEASE-macOS.md) and [`play/release-checklist.md`](play/release-checklist.md).
 
-**Current builds:** macOS 1.0.3 build 4 · Android 1.0.3 versionCode 4 · Linux
-1.0.3 preview. **Released as a beta** (ad-hoc DMG, signed sideload APK, Linux
+**Current builds:** macOS 1.0.4 build 5 · Android 1.0.4 versionCode 5 · Linux
+1.0.4 preview. **Released as a beta** (ad-hoc DMG, signed sideload APK, Linux
 `.deb`). Notarization and Play closed testing are still open.
 
 ---

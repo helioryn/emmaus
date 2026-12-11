@@ -6,14 +6,13 @@ full study library; the other translations are free one-click packs.
 ## The file
 
 ```
-dist/Emmaus-android-test.apk      ~147 MB, release build, signed with a local test key
+dist/Emmaus-1.0.4.apk      ~76 MB, release build, signed with the testing key
 ```
 
-The published copy is `Emmaus-1.1.0.apk` on the
-[v1.1.0 release](https://github.com/helioryn/emmaus/releases/tag/v1.1.0-android).
-Use that file, not an older release: 1.0.1 has the same app but no Plans tab.
+The published copy is `Emmaus-1.0.4.apk` on the
+[v1.0.4 release](https://github.com/helioryn/emmaus/releases/tag/v1.0.4).
 
-- Package: `com.btaylor.emmaus`, version 1.0.3 (versionCode 4)
+- Package: `com.btaylor.emmaus`, version 1.0.4 (versionCode 5)
 - Includes reading plans, Markdown export, tablet side-by-side study panel,
   note tags/backlinks, trails, gloss reader, parsing search and translation packs
 - Minimum Android: 8.0 (API 26)

@@ -176,10 +176,9 @@ In `helioryn/emmaus`:
 - `EMMAUS_TESTING_KEYSTORE_BASE64`, `EMMAUS_KEYSTORE_PASSWORD`,
   `EMMAUS_KEY_ALIAS`, `EMMAUS_KEY_PASSWORD` — set. The APK is signed with the
   testing key, so existing installs upgrade rather than conflict.
-- `WEBSITE_DISPATCH_TOKEN` — **not set as of 11 December 2026.** Fine-grained PAT
-  for `helioryn/helioryn-web` with Contents: read and write. Until it exists, the
-  notify job fails after a publish and the daily site run does the update
-  instead.
+- `WEBSITE_DISPATCH_TOKEN` — set on 11 December 2026 (repository secret; a
+  fine-grained PAT for `helioryn/helioryn-web` with Contents: read and write).
+  Refresh it when it expires; the daily site run covers the gap.
 
 In `helioryn/helioryn-web`: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 
@@ -196,6 +195,7 @@ is done locally; CI does not do it.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Release workflow fails at preflight | a version file does not match the tag, or `versionCode` did not increase | bump all four files, commit, re-tag with a new patch |
+| Publish fails with `failed to run git: ... not a git repository` | the publish job has no checkout | pass `--repo "$GITHUB_REPOSITORY"` to `gh release create` (fixed in 547d8c0) |
 | Release publishes, "Notify the website" fails | `WEBSITE_DISPATCH_TOKEN` missing or expired | add/refresh the PAT; the daily run covers the gap |
 | Site PR not created | dispatch failed and the daily run has not fired yet | run `gh workflow run emmaus-release-dispatch.yml -R helioryn/helioryn-web` |
 | Dispatch job fails in `update` | the release is missing `.deb` or `bible.db`, or a download label changed | publish the missing asset, or update the updater and the site together |
