@@ -373,6 +373,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --title "Emmaus $VERSION" \
             --generate-notes \
