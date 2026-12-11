@@ -244,7 +244,10 @@ bash tools/test_swift.sh        # needs full Xcode; prefers bible-full.db
 bash tools/smoke.sh             # framework-free, includes search + personal data
 
 # macOS DMG (ad-hoc; not notarized)
-EMMAUS_VERSION=1.7.8 EMMAUS_BUILD=29 bash tools/release_macos.sh
+EMMAUS_VERSION=1.0.4 EMMAUS_BUILD=5 bash tools/release_macos.sh
+
+# After the DMG is on the GitHub release: sign and publish the update feed
+bash tools/publish_appcast.sh 1.0.4
 
 # Android (clean before measuring: incremental packaging leaves orphaned entries)
 cd android
@@ -301,11 +304,10 @@ Snapshot hooks (dev only): `SELAH_SNAPSHOT_SECTION`, `_BOOK`, `_CHAPTER`,
   `SUVerifyUpdateBeforeExtraction`; without the companion key (1.0.1–1.0.3) the
   updater failed to start. The hosted `public/appcast.xml` in `helioryn-web` is
   now signed and carries the 1.0.3 item, so an up-to-date app shows the "You're
-  up to date!" alert. Never hand-edit that file: after publishing a DMG, run
-  Sparkle's `generate_appcast` with
-  `--download-url-prefix https://github.com/helioryn/emmaus/releases/download/vX.Y.Z/`
-  and the DMG in the folder, then copy the generated `appcast.xml` over it.
-  Automatic checks are still off (`SUEnableAutomaticChecks` false).
+  up to date!" alert. Never hand-edit that file: after the DMG is on a GitHub
+  release, run `bash tools/publish_appcast.sh X.Y.Z`. It regenerates the signed
+  feed with the Keychain key and pushes it to `helioryn-web`. Automatic checks
+  are still off (`SUEnableAutomaticChecks` false).
 - **Linux preview:** `desktop/` is a Compose Multiplatform JVM app sharing the
   Android models, morphology, plans and search parser. It reads the same
   `bible.db`, and covers reader, study panel, search, dictionary and topics.
