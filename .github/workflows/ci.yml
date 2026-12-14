@@ -99,15 +99,25 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Install Linux packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm squashfs-tools
+          sudo apt-get install -y libfuse2t64 || sudo apt-get install -y libfuse2
+
       - name: Test and package
         run: |
-          chmod +x gradlew
-          ./gradlew test packageDeb --no-daemon --stacktrace
+          chmod +x gradlew package_linux.sh
+          ./package_linux.sh
 
-      - name: Upload Debian package
+      - name: Upload Linux packages
         uses: actions/upload-artifact@v4
         with:
-          name: emmaus-linux-deb
-          path: desktop/build/compose/binaries/main/deb/*.deb
+          name: emmaus-linux
+          path: |
+            dist/emmaus_*_amd64.deb
+            dist/emmaus_*_x86_64.rpm
+            dist/Emmaus-*-x86_64.AppImage
+            dist/emmaus_*_amd64.tar.gz
           if-no-files-found: error
           retention-days: 14

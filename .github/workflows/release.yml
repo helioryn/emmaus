@@ -295,7 +295,7 @@ jobs:
           if-no-files-found: error
 
   linux:
-    name: Linux .deb
+    name: Linux packages
     needs: preflight
     runs-on: ubuntu-latest
     defaults:
@@ -316,25 +316,28 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Test and package
+      - name: Install Linux packaging tools
         run: |
-          set -euo pipefail
-          chmod +x gradlew
-          ./gradlew test packageDeb --no-daemon --stacktrace
+          sudo apt-get update
+          sudo apt-get install -y rpm squashfs-tools
+          sudo apt-get install -y libfuse2t64 || sudo apt-get install -y libfuse2
 
-      - name: Collect the package
+      - name: Test and package
         env:
           VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           set -euo pipefail
-          mkdir -p ../dist
-          cp build/compose/binaries/main/deb/*.deb "../dist/emmaus_${VERSION}_amd64.deb"
-          ls -lh "../dist/emmaus_${VERSION}_amd64.deb"
+          chmod +x gradlew package_linux.sh
+          ./package_linux.sh "$VERSION"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: deb
-          path: dist/emmaus_${{ needs.preflight.outputs.version }}_amd64.deb
+          name: linux
+          path: |
+            dist/emmaus_${{ needs.preflight.outputs.version }}_amd64.deb
+            dist/emmaus_${{ needs.preflight.outputs.version }}_x86_64.rpm
+            dist/Emmaus-${{ needs.preflight.outputs.version }}-x86_64.AppImage
+            dist/emmaus_${{ needs.preflight.outputs.version }}_amd64.tar.gz
           if-no-files-found: error
 
   publish:
