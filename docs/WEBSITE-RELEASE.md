@@ -223,6 +223,7 @@ right-click → Open. Do not block a release on a Developer ID.
 |---|---|---|
 | Release workflow fails at preflight | a version file does not match the tag, or `versionCode` did not increase | bump all four files, commit, re-tag with a new patch |
 | Publish fails with `failed to run git: ... not a git repository` | the publish job has no checkout | pass `--repo "$GITHUB_REPOSITORY"` to `gh release create` (fixed in 547d8c0) |
+| macOS job cancelled with no steps | the `macos-latest` runner queue timed out (1.0.6 hit this four times) | build the DMG locally with `bash tools/release_macos.sh`, create the release from that DMG plus the CI APK/Linux assets, then dispatch `emmaus-release` manually |
 | Release publishes, "Notify the website" fails | `WEBSITE_DISPATCH_TOKEN` missing or expired | add/refresh the PAT; the daily run covers the gap |
 | Site PR not created | dispatch failed and the daily run has not fired yet | run `gh workflow run emmaus-release-dispatch.yml -R helioryn/helioryn-web` |
 | Dispatch pushes `release/emmaus-X.Y.Z`, then fails at "Open a pull request" | the site repo does not allow Actions to create PRs | enable *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests* in `helioryn-web` |
