@@ -18,8 +18,16 @@ echo "Building Linux packages for $VERSION..."
 
 DEB=$(find build/compose/binaries/main/deb -maxdepth 1 -name '*.deb' | head -1)
 RPM=$(find build/compose/binaries/main/rpm -maxdepth 1 -name '*.rpm' | head -1)
-APPIMAGE=$(find build/compose/binaries/main -maxdepth 2 -name '*.AppImage' -type f | head -1)
+APPIMAGE=$(find build/compose/binaries/main -maxdepth 3 -name '*.AppImage' -type f | head -1)
 APPDIR=$(find build/compose/binaries/main/app -maxdepth 1 -mindepth 1 -type d | head -1)
+
+echo "deb=${DEB:-<none>}"
+echo "rpm=${RPM:-<none>}"
+echo "appimage=${APPIMAGE:-<none>}"
+echo "appdir=${APPDIR:-<none>}"
+if [ -z "$APPIMAGE" ] || [ -z "$APPDIR" ]; then
+    find build/compose/binaries/main -maxdepth 3 -print | head -40
+fi
 
 for artifact in "$DEB" "$RPM" "$APPIMAGE" "$APPDIR"; do
     [ -e "$artifact" ] || {
