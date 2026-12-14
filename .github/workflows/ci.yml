@@ -74,7 +74,7 @@ jobs:
         run: ./gradlew :app:bundleRelease --no-daemon
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: emmaus-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
@@ -111,7 +111,7 @@ jobs:
           ./package_linux.sh
 
       - name: Upload Linux packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: emmaus-linux
           path: |

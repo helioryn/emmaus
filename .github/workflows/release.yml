@@ -176,7 +176,7 @@ jobs:
           hdiutil verify "dist/Emmaus-${EMMAUS_VERSION}.dmg"
           ls -lh "dist/Emmaus-${EMMAUS_VERSION}.dmg"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dmg
           path: dist/Emmaus-${{ needs.preflight.outputs.version }}.dmg
@@ -288,7 +288,7 @@ jobs:
           cp "$APK" "../dist/Emmaus-${VERSION}.apk"
           ls -lh "../dist/Emmaus-${VERSION}.apk"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: apk
           path: dist/Emmaus-${{ needs.preflight.outputs.version }}.apk
@@ -330,7 +330,7 @@ jobs:
           chmod +x gradlew package_linux.sh
           ./package_linux.sh "$VERSION"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: |
