@@ -45,7 +45,10 @@ checksum file (it is for people):
 |---|---|
 | macOS | `Emmaus-X.Y.Z.dmg` |
 | Android | `Emmaus-X.Y.Z.apk` |
-| Linux | `emmaus_X.Y.Z_amd64.deb` |
+| Linux (Debian/Ubuntu) | `emmaus_X.Y.Z_amd64.deb` |
+| Linux (Fedora/openSUSE) | `emmaus_X.Y.Z_x86_64.rpm` |
+| Linux (portable) | `Emmaus-X.Y.Z-x86_64.AppImage` |
+| Linux (tarball) | `emmaus_X.Y.Z_amd64.tar.gz` |
 | Library | `bible.db` |
 | Checksums | `SHA256SUMS-X.Y.Z.txt` |
 
@@ -75,7 +78,8 @@ then runs four jobs and a notifier.
   produces an ad-hoc-signed DMG (not notarized).
 - Android: downloads the same library, `sync_assets.sh` copies it in, and
   `:app:assembleRelease` signs the APK with the testing key.
-- Linux: `desktop/` builds the `.deb`.
+- Linux: `desktop/package_linux.sh` builds the `.deb`, `.rpm`, AppImage and
+  portable tarball.
 
 **Publish** creates `vX.Y.Z` with the DMG, APK, `.deb`, `bible.db` and
 `SHA256SUMS-X.Y.Z.txt`.
@@ -114,7 +118,7 @@ updates a PR on `release/emmaus-X.Y.Z`. It never auto-merges.
 The updater rewrites in `lib/emmaus.ts`:
 
 - the version;
-- the macOS, Android, Linux and library links;
+- the macOS, Android, every Linux format and the library links;
 - the size shown for each.
 
 It leaves the translation-packs link alone and **fails loudly** if an expected

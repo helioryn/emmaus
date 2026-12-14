@@ -20,21 +20,27 @@ It looks for the library in this order:
 
 The repository's `Resources/bible.db` is the 227 MB core library.
 
-## Build a Linux package
+## Build Linux packages
 
-On Linux, with JDK 17 or newer:
+On Linux, with JDK 21 and `rpm`/`rpmbuild`, `dpkg`, and FUSE (`libfuse2` or
+`libfuse2t64`) installed:
 
 ```bash
 cd desktop
-./gradlew packageDeb
+bash package_linux.sh 1.0.6
 ```
 
-The `.deb` is under `desktop/build/compose/binaries/main/deb/`. It does not
-contain `bible.db`; install the library at `/usr/share/emmaus/bible.db` or pass
-`--db=` when launching.
+It writes these to `../dist` (or `EMMAUS_DIST`):
 
-`./gradlew createDistributable` produces an unpacked app image for the current
-platform. AppImage packaging is the next step.
+- `emmaus_1.0.6_amd64.deb` — Debian, Ubuntu, Mint, Pop!_OS
+- `emmaus_1.0.6_x86_64.rpm` — Fedora, RHEL, openSUSE
+- `Emmaus-1.0.6-x86_64.AppImage` — portable, no install
+- `emmaus_1.0.6_amd64.tar.gz` — the unpacked app image, for any other distro
+
+The underlying Gradle tasks are `packageDeb`, `packageRpm`, `packageAppImage`
+and `createDistributable`. The packages do not contain `bible.db`; install the
+library at `/usr/share/emmaus/bible.db` or pass `--db=` when launching. An
+AppImage needs FUSE; without it, run it with `--appimage-extract-and-run`.
 
 ## What works in this preview
 
