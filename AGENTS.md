@@ -51,7 +51,9 @@ After `vX.Y.Z` builds and publishes, in this order:
 Facts the workflow relies on:
 
 - Asset names are a contract: `Emmaus-X.Y.Z.dmg`, `Emmaus-X.Y.Z.apk`,
-  `emmaus_X.Y.Z_amd64.deb`, `bible.db`, `SHA256SUMS-X.Y.Z.txt`.
+  `emmaus_X.Y.Z_amd64.deb`, `emmaus_X.Y.Z_x86_64.rpm`,
+  `Emmaus-X.Y.Z-x86_64.AppImage`, `emmaus_X.Y.Z_amd64.tar.gz`, `bible.db`,
+  `SHA256SUMS-X.Y.Z.txt`.
 - Tagging runs `.github/workflows/release.yml`: preflight checks the four
   version files and `versionCode`, builds from the previous release's
   `bible.db` (`db_tag` overrides), publishes, then calls

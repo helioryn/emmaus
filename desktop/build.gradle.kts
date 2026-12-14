@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.btaylor.emmaus"
-version = "1.0.5"
+version = "1.0.6"
 
 repositories {
     google()
@@ -58,9 +58,9 @@ compose.desktop {
     application {
         mainClass = "com.btaylor.emmaus.desktop.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Deb)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Emmaus"
-            packageVersion = "1.0.5"
+            packageVersion = "1.0.6"
             description = "A free, offline study Bible"
             vendor = "Helioryn"
         }
