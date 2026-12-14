@@ -37,10 +37,12 @@ It writes these to `../dist` (or `EMMAUS_DIST`):
 - `Emmaus-1.0.6-x86_64.AppImage` — portable, no install
 - `emmaus_1.0.6_amd64.tar.gz` — the unpacked app image, for any other distro
 
-The underlying Gradle tasks are `packageDeb`, `packageRpm`, `packageAppImage`
-and `createDistributable`. The packages do not contain `bible.db`; install the
-library at `/usr/share/emmaus/bible.db` or pass `--db=` when launching. An
-AppImage needs FUSE; without it, run it with `--appimage-extract-and-run`.
+The underlying Gradle tasks are `packageDeb`, `packageRpm` and
+`createDistributable`. The script builds the AppImage from that app image with
+`appimagetool` 1.9.1 (downloaded and checksum-verified). The packages do not
+contain `bible.db`; install the library at `/usr/share/emmaus/bible.db` or pass
+`--db=` when launching. An AppImage needs FUSE; without it, run it with
+`--appimage-extract-and-run`.
 
 ## What works in this preview
 

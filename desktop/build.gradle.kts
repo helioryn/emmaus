@@ -58,7 +58,7 @@ compose.desktop {
     application {
         mainClass = "com.btaylor.emmaus.desktop.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Emmaus"
             packageVersion = "1.0.6"
             description = "A free, offline study Bible"
