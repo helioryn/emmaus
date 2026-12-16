@@ -59,7 +59,7 @@ jobs:
           fi
           echo "$(dirname "$SDKM")" >> "$GITHUB_PATH"
           yes | "$SDKM" --licenses >/dev/null 2>&1 || true
-          "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          "$SDKM" --install "platforms;android-37.1" "build-tools;37.0.0" "platform-tools"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
