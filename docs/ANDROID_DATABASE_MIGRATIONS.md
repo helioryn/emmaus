@@ -65,7 +65,7 @@ object DatabaseSchema {
 5. Test the upgrade from `N-1` and from every supported historical version.
 6. Regenerate the pack files if the pack schema changes; packs are versioned
    independently.
-7. Update this document and `docs/TECHNICAL_AUDIT.md`.
+7. Update this document.
 
 **Do not** bump `CURRENT` without a migration. If the asset is newer than the
 code, fresh installs fail loudly (`installed > CURRENT`) rather than silently

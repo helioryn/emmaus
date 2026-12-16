@@ -10,7 +10,7 @@ name: Release
 # rebuild and upload bible.db first, then pass its tag as `db_tag`.
 #
 # Assets published: DMG (ad-hoc), signed APK, Linux .deb, bible.db, checksums.
-# Notarization still happens locally; see docs/RELEASE-macOS.md.
+# Notarization still happens locally.
 
 on:
   push:

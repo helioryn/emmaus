@@ -82,8 +82,9 @@ cd android
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Kotlin 2.x, AGP 8.13, `compileSdk 36`, `minSdk 26`. See
-[ANDROID-TESTING.md](ANDROID-TESTING.md) for release signing.
+Kotlin 2.5, AGP 9.5, Gradle 9.9, `compileSdk 37.1`, `minSdk 26`. Release signing
+uses the local testing keystore (`android/emmaus-testing.jks`); the Play AAB
+uses the upload key (`./gradlew :app:bundleRelease -PplayUpload`).
 
 ## Code standards
 

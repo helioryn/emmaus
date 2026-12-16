@@ -101,7 +101,7 @@ rest. Nothing copyrighted is shipped in the app.
 | Platform | Status | How |
 |---|---|---|
 | **macOS 14+** | Beta 1.0.6 | [Download `Emmaus-1.0.6.dmg`](../../releases/download/v1.0.6/Emmaus-1.0.6.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
-| **Android 8+** | Beta 1.0.6 | [Download `Emmaus-1.0.6.apk`](../../releases/download/v1.0.6/Emmaus-1.0.6.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending — see [the release checklist](docs/play/release-checklist.md). |
+| **Android 8+** | Beta 1.0.6 | [Download `Emmaus-1.0.6.apk`](../../releases/download/v1.0.6/Emmaus-1.0.6.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending. |
 | **Linux (preview)** | Preview 1.0.6 | Debian/Ubuntu [`.deb`](../../releases/download/v1.0.6/emmaus_1.0.6_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.0.6/emmaus_1.0.6_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.0.6/Emmaus-1.0.6-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.0.6/emmaus_1.0.6_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.0.6/bible.db) (227 MB). Place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
 
 All three share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
@@ -136,8 +136,8 @@ open dist/Emmaus.app
 
 macOS needs the Xcode Command Line Tools and macOS 14+. The build script probes
 the installed SDKs and picks one whose SwiftUI macros the toolchain can load; set
-`EMMAUS_SDK=/path/to/SDK.sdk` to force one. To make a signed, notarized DMG:
-`bash tools/release_macos.sh` — see [docs/RELEASE-macOS.md](docs/RELEASE-macOS.md).
+`EMMAUS_SDK=/path/to/SDK.sdk` to force one. To make a signed, notarized DMG,
+run `bash tools/release_macos.sh`.
 
 For Android, one command copies the library into the app and verifies it:
 
@@ -148,9 +148,6 @@ cd android && ./gradlew :app:assembleDebug
 
 `./sync_assets.sh --fetch` will also build the database from scratch if you don't
 have it yet.
-
-See [ANDROID-TESTING.md](ANDROID-TESTING.md) for signing and installing a release
-build.
 
 ## Project status
 
@@ -169,7 +166,8 @@ useful, not ceremonial.
 ## Roadmap
 
 - [x] Linux desktop preview: reader, study panel, search, dictionary, topics
-- [ ] Linux parity: plans, sermons, notes, packs, TTS, AppImage
+- [x] Linux packages: `.deb`, `.rpm`, AppImage and tarball
+- [ ] Linux parity: plans, sermons, notes, packs, TTS
 - [ ] Notarized macOS `.dmg`
 - [x] Signed Android sideload with in-app updates
 - [ ] iOS app
@@ -184,11 +182,7 @@ Have a look at the [open issues](../../issues) — anything labelled
 
 Project policies: [Contributing](CONTRIBUTING.md) ·
 [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) ·
-[Data licenses](DATA-LICENSES.md) · [License](LICENSE) ·
-[Product strategy](docs/PRODUCT_STRATEGY.md) ·
-[Technical audit](docs/TECHNICAL_AUDIT.md) ·
-[Release plan](docs/RELEASE_ROADMAP.md) ·
-[Release checklist](docs/RELEASE_CHECKLIST.md)
+[Data licenses](DATA-LICENSES.md) · [License](LICENSE)
 
 ## Contributing
 
