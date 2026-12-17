@@ -1,6 +1,8 @@
 #!/bin/bash
 # Generate a signed Sparkle appcast from a published DMG and push it to the
-# website. Run this after the DMG is attached to a GitHub release.
+# website (helioryn-web, deployed to Cloudflare by GitHub Actions). Required for
+# every macOS release: run it after the DMG is attached to a GitHub release.
+# Nothing else runs this step automatically.
 #
 #   bash tools/publish_appcast.sh 1.0.4
 #   bash tools/publish_appcast.sh 1.0.4 --dry-run
