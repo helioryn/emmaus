@@ -209,8 +209,10 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
      * Search one translation within [scope] (All, Old Testament, New Testament
      * or one book). FTS hits are ranked by relevance; translations without an
      * FTS index (and packs built without `search`) fall back to a literal scan,
-     * with folded Hebrew/Greek/Arabic matching as a last resort. [isActive] is
-     * polled between rows so a cancelled coroutine stops promptly, and every
+     * with folded Hebrew/Greek/Arabic matching as a last resort. For diacritic
+     * languages folded matches are unioned with FTS and literal hits so an
+     * unaccented query never hides pointed targets or literal matches. [isActive]
+     * is polled between rows so a cancelled coroutine stops promptly, and every
      * query runs under the T-050 core/pack locks.
      */
     fun search(
@@ -225,18 +227,22 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
         checkActive(isActive)
         return catchSql(emptyList()) {
             val fts = fullTextSearch(expression, translation, scope, limit, isActive)
-            if (fts.isNotEmpty()) return@catchSql fts
-            checkActive(isActive)
-            val literal = literalSearch(raw, translation, scope, limit, isActive)
             if (usesDiacritics(translation)) {
                 // Accent-insensitive matching is a superset of a literal scan:
-                // union it with literal hits so an unaccented query finds both
-                // pointed/accented targets and any literal substring matches.
+                // union FTS, literal and folded hits so an indexed diacritic
+                // translation cannot hide a pointed target behind an FTS hit,
+                // and an unaccented query still finds both pointed targets and
+                // any literal substring matches.
+                checkActive(isActive)
+                val literal = literalSearch(raw, translation, scope, limit, isActive)
                 checkActive(isActive)
                 val normalized = normalizedSearch(raw, translation, scope, limit, isActive)
-                mergeFoldedHits(normalized, literal, limit)
+                mergeSearchHits(listOf(fts, literal, normalized), limit)
+            } else if (fts.isNotEmpty()) {
+                fts
             } else {
-                literal
+                checkActive(isActive)
+                literalSearch(raw, translation, scope, limit, isActive)
             }
         }
     }
@@ -257,7 +263,10 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
         appendScope(sql, scope, args)
         // Fetch enough candidates to rank by relevance and still able to page
         // past the old 200-result ceiling. Paging re-runs the query with a
-        // larger window (same behaviour as macOS and Android).
+        // larger window (same behaviour as macOS and Android). Caveat: ranking
+        // is computed only over this fetched window, not the whole corpus, so
+        // results beyond the window are reached on later pages and a very
+        // deep result set may order differently than a full-corpus ranking.
         val fetch = maxOf(limit + 1, 400)
         sql.append(" LIMIT ?")
         args += fetch
@@ -367,33 +376,33 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
     }
 
     /**
-     * Unions folded and literal hits for diacritic languages. Folded matches
-     * are kept first; when both find the same verse the literal hit's snippet
-     * (with ⟦ ⟧ markers) is preferred. Order matches the folded scan.
+     * Unions hit lists in priority order (FTS relevance hits first, then
+     * literal, then folded matches), deduplicating by verse. The first hit for
+     * a verse keeps its score and position, but a snippet with ⟦ ⟧ markers is
+     * preferred when another list has one. The union is re-sorted by score and
+     * then canonically so merging never disturbs FTS ranking.
      */
-    private fun mergeFoldedHits(
-        folded: List<SearchHit>,
-        literal: List<SearchHit>,
-        limit: Int
-    ): List<SearchHit> {
-        if (folded.isEmpty()) return literal.take(limit)
-        if (literal.isEmpty()) return folded.take(limit)
-        val literalByKey = literal.associateBy { "${it.book}-${it.chapter}-${it.verse}" }
+    private fun mergeSearchHits(groups: List<List<SearchHit>>, limit: Int): List<SearchHit> {
         val merged = LinkedHashMap<String, SearchHit>()
-        for (hit in folded) {
-            val key = "${hit.book}-${hit.chapter}-${hit.verse}"
-            val extra = literalByKey[key]
-            merged.put(
-                key,
-                if (extra != null && extra.snippet.contains('⟦')) hit.copy(snippet = extra.snippet) else hit
-            )
-        }
-        for (hit in literal) {
-            val key = "${hit.book}-${hit.chapter}-${hit.verse}"
-            if (!merged.containsKey(key)) merged[key] = hit
+        for (hits in groups) {
+            for (hit in hits) {
+                val key = "${hit.book}-${hit.chapter}-${hit.verse}"
+                val existing = merged[key]
+                merged[key] = when {
+                    existing == null -> hit
+                    existing.snippet.contains('⟦') -> existing
+                    hit.snippet.contains('⟦') -> existing.copy(snippet = hit.snippet)
+                    else -> existing
+                }
+            }
         }
         return merged.values
-            .sortedWith(compareBy({ it.book }, { it.chapter }, { it.verse }))
+            .sortedWith(
+                compareByDescending<SearchHit> { it.score }
+                    .thenBy { it.book }
+                    .thenBy { it.chapter }
+                    .thenBy { it.verse }
+            )
             .take(limit)
     }
 

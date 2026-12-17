@@ -99,6 +99,7 @@ class DesktopSearchTest {
                 translation("LUT", "Luther 1912", "LUT", "de", 5)
                 translation("GRK", "Greek New Testament", "GRK", "grc", 6)
                 translation("HEB", "Hebrew Bible", "HEB", "he", 7)
+                translation("TR", "Textus Receptus", "TR", "grc", 8)
                 st.executeUpdate("INSERT INTO books VALUES(1,'Genesis','Gen','OT','Law',50,1)")
                 st.executeUpdate("INSERT INTO books VALUES(19,'Psalms','Ps','OT','Wisdom',150,19)")
                 st.executeUpdate("INSERT INTO books VALUES(31,'Obadiah','Obad','OT','Minor Prophets',1,31)")
@@ -172,6 +173,11 @@ class DesktopSearchTest {
                 verse("BSB", 43, 3, 16, bsb316)
                 verse("GRK", 43, 3, 16, greek)
                 verse("GRK", 44, 16, 1, greekDecoy)
+                // TR has an FTS index, but it misses a pointed target and a
+                // literal decoy that the folded/literal scans must still add.
+                verse("TR", 43, 3, 16, greek)
+                verse("TR", 44, 16, 1, greekDecoy)
+                verse("TR", 44, 16, 2, "θεος αγαπη")
                 verse("HEB", 19, 23, 1, hebrew)
                 verse("HEB", 1, 1, 1, hebrewTarget)
                 verse("HEB", 19, 23, 2, hebrewDecoy)
@@ -204,6 +210,7 @@ class DesktopSearchTest {
                 )
                 fts("KJV", 65, 1, 3, jude3)
                 fts("BSB", 43, 3, 16, bsb316)
+                fts("TR", 44, 16, 2, "θεος αγαπη")
 
                 st.executeUpdate(
                     "INSERT INTO commentaries VALUES('MH',43,3,16,16,'Commentary body about love and grace')"
@@ -498,6 +505,24 @@ class DesktopSearchTest {
             val ftsHits = bible.search("loved", "BSB")
             assertTrue(ftsHits.isNotEmpty())
             assertTrue(ftsHits.all { it.snippet.contains('⟦') })
+        }
+    }
+
+    @Test
+    fun indexedDiacriticSearchUnionsFtsLiteralAndFoldedMatches() {
+        val dir = tempDir()
+        val core = fakeCore(dir)
+        DesktopBible(core.path, DesktopPackStore(File(dir, "packs"))).use { bible ->
+            val hits = bible.search("θεος", "TR")
+            assertEquals(
+                setOf(Triple(43, 3, 16), Triple(44, 16, 1), Triple(44, 16, 2)),
+                hits.map { Triple(it.book, it.chapter, it.verse) }.toSet()
+            )
+            assertEquals(3, hits.size, "union must dedupe verses found by more than one path")
+            // FTS hit keeps its relevance rank ahead of score-1 literal/folded extras.
+            assertEquals(Triple(44, 16, 2), hits.first().let { Triple(it.book, it.chapter, it.verse) })
+            // The literal decoy gets its highlight even when folding also finds it.
+            assertTrue(hits.first { it.book == 44 && it.verse == 1 }.snippet.contains('⟦'))
         }
     }
 

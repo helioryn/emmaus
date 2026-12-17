@@ -478,7 +478,13 @@ private fun Reader(
             )
             Box {
                 Row(
-                    Modifier.clip(RoundedCornerShape(10.dp)).clickable { bookMenu = true }
+                    Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Book: ${book?.name ?: "Select book"}. Change book"
+                        }
+                        .clickable { bookMenu = true }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -504,7 +510,13 @@ private fun Reader(
             }
             Box {
                 Row(
-                    Modifier.clip(RoundedCornerShape(10.dp)).background(c.surfaceAlt)
+                    Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(c.surfaceAlt)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Chapter $chapter. Change chapter"
+                        }
                         .clickable { chapterMenu = true }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -539,6 +551,10 @@ private fun Reader(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
                         .background(c.surfaceAlt)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Reading appearance"
+                        }
                         .clickable { appearanceMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
                 )
@@ -555,6 +571,10 @@ private fun Reader(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
                         .background(c.accent.copy(alpha = 0.10f))
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Translation: $translationShort. Change translation"
+                        }
                         .clickable { translationMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
                 )
@@ -724,7 +744,7 @@ private fun ReaderActionButton(label: String, primary: Boolean, onClick: () -> U
 private fun ChapterStepButton(
     glyph: String,
     enabled: Boolean,
-    label: String = glyph,
+    label: String,
     onClick: () -> Unit
 ) {
     val c = Emmaus.colors

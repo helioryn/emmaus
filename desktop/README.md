@@ -91,11 +91,17 @@ use the first-run screen for the library.
   parsing
 - One-box search across all installed translations or one chosen translation,
   with All / Old Testament / New Testament / current-book scopes, relevance
-  ranking, "Show all" and "Load more" past 200 results, commentary, dictionary
-  and Strong's sections, recent searches, and live cancellation
+  ranking within the fetched window (400 rows or the requested page size,
+  whichever is larger; deeper pages re-run the query with a larger window),
+  "Show all" and "Load more" past 200 results, commentary, dictionary and
+  Strong's sections (multi-term AND with escaped LIKE wildcards), recent
+  searches, and live cancellation. Original-language search folds accents and
+  points, unioning folded matches with FTS and literal hits.
 - Go to reference from Home, the reader toolbar and the search box
-  (`John 3:16`, `Ps 23`, `1 Cor 13:4-7`, `Gen. 1:1`); uninstalled packs prompt
-  to install or switch to an installed translation
+  (`John 3:16`, `Ps 23`, `Jude 3`, `1 Cor 13:4-7`, `Gen. 1:1`); single-chapter
+  books accept verse-only references, out-of-range verses fall back to the
+  chapter instead of being pushed to history, and uninstalled packs prompt to
+  install or switch to an installed translation
 - Dictionary (Easton, Smith, Hitchcock)
 - Topics (Nave's)
 - Translation packs: **Translations & packs** in the sidebar lists the 38 extra

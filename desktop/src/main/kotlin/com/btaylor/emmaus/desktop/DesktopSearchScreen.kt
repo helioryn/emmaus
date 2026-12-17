@@ -263,7 +263,7 @@ fun DesktopSearchScreen(
     }
     val subtitle = when (selectedMode) {
         SearchTranslationMode.AllInstalled ->
-            "Every word of the installed library — ${installedCodes.size} translations, commentary, dictionary and Strong's."
+            "Search ${installedCodes.size} installed translations, plus commentary, dictionary and Strong's."
         is SearchTranslationMode.Only -> {
             val translation = bible.translation(selectedMode.code)
             val label = translation?.let { "${it.short} — ${it.name}" } ?: selectedMode.code
