@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.btaylor.emmaus"
-version = "1.1.1"
+version = "1.1.2"
 
 repositories {
     google()
@@ -63,7 +63,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Emmaus"
-            packageVersion = "1.1.1"
+            packageVersion = "1.1.2"
             description = "A free, offline study Bible"
             vendor = "Helioryn"
             // java.sql backs JDBC (sqlite-jdbc) and java.net.http fetches the
