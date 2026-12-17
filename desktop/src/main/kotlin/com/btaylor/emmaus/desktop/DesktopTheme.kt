@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 data class DesktopColors(
@@ -56,6 +57,39 @@ val LocalDesktopColors = staticCompositionLocalOf { Parchment }
 val ReadingFont = FontFamily.Serif
 val UiFont = FontFamily.SansSerif
 
+/**
+ * Shared typography for the Linux desktop UI. The old preview used an
+ * 8.5–11sp scale that read tiny on a 1920×1080 display at 1x density, so the
+ * floor is now 12sp (eyebrows/badges), labels and buttons sit at 14sp, body
+ * copy at 15–16sp and headings scale up from there.
+ */
+object DesktopType {
+    val eyebrow = 12.sp
+    val caption = 13.sp
+    val label = 14.sp
+    val body = 15.sp
+    val bodyLarge = 16.sp
+    val heading = 22.sp
+    val title = 30.sp
+    val readerBook = 40.sp
+    val readerChapter = 46.sp
+}
+
+/**
+ * Shared layout metrics: comfortable hit targets (min 44dp for icon controls
+ * and list rows), a wider sidebar and a centred reading column capped at
+ * [readingMaxWidth] so lines stay readable when the window is maximised.
+ */
+object DesktopMetrics {
+    val sidebarWidth = 224.dp
+    val controlHeight = 44.dp
+    val readingMaxWidth = 740.dp
+    val readingColumnPadding = 40.dp
+    val studyPanelWidth = 420.dp
+    val cardRadius = 16.dp
+    val rowRadius = 10.dp
+}
+
 object Emmaus {
     val colors: DesktopColors
         @Composable get() = LocalDesktopColors.current
@@ -75,8 +109,11 @@ fun DesktopTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () 
             error = colors.red
         ),
         typography = Typography(
-            bodyLarge = TextStyle(fontFamily = UiFont, fontSize = 14.sp),
-            bodyMedium = TextStyle(fontFamily = UiFont, fontSize = 13.sp)
+            bodyLarge = TextStyle(fontFamily = UiFont, fontSize = 15.sp, lineHeight = 21.sp),
+            bodyMedium = TextStyle(fontFamily = UiFont, fontSize = 14.sp, lineHeight = 20.sp),
+            bodySmall = TextStyle(fontFamily = UiFont, fontSize = 13.sp, lineHeight = 18.sp),
+            labelLarge = TextStyle(fontFamily = UiFont, fontSize = 14.sp, fontWeight = FontWeight.Medium),
+            titleMedium = TextStyle(fontFamily = UiFont, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         )
     ) {
         CompositionLocalProvider(LocalDesktopColors provides colors) { content() }
@@ -89,8 +126,8 @@ fun SectionLabel(text: String) {
     androidx.compose.material3.Text(
         text.uppercase(),
         color = c.accent,
-        fontSize = 9.5.sp,
+        fontSize = DesktopType.eyebrow,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.3.sp
+        letterSpacing = 1.4.sp
     )
 }

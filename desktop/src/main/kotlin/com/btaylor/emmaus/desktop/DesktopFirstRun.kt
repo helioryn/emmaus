@@ -77,7 +77,7 @@ fun DesktopFirstRunScreen(
             Modifier
                 .fillMaxSize()
                 .background(c.background)
-                .padding(horizontal = 32.dp, vertical = 28.dp),
+                .padding(horizontal = 36.dp, vertical = 30.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -88,13 +88,13 @@ fun DesktopFirstRunScreen(
                     .clip(RoundedCornerShape(20.dp))
                     .background(c.surface)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 44.dp, vertical = 40.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                    .padding(horizontal = 48.dp, vertical = 44.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Text(
                     "Emmaus",
                     color = c.accent,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.8.sp
                 )
@@ -102,8 +102,8 @@ fun DesktopFirstRunScreen(
                     "Welcome to Emmaus",
                     color = c.ink,
                     fontFamily = ReadingFont,
-                    fontSize = 46.sp,
-                    lineHeight = 54.sp,
+                    fontSize = 48.sp,
+                    lineHeight = 56.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
@@ -111,15 +111,15 @@ fun DesktopFirstRunScreen(
                         "bible.db (about ${DesktopLibrary.APPROX_LABEL}), downloaded once and kept on this computer. " +
                         "Nothing is sent anywhere; the app reads the file offline.",
                     color = c.ink.copy(alpha = 0.9f),
-                    fontSize = 16.5.sp,
-                    lineHeight = 26.sp
+                    fontSize = 17.5.sp,
+                    lineHeight = 28.sp
                 )
                 explicitPath?.let { missing ->
                     Text(
                         "The library at $missing was not found, so Emmaus could not open it.",
                         color = c.red,
-                        fontSize = 14.sp,
-                        lineHeight = 21.sp
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp
                     )
                 }
 
@@ -145,7 +145,7 @@ fun DesktopFirstRunScreen(
                             }
                         },
                         enabled = !downloading,
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.heightIn(min = 50.dp),
                         contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = c.accent,
@@ -154,18 +154,18 @@ fun DesktopFirstRunScreen(
                     ) {
                         Text(
                             if (downloading) "Downloading…" else "Download library (${DesktopLibrary.APPROX_LABEL})",
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                     OutlinedButton(
                         onClick = { chooseExisting() },
                         enabled = !downloading,
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.heightIn(min = 50.dp),
                         contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp),
                         border = BorderStroke(1.dp, c.border)
                     ) {
-                        Text("Choose file…", color = c.ink, fontSize = 15.sp)
+                        Text("Choose file…", color = c.ink, fontSize = 16.sp)
                     }
                 }
 
@@ -180,25 +180,25 @@ fun DesktopFirstRunScreen(
                     Text(
                         DesktopLibrary.progressLabel(progress.bytes, progress.total),
                         color = c.muted,
-                        fontSize = 13.sp,
-                        lineHeight = 19.sp
+                        fontSize = 14.5.sp,
+                        lineHeight = 21.sp
                     )
                 }
 
                 error?.let { message ->
-                    Text(message, color = c.red, fontSize = 14.sp, lineHeight = 21.sp)
+                    Text(message, color = c.red, fontSize = 15.sp, lineHeight = 22.sp)
                     Text(
                         "If the download keeps failing, open this link in a browser, save the file as " +
                             "${target.path}, then restart Emmaus or use Choose file… to pick it:",
                         color = c.ink.copy(alpha = 0.9f),
-                        fontSize = 13.5.sp,
-                        lineHeight = 20.sp
+                        fontSize = 14.5.sp,
+                        lineHeight = 22.sp
                     )
                     Text(
                         DesktopLibrary.DOWNLOAD_URL,
                         color = c.accent,
-                        fontSize = 13.5.sp,
-                        lineHeight = 20.sp
+                        fontSize = 14.5.sp,
+                        lineHeight = 22.sp
                     )
                 }
 
@@ -207,8 +207,8 @@ fun DesktopFirstRunScreen(
                     "Downloads are saved to ${target.path}. You can also launch Emmaus with --db=/path/to/bible.db " +
                         "or set EMMAUS_DB.",
                     color = c.muted,
-                    fontSize = 12.5.sp,
-                    lineHeight = 19.sp
+                    fontSize = 13.5.sp,
+                    lineHeight = 21.sp
                 )
             }
         }

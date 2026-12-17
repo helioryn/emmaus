@@ -5,6 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,7 +16,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -21,8 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -37,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
@@ -45,6 +50,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -52,14 +59,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.ChapterData
-import com.btaylor.emmaus.data.CommentaryEntry
-import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DictionaryEntry
-import com.btaylor.emmaus.data.InterlinearWord
 import com.btaylor.emmaus.data.SearchHit
 import com.btaylor.emmaus.data.TopicEntry
-import com.btaylor.emmaus.data.Translation
 import com.btaylor.emmaus.data.TrailLocation
+import com.btaylor.emmaus.data.Verse
 import java.io.File
 
 private enum class DesktopScreen(val title: String) {
@@ -102,6 +106,7 @@ private fun DesktopMain(dbPath: String) {
     var data by remember { mutableStateOf<ChapterData?>(null) }
     var selectedVerse by remember { mutableStateOf<Int?>(null) }
     var panelScale by remember { mutableStateOf(1f) }
+    var appearance by remember(store) { mutableStateOf(ReadingAppearance.load(store)) }
 
     LaunchedEffect(translationCode, bookId, chapter) {
         val loaded = bible.chapter(translationCode, bookId, chapter)
@@ -155,6 +160,8 @@ private fun DesktopMain(dbPath: String) {
                             chapter = chapter,
                             data = data,
                             selectedVerse = selectedVerse,
+                            appearance = appearance,
+                            onAppearance = { next -> appearance = next; next.save(store) },
                             panelScale = panelScale,
                             onPanelScale = { panelScale = (panelScale + it).coerceIn(0.85f, 1.5f) },
                             onSelectVerse = { selectedVerse = it },
@@ -187,32 +194,49 @@ private fun Sidebar(current: DesktopScreen, onPick: (DesktopScreen) -> Unit) {
     val c = Emmaus.colors
     Column(
         Modifier
-            .width(196.dp)
+            .width(DesktopMetrics.sidebarWidth)
             .fillMaxHeight()
             .background(c.surfaceAlt)
-            .padding(horizontal = 10.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+            .padding(horizontal = 12.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text("Emmaus", color = c.ink, fontFamily = ReadingFont, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 8.dp))
-        Text("Scripture, opened.", color = c.muted, fontSize = 9.5.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
-        Spacer(Modifier.height(14.dp))
+        Text(
+            "Emmaus",
+            color = c.ink,
+            fontFamily = ReadingFont,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 10.dp)
+        )
+        Text(
+            "Scripture, opened.",
+            color = c.muted,
+            fontSize = DesktopType.caption,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+        )
+        Spacer(Modifier.height(16.dp))
         DesktopScreen.entries.forEach { item ->
             val active = item == current
             Text(
                 item.title,
-                color = if (active) c.background else c.ink.copy(alpha = 0.85f),
-                fontSize = 12.sp,
+                color = if (active) c.background else c.ink.copy(alpha = 0.88f),
+                fontSize = DesktopType.body,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(if (active) c.accent else Color.Transparent)
                     .clickable { onPick(item) }
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                    .padding(horizontal = 12.dp, vertical = 11.dp)
             )
         }
         Spacer(Modifier.weight(1f))
-        Text("1.0.2 · Linux preview", color = c.muted, fontSize = 9.sp, modifier = Modifier.padding(8.dp))
+        Text(
+            "1.0.2 · Linux preview",
+            color = c.muted,
+            fontSize = DesktopType.caption,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+        )
     }
 }
 
@@ -225,6 +249,8 @@ private fun Reader(
     chapter: Int,
     data: ChapterData?,
     selectedVerse: Int?,
+    appearance: ReadingAppearance,
+    onAppearance: (ReadingAppearance) -> Unit,
     panelScale: Float,
     onPanelScale: (Float) -> Unit,
     onSelectVerse: (Int?) -> Unit,
@@ -237,123 +263,158 @@ private fun Reader(
     var bookMenu by remember { mutableStateOf(false) }
     var chapterMenu by remember { mutableStateOf(false) }
     var translationMenu by remember { mutableStateOf(false) }
+    var appearanceMenu by remember { mutableStateOf(false) }
     val book = bible.book(bookId)
+    val translationShort = bible.translation(translationCode)?.short ?: translationCode
 
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 18.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Box {
-                Text(
-                    book?.name ?: "Book",
-                    color = c.ink,
-                    fontFamily = ReadingFont,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { bookMenu = true }.padding(4.dp)
-                )
-                DropdownMenu(expanded = bookMenu, onDismissRequest = { bookMenu = false }) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(10.dp)).clickable { bookMenu = true }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        book?.name ?: "Book",
+                        color = c.ink,
+                        fontFamily = ReadingFont,
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("▾", color = c.muted, fontSize = 15.sp)
+                }
+                DropdownMenu(expanded = bookMenu, onDismissRequest = { bookMenu = false }, containerColor = c.surface) {
                     bible.books.forEach { b ->
                         DropdownMenuItem(
-                            text = { Text("${b.name}", fontSize = 12.sp) },
-                            onClick = { bookMenu = false; onBook(b.id) }
+                            text = { Text(b.name, color = c.ink, fontSize = DesktopType.body) },
+                            onClick = { bookMenu = false; onBook(b.id) },
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
                         )
                     }
                 }
             }
-            Spacer(Modifier.width(6.dp))
             Box {
-                Text(
-                    "Chapter $chapter",
-                    color = c.muted,
-                    fontSize = 11.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { chapterMenu = true }.padding(6.dp)
-                )
-                DropdownMenu(expanded = chapterMenu, onDismissRequest = { chapterMenu = false }) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(10.dp)).background(c.surfaceAlt)
+                        .clickable { chapterMenu = true }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Chapter $chapter",
+                        color = c.ink.copy(alpha = 0.88f),
+                        fontSize = DesktopType.label,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text("▾", color = c.muted, fontSize = 13.sp)
+                }
+                DropdownMenu(expanded = chapterMenu, onDismissRequest = { chapterMenu = false }, containerColor = c.surface) {
                     (1..(book?.chapters ?: 1)).forEach { n ->
-                        DropdownMenuItem(text = { Text("Chapter $n", fontSize = 12.sp) }, onClick = { chapterMenu = false; onChapter(n) })
+                        DropdownMenuItem(
+                            text = { Text("Chapter $n", color = c.ink, fontSize = DesktopType.body) },
+                            onClick = { chapterMenu = false; onChapter(n) },
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
+                        )
                     }
                 }
             }
             Spacer(Modifier.weight(1f))
             Box {
                 Text(
-                    bible.translation(translationCode)?.short ?: translationCode,
+                    "Aa",
+                    color = c.ink.copy(alpha = 0.88f),
+                    fontSize = DesktopType.body,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(c.surfaceAlt)
+                        .clickable { appearanceMenu = true }
+                        .padding(horizontal = 14.dp, vertical = 9.dp)
+                )
+                DropdownMenu(expanded = appearanceMenu, onDismissRequest = { appearanceMenu = false }, containerColor = c.surface) {
+                    AppearanceMenu(appearance, onAppearance)
+                }
+            }
+            Box {
+                Text(
+                    translationShort,
                     color = c.accent,
-                    fontSize = 10.5.sp,
+                    fontSize = DesktopType.label,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
                         .background(c.accent.copy(alpha = 0.10f))
                         .clickable { translationMenu = true }
-                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                        .padding(horizontal = 14.dp, vertical = 9.dp)
                 )
-                DropdownMenu(expanded = translationMenu, onDismissRequest = { translationMenu = false }) {
+                DropdownMenu(expanded = translationMenu, onDismissRequest = { translationMenu = false }, containerColor = c.surface) {
                     bible.translations.forEach { tr ->
                         DropdownMenuItem(
-                            text = { Text("${tr.short} — ${tr.name}", fontSize = 12.sp) },
-                            onClick = { translationMenu = false; onTranslation(tr.code) }
+                            text = { Text("${tr.short} — ${tr.name}", color = c.ink, fontSize = DesktopType.body) },
+                            onClick = { translationMenu = false; onTranslation(tr.code) },
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
                         )
                     }
                 }
             }
-            IconButton(onClick = { if (chapter > 1) onChapter(chapter - 1) else if (bookId > 1) onOpen(bookId - 1, bible.book(bookId - 1)?.chapters ?: 1, null) }) {
-                Text("‹", color = c.muted, fontSize = 22.sp)
+            ChapterStepButton(
+                glyph = "‹",
+                enabled = chapter > 1 || bookId > 1
+            ) {
+                if (chapter > 1) onChapter(chapter - 1)
+                else if (bookId > 1) onOpen(bookId - 1, bible.book(bookId - 1)?.chapters ?: 1, null)
             }
-            IconButton(onClick = { if (chapter < (book?.chapters ?: 1)) onChapter(chapter + 1) else if (bookId < 66) onOpen(bookId + 1, 1, null) }) {
-                Text("›", color = c.muted, fontSize = 22.sp)
+            ChapterStepButton(
+                glyph = "›",
+                enabled = chapter < (book?.chapters ?: 1) || bookId < 66
+            ) {
+                if (chapter < (book?.chapters ?: 1)) onChapter(chapter + 1)
+                else if (bookId < 66) onOpen(bookId + 1, 1, null)
             }
         }
         HorizontalDivider(color = c.border.copy(alpha = 0.7f))
         Row(Modifier.fillMaxSize()) {
             if (data == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("This chapter is not available in ${bible.translation(translationCode)?.short}.", color = c.muted, fontSize = 13.sp)
+                    Text(
+                        "This chapter is not available in ${translationShort}.",
+                        color = c.muted,
+                        fontSize = DesktopType.body
+                    )
                 }
             } else {
-                LazyColumn(
-                    Modifier.weight(1f).fillMaxHeight().padding(horizontal = 34.dp, vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    item {
-                        Column(Modifier.padding(bottom = 14.dp)) {
-                            Text(
-                                listOfNotNull(book?.genre?.takeIf { it.isNotBlank() }?.uppercase(), if (book?.testament == "OT") "OLD TESTAMENT" else "NEW TESTAMENT").joinToString("  ·  "),
-                                color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.3.sp
-                            )
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text(book?.name ?: "", color = c.ink, fontFamily = ReadingFont, fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
-                                Spacer(Modifier.width(10.dp))
-                                Text("$chapter", color = c.accent.copy(alpha = 0.85f), fontFamily = ReadingFont, fontSize = 38.sp, fontWeight = FontWeight.Light)
-                            }
-                            HorizontalDivider(color = c.accent.copy(alpha = 0.25f), modifier = Modifier.padding(top = 6.dp))
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    LazyColumn(
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .widthIn(max = DesktopMetrics.readingMaxWidth)
+                            .fillMaxWidth()
+                            .fillMaxHeight(),
+                        contentPadding = PaddingValues(
+                            horizontal = DesktopMetrics.readingColumnPadding,
+                            vertical = 24.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        item {
+                            ChapterHeading(book, chapter, translationShort)
                         }
-                    }
-                    items(data.verses, key = { it.number }) { verse ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (selectedVerse == verse.number) c.selection else Color.Transparent)
-                                .clickable { onSelectVerse(if (selectedVerse == verse.number) null else verse.number) }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                "${verse.number}",
-                                color = c.accent.copy(alpha = 0.8f),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.width(24.dp).padding(top = 4.dp)
-                            )
-                            Text(
-                                verse.text,
-                                color = c.ink,
-                                fontFamily = ReadingFont,
-                                fontSize = 17.sp,
-                                lineHeight = 27.sp
+                        items(data.verses, key = { it.number }) { verse ->
+                            VerseBlock(
+                                verse = verse,
+                                selected = selectedVerse == verse.number,
+                                appearance = appearance,
+                                onClick = { onSelectVerse(if (selectedVerse == verse.number) null else verse.number) }
                             )
                         }
+                        item { Spacer(Modifier.height(28.dp)) }
                     }
                 }
                 if (selectedVerse != null) {
@@ -372,6 +433,239 @@ private fun Reader(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ChapterStepButton(glyph: String, enabled: Boolean, onClick: () -> Unit) {
+    val c = Emmaus.colors
+    Box(
+        Modifier
+            .size(DesktopMetrics.controlHeight)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            glyph,
+            color = if (enabled) c.muted else c.muted.copy(alpha = 0.35f),
+            fontSize = 28.sp
+        )
+    }
+}
+
+@Composable
+private fun AppearanceMenu(appearance: ReadingAppearance, onAppearance: (ReadingAppearance) -> Unit) {
+    val c = Emmaus.colors
+    Column(
+        Modifier.width(290.dp).padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text(
+            "Reading appearance",
+            color = c.accent,
+            fontSize = DesktopType.eyebrow,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.2.sp
+        )
+        AppearanceStepper(
+            label = "Reading size",
+            value = "${appearance.fontSize}",
+            onMinus = { onAppearance(appearance.withFontSize(appearance.fontSize - 1)) },
+            onPlus = { onAppearance(appearance.withFontSize(appearance.fontSize + 1)) },
+            minusEnabled = appearance.fontSize > ReadingAppearance.MIN_FONT_SIZE,
+            plusEnabled = appearance.fontSize < ReadingAppearance.MAX_FONT_SIZE
+        )
+        AppearanceStepper(
+            label = "Line spacing",
+            value = "${appearance.lineSpacing}",
+            onMinus = { onAppearance(appearance.withLineSpacing(appearance.lineSpacing - 1)) },
+            onPlus = { onAppearance(appearance.withLineSpacing(appearance.lineSpacing + 1)) },
+            minusEnabled = appearance.lineSpacing > ReadingAppearance.MIN_LINE_SPACING,
+            plusEnabled = appearance.lineSpacing < ReadingAppearance.MAX_LINE_SPACING
+        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Serif type", color = c.ink, fontSize = DesktopType.label, modifier = Modifier.weight(1f))
+            Text(
+                if (appearance.serif) "On" else "Off",
+                color = if (appearance.serif) c.background else c.muted,
+                fontSize = DesktopType.label,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(if (appearance.serif) c.accent else c.surfaceAlt)
+                    .clickable { onAppearance(appearance.withSerif(!appearance.serif)) }
+                    .padding(horizontal = 16.dp, vertical = 9.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppearanceStepper(
+    label: String,
+    value: String,
+    onMinus: () -> Unit,
+    onPlus: () -> Unit,
+    minusEnabled: Boolean,
+    plusEnabled: Boolean
+) {
+    val c = Emmaus.colors
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, color = c.ink, fontSize = DesktopType.label)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            AppearanceStep("−", enabled = minusEnabled, onClick = onMinus)
+            Text(
+                value,
+                color = c.ink,
+                fontSize = DesktopType.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f)
+            )
+            AppearanceStep("+", enabled = plusEnabled, onClick = onPlus)
+        }
+    }
+}
+
+@Composable
+private fun AppearanceStep(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val c = Emmaus.colors
+    Box(
+        Modifier
+            .size(width = 48.dp, height = 38.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(c.surfaceAlt)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            color = if (enabled) c.ink else c.muted.copy(alpha = 0.45f),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@Composable
+private fun ChapterHeading(book: Book?, chapter: Int, translationShort: String) {
+    val c = Emmaus.colors
+    Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                listOfNotNull(
+                    book?.genre?.takeIf { it.isNotBlank() }?.uppercase(),
+                    if (book?.testament == "OT") "OLD TESTAMENT" else "NEW TESTAMENT"
+                ).joinToString("  ·  "),
+                color = c.accent,
+                fontSize = DesktopType.eyebrow,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.4.sp,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                translationShort,
+                color = c.accent,
+                fontSize = DesktopType.caption,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(c.accent.copy(alpha = 0.10f))
+                    .padding(horizontal = 12.dp, vertical = 5.dp)
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                book?.name ?: "",
+                color = c.ink,
+                fontFamily = ReadingFont,
+                fontSize = DesktopType.readerBook,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                "$chapter",
+                color = c.accent.copy(alpha = 0.85f),
+                fontFamily = ReadingFont,
+                fontSize = DesktopType.readerChapter,
+                fontWeight = FontWeight.Light
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(c.accent.copy(alpha = 0.55f), c.accent.copy(alpha = 0.02f))
+                    )
+                )
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Tap a verse to open the study panel.",
+            color = c.muted.copy(alpha = 0.9f),
+            fontSize = DesktopType.caption
+        )
+    }
+}
+
+@Composable
+private fun VerseBlock(
+    verse: Verse,
+    selected: Boolean,
+    appearance: ReadingAppearance,
+    onClick: () -> Unit
+) {
+    val c = Emmaus.colors
+    val family = if (appearance.serif) ReadingFont else UiFont
+    val text = buildAnnotatedString {
+        withStyle(
+            SpanStyle(
+                color = c.accent.copy(alpha = 0.8f),
+                fontFamily = UiFont,
+                fontSize = appearance.verseNumberSize.sp,
+                fontWeight = FontWeight.SemiBold,
+                baselineShift = BaselineShift.Superscript
+            )
+        ) {
+            append("${verse.number}")
+        }
+        append("  ")
+        append(verse.text)
+    }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) c.selection else Color.Transparent)
+            .clickable(onClick = onClick)
+            .height(IntrinsicSize.Min)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp)) {
+            Text(
+                text,
+                color = c.ink,
+                fontFamily = family,
+                fontSize = appearance.fontSize.sp,
+                lineHeight = appearance.lineHeight.sp,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        if (selected) {
+            Box(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 8.dp)
+                    .width(3.dp)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(c.accent)
+            )
         }
     }
 }
@@ -397,71 +691,151 @@ private fun StudyPanel(
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * panelScale)
     ) {
-    Column(
-        Modifier.width(380.dp).fillMaxHeight().background(c.surface).verticalScroll(rememberScrollState()).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "${bible.book(bookId)?.name ?: ""} $chapter:$verse",
-                    color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    bible.verseText(translationCode, bookId, chapter, verse) ?: "",
-                    color = c.muted, fontFamily = ReadingFont, fontSize = 11.5.sp, lineHeight = 16.sp
-                )
-            }
-            Text("A−", color = c.muted, fontSize = 10.sp, modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onPanelScale(-0.1f) }.padding(4.dp))
-            Text("A+", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onPanelScale(0.1f) }.padding(4.dp))
-            Text("Close", color = c.muted, fontSize = 10.5.sp, modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onClose).padding(5.dp))
-        }
-        if (crossRefs.isNotEmpty()) {
-            SectionLabel("Cross references")
-            crossRefs.forEach { ref ->
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.surfaceAlt.copy(alpha = 0.55f))
-                        .clickable {
-                            onFollow(ref.toBook, ref.toChapter, ref.toVerseStart)
-                            onOpen(ref.toBook, ref.toChapter, ref.toVerseStart)
-                        }
-                        .padding(9.dp)
-                ) {
+        Column(
+            Modifier
+                .width(DesktopMetrics.studyPanelWidth)
+                .fillMaxHeight()
+                .background(c.surface)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) {
                     Text(
-                        "${bible.book(ref.toBook)?.name ?: ""} ${ref.toChapter}:${ref.toVerseStart}",
-                        color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold
+                        "${bible.book(bookId)?.name ?: ""} $chapter:$verse",
+                        color = c.ink,
+                        fontFamily = ReadingFont,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
-                    if (ref.preview.isNotBlank()) {
-                        Text(ref.preview, color = c.muted, fontFamily = ReadingFont, fontSize = 10.5.sp, maxLines = 2)
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        bible.verseText(translationCode, bookId, chapter, verse) ?: "",
+                        color = c.muted,
+                        fontFamily = ReadingFont,
+                        fontSize = 14.5.sp,
+                        lineHeight = 21.sp
+                    )
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                PanelAction("A−", accent = false) { onPanelScale(-0.1f) }
+                PanelAction("A+", accent = true) { onPanelScale(0.1f) }
+                Spacer(Modifier.weight(1f))
+                PanelAction("Close", accent = false, onClick = onClose)
+            }
+            if (crossRefs.isNotEmpty()) {
+                SectionLabel("Cross references")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    crossRefs.forEach { ref ->
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                .background(c.surfaceAlt.copy(alpha = 0.55f))
+                                .clickable {
+                                    onFollow(ref.toBook, ref.toChapter, ref.toVerseStart)
+                                    onOpen(ref.toBook, ref.toChapter, ref.toVerseStart)
+                                }
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                "${bible.book(ref.toBook)?.name ?: ""} ${ref.toChapter}:${ref.toVerseStart}",
+                                color = c.accent,
+                                fontSize = DesktopType.label,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (ref.preview.isNotBlank()) {
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    ref.preview,
+                                    color = c.muted,
+                                    fontFamily = ReadingFont,
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    maxLines = 2
+                                )
+                            }
+                        }
                     }
                 }
             }
-        }
-        if (commentary.isNotEmpty()) {
-            SectionLabel("Commentary")
-            commentary.groupBy { it.work }.forEach { (work, entries) ->
-                Text(work.replace("-", " "), color = c.muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
-                entries.take(2).forEach { entry ->
-                    Text(entry.body, color = c.ink.copy(alpha = 0.9f), fontFamily = ReadingFont, fontSize = 11.sp, lineHeight = 16.sp)
-                }
-            }
-        }
-        if (interlinear.isNotEmpty()) {
-            SectionLabel(if (interlinear.first().isHebrew) "Hebrew" else "Greek")
-            interlinear.forEach { word ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                    Text(word.text, color = c.ink, fontFamily = ReadingFont, fontSize = if (word.isHebrew) 18.sp else 14.sp, modifier = Modifier.width(84.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(word.translit, color = c.accent.copy(alpha = 0.85f), fontFamily = ReadingFont, fontSize = 10.5.sp, fontStyle = FontStyle.Italic)
-                        Text(word.gloss, color = c.muted, fontSize = 10.sp)
+            if (commentary.isNotEmpty()) {
+                SectionLabel("Commentary")
+                commentary.groupBy { it.work }.forEach { (work, entries) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            work.replace("-", " "),
+                            color = c.muted,
+                            fontSize = DesktopType.caption,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        entries.take(2).forEach { entry ->
+                            Text(
+                                entry.body,
+                                color = c.ink.copy(alpha = 0.9f),
+                                fontFamily = ReadingFont,
+                                fontSize = DesktopType.body,
+                                lineHeight = 22.sp
+                            )
+                        }
                     }
-                    Text(word.strongs, color = c.accent, fontSize = 8.5.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
+            if (interlinear.isNotEmpty()) {
+                SectionLabel(if (interlinear.first().isHebrew) "Hebrew" else "Greek")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    interlinear.forEach { word ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                            Text(
+                                word.text,
+                                color = c.ink,
+                                fontFamily = ReadingFont,
+                                fontSize = if (word.isHebrew) 24.sp else 19.sp,
+                                modifier = Modifier.width(96.dp)
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    word.translit,
+                                    color = c.accent.copy(alpha = 0.85f),
+                                    fontFamily = ReadingFont,
+                                    fontSize = DesktopType.label,
+                                    fontStyle = FontStyle.Italic
+                                )
+                                Text(word.gloss, color = c.muted, fontSize = 14.sp, lineHeight = 20.sp)
+                            }
+                            Text(
+                                word.strongs,
+                                color = c.accent,
+                                fontSize = DesktopType.caption,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(30.dp))
         }
-        Spacer(Modifier.height(30.dp))
     }
-    }
+}
+
+@Composable
+private fun PanelAction(label: String, accent: Boolean, onClick: () -> Unit) {
+    val c = Emmaus.colors
+    Text(
+        label,
+        color = if (accent) c.background else c.ink.copy(alpha = 0.85f),
+        fontSize = DesktopType.label,
+        fontWeight = if (accent) FontWeight.SemiBold else FontWeight.Medium,
+        modifier = Modifier
+            .clip(RoundedCornerShape(99.dp))
+            .background(if (accent) c.accent else c.surfaceAlt)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp)
+    )
 }
 
 @Composable
@@ -480,17 +854,17 @@ private fun SearchScreen(bible: DesktopBible, translationCode: String, onOpen: (
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 18.dp)) {
-        Text("Search", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-        Text("Every word of the offline library", color = c.muted, fontSize = 10.5.sp)
-        Spacer(Modifier.height(10.dp))
+    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
+        Text("Search", color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
+        Text("Every word of the offline library", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
+        Spacer(Modifier.height(14.dp))
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Word, phrase, or reference…", fontSize = 13.sp) },
+            placeholder = { Text("Word, phrase, or reference…", fontSize = 15.5.sp) },
             singleLine = true,
-            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = c.ink),
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = c.surface,
                 unfocusedContainerColor = c.surface,
@@ -498,26 +872,29 @@ private fun SearchScreen(bible: DesktopBible, translationCode: String, onOpen: (
                 unfocusedIndicatorColor = c.border
             )
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             if (searched) "${results.size} results in ${bible.translation(translationCode)?.short}" else "Searching ${bible.translation(translationCode)?.short}",
-            color = c.muted, fontSize = 9.5.sp
+            color = c.muted,
+            fontSize = DesktopType.caption
         )
-        Spacer(Modifier.height(8.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Spacer(Modifier.height(10.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(results, key = { "${it.book}-${it.chapter}-${it.verse}" }) { hit ->
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.surface)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
                         .clickable { onOpen(hit.book, hit.chapter, hit.verse) }
-                        .padding(11.dp)
+                        .padding(14.dp)
                 ) {
                     Text(
                         "${bible.book(hit.book)?.name ?: ""} ${hit.chapter}:${hit.verse}",
-                        color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold
+                        color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold
                     )
+                    Spacer(Modifier.height(3.dp))
                     Text(
                         highlightSnippet(hit.snippet, c.accent),
-                        color = c.ink.copy(alpha = 0.9f), fontFamily = ReadingFont, fontSize = 12.sp, lineHeight = 17.sp, maxLines = 3
+                        color = c.ink.copy(alpha = 0.9f), fontFamily = ReadingFont,
+                        fontSize = DesktopType.bodyLarge, lineHeight = 25.sp, maxLines = 3
                     )
                 }
             }
@@ -541,6 +918,7 @@ private fun highlightSnippet(snippet: String, accent: Color): AnnotatedString = 
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DictionaryScreen(bible: DesktopBible) {
     val c = Emmaus.colors
@@ -554,53 +932,71 @@ private fun DictionaryScreen(bible: DesktopBible) {
         entries = bible.dictionarySearch(query, source)
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 18.dp)) {
-        Text("Dictionary", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-        Text("Easton, Smith and Hitchcock", color = c.muted, fontSize = 10.5.sp)
-        Spacer(Modifier.height(10.dp))
+    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
+        Text("Dictionary", color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
+        Text("Easton, Smith and Hitchcock", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
+        Spacer(Modifier.height(14.dp))
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Word or subject…", fontSize = 13.sp) }, singleLine = true,
-            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = c.ink),
+            placeholder = { Text("Word or subject…", fontSize = 15.5.sp) }, singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = c.surface, unfocusedContainerColor = c.surface,
                 focusedIndicatorColor = c.accent, unfocusedIndicatorColor = c.border
             )
         )
-        Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            Modifier.padding(vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Chip("All", source == null) { source = null }
             sources.forEach { name -> Chip(name, source == name) { source = name } }
         }
-        Text("${entries.size} entries", color = c.muted, fontSize = 9.5.sp)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("${entries.size} entries", color = c.muted, fontSize = DesktopType.caption)
+        Spacer(Modifier.height(8.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(entries, key = { it.id }) { entry ->
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.surface)
-                        .clickable { selected = entry }.padding(11.dp)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
+                        .clickable { selected = entry }.padding(14.dp)
                 ) {
                     Row {
-                        Text(entry.headword, color = c.ink, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                        Text(entry.headword, color = c.ink, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f))
-                        Text(entry.source, color = c.muted, fontSize = 8.5.sp)
+                        Text(entry.source, color = c.muted, fontSize = DesktopType.caption)
                     }
-                    Text(entry.body, color = c.muted, fontSize = 11.sp, maxLines = 2)
+                    Spacer(Modifier.height(3.dp))
+                    Text(entry.body, color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, maxLines = 2)
                 }
             }
         }
     }
     selected?.let { entry ->
         Dialog(onDismissRequest = { selected = null }) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).padding(18.dp)) {
-                Row {
-                    Text(entry.headword, color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text("Close", color = c.accent, fontSize = 11.sp, modifier = Modifier.clickable { selected = null }.padding(5.dp))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).padding(24.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(entry.headword, color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(
+                        "Close",
+                        color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { selected = null }.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
                 }
-                Text(entry.body, color = c.ink.copy(alpha = 0.92f), fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.verticalScroll(rememberScrollState()))
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    entry.body,
+                    color = c.ink.copy(alpha = 0.92f),
+                    fontSize = DesktopType.bodyLarge,
+                    lineHeight = 25.sp,
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                )
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TopicsScreen(bible: DesktopBible) {
     val c = Emmaus.colors
@@ -614,45 +1010,62 @@ private fun TopicsScreen(bible: DesktopBible) {
         entries = if (query.isBlank()) bible.topics(section) else bible.topicSearch(query)
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 18.dp)) {
-        Text("Topics", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-        Text("Nave's Topical Bible", color = c.muted, fontSize = 10.5.sp)
-        Spacer(Modifier.height(10.dp))
+    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
+        Text("Topics", color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
+        Text("Nave's Topical Bible", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
+        Spacer(Modifier.height(14.dp))
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Subject or word…", fontSize = 13.sp) }, singleLine = true,
-            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = c.ink),
+            placeholder = { Text("Subject or word…", fontSize = 15.5.sp) }, singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = c.surface, unfocusedContainerColor = c.surface,
                 focusedIndicatorColor = c.accent, unfocusedIndicatorColor = c.border
             )
         )
         if (query.isBlank()) {
-            Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(
+                Modifier.padding(vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 sections.forEach { name -> Chip(name, section == name) { section = name } }
             }
         }
-        Text("${entries.size} subjects", color = c.muted, fontSize = 9.5.sp)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("${entries.size} subjects", color = c.muted, fontSize = DesktopType.caption)
+        Spacer(Modifier.height(8.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(entries, key = { it.id }) { entry ->
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.surface)
-                        .clickable { selected = entry }.padding(11.dp)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
+                        .clickable { selected = entry }.padding(14.dp)
                 ) {
-                    Text(entry.subject, color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text(entry.entry.replace("\n", " "), color = c.muted, fontSize = 11.sp, maxLines = 2)
+                    Text(entry.subject, color = c.ink, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(3.dp))
+                    Text(entry.entry.replace("\n", " "), color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, maxLines = 2)
                 }
             }
         }
     }
     selected?.let { entry ->
         Dialog(onDismissRequest = { selected = null }) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).padding(18.dp)) {
-                Row {
-                    Text(entry.subject, color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text("Close", color = c.accent, fontSize = 11.sp, modifier = Modifier.clickable { selected = null }.padding(5.dp))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).padding(24.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(entry.subject, color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(
+                        "Close",
+                        color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { selected = null }.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
                 }
-                Text(entry.entry, color = c.ink.copy(alpha = 0.92f), fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.verticalScroll(rememberScrollState()))
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    entry.entry,
+                    color = c.ink.copy(alpha = 0.92f),
+                    fontSize = DesktopType.bodyLarge,
+                    lineHeight = 25.sp,
+                    modifier = Modifier.verticalScroll(rememberScrollState())
+                )
             }
         }
     }
@@ -664,10 +1077,10 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
     Text(
         label,
         color = if (active) c.background else c.muted,
-        fontSize = 10.sp,
+        fontSize = DesktopType.label,
         fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
         modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(if (active) c.accent else c.surface)
-            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 5.dp)
+            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp)
     )
 }
 
@@ -675,7 +1088,7 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
 private fun ComingSoon(title: String) {
     val c = Emmaus.colors
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(title, color = c.ink, fontFamily = ReadingFont, fontSize = 24.sp)
-        Text("Coming to the Linux build next.", color = c.muted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+        Text(title, color = c.ink, fontFamily = ReadingFont, fontSize = 28.sp)
+        Text("Coming to the Linux build next.", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 6.dp))
     }
 }
