@@ -101,6 +101,13 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         save()
     }
 
+    /** Writes several settings in one save, for changes that are applied together. */
+    fun setSettings(values: Map<String, String>) {
+        if (values.isEmpty()) return
+        values.forEach { (key, value) -> settings[key] = value }
+        save()
+    }
+
     // Reading activity & history
 
     fun recordRead(book: Int, chapter: Int) {

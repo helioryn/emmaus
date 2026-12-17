@@ -82,34 +82,35 @@ fun DesktopHomeScreen(
     val progress = store.progress(bible.books)
     val next = progress.filter { !it.earned }.minByOrNull { it.remaining.toFloat() / it.target.coerceAtLeast(1) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 20.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 26.dp)
     ) {
-        Text("Home", color = c.ink, fontFamily = ReadingFont, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+        Text("Home", color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
         Text(
             "Welcome back. Your reading, rhythm and threads stay on this device.",
-            color = c.muted, fontSize = 10.5.sp, modifier = Modifier.padding(top = 3.dp)
+            color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp)
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
                 .background(Brush.linearGradient(listOf(c.surface, c.accent.copy(alpha = 0.10f))))
-                .border(0.7.dp, c.border, RoundedCornerShape(16.dp))
+                .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                 .clickable {
                     val loc = last
                     if (loc != null) onContinue(loc.book, loc.chapter) else onContinue(43, 1)
                 }
-                .padding(18.dp)
+                .padding(22.dp)
         ) {
-            Text("CONTINUE READING", color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp)
+            Text("CONTINUE READING", color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp)
             Spacer(Modifier.height(8.dp))
             val bookName = last?.let { bible.book(it.book)?.name } ?: "John"
             val chapter = last?.chapter ?: 1
-            Text("$bookName $chapter", color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-            Text("Open where you left off →", color = c.muted, fontSize = 10.5.sp, modifier = Modifier.padding(top = 4.dp))
+            Text("$bookName $chapter", color = c.ink, fontFamily = ReadingFont, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text("Open where you left off →", color = c.muted, fontSize = 14.5.sp)
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(16.dp))
 
         // Reading Rhythm hero
         val recent = store.recentActivityDays(14)
@@ -120,19 +121,19 @@ fun DesktopHomeScreen(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
                 .background(Brush.linearGradient(listOf(c.surface, c.accent.copy(alpha = 0.09f))))
-                .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+                .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(DesktopMetrics.cardRadius))
                 .clickable(onClick = onOpenJourney)
-                .padding(17.dp)
+                .padding(22.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SectionLabel("Reading rhythm")
                 Spacer(Modifier.weight(1f))
-                Text("$daysThisYear of $elapsed days  →", color = c.muted, fontSize = 9.5.sp)
+                Text("$daysThisYear of $elapsed days  →", color = c.muted, fontSize = DesktopType.caption)
             }
-            Spacer(Modifier.height(10.dp))
-            Canvas(Modifier.fillMaxWidth().height(48.dp)) {
+            Spacer(Modifier.height(12.dp))
+            Canvas(Modifier.fillMaxWidth().height(56.dp)) {
                 val count = recent.size
                 if (count > 1) {
                     val step = size.width / (count - 1)
@@ -154,41 +155,41 @@ fun DesktopHomeScreen(
                         val x = i * step
                         val y = mid + wave
                         if (recent[i].read) {
-                            drawCircle(c.accent.copy(alpha = 0.16f), radius = 9.dp.toPx(), center = Offset(x, y - 6.dp.toPx()))
-                            drawCircle(c.accent, radius = 3.1.dp.toPx(), center = Offset(x, y - 6.dp.toPx()))
+                            drawCircle(c.accent.copy(alpha = 0.16f), radius = 10.dp.toPx(), center = Offset(x, y - 6.dp.toPx()))
+                            drawCircle(c.accent, radius = 3.4.dp.toPx(), center = Offset(x, y - 6.dp.toPx()))
                         } else {
-                            drawCircle(c.surface, radius = 2.6.dp.toPx(), center = Offset(x, y))
-                            drawCircle(c.border, radius = 2.6.dp.toPx(), center = Offset(x, y), style = Stroke(width = 1.dp.toPx()))
+                            drawCircle(c.surface, radius = 2.8.dp.toPx(), center = Offset(x, y))
+                            drawCircle(c.border, radius = 2.8.dp.toPx(), center = Offset(x, y), style = Stroke(width = 1.dp.toPx()))
                         }
                     }
                 }
             }
             LinearProgressIndicator(
                 progress = { fraction },
-                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+                modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
                 color = c.accent,
                 trackColor = c.border.copy(alpha = 0.6f)
             )
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 DesktopStat("${store.streak}", "day streak", Modifier.weight(1f))
                 DesktopStat("${rhythm.bestStreak}", "best streak", Modifier.weight(1f))
                 DesktopStat("${store.readingDaysTotal}", "days read", Modifier.weight(1f))
             }
             next?.let { item ->
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).background(c.accent.copy(alpha = 0.07f))
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.accent.copy(alpha = 0.07f))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("NEXT MARK", color = c.accent, fontSize = 8.5.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.width(7.dp))
-                    Text("${item.milestone.title} · ${item.remaining} to go", color = c.ink.copy(alpha = 0.85f), fontSize = 10.sp)
+                    Text("NEXT MARK", color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp)
+                    Spacer(Modifier.width(9.dp))
+                    Text("${item.milestone.title} · ${item.remaining} to go", color = c.ink.copy(alpha = 0.85f), fontSize = DesktopType.label)
                 }
             }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(16.dp))
 
         // Follow card
         val active = store.activeThread
@@ -196,23 +197,24 @@ fun DesktopHomeScreen(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
                 .background(c.surface)
-                .border(0.7.dp, c.border, RoundedCornerShape(16.dp))
+                .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                 .clickable(onClick = onOpenFollow)
-                .padding(17.dp)
+                .padding(22.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SectionLabel("Follow")
                 Spacer(Modifier.weight(1f))
                 val threadsLabel = if (store.threads.size == 1) "thread" else "threads"
-                Text("${store.threads.size} $threadsLabel  →", color = c.muted, fontSize = 9.5.sp)
+                Text("${store.threads.size} $threadsLabel  →", color = c.muted, fontSize = DesktopType.caption)
             }
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 active?.title ?: "Follow a thread through Scripture",
-                color = c.ink, fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold
+                color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold
             )
+            Spacer(Modifier.height(4.dp))
             Text(
                 if (active != null && active.stops.isNotEmpty()) {
                     active.stops.takeLast(3).joinToString("  ·  ") { loc ->
@@ -221,24 +223,24 @@ fun DesktopHomeScreen(
                 } else {
                     "Click a cross-reference in Study and it is saved as you go."
                 },
-                color = c.muted, fontSize = 10.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp)
+                color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
             )
             path?.let { item ->
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.accent.copy(alpha = 0.07f))
-                        .padding(horizontal = 11.dp, vertical = 9.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.accent.copy(alpha = 0.07f))
+                        .padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("GUIDED PATH", color = c.accent, fontSize = 8.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.0.sp)
-                        Text(item.title, color = c.ink, fontFamily = ReadingFont, fontSize = 13.5.sp, fontWeight = FontWeight.Medium)
+                        Text("GUIDED PATH", color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp)
+                        Spacer(Modifier.height(2.dp))
+                        Text(item.title, color = c.ink, fontFamily = ReadingFont, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                     }
                     Text(
                         if (store.isPathComplete(item)) "Complete ✓"
                         else "${store.completedPathStops(item)} of ${item.stops.size}",
-                        color = c.muted, fontSize = 9.5.sp
+                        color = c.muted, fontSize = DesktopType.caption
                     )
                 }
             }
@@ -250,8 +252,8 @@ fun DesktopHomeScreen(
 private fun DesktopStat(value: String, label: String, modifier: Modifier = Modifier) {
     val c = Emmaus.colors
     Column(modifier) {
-        Text(value, color = c.ink, fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, color = c.muted, fontSize = 8.5.sp)
+        Text(value, color = c.ink, fontFamily = ReadingFont, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = c.muted, fontSize = DesktopType.caption)
     }
 }
 
@@ -271,20 +273,21 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 26.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(horizontal = 30.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Column {
-                Text("← Home", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onBack).padding(vertical = 4.dp))
-                Text("Journey", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-                Text("Your rhythm, your garden, and the marks along the way.", color = c.muted, fontSize = 10.5.sp)
+                Text("← Home", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onBack).padding(vertical = 6.dp))
+                Spacer(Modifier.height(4.dp))
+                Text("Journey", color = c.ink, fontFamily = ReadingFont, fontSize = 31.sp, fontWeight = FontWeight.SemiBold)
+                Text("Your rhythm, your garden, and the marks along the way.", color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
             }
         }
         item {
             Row(
-                Modifier.clip(RoundedCornerShape(99.dp)).background(c.surfaceAlt).padding(3.dp),
+                Modifier.clip(RoundedCornerShape(99.dp)).background(c.surfaceAlt).padding(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf("road" to "Road", "garden" to "Garden").forEach { (id, label) ->
@@ -292,7 +295,7 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                     Text(
                         label,
                         color = if (active) c.background else c.muted,
-                        fontSize = 11.sp,
+                        fontSize = DesktopType.label,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(99.dp))
@@ -301,7 +304,7 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                                 view = id
                                 store.setSetting("journeyView", id)
                             }
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                            .padding(horizontal = 22.dp, vertical = 9.dp)
                     )
                 }
             }
@@ -313,16 +316,16 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                 val elapsed = java.time.LocalDate.now().dayOfYear
                 val fraction = if (elapsed > 0) (daysThisYear.toFloat() / elapsed).coerceIn(0f, 1f) else 0f
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
-                        .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(16.dp)).padding(18.dp)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(DesktopMetrics.cardRadius)).background(c.surface)
+                        .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(DesktopMetrics.cardRadius)).padding(22.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SectionLabel("The road")
                         Spacer(Modifier.weight(1f))
-                        Text("$daysThisYear of $elapsed days this year", color = c.muted, fontSize = 9.5.sp)
+                        Text("$daysThisYear of $elapsed days this year", color = c.muted, fontSize = DesktopType.caption)
                     }
-                    Spacer(Modifier.height(12.dp))
-                    Canvas(Modifier.fillMaxWidth().height(56.dp)) {
+                    Spacer(Modifier.height(14.dp))
+                    Canvas(Modifier.fillMaxWidth().height(64.dp)) {
                         val count = recent.size
                         if (count > 1) {
                             val step = size.width / (count - 1)
@@ -342,51 +345,53 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                                 val x = i * step
                                 val y = mid + wave
                                 if (recent[i].read) {
-                                    drawCircle(c.accent.copy(alpha = 0.16f), radius = 10.dp.toPx(), center = Offset(x, y - 7.dp.toPx()))
-                                    drawCircle(c.accent, radius = 3.2.dp.toPx(), center = Offset(x, y - 7.dp.toPx()))
+                                    drawCircle(c.accent.copy(alpha = 0.16f), radius = 11.dp.toPx(), center = Offset(x, y - 7.dp.toPx()))
+                                    drawCircle(c.accent, radius = 3.5.dp.toPx(), center = Offset(x, y - 7.dp.toPx()))
                                 } else {
-                                    drawCircle(c.surface, radius = 2.8.dp.toPx(), center = Offset(x, y))
-                                    drawCircle(c.border, radius = 2.8.dp.toPx(), center = Offset(x, y), style = Stroke(width = 1.dp.toPx()))
+                                    drawCircle(c.surface, radius = 3.dp.toPx(), center = Offset(x, y))
+                                    drawCircle(c.border, radius = 3.dp.toPx(), center = Offset(x, y), style = Stroke(width = 1.dp.toPx()))
                                 }
                             }
                         }
                     }
-                    Text("14 days · each lantern is a day you opened the Word.", color = c.muted.copy(alpha = 0.75f), fontSize = 9.sp)
-                    Spacer(Modifier.height(9.dp))
+                    Text("14 days · each lantern is a day you opened the Word.", color = c.muted, fontSize = DesktopType.caption)
+                    Spacer(Modifier.height(10.dp))
                     LinearProgressIndicator(
                         progress = { fraction },
-                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
                         color = c.accent, trackColor = c.border.copy(alpha = 0.6f)
                     )
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Spacer(Modifier.height(14.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         DesktopStat("${store.streak}", "day streak", Modifier.weight(1f))
                         DesktopStat("${rhythm.bestStreak}", "best streak", Modifier.weight(1f))
                         DesktopStat("${store.readingDaysTotal}", "days read", Modifier.weight(1f))
                     }
                     next?.let { item ->
-                        Spacer(Modifier.height(10.dp))
-                        Text("Next mark: ${item.milestone.title} · ${item.remaining} to go", color = c.muted, fontSize = 10.sp)
+                        Spacer(Modifier.height(12.dp))
+                        Text("Next mark: ${item.milestone.title} · ${item.remaining} to go", color = c.muted, fontSize = DesktopType.label)
                     }
                 }
             } else {
                 val daysThisYear = store.readingDaysThisYear
                 val shown = min(daysThisYear, 60)
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
-                        .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(16.dp)).padding(18.dp)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(DesktopMetrics.cardRadius)).background(c.surface)
+                        .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(DesktopMetrics.cardRadius)).padding(22.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SectionLabel("The garden")
                         Spacer(Modifier.weight(1f))
-                        Text("$daysThisYear days this year", color = c.muted, fontSize = 9.5.sp)
+                        Text("$daysThisYear days this year", color = c.muted, fontSize = DesktopType.caption)
                     }
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         if (daysThisYear == 0) "Open a chapter and the first sprout appears."
                         else "Every day you read plants something. Nothing ever wilts.",
-                        color = c.muted, fontSize = 10.5.sp, modifier = Modifier.padding(top = 4.dp)
+                        color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp
                     )
-                    Canvas(Modifier.fillMaxWidth().height(170.dp)) {
+                    Spacer(Modifier.height(8.dp))
+                    Canvas(Modifier.fillMaxWidth().height(180.dp)) {
                         val baseY = size.height * 0.86f
                         if (shown == 0) {
                             drawLine(c.border.copy(alpha = 0.7f), Offset(size.width * 0.08f, baseY), Offset(size.width * 0.92f, baseY), 1.4.dp.toPx(), StrokeCap.Round)
@@ -410,7 +415,7 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                             if (i % 5 == 0) drawCircle(c.accent.copy(alpha = 0.9f), 1.6.dp.toPx(), Offset(x + sway, y - height - 1.dp.toPx()))
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         DesktopStat("${store.streak}", "day streak", Modifier.weight(1f))
                         DesktopStat("${store.readingDaysTotal}", "days read", Modifier.weight(1f))
                         DesktopStat("${store.chaptersRead}", "chapters", Modifier.weight(1f))
@@ -423,33 +428,33 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                 val noun = if (store.backfillCount == 1) "mark" else "marks"
                 Text(
                     "Quietly added: ${store.backfillCount} $noun you had already earned from your earlier reading.",
-                    color = c.muted, fontSize = 10.5.sp,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.accent.copy(alpha = 0.08f)).padding(12.dp)
+                    color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp,
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.accent.copy(alpha = 0.08f)).padding(14.dp)
                 )
             }
         }
         MilestoneCategory.entries.forEach { category ->
             val items = progress.filter { it.milestone.category == category }
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SectionLabel(category.label)
                         Spacer(Modifier.weight(1f))
-                        Text("${items.count { it.earned }} of ${items.size}", color = c.muted, fontSize = 9.5.sp)
+                        Text("${items.count { it.earned }} of ${items.size}", color = c.muted, fontSize = DesktopType.caption)
                     }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items.forEach { item ->
                             val earned = item.earned
                             Column(
-                                Modifier.width(118.dp).clip(RoundedCornerShape(12.dp))
+                                Modifier.width(146.dp).clip(RoundedCornerShape(14.dp))
                                     .background(if (earned) c.surface else c.surface.copy(alpha = 0.55f))
-                                    .border(0.6.dp, if (earned) c.accent.copy(alpha = 0.35f) else c.border, RoundedCornerShape(12.dp))
+                                    .border(0.6.dp, if (earned) c.accent.copy(alpha = 0.35f) else c.border, RoundedCornerShape(14.dp))
                                     .clickable { selected = item }
-                                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                                    .padding(horizontal = 10.dp, vertical = 12.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Box(
-                                    Modifier.size(34.dp).clip(CircleShape)
+                                    Modifier.size(40.dp).clip(CircleShape)
                                         .background(if (earned) c.accent.copy(alpha = 0.14f) else c.surfaceAlt)
                                         .border(1.dp, if (earned) c.accent.copy(alpha = 0.6f) else c.border, CircleShape),
                                     contentAlignment = Alignment.Center
@@ -457,22 +462,22 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                                     Text(
                                         item.milestone.title.take(1).uppercase(),
                                         color = if (earned) c.accent else c.muted,
-                                        fontFamily = ReadingFont, fontSize = 15.sp, fontWeight = FontWeight.SemiBold
+                                        fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold
                                     )
                                 }
-                                Spacer(Modifier.height(6.dp))
+                                Spacer(Modifier.height(7.dp))
                                 Text(
                                     item.milestone.title,
                                     color = if (earned) c.ink else c.muted,
-                                    fontSize = 9.5.sp, fontWeight = FontWeight.Medium,
+                                    fontSize = 13.sp, fontWeight = FontWeight.Medium,
                                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                    lineHeight = 12.sp
+                                    lineHeight = 17.sp
                                 )
-                                Spacer(Modifier.height(4.dp))
+                                Spacer(Modifier.height(5.dp))
                                 Text(
                                     if (earned) "Earned" else "${item.current} / ${item.target}",
                                     color = if (earned) c.accent else c.muted,
-                                    fontSize = 8.sp, fontWeight = if (earned) FontWeight.SemiBold else FontWeight.Normal
+                                    fontSize = DesktopType.eyebrow, fontWeight = if (earned) FontWeight.SemiBold else FontWeight.Normal
                                 )
                             }
                         }
@@ -486,25 +491,27 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(20.dp))
-                    .clickable { selected = null }.padding(22.dp),
+                    .clickable { selected = null }.padding(26.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(
-                    Modifier.size(64.dp).clip(CircleShape).background(c.accent.copy(alpha = 0.12f))
+                    Modifier.size(72.dp).clip(CircleShape).background(c.accent.copy(alpha = 0.12f))
                         .border(1.2.dp, c.accent.copy(alpha = 0.5f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(item.milestone.title.take(1).uppercase(), color = c.accent, fontFamily = ReadingFont, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+                    Text(item.milestone.title.take(1).uppercase(), color = c.accent, fontFamily = ReadingFont, fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Spacer(Modifier.height(12.dp))
-                Text(item.milestone.title, color = c.ink, fontFamily = ReadingFont, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                Text(item.milestone.detail, color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+                Spacer(Modifier.height(14.dp))
+                Text(item.milestone.title, color = c.ink, fontFamily = ReadingFont, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(6.dp))
+                Text(item.milestone.detail, color = c.muted, fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
                 if (!item.earned) {
                     Spacer(Modifier.height(10.dp))
-                    Text("${item.current} of ${item.target} · ${item.remaining} to go", color = c.muted, fontSize = 10.sp)
+                    Text("${item.current} of ${item.target} · ${item.remaining} to go", color = c.muted, fontSize = DesktopType.label)
                 }
-                Spacer(Modifier.height(12.dp))
-                Text("Close", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(14.dp))
+                Text("Close", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { selected = null }.padding(horizontal = 16.dp, vertical = 8.dp))
             }
         }
     }
@@ -524,53 +531,60 @@ fun DesktopFollowScreen(
     var selectedPath by remember { mutableStateOf<GuidedPath?>(null) }
     var renaming by remember { mutableStateOf<com.btaylor.emmaus.data.SavedThread?>(null) }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 18.dp)) {
-        Text("← Home", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.Medium,
-            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onBack).padding(vertical = 4.dp))
+    Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 24.dp)) {
+        Text("← Home", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onBack).padding(vertical = 6.dp))
+        Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Follow", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-                Text("Follow a thread through Scripture, or walk a guided path.", color = c.muted, fontSize = 10.5.sp)
+                Text("Follow", color = c.ink, fontFamily = ReadingFont, fontSize = 31.sp, fontWeight = FontWeight.SemiBold)
+                Text("Follow a thread through Scripture, or walk a guided path.", color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp)
             }
+            Spacer(Modifier.width(16.dp))
             Text(
                 "Add current passage to thread",
-                color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.Medium,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                modifier = Modifier.clip(RoundedCornerShape(99.dp))
+                    .background(c.accent.copy(alpha = 0.10f))
                     .clickable {
                         store.followLocation(TrailLocation(currentBook, currentChapter))
                         store.refreshMilestones(bible.books)
                     }
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         val path = selectedPath
         if (path != null) {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
-                    Text("← All paths", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { selectedPath = null }.padding(vertical = 4.dp))
+                    Text("← All paths", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { selectedPath = null }.padding(vertical = 6.dp))
                 }
                 item {
                     val done = store.completedPathStops(path)
                     val total = path.stops.size
                     Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
-                            .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(16.dp)).padding(18.dp)
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(DesktopMetrics.cardRadius)).background(c.surface)
+                            .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(DesktopMetrics.cardRadius)).padding(22.dp)
                     ) {
-                        Text(path.title, color = c.ink, fontFamily = ReadingFont, fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
-                        Text(path.subtitle, color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 4.dp))
-                        Text(path.intro, color = c.muted, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 10.dp))
+                        Text(path.title, color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(4.dp))
+                        Text(path.subtitle, color = c.accent, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.height(10.dp))
+                        Text(path.intro, color = c.muted, fontSize = DesktopType.body, lineHeight = 23.sp)
+                        Spacer(Modifier.height(12.dp))
                         LinearProgressIndicator(
                             progress = { if (total == 0) 0f else done.toFloat() / total },
                             modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
                             color = c.accent, trackColor = c.border.copy(alpha = 0.55f)
                         )
-                        Text("$done of $total stops", color = c.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+                        Spacer(Modifier.height(6.dp))
+                        Text("$done of $total stops", color = c.muted, fontSize = DesktopType.caption)
                         if (store.isPathComplete(path)) {
-                            Text(path.completionTitle, color = c.accent, fontFamily = ReadingFont, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp))
-                            Text(path.completionLine, color = c.muted, fontSize = 10.5.sp)
+                            Spacer(Modifier.height(10.dp))
+                            Text(path.completionTitle, color = c.accent, fontFamily = ReadingFont, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                            Text(path.completionLine, color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
                         }
                     }
                 }
@@ -578,51 +592,64 @@ fun DesktopFollowScreen(
                     val stop = path.stops[index]
                     val checked = store.isPathStopDone(path.id, index)
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
-                            .border(0.6.dp, if (checked) c.accent.copy(alpha = 0.3f) else c.border, RoundedCornerShape(12.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface)
+                            .border(0.6.dp, if (checked) c.accent.copy(alpha = 0.3f) else c.border, RoundedCornerShape(14.dp))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        // 44dp touch target around the 30dp stop marker so the
+                        // tick is easy to hit on a high-resolution desktop.
                         Box(
-                            Modifier.size(24.dp).clip(CircleShape)
-                                .background(if (checked) c.accent.copy(alpha = 0.16f) else c.surfaceAlt)
-                                .border(1.dp, if (checked) c.accent.copy(alpha = 0.6f) else c.border, CircleShape)
-                                .clickable {
-                                    store.togglePathStop(path.id, index)
-                                    store.refreshMilestones(bible.books)
-                                },
+                            Modifier.size(44.dp).clip(CircleShape).clickable {
+                                store.togglePathStop(path.id, index)
+                                store.refreshMilestones(bible.books)
+                            },
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(if (checked) "✓" else "${index + 1}", color = if (checked) c.accent else c.muted, fontSize = if (checked) 11.sp else 9.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(refLabel(bible.book(stop.book), stop.chapter, stop.verse ?: 1), color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
-                            if (stop.prompt.isNotBlank()) {
-                                Text(stop.prompt, color = c.ink, fontFamily = ReadingFont, fontSize = 13.sp)
+                            Box(
+                                Modifier.size(30.dp).clip(CircleShape)
+                                    .background(if (checked) c.accent.copy(alpha = 0.16f) else c.surfaceAlt)
+                                    .border(1.dp, if (checked) c.accent.copy(alpha = 0.6f) else c.border, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    if (checked) "✓" else "${index + 1}",
+                                    color = if (checked) c.accent else c.muted,
+                                    fontSize = if (checked) 14.sp else 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
                             }
                         }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(refLabel(bible.book(stop.book), stop.chapter, stop.verse ?: 1), color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold)
+                            if (stop.prompt.isNotBlank()) {
+                                Spacer(Modifier.height(2.dp))
+                                Text(stop.prompt, color = c.ink, fontFamily = ReadingFont, fontSize = 15.5.sp, lineHeight = 22.sp)
+                            }
+                        }
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             "Open →",
-                            color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.Medium,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable {
+                            color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
                                 store.setPathStop(path.id, index, true)
                                 store.refreshMilestones(bible.books)
                                 onOpen(stop.book, stop.chapter, stop.verse)
-                            }.padding(horizontal = 4.dp, vertical = 6.dp)
+                            }.padding(horizontal = 8.dp, vertical = 8.dp)
                         )
                     }
                 }
             }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SectionLabel("Threads")
                         Spacer(Modifier.weight(1f))
                         if (store.activeThread != null) {
-                            Text("New thread", color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.Medium,
-                                modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { store.endActiveThread() }.padding(horizontal = 6.dp, vertical = 4.dp))
+                            Text("New thread", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { store.endActiveThread() }.padding(horizontal = 10.dp, vertical = 6.dp))
                         }
                     }
                 }
@@ -631,8 +658,8 @@ fun DesktopFollowScreen(
                     item {
                         Text(
                             "Select a verse in Read, open the study panel and click a cross-reference (or Add current passage to thread above) to begin a thread. Threads save as you go.",
-                            color = c.muted, fontSize = 10.5.sp, lineHeight = 15.sp,
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface).padding(14.dp)
+                            color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp,
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).padding(16.dp)
                         )
                     }
                 } else {
@@ -650,19 +677,20 @@ fun DesktopFollowScreen(
                     val total = item.stops.size
                     val complete = store.isPathComplete(item)
                     Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(c.surface)
-                            .border(0.6.dp, if (complete) c.accent.copy(alpha = 0.4f) else c.border, RoundedCornerShape(13.dp))
-                            .clickable { selectedPath = item }.padding(horizontal = 14.dp, vertical = 12.dp)
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface)
+                            .border(0.6.dp, if (complete) c.accent.copy(alpha = 0.4f) else c.border, RoundedCornerShape(14.dp))
+                            .clickable { selectedPath = item }.padding(horizontal = 16.dp, vertical = 14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(item.title, color = c.ink, fontFamily = ReadingFont, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            Text(if (complete) "✓" else "$done / $total", color = if (complete) c.accent else c.muted, fontSize = 9.5.sp)
+                            Text(item.title, color = c.ink, fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text(if (complete) "✓" else "$done / $total", color = if (complete) c.accent else c.muted, fontSize = DesktopType.caption)
                         }
-                        Text(item.subtitle, color = c.muted, fontSize = 9.5.sp, modifier = Modifier.padding(top = 3.dp))
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(3.dp))
+                        Text(item.subtitle, color = c.muted, fontSize = DesktopType.caption)
+                        Spacer(Modifier.height(10.dp))
                         LinearProgressIndicator(
                             progress = { if (total == 0) 0f else done.toFloat() / total },
-                            modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)),
+                            modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
                             color = c.accent, trackColor = c.border.copy(alpha = 0.55f)
                         )
                     }
@@ -673,9 +701,9 @@ fun DesktopFollowScreen(
     renaming?.let { thread ->
         var title by remember(thread.id) { mutableStateOf(thread.title) }
         Dialog(onDismissRequest = { renaming = null }) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).padding(20.dp)) {
-                Text("Rename thread", color = c.ink, fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(10.dp))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).padding(24.dp)) {
+                Text("Rename thread", color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(12.dp))
                 TextField(
                     value = title, onValueChange = { title = it }, singleLine = true,
                     colors = TextFieldDefaults.colors(
@@ -684,16 +712,16 @@ fun DesktopFollowScreen(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Spacer(Modifier.weight(1f))
-                    Text("Cancel", color = c.muted, fontSize = 11.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { renaming = null }.padding(horizontal = 8.dp, vertical = 6.dp))
-                    Text("Save", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable {
+                    Text("Cancel", color = c.muted, fontSize = DesktopType.label,
+                        modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { renaming = null }.padding(horizontal = 14.dp, vertical = 9.dp))
+                    Text("Save", color = c.background, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(c.accent).clickable {
                             store.renameThread(thread.id, title)
                             renaming = null
-                        }.padding(horizontal = 8.dp, vertical = 6.dp))
+                        }.padding(horizontal = 16.dp, vertical = 9.dp))
                 }
             }
         }
@@ -711,37 +739,37 @@ private fun DesktopThreadCard(
 ) {
     val c = Emmaus.colors
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
             .background(if (active) c.accent.copy(alpha = 0.06f) else c.surface)
-            .border(0.7.dp, if (active) c.accent.copy(alpha = 0.35f) else c.border, RoundedCornerShape(13.dp))
+            .border(0.7.dp, if (active) c.accent.copy(alpha = 0.35f) else c.border, RoundedCornerShape(14.dp))
             .clickable { if (!active) store.activateThread(thread.id) }
-            .padding(13.dp)
+            .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(thread.title, color = c.ink, fontFamily = ReadingFont, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(thread.title, color = c.ink, fontFamily = ReadingFont, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (active) {
-                Text("Following", color = c.accent, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                Text("Following", color = c.accent, fontSize = DesktopType.caption, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.width(8.dp))
             }
-            Text("Rename", color = c.muted, fontSize = 9.5.sp,
-                modifier = Modifier.clip(RoundedCornerShape(5.dp)).clickable(onClick = onRename).padding(horizontal = 4.dp, vertical = 3.dp))
-            Text("Delete", color = c.muted, fontSize = 9.5.sp,
-                modifier = Modifier.clip(RoundedCornerShape(5.dp)).clickable { store.deleteThread(thread.id) }.padding(horizontal = 4.dp, vertical = 3.dp))
+            Text("Rename", color = c.muted, fontSize = DesktopType.caption,
+                modifier = Modifier.clip(RoundedCornerShape(7.dp)).clickable(onClick = onRename).padding(horizontal = 8.dp, vertical = 6.dp))
+            Text("Delete", color = c.muted, fontSize = DesktopType.caption,
+                modifier = Modifier.clip(RoundedCornerShape(7.dp)).clickable { store.deleteThread(thread.id) }.padding(horizontal = 8.dp, vertical = 6.dp))
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         if (thread.stops.isEmpty()) {
-            Text("No stops yet", color = c.muted, fontSize = 10.sp)
+            Text("No stops yet", color = c.muted, fontSize = DesktopType.label)
         } else {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 thread.stops.forEachIndexed { index, location ->
                     Row(
                         Modifier.clip(CircleShape).background(c.surfaceAlt)
-                            .clickable { store.activateThread(thread.id) }.padding(horizontal = 9.dp, vertical = 4.dp),
+                            .clickable { store.activateThread(thread.id) }.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("${index + 1}", color = c.accent, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.width(4.dp))
-                        Text(refLabel(bible.book(location.book), location.chapter, location.verse ?: 1), color = c.ink.copy(alpha = 0.9f), fontSize = 10.sp)
+                        Text("${index + 1}", color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(5.dp))
+                        Text(refLabel(bible.book(location.book), location.chapter, location.verse ?: 1), color = c.ink.copy(alpha = 0.9f), fontSize = DesktopType.caption)
                     }
                 }
             }
@@ -792,27 +820,27 @@ fun DesktopMilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
             }
         }
         Column(
-            Modifier.width(340.dp).clip(RoundedCornerShape(24.dp)).background(c.surface)
+            Modifier.width(400.dp).clip(RoundedCornerShape(24.dp)).background(c.surface)
                 .border(0.8.dp, c.accent.copy(alpha = 0.35f), RoundedCornerShape(24.dp))
-                .clickable(onClick = onDismiss).padding(horizontal = 26.dp, vertical = 28.dp),
+                .clickable(onClick = onDismiss).padding(horizontal = 28.dp, vertical = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
-                Modifier.size(96.dp).scale(scale.value).clip(CircleShape)
+                Modifier.size(104.dp).scale(scale.value).clip(CircleShape)
                     .background(c.accent.copy(alpha = 0.12f))
                     .border(1.4.dp, c.accent.copy(alpha = 0.55f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(milestone.title.take(1).uppercase(), color = c.accent, fontFamily = ReadingFont, fontSize = 40.sp, fontWeight = FontWeight.SemiBold)
+                Text(milestone.title.take(1).uppercase(), color = c.accent, fontFamily = ReadingFont, fontSize = 44.sp, fontWeight = FontWeight.SemiBold)
             }
-            Spacer(Modifier.height(16.dp))
-            Text("A NEW MARK", color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp)
-            Spacer(Modifier.height(7.dp))
-            Text(milestone.title, color = c.ink, fontFamily = ReadingFont, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(7.dp))
-            Text(milestone.detail, color = c.muted, fontSize = 12.5.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(16.dp))
-            Text("Click anywhere to continue", color = c.muted.copy(alpha = 0.7f), fontSize = 10.sp)
+            Spacer(Modifier.height(18.dp))
+            Text("A NEW MARK", color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp)
+            Spacer(Modifier.height(8.dp))
+            Text(milestone.title, color = c.ink, fontFamily = ReadingFont, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text(milestone.detail, color = c.muted, fontSize = 15.5.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(18.dp))
+            Text("Click anywhere to continue", color = c.muted, fontSize = DesktopType.caption)
         }
     }
 }
