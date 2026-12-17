@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -50,6 +51,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,13 +82,24 @@ fun DesktopHomeScreen(
     store: DesktopUserStore,
     bible: DesktopBible,
     onContinue: (Int, Int) -> Unit,
+    onOpenReference: (SearchReference) -> Unit,
     onOpenJourney: () -> Unit,
     onOpenFollow: () -> Unit
 ) {
     val c = Emmaus.colors
+    val books = remember { bible.books }
     val last = store.lastReading
-    val progress = store.progress(bible.books)
+    val progress = store.progress(books)
     val next = progress.filter { !it.earned }.minByOrNull { it.remaining.toFloat() / it.target.coerceAtLeast(1) }
+    var referenceQuery by remember { mutableStateOf("") }
+    val parsedReference = remember(referenceQuery, books) {
+        DesktopReferenceParser.parse(referenceQuery, books)
+    }
+    fun goToParsedReference() {
+        val reference = parsedReference ?: return
+        onOpenReference(reference)
+        referenceQuery = ""
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 26.dp)
     ) {
@@ -109,6 +128,66 @@ fun DesktopHomeScreen(
             Text("$bookName $chapter", color = c.ink, fontFamily = ReadingFont, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(4.dp))
             Text("Open where you left off →", color = c.muted, fontSize = 14.5.sp)
+        }
+        Spacer(Modifier.height(16.dp))
+
+        // Go to reference
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
+                .background(c.surface)
+                .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
+                .padding(18.dp)
+        ) {
+            SectionLabel("Go to reference")
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = referenceQuery,
+                    onValueChange = { referenceQuery = it },
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { contentDescription = "Go to Bible reference" }
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown && event.key == Key.Enter) {
+                                goToParsedReference()
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    placeholder = { Text("John 3:16, Ps 23…", fontSize = 15.5.sp) },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontSize = DesktopType.bodyLarge,
+                        color = c.ink
+                    ),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = c.background,
+                        unfocusedContainerColor = c.background,
+                        focusedIndicatorColor = c.accent,
+                        unfocusedIndicatorColor = c.border
+                    )
+                )
+                Spacer(Modifier.width(8.dp))
+                DesktopActionPill("Go", primary = true, enabled = parsedReference != null) {
+                    goToParsedReference()
+                }
+            }
+            if (referenceQuery.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    if (parsedReference != null) {
+                        "Go to ${parsedReference.label(books)}"
+                    } else {
+                        "Try a book name and chapter, like John 3:16 or Ps 23."
+                    },
+                    color = if (parsedReference != null) c.accent else c.red,
+                    fontSize = DesktopType.label,
+                    fontWeight = if (parsedReference != null) FontWeight.SemiBold else FontWeight.Normal
+                )
+            }
         }
         Spacer(Modifier.height(16.dp))
 

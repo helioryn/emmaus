@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +46,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -63,12 +69,14 @@ import com.btaylor.emmaus.data.CommentaryEntry
 import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DictionaryEntry
 import com.btaylor.emmaus.data.InterlinearWord
-import com.btaylor.emmaus.data.SearchHit
+import com.btaylor.emmaus.data.Morphology
+import com.btaylor.emmaus.data.PassageHistory
 import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.TrailLocation
 import com.btaylor.emmaus.data.Verse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -159,11 +167,23 @@ private fun DesktopMainContent(bible: DesktopBible) {
     var panelScale by remember { mutableStateOf(1f) }
     var packsVersion by remember { mutableStateOf(0) }
     var appearance by remember(store) { mutableStateOf(ReadingAppearance.load(store)) }
+    val passageHistory = remember {
+        PassageHistory().apply { start(PassageHistory.Entry(43, 1, null)) }
+    }
+    var historyTick by remember { mutableStateOf(0) }
+    var packPrompt by remember { mutableStateOf<PendingJump?>(null) }
+    val navScope = rememberCoroutineScope()
+    val navGeneration = remember { mutableStateOf(0) }
 
     LaunchedEffect(translationCode, bookId, chapter, packsVersion) {
         val loaded = withContext(Dispatchers.IO) { bible.chapter(translationCode, bookId, chapter) }
         data = loaded
-        selectedVerse = null
+        // Keep a verse chosen by a reference jump or history step, but drop a
+        // selection that does not exist in the chapter that just loaded.
+        val chosen = selectedVerse
+        if (chosen != null && loaded != null && loaded.verses.none { it.number == chosen }) {
+            selectedVerse = null
+        }
         if (loaded != null && loaded.verses.isNotEmpty()) {
             val books = withContext(Dispatchers.IO) { bible.books }
             store.updateBooks(books)
@@ -173,11 +193,63 @@ private fun DesktopMainContent(bible: DesktopBible) {
     }
 
     fun open(book: Int, ch: Int, verse: Int? = null) {
+        navGeneration.value++
         bookId = book
         chapter = ch
         selectedVerse = verse
         screen = DesktopScreen.READ
+        passageHistory.push(PassageHistory.Entry(book, ch, verse))
+        historyTick++
     }
+
+    /**
+     * Opens a passage in [code]. A missing verse (for example "John 3:99")
+     * is dropped before it reaches history or the reader selection.
+     */
+    fun openValidated(code: String, book: Int, ch: Int, verse: Int?) {
+        if (!bible.isInstalled(code)) {
+            packPrompt = PendingJump(code, book, ch, verse)
+            return
+        }
+        val generation = navGeneration.value + 1
+        navGeneration.value = generation
+        if (verse == null) {
+            translationCode = code
+            open(book, ch, null)
+            return
+        }
+        navScope.launch {
+            val validated = withContext(Dispatchers.IO) {
+                DesktopSearchEngine.validatedReference(
+                    bible,
+                    code,
+                    SearchReference(book, ch, verse)
+                )
+            }
+            if (generation != navGeneration.value) return@launch
+            if (!bible.isInstalled(code)) {
+                packPrompt = PendingJump(code, book, ch, verse)
+                return@launch
+            }
+            translationCode = code
+            open(validated.book, validated.chapter, validated.verse)
+        }
+    }
+
+    fun openWithPackPrompt(book: Int, ch: Int, verse: Int? = null) {
+        openValidated(translationCode, book, ch, verse)
+    }
+
+    fun applyHistoryEntry(entry: PassageHistory.Entry) {
+        bookId = entry.book
+        chapter = entry.chapter
+        selectedVerse = entry.verse
+        screen = DesktopScreen.READ
+        historyTick++
+    }
+
+    val canGoBack = historyTick >= 0 && passageHistory.canGoBack
+    val canGoForward = historyTick >= 0 && passageHistory.canGoForward
 
     DesktopTheme {
         val c = Emmaus.colors
@@ -190,7 +262,10 @@ private fun DesktopMainContent(bible: DesktopBible) {
                         DesktopScreen.HOME -> DesktopHomeScreen(
                             store = store,
                             bible = bible,
-                            onContinue = { b, ch -> open(b, ch, null) },
+                            onContinue = { b, ch -> openWithPackPrompt(b, ch, null) },
+                            onOpenReference = { ref ->
+                                openWithPackPrompt(ref.book, ref.chapter, ref.verse)
+                            },
                             onOpenJourney = { screen = DesktopScreen.JOURNEY },
                             onOpenFollow = { screen = DesktopScreen.FOLLOW }
                         )
@@ -202,7 +277,7 @@ private fun DesktopMainContent(bible: DesktopBible) {
                             bible = bible,
                             currentBook = bookId,
                             currentChapter = chapter,
-                            onOpen = { b, ch, v -> open(b, ch, v) },
+                            onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) },
                             onBack = { screen = DesktopScreen.HOME }
                         )
                         DesktopScreen.READ -> Reader(
@@ -218,18 +293,31 @@ private fun DesktopMainContent(bible: DesktopBible) {
                             panelScale = panelScale,
                             onPanelScale = { panelScale = (panelScale + it).coerceIn(0.85f, 1.5f) },
                             onSelectVerse = { selectedVerse = it },
-                            onOpen = { b, ch, v -> open(b, ch, v) },
+                            onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) },
                             onFollow = { b, ch, v ->
                                 store.followLocation(TrailLocation(b, ch, v))
                                 store.refreshMilestones(bible.books)
                             },
                             onOpenPacks = { screen = DesktopScreen.PACKS },
-                            onBook = { bookId = it; chapter = 1 },
-                            onChapter = { chapter = it }
+                            onBook = { open(it, 1, null) },
+                            onChapter = { open(bookId, it, null) },
+                            canGoBack = canGoBack,
+                            canGoForward = canGoForward,
+                            onBack = { passageHistory.back()?.let { applyHistoryEntry(it) } },
+                            onForward = { passageHistory.forward()?.let { applyHistoryEntry(it) } }
                         )
-                        DesktopScreen.SEARCH -> SearchScreen(bible, translationCode) { b, ch, v ->
-                            open(b, ch, v)
-                        }
+                        DesktopScreen.SEARCH -> DesktopSearchScreen(
+                            bible = bible,
+                            store = store,
+                            currentBook = bible.book(bookId),
+                            currentTranslation = translationCode,
+                            packsVersion = packsVersion,
+                            onOpenHit = { code, b, ch, v ->
+                                openValidated(code, b, ch, v)
+                            },
+                            onOpenVerse = { b, ch, v -> openWithPackPrompt(b, ch, v) },
+                            onOpenPacks = { screen = DesktopScreen.PACKS }
+                        )
                         DesktopScreen.DICTIONARY -> DictionaryScreen(bible)
                         DesktopScreen.TOPICS -> TopicsScreen(bible)
                         DesktopScreen.PACKS -> DesktopPacksScreen(bible) { packsVersion++ }
@@ -239,6 +327,33 @@ private fun DesktopMainContent(bible: DesktopBible) {
             }
             store.celebrationQueue.firstOrNull()?.let { milestone ->
                 DesktopMilestoneCelebration(milestone) { store.dismissCelebration() }
+            }
+            packPrompt?.let { prompt ->
+                val fallbackCode = DesktopSearchEngine.fallbackTranslation(bible)
+                    ?.takeIf { it != prompt.translationCode }
+                val translation = bible.translation(prompt.translationCode)
+                PackPromptDialog(
+                    translationCode = prompt.translationCode,
+                    translationLabel = translation?.short ?: prompt.translationCode,
+                    targetLabel = DesktopReferenceParser.label(
+                        bible.book(prompt.book),
+                        prompt.chapter,
+                        prompt.verse
+                    ),
+                    fallbackCode = fallbackCode,
+                    fallbackLabel = fallbackCode?.let { bible.translation(it)?.short ?: it },
+                    onOpenPacks = {
+                        packPrompt = null
+                        screen = DesktopScreen.PACKS
+                    },
+                    onUseFallback = {
+                        if (fallbackCode != null) {
+                            packPrompt = null
+                            openValidated(fallbackCode, prompt.book, prompt.chapter, prompt.verse)
+                        }
+                    },
+                    onDismiss = { packPrompt = null }
+                )
             }
         }
     }
@@ -313,15 +428,35 @@ private fun Reader(
     onFollow: (Int, Int, Int?) -> Unit,
     onOpenPacks: () -> Unit,
     onBook: (Int) -> Unit,
-    onChapter: (Int) -> Unit
+    onChapter: (Int) -> Unit,
+    canGoBack: Boolean,
+    canGoForward: Boolean,
+    onBack: () -> Unit,
+    onForward: () -> Unit
 ) {
     val c = Emmaus.colors
     var bookMenu by remember { mutableStateOf(false) }
     var chapterMenu by remember { mutableStateOf(false) }
     var translationMenu by remember { mutableStateOf(false) }
     var appearanceMenu by remember { mutableStateOf(false) }
+    var showGoTo by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
     val book = bible.book(bookId)
     val translationShort = bible.translation(translationCode)?.short ?: translationCode
+
+    LaunchedEffect(data) {
+        if (selectedVerse == null && data != null) listState.scrollToItem(0)
+    }
+    LaunchedEffect(data, selectedVerse) {
+        val target = selectedVerse ?: return@LaunchedEffect
+        val verses = data?.verses ?: return@LaunchedEffect
+        val index = verses.indexOfFirst { it.number == target }
+        if (index >= 0) {
+            val itemIndex = index + 1 // the chapter heading is item 0
+            val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == itemIndex }
+            if (!visible) listState.scrollToItem(itemIndex)
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -329,9 +464,27 @@ private fun Reader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            ChapterStepButton(
+                glyph = "←",
+                enabled = canGoBack,
+                label = "Back in history",
+                onClick = onBack
+            )
+            ChapterStepButton(
+                glyph = "→",
+                enabled = canGoForward,
+                label = "Forward in history",
+                onClick = onForward
+            )
             Box {
                 Row(
-                    Modifier.clip(RoundedCornerShape(10.dp)).clickable { bookMenu = true }
+                    Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Book: ${book?.name ?: "Select book"}. Change book"
+                        }
+                        .clickable { bookMenu = true }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -357,7 +510,13 @@ private fun Reader(
             }
             Box {
                 Row(
-                    Modifier.clip(RoundedCornerShape(10.dp)).background(c.surfaceAlt)
+                    Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(c.surfaceAlt)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Chapter $chapter. Change chapter"
+                        }
                         .clickable { chapterMenu = true }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -382,6 +541,7 @@ private fun Reader(
                 }
             }
             Spacer(Modifier.weight(1f))
+            DesktopActionPill("Go to…") { showGoTo = true }
             Box {
                 Text(
                     "Aa",
@@ -391,6 +551,10 @@ private fun Reader(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
                         .background(c.surfaceAlt)
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Reading appearance"
+                        }
                         .clickable { appearanceMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
                 )
@@ -407,6 +571,10 @@ private fun Reader(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
                         .background(c.accent.copy(alpha = 0.10f))
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Translation: $translationShort. Change translation"
+                        }
                         .clickable { translationMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
                 )
@@ -440,14 +608,16 @@ private fun Reader(
             }
             ChapterStepButton(
                 glyph = "‹",
-                enabled = chapter > 1 || bookId > 1
+                enabled = chapter > 1 || bookId > 1,
+                label = "Previous chapter"
             ) {
                 if (chapter > 1) onChapter(chapter - 1)
                 else if (bookId > 1) onOpen(bookId - 1, bible.book(bookId - 1)?.chapters ?: 1, null)
             }
             ChapterStepButton(
                 glyph = "›",
-                enabled = chapter < (book?.chapters ?: 1) || bookId < 66
+                enabled = chapter < (book?.chapters ?: 1) || bookId < 66,
+                label = "Next chapter"
             ) {
                 if (chapter < (book?.chapters ?: 1)) onChapter(chapter + 1)
                 else if (bookId < 66) onOpen(bookId + 1, 1, null)
@@ -500,7 +670,8 @@ private fun Reader(
             } else {
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     LazyColumn(
-                        Modifier
+                        state = listState,
+                        modifier = Modifier
                             .align(Alignment.TopCenter)
                             .widthIn(max = DesktopMetrics.readingMaxWidth)
                             .fillMaxWidth()
@@ -543,6 +714,14 @@ private fun Reader(
             }
         }
     }
+    if (showGoTo) {
+        ReferenceJumpDialog(
+            bible = bible,
+            subtitle = "${book?.name ?: ""} $chapter · $translationShort",
+            onDismiss = { showGoTo = false },
+            onGo = { reference -> onOpen(reference.book, reference.chapter, reference.verse) }
+        )
+    }
 }
 
 @Composable
@@ -562,13 +741,22 @@ private fun ReaderActionButton(label: String, primary: Boolean, onClick: () -> U
 }
 
 @Composable
-private fun ChapterStepButton(glyph: String, enabled: Boolean, onClick: () -> Unit) {
+private fun ChapterStepButton(
+    glyph: String,
+    enabled: Boolean,
+    label: String,
+    onClick: () -> Unit
+) {
     val c = Emmaus.colors
     Box(
         Modifier
             .size(DesktopMetrics.chapterStepSize)
             .clip(RoundedCornerShape(10.dp))
-            .clickable(enabled = enabled, onClick = onClick),
+            .semantics {
+                role = Role.Button
+                contentDescription = label
+            }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -798,6 +986,7 @@ private data class StudyData(
     val crossRefs: List<CrossRef> = emptyList(),
     val commentary: List<CommentaryEntry> = emptyList(),
     val interlinear: List<InterlinearWord> = emptyList(),
+    val parsings: List<String?> = emptyList(),
     val verseText: String = ""
 )
 
@@ -819,19 +1008,26 @@ private fun StudyPanel(
     var crossRefs by remember(bookId, chapter, verse) { mutableStateOf(emptyList<CrossRef>()) }
     var commentary by remember(bookId, chapter, verse) { mutableStateOf(emptyList<CommentaryEntry>()) }
     var interlinear by remember(bookId, chapter, verse) { mutableStateOf(emptyList<InterlinearWord>()) }
+    var parsings by remember(bookId, chapter, verse) { mutableStateOf(emptyList<String?>()) }
     var verseText by remember(bookId, chapter, verse, translationCode) { mutableStateOf("") }
     LaunchedEffect(bookId, chapter, verse, translationCode) {
         val loaded = withContext(Dispatchers.IO) {
+            val words = bible.interlinear(bookId, chapter, verse)
+            val described = words.map { word ->
+                Morphology.describe(word.lang, word.morph) { code -> bible.morphExpansion(code) }
+            }
             StudyData(
                 crossRefs = bible.crossReferences(bookId, chapter, verse, 18),
                 commentary = bible.commentary(bookId, chapter, verse),
-                interlinear = bible.interlinear(bookId, chapter, verse),
+                interlinear = words,
+                parsings = described,
                 verseText = bible.verseText(translationCode, bookId, chapter, verse) ?: ""
             )
         }
         crossRefs = loaded.crossRefs
         commentary = loaded.commentary
         interlinear = loaded.interlinear
+        parsings = loaded.parsings
         verseText = loaded.verseText
     }
     CompositionLocalProvider(
@@ -934,7 +1130,7 @@ private fun StudyPanel(
             if (interlinear.isNotEmpty()) {
                 SectionLabel(if (interlinear.first().isHebrew) "Hebrew" else "Greek")
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    interlinear.forEach { word ->
+                    interlinear.forEachIndexed { index, word ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                             Text(
                                 word.text,
@@ -952,6 +1148,10 @@ private fun StudyPanel(
                                     fontStyle = FontStyle.Italic
                                 )
                                 Text(word.gloss, color = c.muted, fontSize = 14.sp, lineHeight = 20.sp)
+                                parsings.getOrNull(index)?.takeIf { it.isNotBlank() }?.let { parsing ->
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(parsing, color = c.muted, fontSize = DesktopType.caption, lineHeight = 18.sp)
+                                }
                             }
                             Text(
                                 word.strongs,
@@ -982,86 +1182,6 @@ private fun PanelAction(label: String, accent: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp)
     )
-}
-
-@Composable
-private fun SearchScreen(bible: DesktopBible, translationCode: String, onOpen: (Int, Int, Int) -> Unit) {
-    val c = Emmaus.colors
-    var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<SearchHit>>(emptyList()) }
-    var searched by remember { mutableStateOf(false) }
-
-    LaunchedEffect(query, translationCode) {
-        if (query.isBlank()) {
-            results = emptyList(); searched = false
-        } else {
-            results = withContext(Dispatchers.IO) { bible.search(query, translationCode) }
-            searched = true
-        }
-    }
-
-    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
-        Text("Search", color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
-        Text("Every word of the offline library", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
-        Spacer(Modifier.height(14.dp))
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Word, phrase, or reference…", fontSize = 15.5.sp) },
-            singleLine = true,
-            textStyle = androidx.compose.ui.text.TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = c.surface,
-                unfocusedContainerColor = c.surface,
-                focusedIndicatorColor = c.accent,
-                unfocusedIndicatorColor = c.border
-            )
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            if (searched) "${results.size} results in ${bible.translation(translationCode)?.short}" else "Searching ${bible.translation(translationCode)?.short}",
-            color = c.muted,
-            fontSize = DesktopType.caption
-        )
-        Spacer(Modifier.height(10.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(results, key = { "${it.book}-${it.chapter}-${it.verse}" }) { hit ->
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
-                        .clickable { onOpen(hit.book, hit.chapter, hit.verse) }
-                        .padding(14.dp)
-                ) {
-                    Text(
-                        "${bible.book(hit.book)?.name ?: ""} ${hit.chapter}:${hit.verse}",
-                        color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        highlightSnippet(hit.snippet, c.accent),
-                        color = c.ink.copy(alpha = 0.9f), fontFamily = ReadingFont,
-                        fontSize = DesktopType.bodyLarge, lineHeight = 25.sp, maxLines = 3
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun highlightSnippet(snippet: String, accent: Color): AnnotatedString = buildAnnotatedString {
-    var rest = snippet
-    while (rest.isNotEmpty()) {
-        val open = rest.indexOf('⟦')
-        if (open < 0) { append(rest); break }
-        append(rest.substring(0, open))
-        val after = rest.substring(open + 1)
-        val close = after.indexOf('⟧')
-        if (close < 0) { append(after); break }
-        withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif)) {
-            append(after.substring(0, close))
-        }
-        rest = after.substring(close + 1)
-    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
