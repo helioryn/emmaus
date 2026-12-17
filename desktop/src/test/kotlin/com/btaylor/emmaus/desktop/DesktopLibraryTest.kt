@@ -1,0 +1,191 @@
+package com.btaylor.emmaus.desktop
+
+import java.io.File
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.nio.file.Files
+import kotlin.concurrent.thread
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DesktopLibraryTest {
+    private fun tempDir(): File = Files.createTempDirectory("emmaus-library-test").toFile()
+
+    private fun tempHome(): File = tempDir()
+
+    private fun sqliteFile(file: File): File {
+        file.parentFile?.mkdirs()
+        file.outputStream().use { out ->
+            out.write("SQLite format 3\u0000".toByteArray(Charsets.US_ASCII))
+            out.write(ByteArray(64))
+        }
+        return file
+    }
+
+    @Test
+    fun candidatesFollowDocumentedOrder() {
+        val home = tempHome()
+        val resources = tempDir()
+        val work = tempDir()
+        val list = DesktopLibrary.candidates(home, resources.path, work)
+        assertEquals(File(resources, "bible.db"), list[0])
+        assertEquals(File(home, ".local/share/Emmaus/bible.db"), list[1])
+        assertEquals(File(home, ".local/share/emmaus/bible.db"), list[2])
+        assertEquals(File("/usr/share/emmaus/bible.db"), list[3])
+        assertEquals(File(work, "Resources/bible.db"), list[4])
+        assertEquals(File(work, "../Resources/bible.db"), list[5])
+        assertEquals(File(work, "android/app/src/main/assets/bible.db"), list[6])
+    }
+
+    @Test
+    fun explicitPathWinsEvenWhenMissing() {
+        val home = tempHome()
+        val work = tempDir()
+        val valid = sqliteFile(File(tempDir(), "picked.db"))
+        sqliteFile(File(home, ".local/share/Emmaus/bible.db"))
+
+        val ok = DesktopLibrary.resolve(valid.path, null, home, null, work)
+        assertEquals(valid, ok.explicit)
+        assertEquals(valid, ok.existing)
+
+        val missing = File(tempDir(), "nope.db")
+        val bad = DesktopLibrary.resolve(missing.path, valid.path, home, null, work)
+        assertEquals(missing, bad.explicit)
+        assertNull(bad.existing)
+
+        val notLibrary = File(tempDir(), "notes.txt").also { it.writeText("hello") }
+        val rejected = DesktopLibrary.resolve(notLibrary.path, null, home, null, work)
+        assertEquals(notLibrary, rejected.explicit)
+        assertNull(rejected.existing)
+    }
+
+    @Test
+    fun envIsUsedWhenNoArgument() {
+        val home = tempHome()
+        val work = tempDir()
+        val env = sqliteFile(File(tempDir(), "env.db"))
+        val resolved = DesktopLibrary.resolve(null, env.path, home, null, work)
+        assertEquals(env, resolved.explicit)
+        assertEquals(env, resolved.existing)
+    }
+
+    @Test
+    fun lowercaseWorkaroundDirectoryIsAccepted() {
+        val home = tempHome()
+        val work = tempDir()
+        val lower = sqliteFile(File(home, ".local/share/emmaus/bible.db"))
+        val resolved = DesktopLibrary.resolve(null, null, home, null, work)
+        assertNull(resolved.explicit)
+        assertEquals(lower, resolved.existing)
+    }
+
+    @Test
+    fun uppercaseStandardPathBeatsLowercase() {
+        val home = tempHome()
+        val work = tempDir()
+        sqliteFile(File(home, ".local/share/emmaus/bible.db"))
+        val standard = sqliteFile(File(home, ".local/share/Emmaus/bible.db"))
+        assertEquals(standard, DesktopLibrary.resolve(null, null, home, null, work).existing)
+    }
+
+    @Test
+    fun chosenFileIsRememberedAndSkippedWhenGone() {
+        val home = tempHome()
+        val work = tempDir()
+        val target = File(home, ".local/share/Emmaus/bible.db")
+        val chosen = sqliteFile(File(tempDir(), "elsewhere/bible.db"))
+
+        DesktopLibrary.saveChoice(target, chosen)
+        assertEquals(chosen, DesktopLibrary.resolve(null, null, home, null, work).existing)
+
+        assertTrue(chosen.delete())
+        assertNull(DesktopLibrary.resolve(null, null, home, null, work).existing)
+    }
+
+    @Test
+    fun sqliteHeaderCheck() {
+        val dir = tempDir()
+        assertFalse(DesktopLibrary.isSqliteDatabase(File(dir, "missing.db")))
+        assertFalse(DesktopLibrary.isSqliteDatabase(File(dir, "short.db").also { it.writeText("SQLite") }))
+        assertFalse(DesktopLibrary.isSqliteDatabase(File(dir, "text.db").also { it.writeText("not a database at all") }))
+        assertTrue(DesktopLibrary.isSqliteDatabase(sqliteFile(File(dir, "ok.db"))))
+    }
+
+    @Test
+    fun progressLabelShowsMegabytesAndPercent() {
+        val total = 200L * 1024 * 1024
+        assertEquals("0 MB of 200 MB (0%)", DesktopLibrary.progressLabel(0L, total))
+        assertEquals("100 MB of 200 MB (50%)", DesktopLibrary.progressLabel(total / 2, total))
+        assertTrue(DesktopLibrary.progressLabel(total, total).endsWith("(100%)"))
+        assertEquals("50 MB downloaded", DesktopLibrary.progressLabel(50L * 1024 * 1024, -1L))
+    }
+
+    /** Starts a one-shot HTTP server that answers any request with [response]. */
+    private fun startServer(response: ByteArray): Pair<ServerSocket, Thread> {
+        val server = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
+        val worker = thread(isDaemon = true) {
+            server.use { socket ->
+                socket.accept().use { client ->
+                    val input = client.getInputStream().bufferedReader()
+                    while (true) {
+                        val line = input.readLine() ?: break
+                        if (line.isEmpty()) break
+                    }
+                    client.getOutputStream().apply {
+                        write(response)
+                        flush()
+                    }
+                }
+            }
+        }
+        return server to worker
+    }
+
+    @Test
+    fun downloadStreamsToTargetWithProgress() {
+        val dir = tempDir()
+        val payload = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII) + ByteArray(4096) { (it % 251).toByte() }
+        val header = "HTTP/1.1 200 OK\r\nContent-Length: ${payload.size}\r\nConnection: close\r\n\r\n"
+        val (server, worker) = startServer(header.toByteArray(Charsets.US_ASCII) + payload)
+        val target = File(dir, "nested/bible.db")
+        val seen = mutableListOf<DesktopLibrary.DownloadProgress>()
+
+        val result = DesktopLibrary.download(target, "http://127.0.0.1:${server.localPort}/bible.db") { seen += it }
+        worker.join(5000)
+
+        assertTrue(result.isSuccess, result.exceptionOrNull()?.toString())
+        assertEquals(target.path, result.getOrThrow().path)
+        assertEquals(payload.toList(), target.readBytes().toList())
+        assertFalse(File(target.parentFile, "bible.db.part").exists())
+        assertTrue(seen.isNotEmpty())
+        assertEquals(payload.size.toLong(), seen.last().bytes)
+        assertEquals(payload.size.toLong(), seen.last().total)
+    }
+
+    @Test
+    fun downloadRejectsHtmlAndHttpErrors() {
+        val dir = tempDir()
+        val body = "<html>not found</html>".toByteArray()
+        val header = "HTTP/1.1 200 OK\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n"
+        val (server, worker) = startServer(header.toByteArray() + body)
+        val target = File(dir, "bible.db")
+        val result = DesktopLibrary.download(target, "http://127.0.0.1:${server.localPort}/bible.db")
+        worker.join(5000)
+
+        assertTrue(result.isFailure)
+        assertFalse(target.exists())
+        assertFalse(File(dir, "bible.db.part").exists())
+
+        val notFound = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        val (server404, worker404) = startServer(notFound.toByteArray())
+        val result404 = DesktopLibrary.download(File(dir, "other.db"), "http://127.0.0.1:${server404.localPort}/bible.db")
+        worker404.join(5000)
+        assertTrue(result404.isFailure)
+        assertNotNull(result404.exceptionOrNull())
+        assertTrue(result404.exceptionOrNull()!!.message.orEmpty().contains("404"))
+    }
+}

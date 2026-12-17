@@ -66,6 +66,9 @@ compose.desktop {
             packageVersion = "1.1.1"
             description = "A free, offline study Bible"
             vendor = "Helioryn"
+            // java.sql backs JDBC (sqlite-jdbc) and java.net.http fetches the
+            // Bible library on first run; neither is in jpackage's defaults.
+            modules("java.sql", "java.net.http")
         }
     }
 }

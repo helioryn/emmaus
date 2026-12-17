@@ -28,8 +28,146 @@ for artifact in "$DEB" "$RPM" "$APPDIR"; do
     }
 done
 
-cp "$DEB" "$OUT/emmaus_${VERSION}_amd64.deb"
-cp "$RPM" "$OUT/emmaus_${VERSION}_x86_64.rpm"
+WORK="$(mktemp -d)"
+APP_ROOT=""
+cleanup() {
+    rm -rf "$WORK"
+    [ -z "$APP_ROOT" ] || rm -rf "$APP_ROOT"
+}
+trap cleanup EXIT
+
+# A standard freedesktop launcher in /usr/share/applications; jpackage relies on
+# xdg-desktop-menu in the postinst instead, which fails when no XDG menu
+# directories exist (headless installs, minimal containers).
+write_desktop_entry() {
+    local root="$1" applications="$1/usr/share/applications"
+    mkdir -p "$applications"
+    chmod 755 "$root/usr" "$root/usr/share" "$applications"
+    cat > "$applications/emmaus.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Emmaus
+Comment=A free, offline study Bible
+Exec=/opt/emmaus/bin/Emmaus
+Icon=/opt/emmaus/lib/Emmaus.png
+Terminal=false
+Categories=Education;Literature;
+StartupNotify=true
+EOF
+    chmod 644 "$applications/emmaus.desktop"
+}
+
+# jpackage maps libjpeg.so.62 to Debian's libjpeg62-turbo, but Ubuntu ships the
+# same library as libjpeg62. Repack the .deb so either package satisfies the
+# dependency, add /usr/bin/emmaus pointing at the bundled launcher, and install
+# a standard desktop launcher (dropping jpackage's xdg-desktop-menu postinst
+# calls, which fail when no menu directories exist).
+repack_deb() {
+    local src="$1" dest="$2" pkg="$WORK/deb" control
+    mkdir -p "$pkg"
+    dpkg-deb -R "$src" "$pkg"
+    control="$pkg/DEBIAN/control"
+    if [ ! -f "$control" ]; then
+        echo "unexpected .deb layout: no DEBIAN/control in $src" >&2
+        exit 1
+    fi
+    sed -i -E 's/(^|[ ,])libjpeg62-turbo([ ,]|$)/\1libjpeg62-turbo | libjpeg62\2/' "$control"
+    mkdir -p "$pkg/usr/bin"
+    chmod 755 "$pkg/usr" "$pkg/usr/bin"
+    ln -sf /opt/emmaus/bin/Emmaus "$pkg/usr/bin/emmaus"
+    write_desktop_entry "$pkg"
+    for script in postinst prerm; do
+        if [ -f "$pkg/DEBIAN/$script" ]; then
+            sed -i '/xdg-desktop-menu \(install\|uninstall\) /d' "$pkg/DEBIAN/$script"
+        fi
+    done
+    dpkg-deb --root-owner-group -b "$pkg" "$dest" >/dev/null
+}
+
+# Rebuild the .rpm from jpackage's payload with /usr/bin/emmaus and the desktop
+# launcher added, keeping its metadata and requirements. jpackage does not
+# expose extra files for its Linux packages, and its RPM only used scriptlets
+# to call xdg-desktop-menu, which the standard launcher replaces.
+repack_rpm() {
+    local src="$1" dest="$2"
+    local root="$WORK/rpm-root" top="$WORK/rpmbuild"
+    local name version release arch summary license group vendor description spec
+    mkdir -p "$root" "$top/BUILD" "$top/BUILDROOT" "$top/RPMS" "$top/SOURCES" "$top/SPECS" "$top/SRPMS"
+    rpm2cpio "$src" | (cd "$root" && cpio -idm --quiet --no-absolute-filenames)
+    mkdir -p "$root/usr/bin"
+    chmod 755 "$root/usr" "$root/usr/bin"
+    ln -sf /opt/emmaus/bin/Emmaus "$root/usr/bin/emmaus"
+    write_desktop_entry "$root"
+
+    query() {
+        rpm -qp --queryformat "%{$1}" "$src" 2>/dev/null
+    }
+    name="$(query NAME)"
+    version="$(query VERSION)"
+    release="$(query RELEASE)"
+    arch="$(query ARCH)"
+    summary="$(query SUMMARY)"
+    license="$(query LICENSE)"
+    group="$(query GROUP)"
+    vendor="$(query VENDOR)"
+    description="$(query DESCRIPTION)"
+    [ -n "$name" ] && [ -n "$version" ] && [ -n "$release" ] || {
+        echo "could not read metadata from $src" >&2
+        exit 1
+    }
+
+    spec="$top/SPECS/$name.spec"
+    {
+        cat <<EOF
+Name: $name
+Version: $version
+Release: $release
+Summary: $summary
+License: $license
+Group: $group
+Vendor: $vendor
+AutoReqProv: no
+BuildArch: $arch
+
+%global debug_package %{nil}
+%global __os_install_post %{nil}
+%global _build_id_links none
+
+%description
+$description
+
+%prep
+
+%install
+mkdir -p %{buildroot}
+cp -a "$root/." %{buildroot}/
+
+EOF
+        cat <<'EOF'
+%files
+%defattr(-,root,root,-)
+/opt/emmaus
+/usr/bin/emmaus
+/usr/share/applications/emmaus.desktop
+EOF
+    } > "$spec"
+
+    if ! rpmbuild -bb --define "_topdir $top" "$spec" >"$top/rpmbuild.log" 2>&1; then
+        cat "$top/rpmbuild.log" >&2
+        exit 1
+    fi
+    local built
+    built=$(find "$top/RPMS" -maxdepth 2 -name '*.rpm' | head -1)
+    [ -n "$built" ] || {
+        echo "rpmbuild did not produce a package" >&2
+        exit 1
+    }
+    cp "$built" "$dest"
+}
+
+repack_deb "$DEB" "$OUT/emmaus_${VERSION}_amd64.deb"
+repack_rpm "$RPM" "$OUT/emmaus_${VERSION}_x86_64.rpm"
+
 tar -czf "$OUT/emmaus_${VERSION}_amd64.tar.gz" \
     -C "$(dirname "$APPDIR")" "$(basename "$APPDIR")"
 
@@ -56,7 +194,6 @@ ICON="../docs/play/icon-512.png"
 [ -f "$ICON" ] || { echo "missing AppImage icon: $ICON" >&2; exit 1; }
 
 APP_ROOT="$(mktemp -d)"
-trap 'rm -rf "$APP_ROOT"' EXIT
 cp -a "$APPDIR"/. "$APP_ROOT"/
 cat > "$APP_ROOT/AppRun" <<'EOF'
 #!/bin/sh

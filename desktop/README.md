@@ -13,17 +13,37 @@ cd desktop
 It looks for the library in this order:
 
 1. `--db=/path/to/bible.db` (or `EMMAUS_DB`)
-2. `Resources/bible.db` in the app resources directory (packaged builds)
-3. `~/.local/share/Emmaus/bible.db`
-4. `/usr/share/emmaus/bible.db`
-5. `Resources/bible.db`, `../Resources/bible.db`, or the Android asset
+2. A file remembered from **Choose file…** on the first-run screen
+3. `bible.db` in the app resources directory (packaged builds)
+4. `~/.local/share/Emmaus/bible.db` (where the first-run Download saves)
+5. `~/.local/share/emmaus/bible.db` (older lowercase workaround path)
+6. `/usr/share/emmaus/bible.db`
+7. `Resources/bible.db`, `../Resources/bible.db`, or the Android asset
 
-The repository's `Resources/bible.db` is the 227 MB core library.
+The repository's `Resources/bible.db` is the 227 MB core library. The installed
+`emmaus` command and the desktop launcher accept `--db=` too:
+
+```bash
+emmaus --db=/path/to/bible.db
+EMMAUS_DB=/path/to/bible.db emmaus
+```
+
+## First run: the Bible library
+
+The packages do not include `bible.db`. When no library is found, Emmaus opens a
+first-run screen instead of failing: it explains that the app needs the Bible
+library (`bible.db`, about 227 MB), offers **Download** from the official release
+(`https://github.com/helioryn/emmaus/releases/latest/download/bible.db`) with
+progress and error states, and offers **Choose file…** for an existing
+`bible.db`. A downloaded library is saved to `~/.local/share/Emmaus/bible.db`;
+a chosen file is remembered in `~/.local/share/Emmaus/library-path`. If the
+download fails, the screen shows the URL and the save path so it can be fetched
+in a browser. The desktop launcher uses the same flow.
 
 ## Build Linux packages
 
-On Linux, with JDK 21 and `rpm`/`rpmbuild`, `dpkg`, and FUSE (`libfuse2` or
-`libfuse2t64`) installed:
+On Linux, with JDK 21 and `rpm`/`rpmbuild`, `dpkg`, `cpio`, and FUSE (`libfuse2`
+or `libfuse2t64`) installed:
 
 ```bash
 cd desktop
@@ -38,11 +58,18 @@ It writes these to `../dist` (or `EMMAUS_DIST`):
 - `emmaus_1.1.1_amd64.tar.gz` — the unpacked app image, for any other distro
 
 The underlying Gradle tasks are `packageDeb`, `packageRpm` and
-`createDistributable`. The script builds the AppImage from that app image with
-`appimagetool` 1.9.1 (downloaded and checksum-verified). The packages do not
-contain `bible.db`; install the library at `/usr/share/emmaus/bible.db` or pass
-`--db=` when launching. An AppImage needs FUSE; without it, run it with
-`--appimage-extract-and-run`.
+`createDistributable`. The script repacks the `.deb` and `.rpm` so they install
+`/usr/bin/emmaus` (a symlink to `/opt/emmaus/bin/Emmaus`) and a standard
+`/usr/share/applications/emmaus.desktop` launcher, and so the `.deb` dependency
+accepts both `libjpeg62-turbo` (Debian) and `libjpeg62` (Ubuntu); the bundled
+runtime includes `java.sql` and `java.net.http`, so no system Java is needed.
+It builds the AppImage from the app image with `appimagetool` 1.9.1
+(downloaded and checksum-verified). The packages do not contain `bible.db`;
+use the first-run flow, install the library at `/usr/share/emmaus/bible.db`,
+save it to `~/.local/share/Emmaus/bible.db`, or pass `--db=`. An AppImage needs
+FUSE; without it, run it with `--appimage-extract-and-run`. The tarball and
+AppImage have no installer, so launch them with `bin/Emmaus` or `./AppRun` and
+use the first-run screen for the library.
 
 ## What works in this preview
 
