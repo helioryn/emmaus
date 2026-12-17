@@ -73,7 +73,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     }
 
     private fun save() {
-        runCatching {
+        try {
             val root = JSONObject()
             root.put("history", JSONObject(history.toMap() as Map<*, *>))
             root.put("activityDays", JSONObject(activityDays.toMap() as Map<*, *>))
@@ -91,6 +91,8 @@ class DesktopUserStore(private val file: File = defaultFile()) {
                 temp.copyTo(file, overwrite = true)
                 temp.delete()
             }
+        } catch (_: Exception) {
+            // Saving personal data is best effort; keep the app usable.
         }
     }
 

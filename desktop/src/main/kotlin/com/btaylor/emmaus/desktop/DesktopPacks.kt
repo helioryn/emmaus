@@ -20,6 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -107,6 +108,14 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
         refreshCatalog()
     }
 
+    DisposableEffect(Unit) {
+        onDispose {
+            // Leaving this screen cancels in-flight downloads instead of
+            // letting one finish after the UI that reports it has gone.
+            cancelFlags.values.forEach { it.set(true) }
+        }
+    }
+
     fun startDownload(pack: RemotePack) {
         if (pack.code in downloading) return
         val cancel = AtomicBoolean(false)
@@ -154,14 +163,17 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
         message = null
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { bible.packs.remove(code) } }
+            val removed = result.getOrNull()
             val error = result.exceptionOrNull()
-            if (error == null) {
+            if (removed == true) {
                 message = "Removed the $code pack."
                 packErrors = packErrors - code
                 reloadInstalled()
                 onPacksChanged()
-            } else {
+            } else if (error != null) {
                 message = "Could not remove $code: ${error.message ?: error.javaClass.simpleName}"
+            } else {
+                message = "Could not remove $code: the pack file could not be deleted."
             }
         }
     }

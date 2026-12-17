@@ -68,6 +68,7 @@ import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.TrailLocation
 import com.btaylor.emmaus.data.Verse
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -96,14 +97,55 @@ fun DesktopApp(dbPath: String? = null) {
 
 @Composable
 private fun DesktopMain(dbPath: String) {
-    val bible = remember(dbPath) { DesktopBible(dbPath) }
-    val store = remember { DesktopUserStore() }
-    DisposableEffect(Unit) { onDispose { bible.close() } }
-    LaunchedEffect(Unit) {
-        val books = withContext(Dispatchers.IO) {
-            bible.translations
-            bible.books
+    var bible by remember(dbPath) { mutableStateOf<DesktopBible?>(null) }
+    var startupError by remember(dbPath) { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(dbPath) {
+        val result = withContext(Dispatchers.IO) {
+            // Open the core library, validate installed packs and load the
+            // cached lookups off the Compose UI thread.
+            runCatching { DesktopBible(dbPath).also { it.prewarm() } }
         }
+        result.onSuccess { opened ->
+            if (isActive) {
+                bible = opened
+            } else {
+                opened.close()
+            }
+        }.onFailure { error ->
+            if (isActive) {
+                startupError = error.message?.takeIf { it.isNotBlank() }
+                    ?: error.javaClass.simpleName
+            }
+        }
+    }
+    DisposableEffect(bible) {
+        val current = bible
+        onDispose { current?.close() }
+    }
+
+    val opened = bible
+    if (opened == null) {
+        DesktopTheme {
+            val c = Emmaus.colors
+            Box(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.Center) {
+                Text(
+                    startupError?.let { "Could not open the library: $it" } ?: "Opening the library…",
+                    color = if (startupError != null) c.red else c.muted,
+                    fontSize = 15.sp
+                )
+            }
+        }
+    } else {
+        DesktopMainContent(opened)
+    }
+}
+
+@Composable
+private fun DesktopMainContent(bible: DesktopBible) {
+    val store = remember { DesktopUserStore() }
+    LaunchedEffect(Unit) {
+        val books = withContext(Dispatchers.IO) { bible.books }
         store.updateBooks(books)
         store.refreshMilestones(books)
     }
@@ -245,7 +287,7 @@ private fun Sidebar(current: DesktopScreen, onPick: (DesktopScreen) -> Unit) {
         }
         Spacer(Modifier.weight(1f))
         Text(
-            "1.0.2 · Linux preview",
+            "${AppVersion.VERSION} · Linux preview",
             color = c.muted,
             fontSize = DesktopType.caption,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)

@@ -5,6 +5,7 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.nio.file.Files
 import kotlin.concurrent.thread
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -13,7 +14,15 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DesktopLibraryTest {
-    private fun tempDir(): File = Files.createTempDirectory("emmaus-library-test").toFile()
+    private val tempDirs = mutableListOf<File>()
+
+    @AfterTest
+    fun cleanUpTempDirs() {
+        tempDirs.forEach { dir -> dir.deleteRecursively() }
+    }
+
+    private fun tempDir(): File =
+        Files.createTempDirectory("emmaus-library-test").toFile().also { tempDirs += it }
 
     private fun tempHome(): File = tempDir()
 
