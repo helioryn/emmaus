@@ -39,6 +39,10 @@ trap cleanup EXIT
 # A standard freedesktop launcher in /usr/share/applications; jpackage relies on
 # xdg-desktop-menu in the postinst instead, which fails when no XDG menu
 # directories exist (headless installs, minimal containers).
+#
+# X-EmmausBible is not a registered category: the menu integration below uses
+# it to put Emmaus in its own "Emmaus Bible" submenu, while Education and
+# Literature keep it discoverable on desktops that ignore XFCE's menu layout.
 write_desktop_entry() {
     local root="$1" applications="$1/usr/share/applications"
     mkdir -p "$applications"
@@ -51,10 +55,61 @@ Comment=A free, offline study Bible
 Exec=/opt/emmaus/bin/Emmaus
 Icon=/opt/emmaus/lib/Emmaus.png
 Terminal=false
-Categories=Education;Literature;
+Categories=Education;Literature;X-EmmausBible;
 StartupNotify=true
 EOF
     chmod 644 "$applications/emmaus.desktop"
+}
+
+# XFCE's applications menu (/etc/xdg/menus/xfce-applications.menu) ends with
+# <DefaultMergeDirs/>, which merges every *.menu file in
+# $XDG_CONFIG_DIRS/menus/applications-merged (garcon treats xfce-applications.menu
+# as the applications menu when XDG_MENU_PREFIX is unset) and
+# ~/.config/menus/applications-merged. That lets us add a top-level "Emmaus
+# Bible" submenu without replacing the vendor menu file, so package upgrades of
+# xfce4-panel/xfdesktop keep their menu and uninstalling removes the submenu.
+#
+# The merged file also re-opens the existing Education submenu to exclude
+# emmaus.desktop: garcon consolidates submenus with the same name, so Emmaus is
+# not listed twice (once under "Emmaus Bible" and once under Education).
+write_menu_integration() {
+    local root="$1"
+    local merged="$1/etc/xdg/menus/applications-merged"
+    local directories="$1/usr/share/desktop-directories"
+    mkdir -p "$merged" "$directories"
+    chmod 755 "$root/etc" "$root/etc/xdg" "$root/etc/xdg/menus" "$merged" \
+        "$root/usr" "$root/usr/share" "$directories"
+    cat > "$directories/emmaus-bible.directory" <<'EOF'
+[Desktop Entry]
+Version=1.0
+Type=Directory
+Name=Emmaus Bible
+Comment=A free, offline study Bible
+EOF
+    chmod 644 "$directories/emmaus-bible.directory"
+    cat > "$merged/emmaus-bible.menu" <<'EOF'
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+  "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<Menu>
+  <Name>Applications</Name>
+  <!-- Top-level "Emmaus Bible" submenu with the Emmaus launcher. -->
+  <Menu>
+    <Name>EmmausBible</Name>
+    <Directory>emmaus-bible.directory</Directory>
+    <Include>
+      <Category>X-EmmausBible</Category>
+    </Include>
+  </Menu>
+  <!-- Keep Education (GNOME, KDE, ...) but not as a second XFCE entry. -->
+  <Menu>
+    <Name>Education</Name>
+    <Exclude>
+      <Filename>emmaus.desktop</Filename>
+    </Exclude>
+  </Menu>
+</Menu>
+EOF
+    chmod 644 "$merged/emmaus-bible.menu"
 }
 
 # jpackage maps libjpeg.so.62 to Debian's libjpeg62-turbo, but Ubuntu ships the
@@ -76,6 +131,7 @@ repack_deb() {
     chmod 755 "$pkg/usr" "$pkg/usr/bin"
     ln -sf /opt/emmaus/bin/Emmaus "$pkg/usr/bin/emmaus"
     write_desktop_entry "$pkg"
+    write_menu_integration "$pkg"
     for script in postinst prerm; do
         if [ -f "$pkg/DEBIAN/$script" ]; then
             sed -i '/xdg-desktop-menu \(install\|uninstall\) /d' "$pkg/DEBIAN/$script"
@@ -98,6 +154,7 @@ repack_rpm() {
     chmod 755 "$root/usr" "$root/usr/bin"
     ln -sf /opt/emmaus/bin/Emmaus "$root/usr/bin/emmaus"
     write_desktop_entry "$root"
+    write_menu_integration "$root"
 
     query() {
         rpm -qp --queryformat "%{$1}" "$src" 2>/dev/null
@@ -149,6 +206,9 @@ EOF
 /opt/emmaus
 /usr/bin/emmaus
 /usr/share/applications/emmaus.desktop
+/usr/share/desktop-directories/emmaus-bible.directory
+%dir /etc/xdg/menus/applications-merged
+/etc/xdg/menus/applications-merged/emmaus-bible.menu
 EOF
     } > "$spec"
 

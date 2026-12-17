@@ -63,6 +63,16 @@ The underlying Gradle tasks are `packageDeb`, `packageRpm` and
 `/usr/share/applications/emmaus.desktop` launcher, and so the `.deb` dependency
 accepts both `libjpeg62-turbo` (Debian) and `libjpeg62` (Ubuntu); the bundled
 runtime includes `java.sql` and `java.net.http`, so no system Java is needed.
+The launcher carries `Categories=Education;Literature;X-EmmausBible;`, and the
+packages also install `/usr/share/desktop-directories/emmaus-bible.directory`
+and `/etc/xdg/menus/applications-merged/emmaus-bible.menu`. XFCE's applications
+menu merges that file through `<DefaultMergeDirs/>`, which adds a top-level
+**Emmaus Bible** submenu containing **Emmaus** and drops the duplicate entry from
+Education; the vendor menu file (`/etc/xdg/menus/xfce-applications.menu`) is not
+replaced, and uninstalling removes the submenu files. GNOME Shell lists Emmaus in
+its app grid and KDE uses the Education category as before. After installing
+over an existing copy, restart the panel (`xfce4-panel -r`) or log out and back
+in if the menu still shows the previous layout.
 It builds the AppImage from the app image with `appimagetool` 1.9.1
 (downloaded and checksum-verified). The packages do not contain `bible.db`;
 use the first-run flow, install the library at `/usr/share/emmaus/bible.db`,
