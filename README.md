@@ -156,7 +156,7 @@ have it yet.
 | **macOS** | Beta 1.1.1. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
 | **Android** | Beta 1.1.1. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
 | **Linux** | Preview 1.1.1. Reader, study panel, search, dictionary and topics from the same library; plans, sermons, notes, packs and TTS are next. |
-| **iOS** | Not started. |
+| **iOS** | Preview scaffold (not released): reader with word study, Journey and Follow, sharing the Mac core. Simulator build; see `ios/README.md`. |
 | **Sync** | Not built. Personal data is local-only, exportable as JSON and Markdown. |
 
 Emmaus is maintained by one developer. That is the honest reason features arrive
@@ -170,7 +170,7 @@ useful, not ceremonial.
 - [ ] Linux parity: plans, sermons, notes, packs, TTS
 - [ ] Notarized macOS `.dmg`
 - [x] Signed Android sideload with in-app updates
-- [ ] iOS app
+- [ ] iOS app (preview scaffold in `ios/`; Simulator build works, not released)
 - [x] Full-text search across all 41 translations on macOS
 - [ ] Opt-in, end-to-end encrypted sync (never a required account)
 - [ ] VoiceOver and TalkBack pass
