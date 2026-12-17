@@ -62,10 +62,11 @@ at `tools/import_free_bibles.py` reads from `https://ebible.org/Scriptures/`.
 |---|---|---|---|
 | TUR | Yorumsuz Türkçe Çeviri (YTC), Turkish (eBible.org `turytc`) | **CC BY-ND 4.0**, https://creativecommons.org/licenses/by-nd/4.0/ | © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0. Source: https://ebible.org/turytc/. Redistribute the verse text verbatim only — do not change its words or punctuation; keep this copyright, source and licence notice with any copy or pack. |
 
-The Turkish translation is stored as plain text converted from the USFM markup
-with no changes to the verse wording or punctuation, and is distributed as the
-`TUR` translation pack rather than bundled in the app or in `bible.db`'s verse
-text.
+The Turkish translation is imported directly from eBible.org's VPL text
+(`turytc_vpl.txt`) with no changes to the verse wording or punctuation, and is
+distributed as the `TUR` translation pack rather than bundled in the app or in
+`bible.db`'s verse text. `tools/verify_vpl.py` checks every `TUR` row against
+the VPL export byte-for-byte.
 
 ### Bundled — openly licensed
 

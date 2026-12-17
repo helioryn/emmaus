@@ -552,7 +552,7 @@ fun SettingsSheet(vm: AppViewModel) {
             Text(
                 "Emmaus ${UpdateInstaller.currentVersion(context)} · a study Bible for Android.\n\n" +
                     "42 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. " +
-                    "Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC) © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0. STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY). Public-domain commentaries and dictionaries.",
+                    "Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY). Public-domain commentaries and dictionaries.",
                 color = c.muted,
                 fontSize = 10.sp,
                 lineHeight = 15.sp

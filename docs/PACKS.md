@@ -7,9 +7,9 @@ four bundled texts and fetch the rest from the `packs-v2` release.
 
 ## Why
 
-The app bundle is ~460 MB because every translation ships in one SQLite file.
-Splitting it lets a first install carry only the core library and fetch a
-translation when it is wanted.
+Before on-demand packs, the app bundle was ~460 MB because every translation
+shipped in one SQLite file. Splitting it lets a first install carry only a
+compact core and fetch a translation when it is wanted.
 
 Measured on the current library (`python3 tools/build_packs.py`):
 
@@ -43,19 +43,34 @@ manifest.json           sizes, sha256, verse and index counts
 
 Pack databases use the **same table names and columns** as the core
 (`verses`, `search`), so the SQL is the same once the file is attached. A
-`meta` table records `schema`, `translation` and `built`.
+`meta` table records `schema`, `translation` and `built`, and for packs built
+from catalogue metadata also the translation's `name`, `short`, `language`,
+`lang_code`, `year`, `license`, `attribution`, `source`, `direction` and
+`source_url` (first URL in the attribution, when present). The meta row carries
+the required attribution/licence notice with the pack itself.
 
 ## Build and verify
 
+From a clean clone, the importers write the full library to
+`Resources/bible.db`; move it to `Resources/bible-full.db` before splitting:
+
 ```bash
-python3 tools/build_packs.py            # writes dist/packs/ (4 seconds)
-python3 tools/build_packs.py --verify   # counts + sha256
+bash tools_download.sh
+python3 tools/import_bible.py
+python3 tools/import_free_bibles.py
+
+mv Resources/bible.db Resources/bible-full.db
+python3 tools/verify_vpl.py                        # exact TUR vs eBible VPL check
+python3 tools/build_packs.py                       # writes dist/packs/ (4 seconds)
+python3 tools/build_packs.py --verify              # counts + sha256 + pack meta
 python3 tools/build_packs.py --bundle-core Resources/bible.db   # shipping core (KJV, BSB, HEB, GRK)
 ```
 
 The shipping `Resources/bible.db` is a compact core: reference tables and
 metadata for every translation, plus verses and search rows for the four bundled
 texts (KJV, BSB, HEB, GRK). `--bundle-core` rebuilds it from `bible-full.db`.
+`--verify` also checks each pack's licence/attribution metadata against the
+source `translations` table and the manifest.
 
 ## Try the core-only macOS build
 
@@ -89,11 +104,28 @@ https://github.com/helioryn/emmaus/releases/download/packs-v2/manifest.json
 https://github.com/helioryn/emmaus/releases/download/packs-v2/<CODE>.db
 ```
 
-`manifest.json` carries the size, verse count and SHA-256 for every pack. The
-files are plain public URLs, so both apps can download them with no account and
-no server of ours. `packs-v1` stays online for releases up to 1.1.x; a future
-pack set gets a new tag (`packs-v3`); the manifest URL is the only constant the
-apps need.
+`manifest.json` carries the size, verse count, SHA-256, licence and attribution
+for every pack. The files are plain public URLs, so the apps can download them
+with no account and no server of ours. `packs-v1` stays online for releases up
+to 1.1.x; a future pack set gets a new tag (`packs-v3`); the manifest URL is the
+only constant the apps need.
+
+Publish `packs-v2` as a **prerelease**, so `/releases/latest` stays on the app
+release (the Android updater and `releases/latest/download/bible.db` keep
+working) and include the rebuilt compact `bible.db` (204 MB) so the release
+workflow can fetch it:
+
+```bash
+cp Resources/bible.db dist/bible.db
+gh release create packs-v2 --repo helioryn/emmaus --prerelease --target <approved-main-sha> \
+  --title "Translation packs v2" \
+  --notes "Translation packs for Emmaus (42 translations, 39 packs). Includes Turkish YTC (Yorumsuz Türkçe Çeviri), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0, https://ebible.org/turytc/, https://creativecommons.org/licenses/by-nd/4.0/. packs-v1 stays online for releases up to 1.1.x." \
+  dist/packs/manifest.json dist/packs/*.db dist/bible.db
+```
+
+Then dispatch the next app release with `db_tag=packs-v2` explicitly (the
+workflow defaults to the latest non-prerelease release, which remains v1.1.2
+carrying the 227 MB library until the next app release is published).
 
 The apps do not download the core database: it ships inside the app, or is
 produced locally by `tools/build_packs.py` for a core-only build.

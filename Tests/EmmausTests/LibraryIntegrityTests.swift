@@ -74,7 +74,8 @@ final class LibraryIntegrityTests: XCTestCase {
 }
 
 /// Opens the full local library when present, otherwise the shipping core, or
-/// skips on a checkout where neither is built.
+/// skips on a checkout where neither is built (CI checkouts do not commit the
+/// database, so these tests only run locally/where a library has been built).
 func openLibraryDatabase() throws -> Database {
     let root = FileManager.default.currentDirectoryPath + "/Resources/"
     let full = root + "bible-full.db"

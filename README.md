@@ -104,7 +104,7 @@ and attribution.
 |---|---|---|
 | **macOS 14+** | Beta 1.1.1 | [Download `Emmaus-1.1.1.dmg`](../../releases/download/v1.1.1/Emmaus-1.1.1.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
 | **Android 8+** | Beta 1.1.1 | [Download `Emmaus-1.1.1.apk`](../../releases/download/v1.1.1/Emmaus-1.1.1.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v2). Play closed testing pending. |
-| **Linux (preview)** | Preview 1.1.1 | Debian/Ubuntu [`.deb`](../../releases/download/v1.1.1/emmaus_1.1.1_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.1.1/emmaus_1.1.1_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.1.1/Emmaus-1.1.1-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.1.1/emmaus_1.1.1_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.1.1/bible.db) (204 MB). Place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
+| **Linux (preview)** | Preview 1.1.1 | Debian/Ubuntu [`.deb`](../../releases/download/v1.1.1/emmaus_1.1.1_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.1.1/emmaus_1.1.1_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.1.1/Emmaus-1.1.1-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.1.1/emmaus_1.1.1_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.1.1/bible.db) (227 MB). Place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
 
 All three share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android, and Compose Multiplatform for the Linux preview. No Electron,
@@ -127,14 +127,25 @@ cd emmaus
 # 1. Download the source texts (~1 GB, one time)
 bash tools_download.sh
 
-# 2. Build the database (writes Resources/bible.db)
+# 2. Build the full library (the importers write Resources/bible.db)
 python3 tools/import_bible.py
 python3 tools/import_free_bibles.py
 
-# 3. Run it
+# 3. Build the shipping core (Resources/bible.db) and packs (dist/packs/)
+mv Resources/bible.db Resources/bible-full.db
+python3 tools/build_packs.py --bundle-core Resources/bible.db
+python3 tools/build_packs.py --verify
+
+# 4. Run it
 bash build_app.sh          # macOS: produces dist/Emmaus.app
 open dist/Emmaus.app
 ```
+
+The shipping `Resources/bible.db` is the compact core (reference tables, metadata
+for every translation, and the four bundled texts: KJV, BSB, HEB, GRK). The full
+library stays in `Resources/bible-full.db`; it is the input for
+`tools/build_packs.py` and the test suite. `python3 tools/verify_vpl.py` verifies
+the `TUR` rows against eBible.org's VPL export.
 
 macOS needs the Xcode Command Line Tools and macOS 14+. The build script probes
 the installed SDKs and picks one whose SwiftUI macros the toolchain can load; set
@@ -176,7 +187,7 @@ useful, not ceremonial.
 - [x] Full-text search across all 42 translations on macOS
 - [ ] Opt-in, end-to-end encrypted sync (never a required account)
 - [ ] VoiceOver and TalkBack pass
-- [x] Shrink the install: a 204 MB core plus on-demand translation packs
+- [x] Shrink the install: a compact core (204 MB in the packs-v2 rebuild) plus on-demand translation packs
 - [ ] More public-domain translations, as licenses allow
 
 Have a look at the [open issues](../../issues) — anything labelled

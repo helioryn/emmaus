@@ -3,8 +3,9 @@
 
 Verse text only (no Strong's, no red letters, no FTS entries). Re-runnable:
 translations that already have verses in the DB are skipped. Openly licensed
-texts are imported verbatim: the converter changes USFM markup to plain text
-and stores the required attribution and licence in the translations table.
+texts are imported verbatim: USFM entries have only markup converted, VPL
+entries use eBible's VPL text directly, and the required attribution and
+licence are stored in the translations table.
 
     python3 tools/import_free_bibles.py
     python3 tools/import_free_bibles.py --db Resources/bible-full.db
@@ -69,14 +70,25 @@ TRANS = [
 # with attribution: only the USFM markup is converted, never the words or
 # punctuation.
 # code, eBible id, name, short, language, lang_code, year, license, direction,
-# sort, attribution
+# sort, attribution, source format
+# TUR uses eBible's VPL text directly so every verse matches turytc_vpl.txt
+# verbatim (including Psalm headings and Song of Solomon speaker labels).
 OPEN_TRANS = [
     (
         "TUR", "turytc", "Yorumsuz Türkçe Çeviri (YTC)", "YTC", "Turkish", "tr",
         "2025", "CC BY-ND 4.0", "ltr", 150,
         "© 2023-2025 İsmail Serinken and eBible.org, CC BY-ND. https://ebible.org/turytc/",
+        "vpl",
     ),
 ]
+
+# VPL exports use a few different USFM book codes from the USFM zip.
+VPL_BOOK_ALIASES = {
+    "SOL": "SNG", "EZE": "EZK", "JOE": "JOL", "NAH": "NAM", "MAR": "MRK",
+    "JOH": "JHN", "PHI": "PHP", "JAM": "JAS", "1JO": "1JN", "2JO": "2JN",
+    "3JO": "3JN",
+}
+VPL_LINE = re.compile(r"^([A-Z0-9]{3}) (\d+):(\d+) (.*)$")
 
 # USFM markers whose lines are headings/metadata, not verse text.
 SKIP_MARKERS = {"s", "r", "d", "toc", "mt", "h", "ide", "rem", "sts", "cp",
@@ -98,11 +110,10 @@ def log(*a):
     print(*a, flush=True)
 
 
-def download(tid):
-    zpath = CACHE / f"{tid}.usfm.zip"
+def fetch_zip(name, url):
+    zpath = CACHE / name
     if zpath.exists() and zpath.stat().st_size > 100_000:
         return zpath
-    url = f"https://ebible.org/Scriptures/{tid}_usfm.zip"
     log("downloading", url)
     req = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -113,6 +124,14 @@ def download(tid):
         shutil.copyfileobj(r, f)
     log("  ", zpath.stat().st_size // 1024, "KB")
     return zpath
+
+
+def download(tid):
+    return fetch_zip(f"{tid}.usfm.zip", f"https://ebible.org/Scriptures/{tid}_usfm.zip")
+
+
+def download_vpl(tid):
+    return fetch_zip(f"{tid}_vpl.zip", f"https://ebible.org/Scriptures/{tid}_vpl.zip")
 
 
 def strip_markup(s):
@@ -190,6 +209,46 @@ def parse_usfm(src):
         yield r
 
 
+def parse_vpl(text):
+    """Yield (book_index, chapter, verse, text) from an eBible VPL export.
+
+    The verse text is used exactly as published. Lines with no verse text are
+    footnote-only verses (e.g. LUK 17:36) and are skipped.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        text = text.decode("utf-8-sig")
+    for raw in text.splitlines():
+        if not raw.strip():
+            continue
+        m = VPL_LINE.match(raw)
+        if not m:
+            raise ValueError(f"unexpected VPL line: {raw[:60]!r}")
+        code = VPL_BOOK_ALIASES.get(m.group(1), m.group(1))
+        book = USFM_CODES.get(code)
+        if book is None:
+            raise ValueError(f"unknown VPL book: {m.group(1)!r}")
+        verse_text = m.group(4)
+        if not verse_text.strip():
+            continue
+        yield (book, int(m.group(2)), int(m.group(3)), verse_text)
+
+
+def read_vpl(tid):
+    zpath = download_vpl(tid)
+    with zipfile.ZipFile(zpath) as z:
+        name = f"{tid}_vpl.txt"
+        if name not in z.namelist():
+            names = [n for n in z.namelist() if n.lower().endswith(".txt")]
+            if not names:
+                raise ValueError(f"no .txt file in {zpath.name}")
+            name = names[0]
+        return z.read(name)
+
+
+def load_vpl(tid):
+    return list(parse_vpl(read_vpl(tid)))
+
+
 def already(con, code):
     n = con.execute("SELECT COUNT(*) FROM verses WHERE translation=?", (code,)).fetchone()[0]
     return n
@@ -199,7 +258,7 @@ def all_translations():
     for code, tid, name, short, language, lang_code, year, lic, direction, sort in TRANS:
         attribution = f"{name} — courtesy of eBible.org ({tid}). {lic}."
         yield (code, tid, name, short, language, lang_code, year, lic,
-               direction, sort, attribution)
+               direction, sort, attribution, "usfm")
     yield from OPEN_TRANS
 
 
@@ -225,24 +284,29 @@ def main():
 
     total = 0
     for (code, tid, name, short, language, lang_code, year, lic, direction, sort,
-         attribution) in all_translations():
+         attribution, fmt) in all_translations():
         have = already(con, code)
         if have:
             log(f"{code:5} already present ({have} verses), skipping")
             continue
+        cache = CACHE / (f"{tid}_vpl.zip" if fmt == "vpl" else f"{tid}.usfm.zip")
         try:
-            zpath = download(tid)
             rows = []
-            with zipfile.ZipFile(zpath) as z:
-                names = [n for n in z.namelist() if n.lower().endswith(".usfm")]
-                for n in names:
-                    m = re.match(r"^(\d+)-([A-Z0-9]{3})", Path(n).name)
-                    if not m or m.group(2) not in USFM_CODES:
-                        continue
-                    with z.open(n) as fh:
-                        data = fh.read()
-                    for r in parse_usfm(data):
-                        rows.append((code, r[0] + 1, r[1], r[2], r[3], None, 0))
+            if fmt == "vpl":
+                for b, c, v, text in load_vpl(tid):
+                    rows.append((code, b + 1, c, v, text, None, 0))
+            else:
+                zpath = download(tid)
+                with zipfile.ZipFile(zpath) as z:
+                    names = [n for n in z.namelist() if n.lower().endswith(".usfm")]
+                    for n in names:
+                        m = re.match(r"^(\d+)-([A-Z0-9]{3})", Path(n).name)
+                        if not m or m.group(2) not in USFM_CODES:
+                            continue
+                        with z.open(n) as fh:
+                            data = fh.read()
+                        for r in parse_usfm(data):
+                            rows.append((code, r[0] + 1, r[1], r[2], r[3], None, 0))
             if not rows:
                 log(f"{code:5} FAILED to parse")
                 continue
@@ -261,7 +325,7 @@ def main():
         except Exception as e:  # keep going on a single bad download
             log(f"{code:5} ERROR {e}")
             try:
-                (CACHE / f"{tid}.usfm.zip").unlink()
+                cache.unlink()
             except OSError:
                 pass
 
