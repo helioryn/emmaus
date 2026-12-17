@@ -20,8 +20,9 @@ It looks for the library in this order:
 6. `/usr/share/emmaus/bible.db`
 7. `Resources/bible.db`, `../Resources/bible.db`, or the Android asset
 
-The repository's `Resources/bible.db` is the 227 MB core library. The installed
-`emmaus` command and the desktop launcher accept `--db=` too:
+The rebuilt `Resources/bible.db` is the 204 MB compact core (the published
+v1.1.2 library is 227 MB). The installed `emmaus` command and the desktop
+launcher accept `--db=` too:
 
 ```bash
 emmaus --db=/path/to/bible.db
@@ -32,7 +33,8 @@ EMMAUS_DB=/path/to/bible.db emmaus
 
 The packages do not include `bible.db`. When no library is found, Emmaus opens a
 first-run screen instead of failing: it explains that the app needs the Bible
-library (`bible.db`, about 227 MB), offers **Download** from the official release
+library (`bible.db`, about 204–227 MB depending on the release; v1.1.2 is
+227 MB), offers **Download** from the official release
 (`https://github.com/helioryn/emmaus/releases/latest/download/bible.db`) with
 progress and error states, and offers **Choose file…** for an existing
 `bible.db`. A downloaded library is saved to `~/.local/share/Emmaus/bible.db`;
@@ -88,8 +90,8 @@ use the first-run screen for the library.
 - Full-text search in the current translation
 - Dictionary (Easton, Smith, Hitchcock)
 - Topics (Nave's)
-- Translation packs: **Translations & packs** in the sidebar lists the 37 extra
-  translations (sizes from the `packs-v1` manifest), downloads them with
+- Translation packs: **Translations & packs** in the sidebar lists the 38 extra
+  translations (sizes from the `packs-v2` manifest), downloads them with
   SHA-256 verification and progress/cancel (or **Import file…** for a local
   `<CODE>.db`), lists installed packs with **Remove**, and routes reading,
   search and credits to the pack database. Uninstalled translations are marked

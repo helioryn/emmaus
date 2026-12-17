@@ -56,6 +56,18 @@ eBible.org distributes these texts with a per-translation license statement in
 `translations.csv`; each one above is marked there as public domain. The importer
 at `tools/import_free_bibles.py` reads from `https://ebible.org/Scriptures/`.
 
+### Packs — openly licensed
+
+| Code | Translation | License | Obligation |
+|---|---|---|---|
+| TUR | Yorumsuz Türkçe Çeviri (YTC), Turkish (eBible.org `turytc`) | **CC BY-ND 4.0**, https://creativecommons.org/licenses/by-nd/4.0/ | © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0. Source: https://ebible.org/turytc/. Redistribute the verse text verbatim only — do not change its words or punctuation; keep this copyright, source and licence notice with any copy or pack. |
+
+The Turkish translation is imported directly from eBible.org's VPL text
+(`turytc_vpl.txt`) with no changes to the verse wording or punctuation, and is
+distributed as the `TUR` translation pack rather than bundled in the app or in
+`bible.db`'s verse text. `tools/verify_vpl.py` checks every `TUR` row against
+the VPL export byte-for-byte.
+
 ### Bundled — openly licensed
 
 | Code | Translation | License | Obligation |
@@ -73,8 +85,9 @@ install only packs whose terms you accept.
 
 ## What the app displays
 
-Emmaus shows the attribution for openly licensed data in the reader footer and in
-Settings → About. A fork must keep those notices intact.
+Emmaus shows the attribution for openly licensed data in the reader footer, on
+verse share cards, and in Settings → About. A fork must keep those notices
+intact.
 
 ## If you are adding data
 

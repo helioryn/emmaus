@@ -2,8 +2,15 @@
 """Append public-domain / free-licence Bibles from eBible.org to Resources/bible.db.
 
 Verse text only (no Strong's, no red letters, no FTS entries). Re-runnable:
-translations that already have verses in the DB are skipped.
+translations that already have verses in the DB are skipped. Openly licensed
+texts are imported verbatim: USFM entries have only markup converted, VPL
+entries use eBible's VPL text directly, and the required attribution and
+licence are stored in the translations table.
+
+    python3 tools/import_free_bibles.py
+    python3 tools/import_free_bibles.py --db Resources/bible-full.db
 """
+import argparse
 import html
 import io
 import json
@@ -11,6 +18,7 @@ import re
 import shutil
 import sqlite3
 import sys
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -56,6 +64,36 @@ TRANS = [
     ("PES",  "pesOPV",     "Old Persian Version Bible",           "PES",  "Persian",     "fa", "1895", "Public domain", "rtl", 149),
 ]
 
+# Openly licensed texts from eBible.org. Their licence and copyright notice are
+# shown in the app (reader credit, share cards, Settings -> About) and recorded
+# in DATA-LICENSES.md. CC BY-ND allows redistribution of the unmodified text
+# with attribution: only the USFM markup is converted, never the words or
+# punctuation.
+# code, eBible id, name, short, language, lang_code, year, license, direction,
+# sort, attribution, source format
+# TUR uses eBible's VPL text directly so every verse matches turytc_vpl.txt
+# verbatim (including Psalm headings and Song of Solomon speaker labels).
+OPEN_TRANS = [
+    (
+        "TUR", "turytc", "Yorumsuz Türkçe Çeviri (YTC)", "YTC", "Turkish", "tr",
+        "2025", "CC BY-ND 4.0", "ltr", 150,
+        "© 2023-2025 İsmail Serinken and eBible.org, CC BY-ND. https://ebible.org/turytc/",
+        "vpl",
+    ),
+]
+
+# VPL exports use a few different USFM book codes from the USFM zip.
+VPL_BOOK_ALIASES = {
+    "SOL": "SNG", "EZE": "EZK", "JOE": "JOL", "NAH": "NAM", "MAR": "MRK",
+    "JOH": "JHN", "PHI": "PHP", "JAM": "JAS", "1JO": "1JN", "2JO": "2JN",
+    "3JO": "3JN",
+}
+VPL_LINE = re.compile(r"^([A-Z0-9]{3}) (\d+):(\d+) (.*)$")
+
+# USFM markers whose lines are headings/metadata, not verse text.
+SKIP_MARKERS = {"s", "r", "d", "toc", "mt", "h", "ide", "rem", "sts", "cp",
+                "ca", "cl", "vp", "ts", "sp"}
+
 USFM_CODES = {
     "GEN":0,"EXO":1,"LEV":2,"NUM":3,"DEU":4,"JOS":5,"JDG":6,"RUT":7,"1SA":8,"2SA":9,
     "1KI":10,"2KI":11,"1CH":12,"2CH":13,"EZR":14,"NEH":15,"EST":16,"JOB":17,"PSA":18,
@@ -72,11 +110,10 @@ def log(*a):
     print(*a, flush=True)
 
 
-def download(tid):
-    zpath = CACHE / f"{tid}.usfm.zip"
+def fetch_zip(name, url):
+    zpath = CACHE / name
     if zpath.exists() and zpath.stat().st_size > 100_000:
         return zpath
-    url = f"https://ebible.org/Scriptures/{tid}_usfm.zip"
     log("downloading", url)
     req = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -87,6 +124,14 @@ def download(tid):
         shutil.copyfileobj(r, f)
     log("  ", zpath.stat().st_size // 1024, "KB")
     return zpath
+
+
+def download(tid):
+    return fetch_zip(f"{tid}.usfm.zip", f"https://ebible.org/Scriptures/{tid}_usfm.zip")
+
+
+def download_vpl(tid):
+    return fetch_zip(f"{tid}_vpl.zip", f"https://ebible.org/Scriptures/{tid}_vpl.zip")
 
 
 def strip_markup(s):
@@ -146,10 +191,13 @@ def parse_usfm(src):
             buf = [m.group(3)]
             continue
         if line.startswith("\\"):
-            if line.startswith(("\\s", "\\r", "\\d", "\\p", "\\q", "\\m", "\\b", "\\li",
-                                "\\pi", "\\nb", "\\cls", "\\qa", "\\qc", "\\qm", "\\qr",
-                                "\\qs", "\\ts", "\\toc", "\\mt", "\\h", "\\ide", "\\rem",
-                                "\\sts", "\\cp", "\\ca", "\\cl", "\\vp")):
+            marker = re.match(r"^\\([a-zA-Z0-9+\-]+)", line)
+            tag = marker.group(1) if marker else ""
+            # Paragraph, poetry and indent markers (\p, \q1, \q2, \m, \pi1…)
+            # can carry continuation text for the open verse, so keep them and
+            # let strip_markup remove the marker. Skip headings, titles and
+            # speaker labels instead.
+            if tag in SKIP_MARKERS or tag.rstrip("0123456789") in SKIP_MARKERS:
                 continue
             if verse is not None:
                 buf.append(line)
@@ -161,43 +209,104 @@ def parse_usfm(src):
         yield r
 
 
+def parse_vpl(text):
+    """Yield (book_index, chapter, verse, text) from an eBible VPL export.
+
+    The verse text is used exactly as published. Lines with no verse text are
+    footnote-only verses (e.g. LUK 17:36) and are skipped.
+    """
+    if isinstance(text, (bytes, bytearray)):
+        text = text.decode("utf-8-sig")
+    for raw in text.splitlines():
+        if not raw.strip():
+            continue
+        m = VPL_LINE.match(raw)
+        if not m:
+            raise ValueError(f"unexpected VPL line: {raw[:60]!r}")
+        code = VPL_BOOK_ALIASES.get(m.group(1), m.group(1))
+        book = USFM_CODES.get(code)
+        if book is None:
+            raise ValueError(f"unknown VPL book: {m.group(1)!r}")
+        verse_text = m.group(4)
+        if not verse_text.strip():
+            continue
+        yield (book, int(m.group(2)), int(m.group(3)), verse_text)
+
+
+def read_vpl(tid):
+    zpath = download_vpl(tid)
+    with zipfile.ZipFile(zpath) as z:
+        name = f"{tid}_vpl.txt"
+        if name not in z.namelist():
+            names = [n for n in z.namelist() if n.lower().endswith(".txt")]
+            if not names:
+                raise ValueError(f"no .txt file in {zpath.name}")
+            name = names[0]
+        return z.read(name)
+
+
+def load_vpl(tid):
+    return list(parse_vpl(read_vpl(tid)))
+
+
 def already(con, code):
     n = con.execute("SELECT COUNT(*) FROM verses WHERE translation=?", (code,)).fetchone()[0]
     return n
 
 
+def all_translations():
+    for code, tid, name, short, language, lang_code, year, lic, direction, sort in TRANS:
+        attribution = f"{name} — courtesy of eBible.org ({tid}). {lic}."
+        yield (code, tid, name, short, language, lang_code, year, lic,
+               direction, sort, attribution, "usfm")
+    yield from OPEN_TRANS
+
+
 def main():
-    if not DB.exists():
-        sys.exit(f"missing {DB}")
-    backup = DB.with_suffix(".db.before-free-bibles")
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--db", type=Path, default=DB,
+        help="target database (default: Resources/bible.db)",
+    )
+    args = parser.parse_args()
+    db = args.db
+    if not db.exists():
+        sys.exit(f"missing {db}")
+    backup = db.with_suffix(".db.before-free-bibles")
     if not backup.exists():
         log("backing up db ->", backup.name)
-        shutil.copy2(DB, backup)
+        shutil.copy2(db, backup)
 
-    con = sqlite3.connect(DB)
+    con = sqlite3.connect(db)
     con.execute("PRAGMA journal_mode=OFF")
     con.execute("PRAGMA synchronous=OFF")
     con.execute("PRAGMA cache_size=-200000")
 
     total = 0
-    for code, tid, name, short, language, lang_code, year, lic, direction, sort in TRANS:
+    for (code, tid, name, short, language, lang_code, year, lic, direction, sort,
+         attribution, fmt) in all_translations():
         have = already(con, code)
         if have:
             log(f"{code:5} already present ({have} verses), skipping")
             continue
+        cache = CACHE / (f"{tid}_vpl.zip" if fmt == "vpl" else f"{tid}.usfm.zip")
         try:
-            zpath = download(tid)
             rows = []
-            with zipfile.ZipFile(zpath) as z:
-                names = [n for n in z.namelist() if n.lower().endswith(".usfm")]
-                for n in names:
-                    m = re.match(r"^(\d+)-([A-Z0-9]{3})", Path(n).name)
-                    if not m or m.group(2) not in USFM_CODES:
-                        continue
-                    with z.open(n) as fh:
-                        data = fh.read()
-                    for r in parse_usfm(data):
-                        rows.append((code, r[0] + 1, r[1], r[2], r[3], None, 0))
+            if fmt == "vpl":
+                for b, c, v, text in load_vpl(tid):
+                    rows.append((code, b + 1, c, v, text, None, 0))
+            else:
+                zpath = download(tid)
+                with zipfile.ZipFile(zpath) as z:
+                    names = [n for n in z.namelist() if n.lower().endswith(".usfm")]
+                    for n in names:
+                        m = re.match(r"^(\d+)-([A-Z0-9]{3})", Path(n).name)
+                        if not m or m.group(2) not in USFM_CODES:
+                            continue
+                        with z.open(n) as fh:
+                            data = fh.read()
+                        for r in parse_usfm(data):
+                            rows.append((code, r[0] + 1, r[1], r[2], r[3], None, 0))
             if not rows:
                 log(f"{code:5} FAILED to parse")
                 continue
@@ -209,21 +318,21 @@ def main():
                 "attribution,has_strongs,has_red,has_interlinear,source,bible_id,sort,direction)"
                 " VALUES(?,?,?,?,?,?,?,?,0,0,0,'local',NULL,?,?)",
                 (code, name, short, language, lang_code, year, lic,
-                 f"{name} — courtesy of eBible.org ({tid}). {lic}.", sort, direction))
+                 attribution, sort, direction))
             con.commit()
             log(f"{code:5} OK {len(rows):>6} verses  ({name})")
             total += len(rows)
         except Exception as e:  # keep going on a single bad download
             log(f"{code:5} ERROR {e}")
             try:
-                (CACHE / f"{tid}.usfm.zip").unlink()
+                cache.unlink()
             except OSError:
                 pass
 
-    con.execute("UPDATE meta SET value=? WHERE key='built'", ("2026-11-23",))
+    con.execute("UPDATE meta SET value=? WHERE key='built'", (time.strftime("%Y-%m-%d"),))
     con.commit()
     con.close()
-    log(f"done: {total} verses added; db = {DB.stat().st_size // (1024*1024)} MB")
+    log(f"done: {total} verses added; db = {db.stat().st_size // (1024*1024)} MB")
 
 
 if __name__ == "__main__":

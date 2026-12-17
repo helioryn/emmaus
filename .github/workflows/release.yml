@@ -5,9 +5,10 @@ name: Release
 #   git tag v1.0.4 && git push origin v1.0.4
 #
 # Every job runs from the tag, so the binaries match the source. The Bible
-# library is not committed (238 MB); it is downloaded from the release named by
+# library is not committed; it is downloaded from the release named by
 # `db_tag` (the latest release by default). If a release changes translations,
-# rebuild and upload bible.db first, then pass its tag as `db_tag`.
+# rebuild and upload bible.db first (e.g. the packs-v2 prerelease), then pass
+# its tag as `db_tag`.
 #
 # Idempotent: when the tag's release is already published with every expected
 # asset, preflight reports skip=true and the build, publish and notify jobs are

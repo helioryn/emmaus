@@ -55,7 +55,7 @@ class UpdateCheckerTest {
 
     @Test
     fun ignoresThePacksRelease() {
-        val json = """{"tag_name":"packs-v1","assets":[{"name":"WEB.db"}]}"""
+        val json = """{"tag_name":"packs-v2","assets":[{"name":"WEB.db"}]}"""
         assertNull(UpdateChecker.parseRelease(json))
     }
 

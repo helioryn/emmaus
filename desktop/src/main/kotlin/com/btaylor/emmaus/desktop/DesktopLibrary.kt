@@ -19,8 +19,10 @@ import java.time.Duration
 object DesktopLibrary {
     const val DOWNLOAD_URL = "https://github.com/helioryn/emmaus/releases/latest/download/bible.db"
     const val FILE_NAME = "bible.db"
+    // v1.1.2's published library is 238,071,808 bytes (227 MB); the compact
+    // core rebuilt for packs-v2 is 213,872,640 bytes (204 MB).
     const val APPROX_BYTES: Long = 238_000_000L
-    const val APPROX_LABEL = "227 MB"
+    const val APPROX_LABEL = "204–227 MB"
 
     private const val SQLITE_HEADER = "SQLite format 3\u0000"
     private const val CHOICE_FILE_NAME = "library-path"
@@ -108,7 +110,7 @@ object DesktopLibrary {
     private fun formatMegabytes(bytes: Long): String =
         String.format("%.0f MB", bytes.toDouble() / (1024.0 * 1024.0))
 
-    /** Human progress line, e.g. `45 MB of 227 MB (20%)`. */
+    /** Human progress line, e.g. `45 MB of 200 MB (20%)`. */
     fun progressLabel(bytes: Long, total: Long): String {
         val downloaded = formatMegabytes(bytes)
         if (total <= 0L) return "$downloaded downloaded"

@@ -34,10 +34,10 @@ enum PackCatalogError: LocalizedError {
 /// Reads the hosted manifest and downloads packs, verifying each SHA-256.
 enum PackCatalog {
     static let manifestURL = URL(
-        string: "https://github.com/helioryn/emmaus/releases/download/packs-v1/manifest.json"
+        string: "https://github.com/helioryn/emmaus/releases/download/packs-v2/manifest.json"
     )!
     private static let baseURL = URL(
-        string: "https://github.com/helioryn/emmaus/releases/download/packs-v1/"
+        string: "https://github.com/helioryn/emmaus/releases/download/packs-v2/"
     )!
 
     static func fetch() async throws -> [RemotePack] {

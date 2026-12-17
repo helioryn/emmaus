@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Split Resources/bible.db into a core database and one pack per translation.
+"""Split Resources/bible-full.db into a core database and one pack per translation.
 
     python3 tools/build_packs.py                 # writes dist/packs/
     python3 tools/build_packs.py --verify        # check counts and hashes
+    python3 tools/build_packs.py --bundle-core Resources/bible.db
 
 Core keeps the reference library (lexicons, commentary, cross-references,
 interlinear) and the three texts the interlinear depends on: KJV, HEB, GRK.
 Every other translation becomes a pack with the same `verses` and `search`
 schema, so the apps can ATTACH it and query the same SQL.
 
-This only produces the files and a manifest; the apps still bundle and open
-the single database. Runtime pack loading is the next step (docs/PACKS.md).
+`--bundle-core` additionally writes the shipping library (`Resources/bible.db`):
+the same reference tables plus the four translations bundled in the app (KJV,
+BSB, HEB, GRK). Pack runtime loading lives in docs/PACKS.md.
 """
 import argparse
 import hashlib
 import json
+import re
 import sqlite3
 import time
 from pathlib import Path
@@ -23,9 +26,19 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "Resources" / "bible-full.db"
 OUT = ROOT / "dist" / "packs"
 CORE_TRANSLATIONS = ("KJV", "HEB", "GRK")
+BUNDLED_TRANSLATIONS = ("KJV", "BSB", "HEB", "GRK")
 REFERENCE_TABLES = (
     "books", "translations", "meta", "strongs", "occurrences", "cross_refs",
     "commentaries", "dictionary", "topics", "interlinear", "morph", "plan_days",
+)
+TRANSLATION_COLUMNS = (
+    "code", "name", "short", "language", "lang_code", "year", "license",
+    "attribution", "has_strongs", "has_red", "has_interlinear", "source",
+    "bible_id", "sort", "direction",
+)
+PACK_META_KEYS = (
+    "name", "short", "language", "lang_code", "year", "license", "attribution",
+    "source", "direction", "has_strongs", "has_red", "has_interlinear",
 )
 PACK_TABLE_DDL = """
 CREATE TABLE meta(
@@ -88,7 +101,25 @@ def build_core(source: Path, target: Path, codes):
     con.close()
 
 
-def build_pack(source: Path, target: Path, code: str):
+def pack_meta_rows(code: str, meta=None):
+    rows = [
+        ("schema", "1"),
+        ("translation", code),
+        ("built", time.strftime("%Y-%m-%d")),
+    ]
+    if meta:
+        for key in PACK_META_KEYS:
+            value = meta.get(key)
+            if value is not None and str(value) != "":
+                rows.append((key, str(value)))
+        attribution = str(meta.get("attribution") or "")
+        urls = re.findall(r"https?://[^\s)]+", attribution)
+        if urls:
+            rows.append(("source_url", urls[0].rstrip(".,;")))
+    return rows
+
+
+def build_pack(source: Path, target: Path, code: str, meta=None):
     if target.exists():
         target.unlink()
     con = sqlite3.connect(target)
@@ -109,9 +140,7 @@ def build_pack(source: Path, target: Path, code: str):
         ):
             con.execute(index[0])
 
-    con.execute("INSERT INTO meta(key,value) VALUES('schema','1')")
-    con.execute("INSERT INTO meta(key,value) VALUES('translation',?)", (code,))
-    con.execute("INSERT INTO meta(key,value) VALUES('built',?)", (time.strftime("%Y-%m-%d"),))
+    con.executemany("INSERT INTO meta(key,value) VALUES(?,?)", pack_meta_rows(code, meta))
     con.commit()
     con.execute("DETACH DATABASE src")
     con.close()
@@ -138,6 +167,10 @@ def describe(con, path: Path, code=None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--verify", action="store_true", help="check an existing split")
+    parser.add_argument(
+        "--bundle-core", metavar="PATH",
+        help="also write the shipping core (KJV, BSB, HEB, GRK) for Resources/bible.db",
+    )
     args = parser.parse_args()
 
     if not SOURCE.exists():
@@ -145,29 +178,58 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
 
     source = sqlite3.connect(SOURCE)
-    translations = source.execute(
-        "SELECT code,name,lang_code,source,sort FROM translations WHERE source='local' ORDER BY sort"
-    ).fetchall()
+    translations = [
+        dict(zip(TRANSLATION_COLUMNS, row))
+        for row in source.execute(
+            f"SELECT {', '.join(TRANSLATION_COLUMNS)} FROM translations "
+            "WHERE source='local' ORDER BY sort"
+        ).fetchall()
+    ]
     source.close()
+    meta_by_code = {t["code"]: t for t in translations}
 
     if args.verify:
         manifest = json.loads((OUT / "manifest.json").read_text())
         core = sqlite3.connect(OUT / manifest["core"]["file"])
         total_verses = core.execute("SELECT COUNT(*) FROM verses").fetchone()[0]
+        core.close()
         print(f"core: {manifest['core']['verses']} verses")
+        failed = False
         for pack in manifest["packs"]:
+            code = pack["code"]
             path = OUT / pack["file"]
             con = sqlite3.connect(path)
             count = con.execute("SELECT COUNT(*) FROM verses").fetchone()[0]
             indexed = con.execute("SELECT COUNT(*) FROM search").fetchone()[0]
+            meta = dict(con.execute("SELECT key,value FROM meta").fetchall())
             con.close()
-            status = "ok" if count == pack["verses"] and indexed == pack["search_rows"] else "MISMATCH"
+            status = "ok"
+            if count != pack["verses"] or indexed != pack["search_rows"]:
+                status = "MISMATCH"
             if sha256(path) != pack["sha256"]:
                 status = "HASH MISMATCH"
+            expected = meta_by_code.get(code)
+            if meta.get("schema") != "1" or meta.get("translation") != code or not meta.get("built"):
+                status = "META MISMATCH"
+            if expected:
+                for key in ("name", "license", "attribution"):
+                    if meta.get(key) != str(expected.get(key) or ""):
+                        status = "META MISMATCH"
+                for key, manifest_key in (("name", "name"), ("license", "license"),
+                                          ("attribution", "attribution")):
+                    if pack.get(manifest_key) != expected.get(key):
+                        status = "MANIFEST MISMATCH"
+                if pack.get("lang") != expected.get("lang_code"):
+                    status = "MANIFEST MISMATCH"
+                urls = re.findall(r"https?://[^\s)]+", str(expected.get("attribution") or ""))
+                if urls and meta.get("source_url") != urls[0].rstrip(".,;"):
+                    status = "META MISMATCH"
+            if status != "ok":
+                failed = True
             total_verses += count
-            print(f"{pack['code']:5} {count:6} verses {indexed:6} indexed {status}")
+            print(f"{code:5} {count:6} verses {indexed:6} indexed {status}")
         print(f"total verses: {total_verses}")
-        raise SystemExit(0 if total_verses else 1)
+        raise SystemExit(0 if total_verses and not failed else 1)
 
     started = time.time()
     core_path = OUT / "core.db"
@@ -179,15 +241,22 @@ def main():
     core_con.close()
 
     packs = []
-    for code, name, lang, source_kind, sort in translations:
+    for meta in translations:
+        code = meta["code"]
         if code in CORE_TRANSLATIONS:
             continue
         target = OUT / f"{code}.db"
-        print(f"pack: {code} — {name}")
-        build_pack(SOURCE, target, code)
+        print(f"pack: {code} — {meta['name']}")
+        build_pack(SOURCE, target, code, meta)
         con = sqlite3.connect(target)
         info = describe(con, target, code)
-        info.update({"code": code, "name": name, "lang": lang})
+        info.update({
+            "code": code,
+            "name": meta["name"],
+            "lang": meta["lang_code"],
+            "license": meta["license"],
+            "attribution": meta["attribution"],
+        })
         con.close()
         packs.append(info)
 
@@ -198,6 +267,11 @@ def main():
         "packs": packs,
     }
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+    if args.bundle_core:
+        target = Path(args.bundle_core)
+        print("bundle core:", ", ".join(BUNDLED_TRANSLATIONS), "->", target)
+        build_core(SOURCE, target, BUNDLED_TRANSLATIONS)
 
     core_mb = core["bytes"] / 1048576
     pack_mb = sum(p["bytes"] for p in packs) / 1048576

@@ -35,7 +35,7 @@ GitHub APK has a different certificate, so it would be rejected by design.
   below that; manual checks use the same quota.
 - The release tag is `vX.Y.Z` (older builds used `vX.Y.Z-android`) and must
   include an APK asset named with the version. Non-version tags such as
-  `packs-v1` are ignored.
+  `packs-v2` are ignored.
 - `versionCode` must increase; the updater refuses equal or lower versions.
 - The `REQUEST_INSTALL_PACKAGES` permission is required for the system installer.
   Play may ask for a declaration; Play builds do not use this path.

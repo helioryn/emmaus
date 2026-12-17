@@ -53,6 +53,16 @@ final class LibraryIntegrityTests: XCTestCase {
         XCTAssertTrue(empty.isEmpty, "empty translations: \(empty.compactMap { $0["code"] as? String })")
     }
 
+    func testEveryTranslationHasLicenseAndAttribution() {
+        let missing = db.rows("""
+            SELECT code FROM translations
+            WHERE source = 'local'
+              AND (license IS NULL OR TRIM(license) = ''
+                   OR attribution IS NULL OR TRIM(attribution) = '')
+            """)
+        XCTAssertTrue(missing.isEmpty, "missing licence/attribution: \(missing.compactMap { $0["code"] as? String })")
+    }
+
     func testOriginalLanguagesKeepTheirScope() {
         XCTAssertEqual(db.scalarInt("SELECT COUNT(DISTINCT book) FROM verses WHERE translation = 'HEB'"), 39)
         XCTAssertEqual(db.scalarInt("SELECT COUNT(DISTINCT book) FROM verses WHERE translation = 'GRK'"), 27)
@@ -64,7 +74,8 @@ final class LibraryIntegrityTests: XCTestCase {
 }
 
 /// Opens the full local library when present, otherwise the shipping core, or
-/// skips on a checkout where neither is built.
+/// skips on a checkout where neither is built (CI checkouts do not commit the
+/// database, so these tests only run locally/where a library has been built).
 func openLibraryDatabase() throws -> Database {
     let root = FileManager.default.currentDirectoryPath + "/Resources/"
     let full = root + "bible-full.db"

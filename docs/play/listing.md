@@ -9,17 +9,18 @@ Emmaus — Offline Study Bible
 
 ## Short description (80 characters)
 
-41 offline Bibles, Hebrew and Greek word study, notes. No account, no ads.
+42 offline Bibles, Hebrew and Greek word study, notes. No account, no ads.
 
 ## Full description
 
 Emmaus is a study Bible that works without a connection.
 
-**The library is included.** 41 public-domain translations and 1.19 million
-verses live on the device: KJV with Strong's numbers and red letters, BSB, WEB,
-ASV, YLT, Darby, Douay-Rheims, Geneva 1599, plus Hebrew, Greek, Latin, Arabic,
-Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Thai,
-Persian and more. Nothing is downloaded when you open a chapter.
+**The library is included.** 42 public-domain and openly licensed translations
+and 1.23 million verses live on the device: KJV with Strong's numbers and red
+letters, BSB, WEB, ASV, YLT, Darby, Douay-Rheims, Geneva 1599, plus Hebrew,
+Greek, Latin, Arabic, Chinese, Spanish, French, German, Portuguese, Russian,
+Korean, Japanese, Turkish, Thai, Persian and more. Nothing is downloaded when
+you open a chapter.
 
 **The study desk is one tap away.** Tap a word for its Strong's number,
 morphology and every other occurrence. Tap a verse number for cross-references,
@@ -38,7 +39,7 @@ the device.
 stored locally and export as JSON or Markdown. There is no account, no analytics,
 no crash uploader and no advertising.
 
-The install ships four translations and the full study library. The other 37
+The install ships four translations and the full study library. The other 38
 translations are free one-click packs, verified by SHA-256, so the app stays
 small and every text keeps its own licence.
 
