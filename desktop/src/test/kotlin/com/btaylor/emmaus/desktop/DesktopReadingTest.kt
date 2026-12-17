@@ -59,4 +59,15 @@ class DesktopReadingTest {
         assertEquals("12", reopened.setting(ReadingAppearance.KEY_LINE_SPACING))
         assertEquals("false", reopened.setting(ReadingAppearance.KEY_SERIF))
     }
+
+    @Test
+    fun setSettingsWritesAllKeysTogether() {
+        val file = tempFile()
+        val store = DesktopUserStore(file)
+        store.setSettings(mapOf("a" to "1", "b" to "2"))
+        store.setSettings(emptyMap())
+        val reopened = DesktopUserStore(file)
+        assertEquals("1", reopened.setting("a"))
+        assertEquals("2", reopened.setting("b"))
+    }
 }

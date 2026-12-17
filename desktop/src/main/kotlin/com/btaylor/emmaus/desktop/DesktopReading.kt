@@ -28,9 +28,13 @@ data class ReadingAppearance(
     fun withSerif(value: Boolean): ReadingAppearance = copy(serif = value)
 
     fun save(store: DesktopUserStore) {
-        store.setSetting(KEY_FONT_SIZE, fontSize.toString())
-        store.setSetting(KEY_LINE_SPACING, lineSpacing.toString())
-        store.setSetting(KEY_SERIF, serif.toString())
+        store.setSettings(
+            mapOf(
+                KEY_FONT_SIZE to fontSize.toString(),
+                KEY_LINE_SPACING to lineSpacing.toString(),
+                KEY_SERIF to serif.toString()
+            )
+        )
     }
 
     companion object {

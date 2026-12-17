@@ -76,13 +76,14 @@ object DesktopType {
 }
 
 /**
- * Shared layout metrics: comfortable hit targets (min 44dp for icon controls
- * and list rows), a wider sidebar and a centred reading column capped at
- * [readingMaxWidth] so lines stay readable when the window is maximised.
+ * Shared layout metrics: a wider sidebar, 44dp chapter-step buttons and
+ * path-stop touch targets (pills, chips and menu controls are 36–38dp), and a
+ * centred reading column capped at [readingMaxWidth] so lines stay readable
+ * when the window is maximised.
  */
 object DesktopMetrics {
     val sidebarWidth = 224.dp
-    val controlHeight = 44.dp
+    val chapterStepSize = 44.dp
     val readingMaxWidth = 740.dp
     val readingColumnPadding = 40.dp
     val studyPanelWidth = 420.dp

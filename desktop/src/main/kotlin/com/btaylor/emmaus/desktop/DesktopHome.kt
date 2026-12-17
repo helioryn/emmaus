@@ -354,7 +354,7 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                             }
                         }
                     }
-                    Text("14 days · each lantern is a day you opened the Word.", color = c.muted.copy(alpha = 0.8f), fontSize = DesktopType.caption)
+                    Text("14 days · each lantern is a day you opened the Word.", color = c.muted, fontSize = DesktopType.caption)
                     Spacer(Modifier.height(10.dp))
                     LinearProgressIndicator(
                         progress = { fraction },
@@ -597,22 +597,28 @@ fun DesktopFollowScreen(
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        // 44dp touch target around the 30dp stop marker so the
+                        // tick is easy to hit on a high-resolution desktop.
                         Box(
-                            Modifier.size(30.dp).clip(CircleShape)
-                                .background(if (checked) c.accent.copy(alpha = 0.16f) else c.surfaceAlt)
-                                .border(1.dp, if (checked) c.accent.copy(alpha = 0.6f) else c.border, CircleShape)
-                                .clickable {
-                                    store.togglePathStop(path.id, index)
-                                    store.refreshMilestones(bible.books)
-                                },
+                            Modifier.size(44.dp).clip(CircleShape).clickable {
+                                store.togglePathStop(path.id, index)
+                                store.refreshMilestones(bible.books)
+                            },
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                if (checked) "✓" else "${index + 1}",
-                                color = if (checked) c.accent else c.muted,
-                                fontSize = if (checked) 14.sp else 12.5.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            Box(
+                                Modifier.size(30.dp).clip(CircleShape)
+                                    .background(if (checked) c.accent.copy(alpha = 0.16f) else c.surfaceAlt)
+                                    .border(1.dp, if (checked) c.accent.copy(alpha = 0.6f) else c.border, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    if (checked) "✓" else "${index + 1}",
+                                    color = if (checked) c.accent else c.muted,
+                                    fontSize = if (checked) 14.sp else 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
@@ -834,7 +840,7 @@ fun DesktopMilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Text(milestone.detail, color = c.muted, fontSize = 15.5.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(18.dp))
-            Text("Click anywhere to continue", color = c.muted.copy(alpha = 0.75f), fontSize = DesktopType.caption)
+            Text("Click anywhere to continue", color = c.muted, fontSize = DesktopType.caption)
         }
     }
 }

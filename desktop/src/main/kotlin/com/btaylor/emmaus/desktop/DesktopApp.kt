@@ -442,7 +442,7 @@ private fun ChapterStepButton(glyph: String, enabled: Boolean, onClick: () -> Un
     val c = Emmaus.colors
     Box(
         Modifier
-            .size(DesktopMetrics.controlHeight)
+            .size(DesktopMetrics.chapterStepSize)
             .clip(RoundedCornerShape(10.dp))
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -608,7 +608,7 @@ private fun ChapterHeading(book: Book?, chapter: Int, translationShort: String) 
         Spacer(Modifier.height(8.dp))
         Text(
             "Tap a verse to open the study panel.",
-            color = c.muted.copy(alpha = 0.9f),
+            color = c.muted,
             fontSize = DesktopType.caption
         )
     }
@@ -626,7 +626,7 @@ private fun VerseBlock(
     val text = buildAnnotatedString {
         withStyle(
             SpanStyle(
-                color = c.accent.copy(alpha = 0.8f),
+                color = c.accent,
                 fontFamily = UiFont,
                 fontSize = appearance.verseNumberSize.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -800,7 +800,7 @@ private fun StudyPanel(
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     word.translit,
-                                    color = c.accent.copy(alpha = 0.85f),
+                                    color = c.accent,
                                     fontFamily = ReadingFont,
                                     fontSize = DesktopType.label,
                                     fontStyle = FontStyle.Italic
