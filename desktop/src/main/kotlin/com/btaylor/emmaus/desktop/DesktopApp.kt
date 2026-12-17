@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +76,7 @@ import com.btaylor.emmaus.data.TrailLocation
 import com.btaylor.emmaus.data.Verse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -170,6 +172,8 @@ private fun DesktopMainContent(bible: DesktopBible) {
     }
     var historyTick by remember { mutableStateOf(0) }
     var packPrompt by remember { mutableStateOf<PendingJump?>(null) }
+    val navScope = rememberCoroutineScope()
+    val navGeneration = remember { mutableStateOf(0) }
 
     LaunchedEffect(translationCode, bookId, chapter, packsVersion) {
         val loaded = withContext(Dispatchers.IO) { bible.chapter(translationCode, bookId, chapter) }
@@ -189,6 +193,7 @@ private fun DesktopMainContent(bible: DesktopBible) {
     }
 
     fun open(book: Int, ch: Int, verse: Int? = null) {
+        navGeneration.value++
         bookId = book
         chapter = ch
         selectedVerse = verse
@@ -197,12 +202,42 @@ private fun DesktopMainContent(bible: DesktopBible) {
         historyTick++
     }
 
-    fun openWithPackPrompt(book: Int, ch: Int, verse: Int? = null) {
-        if (bible.needsPack(translationCode)) {
-            packPrompt = PendingJump(translationCode, book, ch, verse)
-        } else {
-            open(book, ch, verse)
+    /**
+     * Opens a passage in [code]. A missing verse (for example "John 3:99")
+     * is dropped before it reaches history or the reader selection.
+     */
+    fun openValidated(code: String, book: Int, ch: Int, verse: Int?) {
+        if (!bible.isInstalled(code)) {
+            packPrompt = PendingJump(code, book, ch, verse)
+            return
         }
+        val generation = navGeneration.value + 1
+        navGeneration.value = generation
+        if (verse == null) {
+            translationCode = code
+            open(book, ch, null)
+            return
+        }
+        navScope.launch {
+            val validated = withContext(Dispatchers.IO) {
+                DesktopSearchEngine.validatedReference(
+                    bible,
+                    code,
+                    SearchReference(book, ch, verse)
+                )
+            }
+            if (generation != navGeneration.value) return@launch
+            if (!bible.isInstalled(code)) {
+                packPrompt = PendingJump(code, book, ch, verse)
+                return@launch
+            }
+            translationCode = code
+            open(validated.book, validated.chapter, validated.verse)
+        }
+    }
+
+    fun openWithPackPrompt(book: Int, ch: Int, verse: Int? = null) {
+        openValidated(translationCode, book, ch, verse)
     }
 
     fun applyHistoryEntry(entry: PassageHistory.Entry) {
@@ -278,12 +313,7 @@ private fun DesktopMainContent(bible: DesktopBible) {
                             currentTranslation = translationCode,
                             packsVersion = packsVersion,
                             onOpenHit = { code, b, ch, v ->
-                                if (!bible.isInstalled(code)) {
-                                    packPrompt = PendingJump(code, b, ch, v)
-                                } else {
-                                    translationCode = code
-                                    open(b, ch, v)
-                                }
+                                openValidated(code, b, ch, v)
                             },
                             onOpenVerse = { b, ch, v -> openWithPackPrompt(b, ch, v) },
                             onOpenPacks = { screen = DesktopScreen.PACKS }
@@ -318,9 +348,8 @@ private fun DesktopMainContent(bible: DesktopBible) {
                     },
                     onUseFallback = {
                         if (fallbackCode != null) {
-                            translationCode = fallbackCode
                             packPrompt = null
-                            open(prompt.book, prompt.chapter, prompt.verse)
+                            openValidated(fallbackCode, prompt.book, prompt.chapter, prompt.verse)
                         }
                     },
                     onDismiss = { packPrompt = null }
@@ -559,14 +588,16 @@ private fun Reader(
             }
             ChapterStepButton(
                 glyph = "‹",
-                enabled = chapter > 1 || bookId > 1
+                enabled = chapter > 1 || bookId > 1,
+                label = "Previous chapter"
             ) {
                 if (chapter > 1) onChapter(chapter - 1)
                 else if (bookId > 1) onOpen(bookId - 1, bible.book(bookId - 1)?.chapters ?: 1, null)
             }
             ChapterStepButton(
                 glyph = "›",
-                enabled = chapter < (book?.chapters ?: 1) || bookId < 66
+                enabled = chapter < (book?.chapters ?: 1) || bookId < 66,
+                label = "Next chapter"
             ) {
                 if (chapter < (book?.chapters ?: 1)) onChapter(chapter + 1)
                 else if (bookId < 66) onOpen(bookId + 1, 1, null)

@@ -143,6 +143,7 @@ fun DesktopSearchScreen(
     var translationMenu by remember { mutableStateOf(false) }
     var results by remember { mutableStateOf<DesktopSearchResults?>(null) }
     var searching by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf(false) }
     var searchedQuery by remember { mutableStateOf<String?>(null) }
     var limit by remember { mutableStateOf(DesktopSearchEngine.DEFAULT_LIMIT) }
     var showAllVerses by remember { mutableStateOf(false) }
@@ -193,12 +194,17 @@ fun DesktopSearchScreen(
         if (q.isEmpty() || DesktopReferenceParser.parse(q, books) != null) {
             results = null
             searching = false
+            loadingMore = false
             searchedQuery = null
             return@LaunchedEffect
         }
-        results = null
+        val keepResults = loadingMore && results?.query == q
+        if (!keepResults) {
+            results = null
+            searchedQuery = null
+            loadingMore = false
+        }
         searching = true
-        searchedQuery = null
         if (!searchNow.value) delay(300)
         searchNow.value = false
         val context = currentCoroutineContext()
@@ -224,6 +230,7 @@ fun DesktopSearchScreen(
         results = outcome
         searchedQuery = q
         searching = false
+        loadingMore = false
     }
 
     fun submit() {
@@ -287,10 +294,15 @@ fun DesktopSearchScreen(
                     query = it
                     limit = DesktopSearchEngine.DEFAULT_LIMIT
                     showAllVerses = false
+                    loadingMore = false
                 },
                 modifier = Modifier
                     .weight(1f)
                     .focusRequester(focusRequester)
+                    .semantics {
+                        contentDescription =
+                            "Search the Bible for a word, phrase, Strong's number, or reference"
+                    }
                     .onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown && event.key == Key.Enter) {
                             submit()
@@ -438,14 +450,26 @@ fun DesktopSearchScreen(
             }
         }
         Spacer(Modifier.height(8.dp))
+        val outcome = results
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (searching && outcome != null) {
+                CircularProgressIndicator(
+                    color = c.accent,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(14.dp).semantics {
+                        contentDescription = "Updating results"
+                    }
+                )
+                Spacer(Modifier.width(8.dp))
+            }
             Text(
                 when {
-                    searching -> "Searching…"
-                    results != null && results?.error == null ->
-                        "${results?.totalCount ?: 0} results" +
+                    searching && outcome == null -> "Searching…"
+                    searching -> "Loading more results…"
+                    outcome != null && outcome.error == null ->
+                        "${outcome.totalCount} results" +
                             (searchedQuery?.takeIf { it.isNotBlank() }?.let { " for “$it”" } ?: "")
-                    results?.error != null -> "Search could not finish"
+                    outcome?.error != null -> "Search could not finish"
                     else -> {
                         val scopeLabel = scopeSelection.label(currentBook?.name)
                         val target = when (selectedMode) {
@@ -460,9 +484,9 @@ fun DesktopSearchScreen(
                 fontSize = DesktopType.caption
             )
             Spacer(Modifier.weight(1f))
-            if (results?.truncated == true) {
+            if (outcome?.truncated == true) {
                 Text(
-                    "Showing first ${results?.hits?.size ?: 0} verse matches",
+                    "Showing first ${outcome.hits.size} verse matches",
                     color = c.muted,
                     fontSize = DesktopType.caption
                 )
@@ -470,7 +494,6 @@ fun DesktopSearchScreen(
         }
         Spacer(Modifier.height(10.dp))
 
-        val outcome = results
         val referenceCard = parsedReference
         when {
             referenceCard != null && !searching -> {
@@ -478,7 +501,7 @@ fun DesktopSearchScreen(
                     onOpenVerse(referenceCard.book, referenceCard.chapter, referenceCard.verse)
                 }
             }
-            searching -> {
+            searching && outcome == null -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -515,7 +538,7 @@ fun DesktopSearchScreen(
                     }
                 }
             }
-            outcome != null && outcome.isEmpty -> {
+            outcome != null && outcome.isEmpty && !searching -> {
                 Box(Modifier.fillMaxSize().padding(30.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
@@ -545,11 +568,15 @@ fun DesktopSearchScreen(
                     onShowFewer = { showAllVerses = false },
                     onOpenHit = onOpenHit,
                     onOpenVerse = onOpenVerse,
+                    loadingMore = searching,
                     onDictionary = { selectedDictionary = it },
                     onStrongs = { selectedStrongs = it },
                     onLoadMore = {
-                        searchNow.value = true
-                        limit += DesktopSearchEngine.PAGE_STEP
+                        if (!loadingMore) {
+                            loadingMore = true
+                            searchNow.value = true
+                            limit += DesktopSearchEngine.PAGE_STEP
+                        }
                     }
                 )
             }
@@ -645,6 +672,7 @@ private fun SearchResultsList(
     outcome: DesktopSearchResults,
     currentTranslation: String,
     showAllVerses: Boolean,
+    loadingMore: Boolean,
     onShowAll: () -> Unit,
     onShowFewer: () -> Unit,
     onOpenHit: (translation: String, book: Int, chapter: Int, verse: Int) -> Unit,
@@ -738,12 +766,22 @@ private fun SearchResultsList(
                 item(key = "load-more") {
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "More matches may exist.",
+                            if (loadingMore) "Loading more results…" else "More matches may exist.",
                             color = c.muted,
                             fontSize = DesktopType.caption,
                             modifier = Modifier.weight(1f)
                         )
-                        DesktopActionPill("Load more") { onLoadMore() }
+                        if (loadingMore) {
+                            CircularProgressIndicator(
+                                color = c.accent,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(18.dp).semantics {
+                                    contentDescription = "Loading more results"
+                                }
+                            )
+                        } else {
+                            DesktopActionPill("Load more") { onLoadMore() }
+                        }
                     }
                 }
             }

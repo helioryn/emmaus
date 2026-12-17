@@ -100,6 +100,11 @@ object DesktopReferenceParser {
         val aliases = aliasMap(books)
         val book = aliases[rawBook] ?: aliases[rawBook.replace(" ", "")] ?: return null
         val maxChapter = books.firstOrNull { it.id == book }?.chapters ?: 0
+        // Single-chapter books are commonly cited as "Jude 3" or "2 John 5",
+        // meaning chapter 1 verse N.
+        if (maxChapter == 1 && verse == null && chapter > 1) {
+            return SearchReference(book, 1, chapter)
+        }
         if (maxChapter > 0 && chapter > maxChapter) return null
         return SearchReference(book, chapter, verse)
     }
@@ -175,6 +180,24 @@ object DesktopSearchEngine {
     fun resolveTranslations(bible: DesktopBible, mode: SearchTranslationMode): List<String> = when (mode) {
         SearchTranslationMode.AllInstalled -> installedTranslations(bible)
         is SearchTranslationMode.Only -> if (bible.isInstalled(mode.code)) listOf(mode.code) else emptyList()
+    }
+
+    /**
+     * Drops a verse that is not in the loaded chapter (e.g. "John 3:99"), so
+     * the reader opens the chapter without selecting or recording an invalid
+     * verse.
+     */
+    fun validatedReference(
+        bible: DesktopBible,
+        translation: String,
+        reference: SearchReference
+    ): SearchReference {
+        val verse = reference.verse ?: return reference
+        return if (bible.hasVerse(translation, reference.book, reference.chapter, verse)) {
+            reference
+        } else {
+            reference.copy(verse = null)
+        }
     }
 
     fun search(

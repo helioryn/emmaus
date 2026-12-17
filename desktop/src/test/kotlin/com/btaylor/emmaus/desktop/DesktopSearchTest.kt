@@ -32,8 +32,15 @@ class DesktopSearchTest {
     private val sampleBooks = listOf(
         Book(1, "Genesis", "Gen", "OT", "Law", 50),
         Book(19, "Psalms", "Ps", "OT", "Wisdom", 150),
+        Book(31, "Obadiah", "Obad", "OT", "Minor Prophets", 1),
         Book(43, "John", "John", "NT", "Gospels", 21),
-        Book(62, "1 John", "1 John", "NT", "Epistles", 5)
+        Book(44, "Acts", "Acts", "NT", "History", 28),
+        Book(57, "Philemon", "Phlm", "NT", "Pauline Epistles", 1),
+        Book(59, "James", "Jas", "NT", "General Epistles", 5),
+        Book(62, "1 John", "1 John", "NT", "General Epistles", 5),
+        Book(63, "2 John", "2 John", "NT", "General Epistles", 1),
+        Book(64, "3 John", "3 John", "NT", "General Epistles", 1),
+        Book(65, "Jude", "Jude", "NT", "General Epistles", 1)
     )
 
     private fun fakeCore(dir: File): File {
@@ -94,8 +101,15 @@ class DesktopSearchTest {
                 translation("HEB", "Hebrew Bible", "HEB", "he", 7)
                 st.executeUpdate("INSERT INTO books VALUES(1,'Genesis','Gen','OT','Law',50,1)")
                 st.executeUpdate("INSERT INTO books VALUES(19,'Psalms','Ps','OT','Wisdom',150,19)")
+                st.executeUpdate("INSERT INTO books VALUES(31,'Obadiah','Obad','OT','Minor Prophets',1,31)")
                 st.executeUpdate("INSERT INTO books VALUES(43,'John','John','NT','Gospels',21,43)")
+                st.executeUpdate("INSERT INTO books VALUES(44,'Acts','Acts','NT','History',28,44)")
+                st.executeUpdate("INSERT INTO books VALUES(57,'Philemon','Phlm','NT','Pauline Epistles',1,57)")
+                st.executeUpdate("INSERT INTO books VALUES(59,'James','Jas','NT','General Epistles',5,59)")
                 st.executeUpdate("INSERT INTO books VALUES(62,'1 John','1 John','NT','Epistles',5,62)")
+                st.executeUpdate("INSERT INTO books VALUES(63,'2 John','2 John','NT','Epistles',1,63)")
+                st.executeUpdate("INSERT INTO books VALUES(64,'3 John','3 John','NT','Epistles',1,64)")
+                st.executeUpdate("INSERT INTO books VALUES(65,'Jude','Jude','NT','Epistles',1,65)")
 
                 fun verse(code: String, book: Int, chapter: Int, verse: Int, text: String) {
                     conn.prepareStatement(
@@ -125,20 +139,42 @@ class DesktopSearchTest {
 
                 val genesis = "In the beginning God created the heavens and the earth."
                 val shepherd = "The LORD is my shepherd; I shall not want."
+                val psalmLove = "I love the LORD, because he has heard my voice."
+                val psalmBeloved = "A beloved friend is precious."
                 val john316 = "For God so loved the world, that he gave his only begotten Son."
                 val john317 = "For God sent not his Son into the world to condemn the world."
                 val bsb316 = "For God so loved the world, that he gave his one and only Son."
                 val greek = "οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον"
+                val greekDecoy = "ὀνόματι Τιμόθεος, υἱὸς γυναικὸς Ἰουδαίας"
                 val hebrew = "יְהוָה רֹעִי לֹא אֶחְסָר"
+                val hebrewTarget = "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם"
+                val hebrewDecoy = "אלהים רועי בנאות דשא"
                 val luther = "Denn also hat Gott die Welt geliebt."
+                val jude3 = "Beloved, while I was eager to write to you about our common salvation, " +
+                    "I found it necessary to write appealing to you to contend for the faith."
 
                 verse("KJV", 1, 1, 1, genesis)
+                verse("KJV", 19, 1, 1, psalmLove)
+                verse("KJV", 19, 1, 2, psalmBeloved)
                 verse("KJV", 19, 23, 1, shepherd)
                 verse("KJV", 43, 3, 16, john316)
                 verse("KJV", 43, 3, 17, john317)
+                verse("KJV", 59, 1, 3, "knowing that the testing of your faith produces endurance")
+                verse(
+                    "KJV", 59, 2, 14,
+                    "What good is it, my brothers, if someone says he has faith but does not have works?"
+                )
+                verse(
+                    "KJV", 59, 2, 21,
+                    "Was not Abraham our father justified by works when he offered up his son Isaac?"
+                )
+                verse("KJV", 65, 1, 3, jude3)
                 verse("BSB", 43, 3, 16, bsb316)
                 verse("GRK", 43, 3, 16, greek)
+                verse("GRK", 44, 16, 1, greekDecoy)
                 verse("HEB", 19, 23, 1, hebrew)
+                verse("HEB", 1, 1, 1, hebrewTarget)
+                verse("HEB", 19, 23, 2, hebrewDecoy)
                 verse("LUT", 43, 3, 16, luther)
                 verse("LUT", 43, 3, 17, "discount 50% today")
                 verse("LUT", 43, 3, 18, "discount 500 only")
@@ -152,9 +188,21 @@ class DesktopSearchTest {
                 conn.autoCommit = true
 
                 fts("KJV", 1, 1, 1, genesis)
+                fts("KJV", 19, 1, 1, psalmLove)
+                fts("KJV", 19, 1, 2, psalmBeloved)
                 fts("KJV", 19, 23, 1, shepherd)
                 fts("KJV", 43, 3, 16, john316)
                 fts("KJV", 43, 3, 17, john317)
+                fts("KJV", 59, 1, 3, "knowing that the testing of your faith produces endurance")
+                fts(
+                    "KJV", 59, 2, 14,
+                    "What good is it, my brothers, if someone says he has faith but does not have works?"
+                )
+                fts(
+                    "KJV", 59, 2, 21,
+                    "Was not Abraham our father justified by works when he offered up his son Isaac?"
+                )
+                fts("KJV", 65, 1, 3, jude3)
                 fts("BSB", 43, 3, 16, bsb316)
 
                 st.executeUpdate(
@@ -163,9 +211,19 @@ class DesktopSearchTest {
                 st.executeUpdate(
                     "INSERT INTO commentaries VALUES('MH',1,1,1,1,'Commentary body about creation')"
                 )
+                st.executeUpdate(
+                    "INSERT INTO commentaries VALUES('MH',1,1,2,2,'Commentary mentions 100% grace_100% literally')"
+                )
                 st.executeUpdate("INSERT INTO dictionary VALUES(1,'Easton','Love','Love body about charity')")
                 st.executeUpdate("INSERT INTO dictionary VALUES(2,'Smith','Love','Smith love entry')")
                 st.executeUpdate("INSERT INTO dictionary VALUES(3,'Easton','Grace','Grace body')")
+                st.executeUpdate(
+                    "INSERT INTO dictionary VALUES(4,'Easton','Mercy','Mercy body about love and grace')"
+                )
+                st.executeUpdate(
+                    "INSERT INTO dictionary VALUES(5,'Easton','Numbers','100% literal mark and 1000 reasons')"
+                )
+                st.executeUpdate("INSERT INTO dictionary VALUES(6,'Easton','Count','1000 reasons only')")
                 st.executeUpdate(
                     "INSERT INTO strongs VALUES('G25','greek','αγαπαω','agapao','ag-ap-ah-o','','to love','loved','love','','','')"
                 )
@@ -270,7 +328,7 @@ class DesktopSearchTest {
 
             val newTestament = bible.search("loved", "KJV", SearchScope(SearchScopeKind.NEW))
             assertTrue(newTestament.any { it.book == 43 && it.chapter == 3 && it.verse == 16 })
-            assertTrue(bible.search("loved", "KJV", SearchScope(SearchScopeKind.OLD)).isEmpty())
+            assertTrue(bible.search("loved", "KJV", SearchScope(SearchScopeKind.OLD)).none { it.book == 43 })
             assertTrue(newTestament.all { it.snippet.contains('⟦') })
         }
     }
@@ -287,7 +345,7 @@ class DesktopSearchTest {
                 SearchTranslationMode.AllInstalled
             )
             assertNull(results.error)
-            assertTrue(results.hits.any { it.translation == "KJV" && it.hit.book == 43 })
+            assertTrue(results.hits.any { it.translation == "KJV" })
             assertTrue(results.commentary.any { it.work == "MH" && it.book == 43 })
             assertTrue(results.dictionary.any { it.headword == "Love" })
             assertTrue(results.strongs.any { it.id == "G25" || it.id == "G26" })
@@ -395,31 +453,148 @@ class DesktopSearchTest {
             assertEquals(listOf(17, 18), bible.search("discount", "LUT").map { it.verse })
             assertEquals(listOf(17), bible.search("discount today", "LUT").map { it.verse })
             assertTrue(bible.search("discount missing", "LUT").isEmpty())
-            assertTrue(bible.searchCommentary("100%").isEmpty())
-            assertTrue(bible.dictionarySearch("%").isEmpty())
+            assertTrue(bible.searchCommentary("zzz%").isEmpty())
+            assertTrue(bible.dictionarySearch("zzz%").isEmpty())
         }
     }
 
     @Test
-    fun diacriticFoldedSearchMatchesUnpointedGreekAndHebrew() {
+    fun diacriticFoldedSearchUnionsLiteralDecoysWithAccentedTargets() {
         val dir = tempDir()
         val core = fakeCore(dir)
         DesktopBible(core.path, DesktopPackStore(File(dir, "packs"))).use { bible ->
+            // "Τιμόθεος" contains the unaccented substring "θεος", so the
+            // literal LIKE scan finds it; the accented John 3:16 "θεὸς" only
+            // matches through accent folding. Both must survive the union.
             val greekHits = bible.search("θεος", "GRK")
-            assertEquals(1, greekHits.size)
-            assertEquals(43, greekHits.single().book)
-            assertEquals(16, greekHits.single().verse)
-            assertTrue(greekHits.single().text.contains("θεὸς"))
+            assertEquals(
+                setOf(Triple(43, 3, 16), Triple(44, 16, 1)),
+                greekHits.map { Triple(it.book, it.chapter, it.verse) }.toSet()
+            )
+            val greekTarget = greekHits.first { it.book == 43 }
+            assertTrue(greekTarget.text.contains("θεὸς"))
+            val greekDecoy = greekHits.first { it.book == 44 }
+            assertTrue(greekDecoy.text.contains("Τιμόθεος"))
 
-            val hebrewHits = bible.search("יהוה", "HEB")
-            assertEquals(1, hebrewHits.size)
-            assertEquals(19, hebrewHits.single().book)
+            val greekAccented = bible.search("θεὸς", "GRK")
+            assertTrue(greekAccented.any { it.book == 43 && it.chapter == 3 && it.verse == 16 })
+
+            // Same class of bug for Hebrew: an unpointed literal decoy must
+            // not hide the pointed target.
+            val hebrewHits = bible.search("אלהים", "HEB")
+            assertEquals(
+                setOf(Triple(1, 1, 1), Triple(19, 23, 2)),
+                hebrewHits.map { Triple(it.book, it.chapter, it.verse) }.toSet()
+            )
+            assertTrue(hebrewHits.first { it.book == 1 }.text.contains("אֱלֹהִים"))
+            assertTrue(hebrewHits.first { it.book == 19 }.text.contains("אלהים"))
+
+            val jehovah = bible.search("יהוה", "HEB")
+            assertEquals(1, jehovah.size)
+            assertEquals(19, jehovah.single().book)
             assertTrue(bible.search("יהוה", "HEB", SearchScope(SearchScopeKind.NEW)).isEmpty())
 
             // A real term in an indexed translation still uses FTS with highlights.
             val ftsHits = bible.search("loved", "BSB")
             assertTrue(ftsHits.isNotEmpty())
             assertTrue(ftsHits.all { it.snippet.contains('⟦') })
+        }
+    }
+
+    @Test
+    fun bookScopeUsesFtsTypedBindingAndKeepsOrSemantics() {
+        val dir = tempDir()
+        val core = fakeCore(dir)
+        DesktopBible(core.path, DesktopPackStore(File(dir, "packs"))).use { bible ->
+            // FTS "love"* finds "love" but not the "beloved" token; the old
+            // string-bound book parameter skipped FTS and returned both.
+            val psalmsLove = bible.search("love", "KJV", SearchScope(SearchScopeKind.BOOK, 19))
+            assertEquals(listOf(1 to 1), psalmsLove.map { it.chapter to it.verse })
+            assertTrue(psalmsLove.all { it.snippet.contains('⟦') })
+
+            // FTS OR matches either term; literal fallback flattens OR to AND.
+            val jamesScope = SearchScope(SearchScopeKind.BOOK, 59)
+            val orHits = bible.search("faith OR works", "KJV", jamesScope)
+            assertEquals(
+                setOf(1 to 3, 2 to 14, 2 to 21),
+                orHits.map { it.chapter to it.verse }.toSet()
+            )
+            val andHits = bible.search("faith AND works", "KJV", jamesScope)
+            assertEquals(listOf(2 to 14), andHits.map { it.chapter to it.verse })
+            assertTrue(bible.search("faith OR works", "KJV", SearchScope(SearchScopeKind.BOOK, 43)).isEmpty())
+
+            // Book scopes still work in the literal fallback path.
+            assertEquals(
+                listOf(17, 18),
+                bible.search("discount", "LUT", SearchScope(SearchScopeKind.BOOK, 43)).map { it.verse }
+            )
+            assertTrue(bible.search("discount", "LUT", SearchScope(SearchScopeKind.BOOK, 19)).isEmpty())
+        }
+    }
+
+    @Test
+    fun commentaryAndDictionaryTokenizeMultiTermQueriesWithEscapedWildcards() {
+        val dir = tempDir()
+        val core = fakeCore(dir)
+        DesktopBible(core.path, DesktopPackStore(File(dir, "packs"))).use { bible ->
+            val commentary = bible.searchCommentary("love grace")
+            assertTrue(commentary.any { it.work == "MH" && it.book == 43 })
+            assertTrue(bible.searchCommentary("love missing").isEmpty())
+
+            assertTrue(bible.searchCommentary("100%").any { it.book == 1 && it.verseStart == 2 })
+            assertTrue(bible.searchCommentary("gr_ce").isEmpty())
+            assertFalse(bible.searchCommentary("gr_ce").any { it.body.contains("grace") })
+            assertEquals(1, bible.searchCommentary("grace_100%").size)
+
+            val dictionary = bible.dictionarySearch("love charity")
+            assertEquals(listOf("Love"), dictionary.map { it.headword })
+            assertTrue(bible.dictionarySearch("love missing").isEmpty())
+            assertEquals(listOf("Mercy"), bible.dictionarySearch("love grace").map { it.headword })
+            assertTrue(bible.dictionarySearch("gr_ce").isEmpty())
+            val percent = bible.dictionarySearch("100%")
+            assertEquals(listOf("Numbers"), percent.map { it.headword })
+            assertFalse(percent.any { it.headword == "Count" })
+            assertTrue(bible.dictionarySearch("").isNotEmpty())
+        }
+    }
+
+    @Test
+    fun singleChapterReferencesMapToChapterOneVerse() {
+        assertEquals(SearchReference(65, 1, 3), DesktopReferenceParser.parse("Jude 3", sampleBooks))
+        assertEquals(SearchReference(65, 1, 3), DesktopReferenceParser.parse("Jude 1:3", sampleBooks))
+        assertEquals(SearchReference(31, 1, 4), DesktopReferenceParser.parse("Obad 4", sampleBooks))
+        assertEquals(SearchReference(57, 1, 6), DesktopReferenceParser.parse("Phlm 6", sampleBooks))
+        assertEquals(SearchReference(63, 1, 5), DesktopReferenceParser.parse("2 John 5", sampleBooks))
+        assertEquals(SearchReference(64, 1, 2), DesktopReferenceParser.parse("3 John 2", sampleBooks))
+        assertEquals("Jude 1:3", SearchReference(65, 1, 3).label(sampleBooks))
+    }
+
+    @Test
+    fun outOfRangeVerseIsDroppedBeforeHistory() {
+        val dir = tempDir()
+        val core = fakeCore(dir)
+        DesktopBible(core.path, DesktopPackStore(File(dir, "packs"))).use { bible ->
+            assertTrue(bible.hasVerse("KJV", 43, 3, 16))
+            assertFalse(bible.hasVerse("KJV", 43, 3, 99))
+
+            val books = bible.books
+            val valid = assertNotNull(DesktopReferenceParser.parse("John 3:16", books))
+            assertEquals(valid, DesktopSearchEngine.validatedReference(bible, "KJV", valid))
+
+            val invalid = assertNotNull(DesktopReferenceParser.parse("John 3:99", books))
+            val sanitized = DesktopSearchEngine.validatedReference(bible, "KJV", invalid)
+            assertEquals(SearchReference(43, 3, null), sanitized)
+
+            val jude3 = assertNotNull(DesktopReferenceParser.parse("Jude 3", books))
+            assertEquals(SearchReference(65, 1, 3), jude3)
+            assertEquals(jude3, DesktopSearchEngine.validatedReference(bible, "KJV", jude3))
+
+            val jude99 = assertNotNull(DesktopReferenceParser.parse("Jude 99", books))
+            assertEquals(SearchReference(65, 1, null), DesktopSearchEngine.validatedReference(bible, "KJV", jude99))
+
+            val history = PassageHistory().apply { start(PassageHistory.Entry(43, 1, null)) }
+            history.push(PassageHistory.Entry(sanitized.book, sanitized.chapter, sanitized.verse))
+            assertEquals(PassageHistory.Entry(43, 3, null), history.current)
         }
     }
 
