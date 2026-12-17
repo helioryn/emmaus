@@ -306,6 +306,12 @@ class BibleDb(private val context: Context) {
         return null
     }
 
+    /** True when [verse] exists in [book] [chapter] of [translation]. */
+    fun hasVerse(translation: String, book: Int, chapter: Int, verse: Int): Boolean {
+        val request = BibleSearchSql.hasVerseQuery(translation, book, chapter, verse)
+        storeFor(translation).rawQuery(request.sql, request.args).use { c -> return c.moveToFirst() }
+    }
+
     private fun parseTokens(raw: String?): List<Token>? {
         if (raw.isNullOrBlank()) return null
         return try {
@@ -381,18 +387,15 @@ class BibleDb(private val context: Context) {
         return out
     }
 
-    /** Commentary entries whose body mentions [query], for the one search box. */
+    /**
+     * Commentary entries whose body mentions every term in [query], for the
+     * one search box. Uses tokenizing AND semantics with LIKE wildcards
+     * escaped.
+     */
     fun searchCommentary(query: String, limit: Int = 12): List<CommentaryEntry> {
-        val trimmed = query.trim()
-        if (trimmed.isEmpty()) return emptyList()
+        val request = BibleSearchSql.commentaryQuery(query, limit) ?: return emptyList()
         val out = mutableListOf<CommentaryEntry>()
-        db.rawQuery(
-            """
-            SELECT work,book,chapter,verse_start,verse_end,body FROM commentaries
-            WHERE body LIKE ? ORDER BY book,chapter,verse_start LIMIT ?
-            """.trimIndent(),
-            arrayOf("%$trimmed%", limit.toString())
-        ).use { c ->
+        db.rawQuery(request.sql, request.args).use { c ->
             while (c.moveToNext()) {
                 out += CommentaryEntry(
                     work = c.getString(0),
@@ -494,8 +497,10 @@ class BibleDb(private val context: Context) {
         val terms = StrongsSearch.terms(query)
         if (terms.isEmpty()) return emptyList()
         val columns = listOf("id", "lemma", "translit", "gloss", "kjv_usage", "definition")
-        val predicates = terms.flatMap { _ -> columns.map { "$it LIKE ?" } }
-        val args = terms.flatMap { term -> columns.map { "%$term%" } }.toMutableList()
+        val predicates = terms.flatMap { _ -> columns.map { "$it LIKE ? ESCAPE '\\'" } }
+        val args = terms.flatMap { term ->
+            columns.map { "%${BibleSearchSql.escapeLike(term)}%" }
+        }.toMutableList()
         args += "600"
         val out = mutableListOf<StrongsEntry>()
         db.rawQuery(
@@ -568,6 +573,13 @@ class BibleDb(private val context: Context) {
         return null
     }
 
+    /**
+     * Search one translation within [scope] (All, Old Testament, New Testament
+     * or one book). FTS hits are ranked by relevance; translations without an
+     * FTS index fall back to a literal scan. For diacritic languages folded
+     * matches are unioned with FTS and literal hits so an unaccented query
+     * never hides pointed targets or literal matches.
+     */
     fun search(
         raw: String,
         translation: String,
@@ -575,29 +587,29 @@ class BibleDb(private val context: Context) {
         limit: Int = 200
     ): List<SearchHit> {
         val expr = SearchQuery.ftsExpression(raw) ?: return emptyList()
+        if (limit <= 0) return emptyList()
         val store = storeFor(translation)
-        val scopeSql = when (scope.kind) {
-            SearchScopeKind.ALL -> ""
-            SearchScopeKind.OLD -> " AND book<=39"
-            SearchScopeKind.NEW -> " AND book>=40"
-            SearchScopeKind.BOOK -> " AND book=?"
+        val fts = fullTextSearch(expr, translation, scope, limit, store)
+        if (usesDiacritics(translation)) {
+            val literal = literalSearch(raw, translation, scope, limit, store)
+            val normalized = normalizedSearch(raw, translation, scope, limit, store)
+            return BibleSearchSql.mergeSearchHits(listOf(fts, literal, normalized), limit)
         }
-        val args = if (scope.kind == SearchScopeKind.BOOK) {
-            arrayOf(expr, translation, (scope.book ?: 0).toString())
-        } else {
-            arrayOf(expr, translation)
-        }
+        if (fts.isNotEmpty()) return fts
+        // Translations imported from eBible.org are not in the FTS index.
+        return literalSearch(raw, translation, scope, limit, store)
+    }
+
+    private fun fullTextSearch(
+        expression: String,
+        translation: String,
+        scope: SearchScope,
+        limit: Int,
+        store: SQLiteDatabase
+    ): List<SearchHit> {
+        val request = BibleSearchSql.fullTextQuery(expression, translation, scope)
         val out = mutableListOf<SearchHit>()
-        store.rawQuery(
-            """
-            SELECT book,chapter,verse,text,
-                   snippet(search,'⟦','⟧','…',-1,14) AS snip,
-                   matchinfo(search,'pcx') AS mi
-            FROM search WHERE search MATCH ? AND translation=?$scopeSql
-            LIMIT 350
-            """.trimIndent(),
-            args
-        ).use { c ->
+        store.rawQuery(request.sql, request.args).use { c ->
             val miIndex = c.getColumnIndexOrThrow("mi")
             while (c.moveToNext()) {
                 val text = c.getString(3) ?: ""
@@ -612,48 +624,26 @@ class BibleDb(private val context: Context) {
                 )
             }
         }
-        if (out.isEmpty()) {
-            // Translations imported from eBible.org are not in the FTS index.
-            return literalSearch(raw, translation, scope, limit, store)
-        }
-        return out.sortedWith(compareByDescending<SearchHit> { it.score }.thenBy { it.book }.thenBy { it.chapter }.thenBy { it.verse })
-            .take(limit)
+        return out.sortedWith(
+            compareByDescending<SearchHit> { it.score }
+                .thenBy { it.book }
+                .thenBy { it.chapter }
+                .thenBy { it.verse }
+        ).take(limit)
     }
 
     /** Plain substring search for translations the FTS index does not cover. */
     private fun literalSearch(
         raw: String,
         translation: String,
-        scope: SearchScope = SearchScope.All,
+        scope: SearchScope,
         limit: Int,
         store: SQLiteDatabase
     ): List<SearchHit> {
-        var terms = SearchQuery.literalTerms(raw)
-        if (terms.isEmpty()) SearchQuery.sanitize(raw, allowSpaces = true)?.let { terms = listOf(it) }
-        if (terms.isEmpty()) return emptyList()
-
-        val where = StringBuilder("translation=?")
-        val args = mutableListOf<String>(translation)
-        for (term in terms.take(8)) {
-            where.append(" AND text LIKE ? ESCAPE '\\'")
-            args += "%${escapeLike(term)}%"
-        }
-        when (scope.kind) {
-            SearchScopeKind.ALL -> Unit
-            SearchScopeKind.OLD -> where.append(" AND book<=39")
-            SearchScopeKind.NEW -> where.append(" AND book>=40")
-            SearchScopeKind.BOOK -> {
-                where.append(" AND book=?")
-                args += (scope.book ?: 0).toString()
-            }
-        }
-        args += limit.toString()
-
+        val terms = BibleSearchSql.literalLikeTerms(raw)
+        val request = BibleSearchSql.literalQuery(terms, translation, scope, limit) ?: return emptyList()
         val out = mutableListOf<SearchHit>()
-        store.rawQuery(
-            "SELECT book,chapter,verse,text FROM verses WHERE $where ORDER BY book,chapter,verse LIMIT ?",
-            args.toTypedArray()
-        ).use { c ->
+        store.rawQuery(request.sql, request.args).use { c ->
             while (c.moveToNext()) {
                 val text = c.getString(3) ?: ""
                 out += SearchHit(
@@ -661,13 +651,10 @@ class BibleDb(private val context: Context) {
                     chapter = c.getInt(1),
                     verse = c.getInt(2),
                     text = text,
-                    snippet = highlight(text, terms),
+                    snippet = BibleSearchSql.highlight(text, terms),
                     score = 1.0
                 )
             }
-        }
-        if (out.isEmpty() && usesDiacritics(translation)) {
-            return normalizedSearch(raw, translation, scope, limit, store)
         }
         return out
     }
@@ -678,27 +665,19 @@ class BibleDb(private val context: Context) {
     private fun usesDiacritics(code: String): Boolean =
         translation(code)?.langCode in diacriticLanguages
 
-    private data class PlainVerse(
-        val book: Int,
-        val chapter: Int,
-        val verse: Int,
-        val text: String,
-        val plain: String
-    )
-
-    private val plainCorpora = HashMap<String, List<PlainVerse>>()
+    private val plainCorpora = HashMap<String, List<BibleSearchSql.PlainVerse>>()
 
     /** Folded verses for one translation, built once and kept in memory. */
-    private fun plainCorpus(code: String, store: SQLiteDatabase): List<PlainVerse> {
+    private fun plainCorpus(code: String, store: SQLiteDatabase): List<BibleSearchSql.PlainVerse> {
         synchronized(plainCorpora) { plainCorpora[code] }?.let { return it }
-        val out = ArrayList<PlainVerse>()
+        val out = ArrayList<BibleSearchSql.PlainVerse>()
         store.rawQuery(
             "SELECT book,chapter,verse,text FROM verses WHERE translation=? ORDER BY book,chapter,verse",
             arrayOf(code)
         ).use { c ->
             while (c.moveToNext()) {
                 val text = c.getString(3) ?: ""
-                out += PlainVerse(
+                out += BibleSearchSql.PlainVerse(
                     book = c.getInt(0),
                     chapter = c.getInt(1),
                     verse = c.getInt(2),
@@ -718,46 +697,8 @@ class BibleDb(private val context: Context) {
         scope: SearchScope,
         limit: Int,
         store: SQLiteDatabase
-    ): List<SearchHit> {
-        var needles = SearchQuery.literalTerms(raw)
-            .map { SearchQuery.plain(it) }
-            .filter { it.isNotEmpty() }
-        if (needles.isEmpty()) {
-            val phrase = SearchQuery.plain(raw)
-            if (phrase.isNotEmpty()) needles = listOf(phrase)
-        }
-        if (needles.isEmpty()) return emptyList()
-
-        val out = mutableListOf<SearchHit>()
-        for (verse in plainCorpus(translation, store)) {
-            if (scope.matches(verse.book) && needles.all { verse.plain.contains(it) }) {
-                out += SearchHit(
-                    book = verse.book,
-                    chapter = verse.chapter,
-                    verse = verse.verse,
-                    text = verse.text,
-                    snippet = verse.text,
-                    score = 1.0
-                )
-                if (out.size >= limit) break
-            }
-        }
-        return out
-    }
-
-    private fun escapeLike(term: String): String = term
-        .replace("\\", "\\\\")
-        .replace("%", "\\%")
-        .replace("_", "\\_")
-
-    private fun highlight(text: String, terms: List<String>): String {
-        var out = text
-        for (term in terms) {
-            if (term.isEmpty()) continue
-            out = Regex(Regex.escape(term), RegexOption.IGNORE_CASE).replace(out) { "⟦${it.value}⟧" }
-        }
-        return out
-    }
+    ): List<SearchHit> =
+        BibleSearchSql.foldedHits(raw, plainCorpus(translation, store), scope, limit)
 
     private fun score(blob: ByteArray?, textLength: Int): Double {
         if (blob == null || blob.size < 8) return 0.0
@@ -778,19 +719,15 @@ class BibleDb(private val context: Context) {
         return score
     }
 
+    /**
+     * Dictionary entries matching every term in [query] (terms may match the
+     * headword or body), with LIKE wildcards escaped. A blank query still
+     * lists entries alphabetically for the Dictionary screen.
+     */
     fun dictionarySearch(query: String, source: String? = null, limit: Int = 80): List<DictionaryEntry> {
-        val q = "%$query%"
-        val args = mutableListOf(q, q)
-        var sql = "SELECT id,source,headword,body FROM dictionary WHERE (headword LIKE ? OR body LIKE ?)"
-        if (!source.isNullOrBlank()) {
-            sql += " AND source=?"
-            args += source
-        }
-        sql += " ORDER BY CASE WHEN headword LIKE ? THEN 0 ELSE 1 END, LENGTH(headword), headword LIMIT ?"
-        args += "$query%"
-        args += limit.toString()
+        val request = BibleSearchSql.dictionaryQuery(query, source, limit) ?: return emptyList()
         val out = mutableListOf<DictionaryEntry>()
-        db.rawQuery(sql, args.toTypedArray()).use { c ->
+        db.rawQuery(request.sql, request.args).use { c ->
             while (c.moveToNext()) out += DictionaryEntry(c.getInt(0), c.getString(1), c.getString(2), c.getString(3) ?: "")
         }
         return out
