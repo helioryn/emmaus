@@ -137,6 +137,28 @@ struct ReaderView: View {
                 AppearancePopover().environmentObject(app).environmentObject(user)
             }
 
+            Menu {
+                ForEach(ReadingSpeed.presets) { preset in
+                    Button("\(preset.name) · \(ReadingSpeed.label(preset.multiplier))") {
+                        app.setReadingSpeed(preset.multiplier)
+                    }
+                }
+            } label: {
+                Text(ReadingSpeed.label(app.readingSpeed))
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundColor(t.ink)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(t.card))
+                    .overlay(Capsule().strokeBorder(t.border.opacity(0.8), lineWidth: 0.6))
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Reading speed")
+            .accessibilityLabel("Reading speed")
+            .accessibilityValue(ReadingSpeed.label(app.readingSpeed))
+
             IconButton(systemName: speech.isSpeaking ? "speaker.wave.3.fill" : "speaker.wave.2",
                        theme: t, help: speech.isSpeaking ? "Stop reading" : "Read chapter aloud",
                        active: speech.isSpeaking) {

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.btaylor.emmaus.audio.ReadingSpeed
 import com.btaylor.emmaus.audio.TtsManager
 import com.btaylor.emmaus.data.BibleDb
 import com.btaylor.emmaus.data.DictionaryEntry
@@ -198,6 +199,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     )
         private set
 
+    /** Read-aloud pace multiplier; 1.0 is the pace before this setting existed. */
+    var readingSpeed by mutableStateOf(ReadingSpeed.fromSetting(user.setting("readingSpeed")))
+        private set
+
     /** English gloss for every word, under each verse in the reader. */
     var glossReader by mutableStateOf(user.boolSetting("glossReader", false))
         private set
@@ -268,6 +273,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     init {
+        tts.setReadingSpeed(readingSpeed)
         user.recordAppOpen()
         user.onChange = { refreshMilestones() }
         startPrepare()
@@ -1322,6 +1328,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setVoice(lang: String, voiceId: String?) {
         val key = "voice.${lang.take(2)}"
         if (voiceId.isNullOrBlank()) user.removeSetting(key) else user.setSetting(key, voiceId)
+    }
+
+    fun updateReadingSpeed(multiplier: Float) {
+        val next = ReadingSpeed.clamp(multiplier)
+        if (next == readingSpeed) return
+        readingSpeed = next
+        tts.setReadingSpeed(readingSpeed)
+        user.setSetting("readingSpeed", ReadingSpeed.storageValue(readingSpeed))
     }
 
     /** Offline voices for the language being read, as (id, label) pairs. */
