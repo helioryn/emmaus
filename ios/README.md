@@ -58,4 +58,4 @@ For a device build or TestFlight, set a development team in `project.yml`
   `BookPickerSheet`, `AppearanceSheet`, `JourneyScreen`, `FollowScreen`
 - Shared files are referenced from `../Sources/Emmaus/` in `project.yml`;
   there are no copies of the core logic here.
-- `../Resources/bible.db` is bundled as the app's library (227 MB).
+- `../Resources/bible.db` is bundled as the app's library (204 MB).

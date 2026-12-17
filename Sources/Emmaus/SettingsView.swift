@@ -537,6 +537,8 @@ struct SettingsView: View {
             Text("""
             Scripture: King James Version with Strong's numbers and red letters (Open Scriptures), Berean Standard Bible, World English Bible, American Standard Version, Young's Literal Translation, Westminster Leningrad Codex, Greek New Testament (STEPBible TAGNT), Textus Receptus, Byzantine Textform, Clementine Vulgate, and Arabic Van Dyck.
 
+            Translation packs include Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://ebible.org/turytc/), and other public-domain texts courtesy of eBible.org.
+
             Study data: STEPBible (CC BY 4.0, Tyndale House Cambridge), Open Scriptures Strong's dictionaries (CC BY-SA), openbible.info cross references (CC BY), Matthew Henry, Jamieson–Fausset–Brown, Geneva notes (public domain), Tyndale Open Study Notes (CC BY-SA), Nave's Topical Bible, Easton, Smith, and Hitchcock dictionaries.
 
             """)

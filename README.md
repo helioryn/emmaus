@@ -5,13 +5,13 @@
 **Scripture, opened.**
 
 A free, offline-first study Bible for macOS and Android, with a Linux preview.
-41 translations, the original languages, 344,000 cross-references, and a real
+42 translations, the original languages, 344,000 cross-references, and a real
 study desk — on your own device. No account. No ads. No subscription.
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
 [![CI](https://github.com/helioryn/emmaus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/helioryn/emmaus/actions/workflows/ci.yml)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Android%208%2B%20%7C%20Linux%20preview-lightgrey.svg)](#download)
-[![Bibles](https://img.shields.io/badge/offline%20Bibles-41-8a6d3b.svg)](#the-library)
+[![Bibles](https://img.shields.io/badge/offline%20Bibles-42-8a6d3b.svg)](#the-library)
 [![Status](https://img.shields.io/badge/status-beta-orange.svg)](#project-status)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -51,8 +51,8 @@ tracking, paywalls, or a required account will be declined — see
 
 ## The library
 
-**41 offline translations, 1.19 million verses.** All public domain or openly
-licensed. Four ship with the install; the other 37 are one-click packs, and all
+**42 offline translations, 1.23 million verses.** All public domain or openly
+licensed. Four ship with the install; the other 38 are one-click packs, and all
 of them are searchable once installed.
 
 | | |
@@ -63,12 +63,14 @@ of them are searchable once installed.
 | **Spanish · French · German · Portuguese · Italian** | Reina Valera 1909, Louis Segond 1910, Luther 1912, World Portuguese, Riveduta 1927 |
 | **Russian · Ukrainian · Serbian · Czech · Romanian · Dutch** | Synodal, Kulish, Daničić-Karadžić 1868, Kralická 1613, 1924, 1917 |
 | **Korean · Japanese · Vietnamese · Thai · Burmese · Persian** | 1910, Freedom Bible, 1923, Freedom Bible, Common Language, Old Persian Version |
+| **Turkish** | Yorumsuz Türkçe Çeviri (YTC), CC BY-ND 4.0, © 2023-2025 İsmail Serinken and eBible.org |
 | **Esperanto · Hawaiian · Haitian Creole** | 1926, 1868, 1985 |
 
 The install ships four translations (KJV with Strong's, BSB, Hebrew WLC and Greek
-New Testament) plus the full study library. The other 37 translations are free,
+New Testament) plus the full study library. The other 38 translations are free,
 one-click packs: download only the ones you want, and they work offline like the
-rest. Nothing copyrighted is shipped in the app.
+rest. Nothing copyrighted is shipped in the app; packs keep their own licence
+and attribution.
 
 ## What you can do
 
@@ -101,8 +103,8 @@ rest. Nothing copyrighted is shipped in the app.
 | Platform | Status | How |
 |---|---|---|
 | **macOS 14+** | Beta 1.1.1 | [Download `Emmaus-1.1.1.dmg`](../../releases/download/v1.1.1/Emmaus-1.1.1.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
-| **Android 8+** | Beta 1.1.1 | [Download `Emmaus-1.1.1.apk`](../../releases/download/v1.1.1/Emmaus-1.1.1.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending. |
-| **Linux (preview)** | Preview 1.1.1 | Debian/Ubuntu [`.deb`](../../releases/download/v1.1.1/emmaus_1.1.1_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.1.1/emmaus_1.1.1_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.1.1/Emmaus-1.1.1-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.1.1/emmaus_1.1.1_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.1.1/bible.db) (227 MB). Place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
+| **Android 8+** | Beta 1.1.1 | [Download `Emmaus-1.1.1.apk`](../../releases/download/v1.1.1/Emmaus-1.1.1.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v2). Play closed testing pending. |
+| **Linux (preview)** | Preview 1.1.1 | Debian/Ubuntu [`.deb`](../../releases/download/v1.1.1/emmaus_1.1.1_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.1.1/emmaus_1.1.1_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.1.1/Emmaus-1.1.1-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.1.1/emmaus_1.1.1_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.1.1/bible.db) (204 MB). Place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
 
 All three share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android, and Compose Multiplatform for the Linux preview. No Electron,
@@ -114,9 +116,9 @@ and tell us about them.
 
 ## Build from source
 
-**The Bible library is not in this repository.** It is 454 MB of public-domain
-text, generated from the sources rather than committed. You need it before the
-app will start.
+**The Bible library is not in this repository.** It is 459 MB of public-domain
+and openly licensed text, generated from the sources rather than committed. You
+need it before the app will start.
 
 ```bash
 git clone https://github.com/helioryn/emmaus.git
@@ -171,10 +173,10 @@ useful, not ceremonial.
 - [ ] Notarized macOS `.dmg`
 - [x] Signed Android sideload with in-app updates
 - [ ] iOS app (preview scaffold in `ios/`; Simulator build works, not released)
-- [x] Full-text search across all 41 translations on macOS
+- [x] Full-text search across all 42 translations on macOS
 - [ ] Opt-in, end-to-end encrypted sync (never a required account)
 - [ ] VoiceOver and TalkBack pass
-- [x] Shrink the install: a 227 MB core plus on-demand translation packs
+- [x] Shrink the install: a 204 MB core plus on-demand translation packs
 - [ ] More public-domain translations, as licenses allow
 
 Have a look at the [open issues](../../issues) — anything labelled
@@ -209,8 +211,9 @@ contributions require agreeing to the [CLA](CLA.md).
 The **Scripture and reference data** come from many sources with their own terms.
 Public-domain texts are unrestricted. Others require attribution — STEPBible
 lexicons and morphology are CC BY 4.0, openbible.info cross-references are CC BY,
-the Open Scriptures Strong's dictionaries are CC BY-SA, and Tyndale Open Study
-Notes are CC BY-SA. The app displays the required notices.
+the Open Scriptures Strong's dictionaries are CC BY-SA, Tyndale Open Study Notes
+are CC BY-SA, and the Yorumsuz Türkçe Çeviri (YTC) is CC BY-ND 4.0 (verbatim
+redistribution with attribution). The app displays the required notices.
 
 Every source, license, and attribution string is documented in
 [DATA-LICENSES.md](DATA-LICENSES.md). If you add a translation or dataset, you must

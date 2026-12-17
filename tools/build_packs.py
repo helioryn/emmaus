@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Split Resources/bible.db into a core database and one pack per translation.
+"""Split Resources/bible-full.db into a core database and one pack per translation.
 
     python3 tools/build_packs.py                 # writes dist/packs/
     python3 tools/build_packs.py --verify        # check counts and hashes
+    python3 tools/build_packs.py --bundle-core Resources/bible.db
 
 Core keeps the reference library (lexicons, commentary, cross-references,
 interlinear) and the three texts the interlinear depends on: KJV, HEB, GRK.
 Every other translation becomes a pack with the same `verses` and `search`
 schema, so the apps can ATTACH it and query the same SQL.
 
-This only produces the files and a manifest; the apps still bundle and open
-the single database. Runtime pack loading is the next step (docs/PACKS.md).
+`--bundle-core` additionally writes the shipping library (`Resources/bible.db`):
+the same reference tables plus the four translations bundled in the app (KJV,
+BSB, HEB, GRK). Pack runtime loading lives in docs/PACKS.md.
 """
 import argparse
 import hashlib
@@ -23,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "Resources" / "bible-full.db"
 OUT = ROOT / "dist" / "packs"
 CORE_TRANSLATIONS = ("KJV", "HEB", "GRK")
+BUNDLED_TRANSLATIONS = ("KJV", "BSB", "HEB", "GRK")
 REFERENCE_TABLES = (
     "books", "translations", "meta", "strongs", "occurrences", "cross_refs",
     "commentaries", "dictionary", "topics", "interlinear", "morph", "plan_days",
@@ -138,6 +141,10 @@ def describe(con, path: Path, code=None):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--verify", action="store_true", help="check an existing split")
+    parser.add_argument(
+        "--bundle-core", metavar="PATH",
+        help="also write the shipping core (KJV, BSB, HEB, GRK) for Resources/bible.db",
+    )
     args = parser.parse_args()
 
     if not SOURCE.exists():
@@ -198,6 +205,11 @@ def main():
         "packs": packs,
     }
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+
+    if args.bundle_core:
+        target = Path(args.bundle_core)
+        print("bundle core:", ", ".join(BUNDLED_TRANSLATIONS), "->", target)
+        build_core(SOURCE, target, BUNDLED_TRANSLATIONS)
 
     core_mb = core["bytes"] / 1048576
     pack_mb = sum(p["bytes"] for p in packs) / 1048576

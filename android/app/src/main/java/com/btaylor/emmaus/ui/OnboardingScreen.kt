@@ -193,7 +193,7 @@ private fun StepHeading(title: String, body: String) {
 private fun WelcomeStep() {
     StepHeading(
         "Scripture, opened.",
-        "A study Bible that lives on your device: 41 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry."
+        "A study Bible that lives on your device: 42 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry."
     )
     val c = Emmaus.colors
     listOf(
@@ -298,7 +298,7 @@ private fun AppearanceStep(vm: AppViewModel) {
 private fun LibraryStep() {
     val c = Emmaus.colors
     StepHeading(
-        "41 translations, ready.",
+        "42 translations, ready.",
         "The core library ships with the app: KJV with Strong's, the Hebrew Bible, the Greek New Testament, cross-references, commentaries and the lexicons. Add other translations as packs when you want them, from the Packs tab."
     )
     Column(

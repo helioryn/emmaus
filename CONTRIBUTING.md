@@ -53,13 +53,13 @@ a PR.
 
 ## Development setup
 
-The Bible library is not committed — it is 454 MB of public-domain text generated
+The Bible library is not committed — it is 459 MB of public-domain and openly licensed text generated
 from upstream sources. Build it once:
 
 ```bash
 bash tools_download.sh          # ~1 GB of source texts
 python3 tools/import_bible.py   # core library -> Resources/bible.db
-python3 tools/import_free_bibles.py   # +30 public-domain translations
+python3 tools/import_free_bibles.py   # +31 public-domain and openly licensed translations
 ```
 
 ### macOS

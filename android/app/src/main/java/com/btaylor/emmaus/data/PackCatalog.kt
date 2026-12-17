@@ -21,7 +21,7 @@ data class RemotePack(
 /** Reads the hosted pack manifest and downloads files with a SHA-256 check. */
 object PackCatalog {
     const val MANIFEST_URL =
-        "https://github.com/helioryn/emmaus/releases/download/packs-v1/manifest.json"
+        "https://github.com/helioryn/emmaus/releases/download/packs-v2/manifest.json"
 
     private val codePattern = Regex("^[A-Z0-9]{2,8}$")
     private val hashPattern = Regex("^[0-9a-fA-F]{64}$")
@@ -57,7 +57,7 @@ object PackCatalog {
     }
 
     fun download(pack: RemotePack, target: File, onProgress: (Float) -> Unit): File {
-        val url = "https://github.com/helioryn/emmaus/releases/download/packs-v1/${pack.file}"
+        val url = "https://github.com/helioryn/emmaus/releases/download/packs-v2/${pack.file}"
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 30_000

@@ -57,7 +57,7 @@ fun PacksScreen(vm: AppViewModel) {
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "41 offline Bibles. The core is built in; add the rest as packs.",
+                    "42 offline Bibles. The core is built in; add the rest as packs.",
                     color = c.muted,
                     fontSize = 10.5.sp,
                     modifier = Modifier.padding(top = 2.dp)

@@ -1,9 +1,9 @@
 # On-demand translation packs
 
-Status: **splitter, macOS and Android runtimes landed.** Both apps open core plus
-any packs in their packs folder, import them from Settings and route every
-translation-specific read. The shipped builds still bundle the full database;
-core-only builds are opt-in until the packs are hosted.
+Status: **splitter and macOS, Android and Linux desktop runtimes landed.** The
+apps open the core plus any packs in their packs folder, import them from
+Settings and route every translation-specific read. Shipping builds bundle the
+four bundled texts and fetch the rest from the `packs-v2` release.
 
 ## Why
 
@@ -16,8 +16,8 @@ Measured on the current library (`python3 tools/build_packs.py`):
 | Piece | Size | Contents |
 |---|---|---|
 | `core.db` | **190 MB** | Reference library + KJV, HEB, GRK |
-| 38 packs | **270 MB** | One file per remaining translation, 3.7–21.9 MB each |
-| Total | 460 MB | Same verses as `bible.db` (1,195,483), all hashes verified |
+| 39 packs | **275 MB** | One file per remaining translation, 3.7–21.9 MB each |
+| Total | 465 MB | Same verses as `bible.db` (1,226,542), all hashes verified |
 
 The core is dominated by reference data, not text:
 
@@ -50,7 +50,12 @@ Pack databases use the **same table names and columns** as the core
 ```bash
 python3 tools/build_packs.py            # writes dist/packs/ (4 seconds)
 python3 tools/build_packs.py --verify   # counts + sha256
+python3 tools/build_packs.py --bundle-core Resources/bible.db   # shipping core (KJV, BSB, HEB, GRK)
 ```
+
+The shipping `Resources/bible.db` is a compact core: reference tables and
+metadata for every translation, plus verses and search rows for the four bundled
+texts (KJV, BSB, HEB, GRK). `--bundle-core` rebuilds it from `bible-full.db`.
 
 ## Try the core-only macOS build
 
@@ -77,20 +82,21 @@ is fast and does not load the text into Python.
 
 ## Hosting
 
-The packs are published as GitHub Release assets on the `packs-v1` tag:
+The packs are published as GitHub Release assets on the `packs-v2` tag:
 
 ```
-https://github.com/helioryn/emmaus/releases/download/packs-v1/manifest.json
-https://github.com/helioryn/emmaus/releases/download/packs-v1/<CODE>.db
+https://github.com/helioryn/emmaus/releases/download/packs-v2/manifest.json
+https://github.com/helioryn/emmaus/releases/download/packs-v2/<CODE>.db
 ```
 
 `manifest.json` carries the size, verse count and SHA-256 for every pack. The
 files are plain public URLs, so both apps can download them with no account and
-no server of ours. A future pack set gets a new tag (`packs-v2`); the manifest
-URL is the only constant the apps need.
+no server of ours. `packs-v1` stays online for releases up to 1.1.x; a future
+pack set gets a new tag (`packs-v3`); the manifest URL is the only constant the
+apps need.
 
-The core database is not hosted: it ships inside the app, or is produced locally
-by `tools/build_packs.py` for a core-only build.
+The apps do not download the core database: it ships inside the app, or is
+produced locally by `tools/build_packs.py` for a core-only build.
 
 ## Runtime plan
 

@@ -2,8 +2,14 @@
 """Append public-domain / free-licence Bibles from eBible.org to Resources/bible.db.
 
 Verse text only (no Strong's, no red letters, no FTS entries). Re-runnable:
-translations that already have verses in the DB are skipped.
+translations that already have verses in the DB are skipped. Openly licensed
+texts are imported verbatim: the converter changes USFM markup to plain text
+and stores the required attribution and licence in the translations table.
+
+    python3 tools/import_free_bibles.py
+    python3 tools/import_free_bibles.py --db Resources/bible-full.db
 """
+import argparse
 import html
 import io
 import json
@@ -11,6 +17,7 @@ import re
 import shutil
 import sqlite3
 import sys
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -55,6 +62,25 @@ TRANS = [
     ("HAT",  "hat",        "Haitian Creole Bible 1985",           "HAT",  "Haitian",     "ht", "1985", "Public domain", "ltr", 148),
     ("PES",  "pesOPV",     "Old Persian Version Bible",           "PES",  "Persian",     "fa", "1895", "Public domain", "rtl", 149),
 ]
+
+# Openly licensed texts from eBible.org. Their licence and copyright notice are
+# shown in the app (reader credit, share cards, Settings -> About) and recorded
+# in DATA-LICENSES.md. CC BY-ND allows redistribution of the unmodified text
+# with attribution: only the USFM markup is converted, never the words or
+# punctuation.
+# code, eBible id, name, short, language, lang_code, year, license, direction,
+# sort, attribution
+OPEN_TRANS = [
+    (
+        "TUR", "turytc", "Yorumsuz Türkçe Çeviri (YTC)", "YTC", "Turkish", "tr",
+        "2025", "CC BY-ND 4.0", "ltr", 150,
+        "© 2023-2025 İsmail Serinken and eBible.org, CC BY-ND. https://ebible.org/turytc/",
+    ),
+]
+
+# USFM markers whose lines are headings/metadata, not verse text.
+SKIP_MARKERS = {"s", "r", "d", "toc", "mt", "h", "ide", "rem", "sts", "cp",
+                "ca", "cl", "vp", "ts", "sp"}
 
 USFM_CODES = {
     "GEN":0,"EXO":1,"LEV":2,"NUM":3,"DEU":4,"JOS":5,"JDG":6,"RUT":7,"1SA":8,"2SA":9,
@@ -146,10 +172,13 @@ def parse_usfm(src):
             buf = [m.group(3)]
             continue
         if line.startswith("\\"):
-            if line.startswith(("\\s", "\\r", "\\d", "\\p", "\\q", "\\m", "\\b", "\\li",
-                                "\\pi", "\\nb", "\\cls", "\\qa", "\\qc", "\\qm", "\\qr",
-                                "\\qs", "\\ts", "\\toc", "\\mt", "\\h", "\\ide", "\\rem",
-                                "\\sts", "\\cp", "\\ca", "\\cl", "\\vp")):
+            marker = re.match(r"^\\([a-zA-Z0-9+\-]+)", line)
+            tag = marker.group(1) if marker else ""
+            # Paragraph, poetry and indent markers (\p, \q1, \q2, \m, \pi1…)
+            # can carry continuation text for the open verse, so keep them and
+            # let strip_markup remove the marker. Skip headings, titles and
+            # speaker labels instead.
+            if tag in SKIP_MARKERS or tag.rstrip("0123456789") in SKIP_MARKERS:
                 continue
             if verse is not None:
                 buf.append(line)
@@ -166,21 +195,37 @@ def already(con, code):
     return n
 
 
+def all_translations():
+    for code, tid, name, short, language, lang_code, year, lic, direction, sort in TRANS:
+        attribution = f"{name} — courtesy of eBible.org ({tid}). {lic}."
+        yield (code, tid, name, short, language, lang_code, year, lic,
+               direction, sort, attribution)
+    yield from OPEN_TRANS
+
+
 def main():
-    if not DB.exists():
-        sys.exit(f"missing {DB}")
-    backup = DB.with_suffix(".db.before-free-bibles")
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--db", type=Path, default=DB,
+        help="target database (default: Resources/bible.db)",
+    )
+    args = parser.parse_args()
+    db = args.db
+    if not db.exists():
+        sys.exit(f"missing {db}")
+    backup = db.with_suffix(".db.before-free-bibles")
     if not backup.exists():
         log("backing up db ->", backup.name)
-        shutil.copy2(DB, backup)
+        shutil.copy2(db, backup)
 
-    con = sqlite3.connect(DB)
+    con = sqlite3.connect(db)
     con.execute("PRAGMA journal_mode=OFF")
     con.execute("PRAGMA synchronous=OFF")
     con.execute("PRAGMA cache_size=-200000")
 
     total = 0
-    for code, tid, name, short, language, lang_code, year, lic, direction, sort in TRANS:
+    for (code, tid, name, short, language, lang_code, year, lic, direction, sort,
+         attribution) in all_translations():
         have = already(con, code)
         if have:
             log(f"{code:5} already present ({have} verses), skipping")
@@ -209,7 +254,7 @@ def main():
                 "attribution,has_strongs,has_red,has_interlinear,source,bible_id,sort,direction)"
                 " VALUES(?,?,?,?,?,?,?,?,0,0,0,'local',NULL,?,?)",
                 (code, name, short, language, lang_code, year, lic,
-                 f"{name} — courtesy of eBible.org ({tid}). {lic}.", sort, direction))
+                 attribution, sort, direction))
             con.commit()
             log(f"{code:5} OK {len(rows):>6} verses  ({name})")
             total += len(rows)
@@ -220,10 +265,10 @@ def main():
             except OSError:
                 pass
 
-    con.execute("UPDATE meta SET value=? WHERE key='built'", ("2026-11-23",))
+    con.execute("UPDATE meta SET value=? WHERE key='built'", (time.strftime("%Y-%m-%d"),))
     con.commit()
     con.close()
-    log(f"done: {total} verses added; db = {DB.stat().st_size // (1024*1024)} MB")
+    log(f"done: {total} verses added; db = {db.stat().st_size // (1024*1024)} MB")
 
 
 if __name__ == "__main__":

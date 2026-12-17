@@ -53,6 +53,16 @@ final class LibraryIntegrityTests: XCTestCase {
         XCTAssertTrue(empty.isEmpty, "empty translations: \(empty.compactMap { $0["code"] as? String })")
     }
 
+    func testEveryTranslationHasLicenseAndAttribution() {
+        let missing = db.rows("""
+            SELECT code FROM translations
+            WHERE source = 'local'
+              AND (license IS NULL OR TRIM(license) = ''
+                   OR attribution IS NULL OR TRIM(attribution) = '')
+            """)
+        XCTAssertTrue(missing.isEmpty, "missing licence/attribution: \(missing.compactMap { $0["code"] as? String })")
+    }
+
     func testOriginalLanguagesKeepTheirScope() {
         XCTAssertEqual(db.scalarInt("SELECT COUNT(DISTINCT book) FROM verses WHERE translation = 'HEB'"), 39)
         XCTAssertEqual(db.scalarInt("SELECT COUNT(DISTINCT book) FROM verses WHERE translation = 'GRK'"), 27)

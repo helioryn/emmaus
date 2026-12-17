@@ -50,7 +50,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * "Translations & packs": the catalogue from `packs-v1` with sizes, Download
+ * "Translations & packs": the catalogue from `packs-v2` with sizes, Download
  * (progress, cancel, honest offline/error messages), import from a local file,
  * and the list of installed packs with Remove.
  *
@@ -197,7 +197,7 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "41 offline Bibles. The core is built in; add the rest as packs.",
+                    "42 offline Bibles. The core is built in; add the rest as packs.",
                     color = c.muted,
                     fontSize = 14.5.sp,
                     modifier = Modifier.padding(top = 2.dp)
