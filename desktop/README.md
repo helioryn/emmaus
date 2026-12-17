@@ -27,15 +27,15 @@ On Linux, with JDK 21 and `rpm`/`rpmbuild`, `dpkg`, and FUSE (`libfuse2` or
 
 ```bash
 cd desktop
-bash package_linux.sh 1.1.0
+bash package_linux.sh 1.1.1
 ```
 
 It writes these to `../dist` (or `EMMAUS_DIST`):
 
-- `emmaus_1.1.0_amd64.deb` — Debian, Ubuntu, Mint, Pop!_OS
-- `emmaus_1.1.0_x86_64.rpm` — Fedora, RHEL, openSUSE
-- `Emmaus-1.1.0-x86_64.AppImage` — portable, no install
-- `emmaus_1.1.0_amd64.tar.gz` — the unpacked app image, for any other distro
+- `emmaus_1.1.1_amd64.deb` — Debian, Ubuntu, Mint, Pop!_OS
+- `emmaus_1.1.1_x86_64.rpm` — Fedora, RHEL, openSUSE
+- `Emmaus-1.1.1-x86_64.AppImage` — portable, no install
+- `emmaus_1.1.1_amd64.tar.gz` — the unpacked app image, for any other distro
 
 The underlying Gradle tasks are `packageDeb`, `packageRpm` and
 `createDistributable`. The script builds the AppImage from that app image with
