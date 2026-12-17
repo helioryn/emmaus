@@ -60,6 +60,7 @@ import com.btaylor.emmaus.data.SearchHit
 import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.Translation
 import com.btaylor.emmaus.data.TrailLocation
+import java.io.File
 
 private enum class DesktopScreen(val title: String) {
     HOME("Home"), READ("Read"), SEARCH("Search"), JOURNEY("Journey"), FOLLOW("Follow"),
@@ -69,7 +70,24 @@ private enum class DesktopScreen(val title: String) {
 
 @Composable
 fun DesktopApp(dbPath: String? = null) {
-    val bible = remember { DesktopBible(dbPath ?: DesktopBible.defaultPath()) }
+    val resolution = remember(dbPath) { DesktopLibrary.resolve(dbPath, System.getenv("EMMAUS_DB")) }
+    var libraryPath by remember { mutableStateOf(resolution.existing?.path) }
+    val activePath = libraryPath
+    if (activePath == null) {
+        val target = remember { DesktopLibrary.standardTarget(File(System.getProperty("user.home"))) }
+        DesktopFirstRunScreen(
+            explicitPath = resolution.explicit?.path,
+            target = target,
+            onLibraryReady = { libraryPath = it }
+        )
+    } else {
+        DesktopMain(activePath)
+    }
+}
+
+@Composable
+private fun DesktopMain(dbPath: String) {
+    val bible = remember(dbPath) { DesktopBible(dbPath) }
     val store = remember { DesktopUserStore() }
     DisposableEffect(Unit) { onDispose { bible.close() } }
     LaunchedEffect(Unit) {

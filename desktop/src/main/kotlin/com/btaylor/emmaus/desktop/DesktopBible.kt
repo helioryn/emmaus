@@ -14,7 +14,6 @@ import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.Translation
 import com.btaylor.emmaus.data.Verse
 import org.json.JSONArray
-import java.io.File
 import java.sql.Connection
 import java.sql.DriverManager
 
@@ -402,22 +401,4 @@ class DesktopBible(path: String) : AutoCloseable {
     }
 
     override fun close() = connection.close()
-
-    companion object {
-        fun defaultPath(): String {
-            val env = System.getenv("EMMAUS_DB")
-            if (!env.isNullOrBlank()) return env
-            val resources = System.getProperty("compose.application.resources.dir")
-            val candidates = listOfNotNull(
-                resources?.let { File(it, "bible.db") },
-                File(System.getProperty("user.home"), ".local/share/Emmaus/bible.db"),
-                File("/usr/share/emmaus/bible.db"),
-                File("Resources/bible.db"),
-                File("../Resources/bible.db"),
-                File("android/app/src/main/assets/bible.db")
-            )
-            return candidates.firstOrNull { it.exists() }?.path
-                ?: error("Could not find bible.db. Set EMMAUS_DB to the library path.")
-        }
-    }
 }
