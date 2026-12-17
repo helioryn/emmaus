@@ -9,8 +9,14 @@ name: Release
 # `db_tag` (the latest release by default). If a release changes translations,
 # rebuild and upload bible.db first, then pass its tag as `db_tag`.
 #
-# Assets published: DMG (ad-hoc), signed APK, Linux .deb, bible.db, checksums.
-# Notarization still happens locally.
+# Idempotent: when the tag's release is already published with every expected
+# asset, preflight reports skip=true and the build, publish and notify jobs are
+# skipped, so rerunning a completed release finishes green instead of failing.
+# A draft or incomplete release still fails preflight and is never rebuilt or
+# overwritten; bump the version instead.
+#
+# Assets published: DMG (ad-hoc), signed APK, Linux .deb/.rpm/AppImage/tar.gz,
+# bible.db, checksums. Notarization still happens locally.
 
 on:
   push:
@@ -46,6 +52,7 @@ jobs:
       mac_build: ${{ steps.check.outputs.mac_build }}
       db_tag: ${{ steps.check.outputs.db_tag }}
       dry_run: ${{ steps.check.outputs.dry_run }}
+      skip: ${{ steps.check.outputs.skip }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -79,8 +86,52 @@ jobs:
             if [ "${DRY_RUN_INPUT:-true}" = "true" ]; then DRY_RUN="true"; fi
           fi
 
-          if [ "$DRY_RUN" != "true" ] && gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; bump the version instead of rebuilding it." >&2
+          # A release that was published out of band (see the local-DMG fallback)
+          # is complete: rerunning this workflow for its tag is a clean no-op
+          # rather than a failure. A draft or partial release still fails, and
+          # is never rebuilt or overwritten.
+          if [ "$DRY_RUN" != "true" ] && gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            RELEASE_JSON=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,publishedAt,assets)
+            IS_DRAFT=$(jq -r '.isDraft' <<< "$RELEASE_JSON")
+            RELEASE_ASSETS=$(jq -r '.assets[].name' <<< "$RELEASE_JSON")
+            EXPECTED_ASSETS=(
+              "Emmaus-$VERSION.dmg"
+              "Emmaus-$VERSION.apk"
+              "emmaus_${VERSION}_amd64.deb"
+              "emmaus_${VERSION}_x86_64.rpm"
+              "Emmaus-${VERSION}-x86_64.AppImage"
+              "emmaus_${VERSION}_amd64.tar.gz"
+              "bible.db"
+              "SHA256SUMS-${VERSION}.txt"
+            )
+            MISSING_LIST=""
+            MISSING_COUNT=0
+            for asset in "${EXPECTED_ASSETS[@]}"; do
+              if ! grep -Fxq "$asset" <<< "$RELEASE_ASSETS"; then
+                MISSING_LIST="${MISSING_LIST:+$MISSING_LIST, }$asset"
+                MISSING_COUNT=$((MISSING_COUNT + 1))
+              fi
+            done
+            if [ "$IS_DRAFT" = "false" ] && [ "$MISSING_COUNT" -eq 0 ]; then
+              echo "Release $TAG is already published with all ${#EXPECTED_ASSETS[@]} expected assets; skipping rebuild."
+              {
+                echo "tag=$TAG"
+                echo "version=$VERSION"
+                echo "mac_build="
+                echo "db_tag="
+                echo "dry_run=$DRY_RUN"
+                echo "skip=true"
+              } >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Release $TAG already exists but is not complete; refusing to rebuild or overwrite it." >&2
+            if [ "$IS_DRAFT" = "true" ]; then
+              echo "  - the release is still a draft; publish it or delete the draft after bumping the version." >&2
+            fi
+            if [ "$MISSING_COUNT" -gt 0 ]; then
+              echo "  - missing expected assets ($MISSING_COUNT of ${#EXPECTED_ASSETS[@]}): $MISSING_LIST" >&2
+            fi
+            echo "Upload the missing assets by hand or bump the version instead of rebuilding $TAG." >&2
             exit 1
           fi
 
@@ -135,11 +186,13 @@ jobs:
             echo "mac_build=$MAC_BUILD"
             echo "db_tag=$DB_TAG"
             echo "dry_run=$DRY_RUN"
+            echo "skip=false"
           } >> "$GITHUB_OUTPUT"
 
   macos:
     name: macOS DMG
     needs: preflight
+    if: needs.preflight.outputs.skip != 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -185,6 +238,7 @@ jobs:
   android:
     name: Android APK
     needs: preflight
+    if: needs.preflight.outputs.skip != 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -297,6 +351,7 @@ jobs:
   linux:
     name: Linux packages
     needs: preflight
+    if: needs.preflight.outputs.skip != 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -343,7 +398,7 @@ jobs:
   publish:
     name: Publish release
     needs: [preflight, macos, android, linux]
-    if: needs.preflight.outputs.dry_run != 'true'
+    if: needs.preflight.outputs.dry_run != 'true' && needs.preflight.outputs.skip != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -385,7 +440,7 @@ jobs:
   notify:
     name: Notify the website
     needs: [preflight, publish]
-    if: needs.preflight.outputs.dry_run != 'true'
+    if: needs.preflight.outputs.dry_run != 'true' && needs.preflight.outputs.skip != 'true'
     uses: ./.github/workflows/notify-website.yml
     with:
       tag: ${{ needs.preflight.outputs.tag }}
