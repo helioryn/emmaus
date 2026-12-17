@@ -38,6 +38,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -53,6 +55,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,6 +67,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.unit.sp
+import com.btaylor.emmaus.audio.ReadingSpeed
 import com.btaylor.emmaus.notifications.Reminders
 import com.btaylor.emmaus.AppViewModel
 import com.btaylor.emmaus.data.Support
@@ -312,6 +318,38 @@ fun SettingsSheet(vm: AppViewModel) {
                         }
                     }
                 }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Reading speed", color = c.ink, fontSize = 13.sp)
+                    Text(
+                        "Chapter read-aloud and spoken words · 1.0× is the earlier pace",
+                        color = c.muted,
+                        fontSize = 9.5.sp
+                    )
+                }
+                Text(ReadingSpeed.label(vm.readingSpeed), color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            }
+            Slider(
+                value = vm.readingSpeed,
+                onValueChange = { vm.updateReadingSpeed(it) },
+                valueRange = ReadingSpeed.MIN..ReadingSpeed.MAX,
+                steps = 13,
+                colors = SliderDefaults.colors(
+                    thumbColor = c.accent,
+                    activeTrackColor = c.accent,
+                    inactiveTrackColor = c.border
+                ),
+                modifier = Modifier.semantics {
+                    contentDescription = "Reading speed"
+                    stateDescription = ReadingSpeed.label(vm.readingSpeed)
+                }
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Slower", color = c.muted, fontSize = 9.sp)
+                Spacer(Modifier.weight(1f))
+                Text("Faster", color = c.muted, fontSize = 9.sp)
             }
             Spacer(Modifier.height(10.dp))
             listOf(

@@ -189,6 +189,27 @@ struct SettingsView: View {
             Text("Voices you download in System Settings → Accessibility → Spoken Content appear here. Automatic uses the best installed voice.")
                 .font(.system(size: 9.5))
                 .foregroundColor(t.secondary)
+            HStack(spacing: 12) {
+                Text("Reading speed")
+                    .font(.system(size: 11.5))
+                    .foregroundColor(t.secondary)
+                    .frame(width: 86, alignment: .leading)
+                Slider(
+                    value: Binding(get: { app.readingSpeed }, set: { app.setReadingSpeed($0) }),
+                    in: ReadingSpeed.minimum...ReadingSpeed.maximum,
+                    step: ReadingSpeed.step
+                )
+                .accessibilityLabel("Reading speed")
+                .accessibilityValue(ReadingSpeed.label(app.readingSpeed))
+                Text(ReadingSpeed.label(app.readingSpeed))
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundColor(t.ink)
+                    .frame(width: 42, alignment: .trailing)
+                    .accessibilityHidden(true)
+            }
+            Text("Applies to chapter read-aloud and spoken words. Slower is on the left; 1.0× is the earlier pace, and the default is slower.")
+                .font(.system(size: 9.5))
+                .foregroundColor(t.secondary)
             HStack {
                 Text("Default translation")
                     .font(.system(size: 11.5))

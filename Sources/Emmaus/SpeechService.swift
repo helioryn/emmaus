@@ -1,6 +1,70 @@
 import Foundation
 import AVFoundation
 
+/// Read-aloud pace as a multiplier of the rates Emmaus used before this setting
+/// existed (1.0×). The default is slower, because readers said the old pace was
+/// too fast. Kept free of AVFoundation so the maths can be tested.
+enum ReadingSpeed {
+    struct Preset: Identifiable {
+        let multiplier: Double
+        let name: String
+        var id: Double { multiplier }
+    }
+
+    static let minimum = 0.6
+    static let maximum = 1.3
+    static let step = 0.05
+    static let standard = 0.75
+
+    /// The rates used before this setting: chapter, word, slow word.
+    static let chapterBaseRate: Float = 0.46
+    static let wordBaseRate: Float = 0.38
+    static let slowWordBaseRate: Float = 0.27
+
+    static let presets: [Preset] = [
+        Preset(multiplier: 0.6, name: "Slower"),
+        Preset(multiplier: standard, name: "Default"),
+        Preset(multiplier: 1.0, name: "Original speed"),
+        Preset(multiplier: 1.25, name: "Faster"),
+    ]
+
+    /// Snaps to the slider's step and stays inside the supported range.
+    static func clamped(_ multiplier: Double) -> Double {
+        guard multiplier.isFinite else { return standard }
+        let snapped = (multiplier / step).rounded() * step
+        let bounded = min(maximum, max(minimum, snapped))
+        return (bounded * 100).rounded() / 100
+    }
+
+    static func fromSetting(_ raw: String?) -> Double {
+        guard let raw, let value = Double(raw) else { return standard }
+        return clamped(value)
+    }
+
+    /// Two decimals with a dot, independent of the system locale.
+    private static func decimal(_ multiplier: Double) -> String {
+        let hundredths = Int((clamped(multiplier) * 100).rounded())
+        let fraction = hundredths % 100
+        return "\(hundredths / 100).\(fraction < 10 ? "0\(fraction)" : "\(fraction)")"
+    }
+
+    static func storageValue(_ multiplier: Double) -> String {
+        decimal(multiplier)
+    }
+
+    static func label(_ multiplier: Double) -> String {
+        "\(decimal(multiplier))×"
+    }
+
+    static func chapterRate(_ multiplier: Double) -> Float {
+        chapterBaseRate * Float(clamped(multiplier))
+    }
+
+    static func wordRate(_ multiplier: Double, slow: Bool = false) -> Float {
+        (slow ? slowWordBaseRate : wordBaseRate) * Float(clamped(multiplier))
+    }
+}
+
 /// A voice the reader can choose, described without the AVFoundation type so the
 /// ordering and labels can be tested.
 struct VoiceDescriptor: Identifiable, Hashable {
@@ -29,6 +93,8 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     private var isChapter = false
     private var currentIndex = 0
     private var isWord = false
+    /// The user's reading speed; 1.0× is the pace used before the setting existed.
+    var speedMultiplier: Double = ReadingSpeed.standard
 
     override init() {
         super.init()
@@ -156,7 +222,7 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         isChapter = false
         let utterance = AVSpeechUtterance(string: clean)
         utterance.voice = Self.voice(for: language, preferredID: preferredVoiceID)
-        utterance.rate = slow ? 0.27 : 0.38
+        utterance.rate = ReadingSpeed.wordRate(speedMultiplier, slow: slow)
         utterance.pitchMultiplier = 1.0
         utterance.preUtteranceDelay = 0.05
         isSpeaking = true
@@ -185,7 +251,7 @@ final class SpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         currentVerse = verse
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = Self.voice(for: queueLanguage, preferredID: queueVoiceID)
-        utterance.rate = 0.46
+        utterance.rate = ReadingSpeed.chapterRate(speedMultiplier)
         utterance.pitchMultiplier = 0.98
         utterance.postUtteranceDelay = 0.28
         synth.speak(utterance)

@@ -27,6 +27,14 @@ class TtsManager(context: Context) : TextToSpeech.OnInitListener {
     private var languageCode = "en"
     private var voiceId: String? = null
 
+    /** Multiplier for read-aloud rates; 1.0 is the pace used before this setting. */
+    var speechSpeed: Float = ReadingSpeed.DEFAULT
+        private set
+
+    fun setReadingSpeed(multiplier: Float) {
+        speechSpeed = ReadingSpeed.clamp(multiplier)
+    }
+
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             tts.language = Locale.US
@@ -113,7 +121,7 @@ class TtsManager(context: Context) : TextToSpeech.OnInitListener {
         val id = "word-${System.currentTimeMillis()}"
         speaking = true
         val params = android.os.Bundle()
-        tts.setSpeechRate(if (slow) 0.65f else 0.9f)
+        tts.setSpeechRate(ReadingSpeed.wordRate(speechSpeed, slow))
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
         main.postDelayed({
             if (speaking && queue.isEmpty()) speaking = false
@@ -129,7 +137,6 @@ class TtsManager(context: Context) : TextToSpeech.OnInitListener {
         queue = verses
         index = 0
         speaking = true
-        tts.setSpeechRate(0.95f)
         speakCurrent()
     }
 
@@ -139,6 +146,7 @@ class TtsManager(context: Context) : TextToSpeech.OnInitListener {
             return
         }
         val (verse, text) = queue[index]
+        tts.setSpeechRate(ReadingSpeed.chapterRate(speechSpeed))
         currentVerse = verse
         val params = android.os.Bundle()
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, "verse-$verse-${System.currentTimeMillis()}")

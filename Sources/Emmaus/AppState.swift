@@ -113,6 +113,8 @@ final class AppState: ObservableObject {
     @Published var showVerseNumbers: Bool = true
     /// Text scale for the study panel and other side panels.
     @Published var panelScale: CGFloat = 1
+    /// Read-aloud pace multiplier; 1.0 is the pace before this setting existed.
+    @Published var readingSpeed: Double = ReadingSpeed.standard
 
     @Published var showCommandPalette = false
     @Published var focusMode = false
@@ -267,6 +269,8 @@ final class AppState: ObservableObject {
         parallelCode = user.string("parallel", "")
         glossFirst = user.bool("glossFirst", false)
         glossReader = user.bool("glossReader", false)
+        readingSpeed = ReadingSpeed.fromSetting(user.string("readingSpeed"))
+        speech.speedMultiplier = readingSpeed
     }
 
     func saveSettings() {
@@ -282,6 +286,8 @@ final class AppState: ObservableObject {
         user.setSetting("glossReader", glossReader)
         user.setSetting("searchTranslation", searchTranslation)
         user.setSetting("panelScale", Double(panelScale))
+        user.setSetting("readingSpeed", ReadingSpeed.storageValue(readingSpeed))
+        speech.speedMultiplier = readingSpeed
     }
 
     private func savePosition() {
@@ -852,6 +858,14 @@ final class AppState: ObservableObject {
     func setVoice(_ id: String?, for language: String) {
         // An empty value means Automatic; voiceID(for:) treats it as unset.
         user.setSetting("voice.\(language.prefix(2))", id ?? "")
+    }
+
+    func setReadingSpeed(_ multiplier: Double) {
+        let next = ReadingSpeed.clamped(multiplier)
+        guard next != readingSpeed else { return }
+        readingSpeed = next
+        speech.speedMultiplier = readingSpeed
+        user.setSetting("readingSpeed", ReadingSpeed.storageValue(readingSpeed))
     }
 
     func availableVoices(for language: String) -> [VoiceDescriptor] {
