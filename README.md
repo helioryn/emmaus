@@ -242,8 +242,8 @@ before they are opened, and no personal data is sent.
 
 Emmaus has no ads, accounts, or paid features. If it has been useful, you can
 help cover notarization, hosting, and pack storage — entirely optional, with no
-effect on what you can use. See [SPONSORS.md](SPONSORS.md) or
-[GitHub Sponsors](https://github.com/sponsors/helioryn).
+effect on what you can use. See [SPONSORS.md](SPONSORS.md) for ways to support
+the project.
 
 ## Acknowledgements
 
