@@ -22,7 +22,7 @@ translations, accessibility work, and maintenance when macOS or Android changes.
 
 ## Ways to sponsor
 
-- **Email about supporting the project** — GitHub Sponsors is pending approval.
+- **Email about supporting the project** — GitHub Sponsors is not available yet.
   Until it is live, email <hello@helioryn.com> with the subject
   "Supporting Emmaus" to arrange or discuss supporting the project. GitHub
   Sponsors will be linked here once it is live.
