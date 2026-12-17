@@ -5,6 +5,7 @@ import com.btaylor.emmaus.data.GuidedPaths
 import com.btaylor.emmaus.data.TrailLocation
 import java.io.File
 import java.nio.file.Files
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -13,8 +14,17 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DesktopUserStoreTest {
-    private fun tempFile(): File =
-        File(Files.createTempDirectory("emmaus-desktop-test").toFile(), "user.json")
+    private val tempDirs = mutableListOf<File>()
+
+    @AfterTest
+    fun cleanUpTempDirs() {
+        tempDirs.forEach { dir -> dir.deleteRecursively() }
+    }
+
+    private fun tempFile(): File {
+        val dir = Files.createTempDirectory("emmaus-desktop-test").toFile().also { tempDirs += it }
+        return File(dir, "user.json")
+    }
 
     @Test
     fun threadsAndActivityPersist() {

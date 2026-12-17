@@ -9,6 +9,8 @@ plugins {
 group = "com.btaylor.emmaus"
 version = "1.1.2"
 
+val appVersion = version.toString()
+
 repositories {
     google()
     mavenCentral()
@@ -48,14 +50,36 @@ val syncSharedData = tasks.register<Sync>("syncSharedData") {
     into(sharedDataDir)
 }
 
+val generatedVersionDir = layout.buildDirectory.dir("generated/app-version")
+val generateVersionSource = tasks.register("generateVersionSource") {
+    inputs.property("version", appVersion)
+    outputs.dir(generatedVersionDir)
+    doLast {
+        val file = generatedVersionDir.get()
+            .file("com/btaylor/emmaus/desktop/AppVersion.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            |package com.btaylor.emmaus.desktop
+            |
+            |/** Generated from the Gradle app version; do not edit by hand. */
+            |internal object AppVersion {
+            |    const val VERSION = "$appVersion"
+            |}
+            |""".trimMargin()
+        )
+    }
+}
+
 sourceSets {
     main {
         kotlin.srcDir(sharedDataDir)
+        kotlin.srcDir(generatedVersionDir)
     }
 }
 
 tasks.named("compileKotlin") {
-    dependsOn(syncSharedData)
+    dependsOn(syncSharedData, generateVersionSource)
 }
 
 compose.desktop {
@@ -64,7 +88,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Emmaus"
-            packageVersion = "1.1.2"
+            packageVersion = appVersion
             description = "A free, offline study Bible"
             vendor = "Helioryn"
             // java.sql backs JDBC (sqlite-jdbc) and java.net.http fetches the
