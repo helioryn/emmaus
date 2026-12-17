@@ -59,16 +59,21 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.ChapterData
+import com.btaylor.emmaus.data.CommentaryEntry
+import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DictionaryEntry
+import com.btaylor.emmaus.data.InterlinearWord
 import com.btaylor.emmaus.data.SearchHit
 import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.TrailLocation
 import com.btaylor.emmaus.data.Verse
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 private enum class DesktopScreen(val title: String) {
     HOME("Home"), READ("Read"), SEARCH("Search"), JOURNEY("Journey"), FOLLOW("Follow"),
-    DICTIONARY("Dictionary"), TOPICS("Topics"),
+    DICTIONARY("Dictionary"), TOPICS("Topics"), PACKS("Translations & packs"),
     PLANS("Reading plans"), SERMONS("Sermons"), NOTES("Notes")
 }
 
@@ -95,8 +100,12 @@ private fun DesktopMain(dbPath: String) {
     val store = remember { DesktopUserStore() }
     DisposableEffect(Unit) { onDispose { bible.close() } }
     LaunchedEffect(Unit) {
-        store.updateBooks(bible.books)
-        store.refreshMilestones(bible.books)
+        val books = withContext(Dispatchers.IO) {
+            bible.translations
+            bible.books
+        }
+        store.updateBooks(books)
+        store.refreshMilestones(books)
     }
 
     var screen by remember { mutableStateOf(DesktopScreen.HOME) }
@@ -106,14 +115,16 @@ private fun DesktopMain(dbPath: String) {
     var data by remember { mutableStateOf<ChapterData?>(null) }
     var selectedVerse by remember { mutableStateOf<Int?>(null) }
     var panelScale by remember { mutableStateOf(1f) }
+    var packsVersion by remember { mutableStateOf(0) }
     var appearance by remember(store) { mutableStateOf(ReadingAppearance.load(store)) }
 
-    LaunchedEffect(translationCode, bookId, chapter) {
-        val loaded = bible.chapter(translationCode, bookId, chapter)
+    LaunchedEffect(translationCode, bookId, chapter, packsVersion) {
+        val loaded = withContext(Dispatchers.IO) { bible.chapter(translationCode, bookId, chapter) }
         data = loaded
         selectedVerse = null
         if (loaded != null && loaded.verses.isNotEmpty()) {
-            store.updateBooks(bible.books)
+            val books = withContext(Dispatchers.IO) { bible.books }
+            store.updateBooks(books)
             store.recordTranslationUse(translationCode)
             store.recordRead(bookId, chapter)
         }
@@ -170,6 +181,7 @@ private fun DesktopMain(dbPath: String) {
                                 store.followLocation(TrailLocation(b, ch, v))
                                 store.refreshMilestones(bible.books)
                             },
+                            onOpenPacks = { screen = DesktopScreen.PACKS },
                             onBook = { bookId = it; chapter = 1 },
                             onChapter = { chapter = it }
                         )
@@ -178,6 +190,7 @@ private fun DesktopMain(dbPath: String) {
                         }
                         DesktopScreen.DICTIONARY -> DictionaryScreen(bible)
                         DesktopScreen.TOPICS -> TopicsScreen(bible)
+                        DesktopScreen.PACKS -> DesktopPacksScreen(bible) { packsVersion++ }
                         else -> ComingSoon(screen.title)
                     }
                 }
@@ -256,6 +269,7 @@ private fun Reader(
     onSelectVerse: (Int?) -> Unit,
     onOpen: (Int, Int, Int?) -> Unit,
     onFollow: (Int, Int, Int?) -> Unit,
+    onOpenPacks: () -> Unit,
     onBook: (Int) -> Unit,
     onChapter: (Int) -> Unit
 ) {
@@ -356,9 +370,27 @@ private fun Reader(
                 )
                 DropdownMenu(expanded = translationMenu, onDismissRequest = { translationMenu = false }, containerColor = c.surface) {
                     bible.translations.forEach { tr ->
+                        val needsPack = bible.needsPack(tr.code)
                         DropdownMenuItem(
-                            text = { Text("${tr.short} — ${tr.name}", color = c.ink, fontSize = DesktopType.body) },
-                            onClick = { translationMenu = false; onTranslation(tr.code) },
+                            text = {
+                                Text(
+                                    "${tr.short} — ${tr.name}" + if (needsPack) "  · not installed" else "",
+                                    color = c.ink,
+                                    fontSize = DesktopType.body
+                                )
+                            },
+                            onClick = {
+                                translationMenu = false
+                                if (needsPack) {
+                                    // Choosing a translation that is not on disk
+                                    // opens its installer instead of an empty
+                                    // "not available" chapter.
+                                    onTranslation(tr.code)
+                                    onOpenPacks()
+                                } else {
+                                    onTranslation(tr.code)
+                                }
+                            },
                             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
                         )
                     }
@@ -382,12 +414,46 @@ private fun Reader(
         HorizontalDivider(color = c.border.copy(alpha = 0.7f))
         Row(Modifier.fillMaxSize()) {
             if (data == null) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        "This chapter is not available in ${translationShort}.",
-                        color = c.muted,
-                        fontSize = DesktopType.body
-                    )
+                val notInstalled = bible.needsPack(translationCode)
+                Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (notInstalled) {
+                            Text(
+                                "${bible.translation(translationCode)?.short ?: translationCode} is not installed",
+                                color = c.ink,
+                                fontFamily = ReadingFont,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "This translation is a free download, so the app stays small. " +
+                                    "Install it from Translations & packs.",
+                                color = c.muted,
+                                fontSize = DesktopType.body,
+                                lineHeight = 22.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        } else {
+                            Text(
+                                "This chapter is not available in ${translationShort}.",
+                                color = c.muted,
+                                fontSize = DesktopType.body,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (notInstalled) {
+                                ReaderActionButton("Translations & packs", primary = true) { onOpenPacks() }
+                            }
+                            ReaderActionButton("Open KJV", primary = !notInstalled) { onTranslation("KJV") }
+                        }
+                    }
                 }
             } else {
                 Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -435,6 +501,22 @@ private fun Reader(
             }
         }
     }
+}
+
+@Composable
+private fun ReaderActionButton(label: String, primary: Boolean, onClick: () -> Unit) {
+    val c = Emmaus.colors
+    Text(
+        label,
+        color = if (primary) c.background else c.ink.copy(alpha = 0.9f),
+        fontSize = DesktopType.label,
+        fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium,
+        modifier = Modifier
+            .clip(RoundedCornerShape(99.dp))
+            .background(if (primary) c.accent else c.surfaceAlt)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 11.dp)
+    )
 }
 
 @Composable
@@ -670,6 +752,13 @@ private fun VerseBlock(
     }
 }
 
+private data class StudyData(
+    val crossRefs: List<CrossRef> = emptyList(),
+    val commentary: List<CommentaryEntry> = emptyList(),
+    val interlinear: List<InterlinearWord> = emptyList(),
+    val verseText: String = ""
+)
+
 @Composable
 private fun StudyPanel(
     bible: DesktopBible,
@@ -685,9 +774,24 @@ private fun StudyPanel(
 ) {
     val c = Emmaus.colors
     val density = LocalDensity.current
-    val crossRefs = remember(bookId, chapter, verse) { bible.crossReferences(bookId, chapter, verse, 18) }
-    val commentary = remember(bookId, chapter, verse) { bible.commentary(bookId, chapter, verse) }
-    val interlinear = remember(bookId, chapter, verse) { bible.interlinear(bookId, chapter, verse) }
+    var crossRefs by remember(bookId, chapter, verse) { mutableStateOf(emptyList<CrossRef>()) }
+    var commentary by remember(bookId, chapter, verse) { mutableStateOf(emptyList<CommentaryEntry>()) }
+    var interlinear by remember(bookId, chapter, verse) { mutableStateOf(emptyList<InterlinearWord>()) }
+    var verseText by remember(bookId, chapter, verse, translationCode) { mutableStateOf("") }
+    LaunchedEffect(bookId, chapter, verse, translationCode) {
+        val loaded = withContext(Dispatchers.IO) {
+            StudyData(
+                crossRefs = bible.crossReferences(bookId, chapter, verse, 18),
+                commentary = bible.commentary(bookId, chapter, verse),
+                interlinear = bible.interlinear(bookId, chapter, verse),
+                verseText = bible.verseText(translationCode, bookId, chapter, verse) ?: ""
+            )
+        }
+        crossRefs = loaded.crossRefs
+        commentary = loaded.commentary
+        interlinear = loaded.interlinear
+        verseText = loaded.verseText
+    }
     CompositionLocalProvider(
         LocalDensity provides Density(density.density, density.fontScale * panelScale)
     ) {
@@ -711,7 +815,7 @@ private fun StudyPanel(
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        bible.verseText(translationCode, bookId, chapter, verse) ?: "",
+                        verseText,
                         color = c.muted,
                         fontFamily = ReadingFont,
                         fontSize = 14.5.sp,
@@ -849,7 +953,7 @@ private fun SearchScreen(bible: DesktopBible, translationCode: String, onOpen: (
         if (query.isBlank()) {
             results = emptyList(); searched = false
         } else {
-            results = bible.search(query, translationCode)
+            results = withContext(Dispatchers.IO) { bible.search(query, translationCode) }
             searched = true
         }
     }
@@ -926,10 +1030,13 @@ private fun DictionaryScreen(bible: DesktopBible) {
     var source by remember { mutableStateOf<String?>(null) }
     var entries by remember { mutableStateOf<List<DictionaryEntry>>(emptyList()) }
     var selected by remember { mutableStateOf<DictionaryEntry?>(null) }
-    val sources = remember { bible.dictionarySources() }
+    var sources by remember { mutableStateOf<List<String>>(emptyList()) }
 
+    LaunchedEffect(Unit) {
+        sources = withContext(Dispatchers.IO) { bible.dictionarySources() }
+    }
     LaunchedEffect(query, source) {
-        entries = bible.dictionarySearch(query, source)
+        entries = withContext(Dispatchers.IO) { bible.dictionarySearch(query, source) }
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
@@ -1001,13 +1108,20 @@ private fun DictionaryScreen(bible: DesktopBible) {
 private fun TopicsScreen(bible: DesktopBible) {
     val c = Emmaus.colors
     var query by remember { mutableStateOf("") }
-    val sections = remember { bible.topicSections() }
-    var section by remember { mutableStateOf(sections.firstOrNull() ?: "") }
+    var sections by remember { mutableStateOf<List<String>>(emptyList()) }
+    var section by remember { mutableStateOf("") }
     var entries by remember { mutableStateOf<List<TopicEntry>>(emptyList()) }
     var selected by remember { mutableStateOf<TopicEntry?>(null) }
 
+    LaunchedEffect(Unit) {
+        val loaded = withContext(Dispatchers.IO) { bible.topicSections() }
+        sections = loaded
+        if (section.isBlank()) section = loaded.firstOrNull() ?: ""
+    }
     LaunchedEffect(query, section) {
-        entries = if (query.isBlank()) bible.topics(section) else bible.topicSearch(query)
+        entries = withContext(Dispatchers.IO) {
+            if (query.isBlank()) bible.topics(section) else bible.topicSearch(query)
+        }
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {

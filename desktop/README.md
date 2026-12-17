@@ -88,8 +88,15 @@ use the first-run screen for the library.
 - Full-text search in the current translation
 - Dictionary (Easton, Smith, Hitchcock)
 - Topics (Nave's)
+- Translation packs: **Translations & packs** in the sidebar lists the 37 extra
+  translations (sizes from the `packs-v1` manifest), downloads them with
+  SHA-256 verification and progress/cancel (or **Import file…** for a local
+  `<CODE>.db`), lists installed packs with **Remove**, and routes reading,
+  search and credits to the pack database. Uninstalled translations are marked
+  "not installed" in the reader's translation menu; packs are stored in
+  `~/.local/share/Emmaus/packs`.
 
-Plans, sermons, notes, packs and TTS are the next Linux slices. The macOS app
+Plans, sermons, notes and TTS are the next Linux slices. The macOS app
 remains SwiftUI; this build is for Linux.
 
 ## Tests

@@ -22,12 +22,42 @@ import java.sql.DriverManager
  * This is deliberately a small JDBC layer; the shared models and morphology are
  * compiled from the Android data sources.
  */
-class DesktopBible(path: String) : AutoCloseable {
+class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore()) : AutoCloseable {
     private val connection: Connection = DriverManager.getConnection("jdbc:sqlite:$path")
 
     init {
         connection.createStatement().use { it.execute("PRAGMA query_only=ON") }
     }
+
+    /** Translations that live in the core database and need no pack. */
+    private val coreTranslations: Set<String> by lazy {
+        val out = HashSet<String>()
+        synchronized(connection) {
+            connection.createStatement().use { statement ->
+                statement.executeQuery("SELECT DISTINCT translation FROM verses").use { rs ->
+                    while (rs.next()) rs.getString(1)?.let { out += it }
+                }
+            }
+        }
+        out
+    }
+
+    /** The pack connection when [code] is installed, otherwise the core database. */
+    private fun storeFor(code: String): Connection = packs.database(code) ?: connection
+
+    fun isInstalled(code: String): Boolean =
+        packs.isInstalled(code) || coreTranslations.contains(code)
+
+    /** True for a catalogue translation whose pack is not installed. */
+    fun needsPack(code: String): Boolean =
+        translation(code)?.let { !isInstalled(code) } ?: false
+
+    /** Re-scan the packs folder after an import or removal. */
+    fun reloadPacks() {
+        packs.reload()
+    }
+
+    fun installedPackCodes(): List<String> = packs.installed().map { it.code }
 
     val translations: List<Translation> by lazy {
         val out = mutableListOf<Translation>()
@@ -78,21 +108,24 @@ class DesktopBible(path: String) : AutoCloseable {
     fun book(id: Int): Book? = books.firstOrNull { it.id == id }
 
     fun chapter(translation: String, book: Int, chapter: Int): ChapterData? {
+        val store = storeFor(translation)
         val verses = mutableListOf<Verse>()
-        connection.prepareStatement(
-            "SELECT verse,text,tokens,has_red FROM verses WHERE translation=? AND book=? AND chapter=? ORDER BY verse"
-        ).use { statement ->
-            statement.setString(1, translation)
-            statement.setInt(2, book)
-            statement.setInt(3, chapter)
-            statement.executeQuery().use { rs ->
-                while (rs.next()) {
-                    verses += Verse(
-                        number = rs.getInt(1),
-                        text = rs.getString(2) ?: "",
-                        tokens = parseTokens(rs.getString(3)),
-                        hasRed = rs.getInt(4) == 1
-                    )
+        synchronized(store) {
+            store.prepareStatement(
+                "SELECT verse,text,tokens,has_red FROM verses WHERE translation=? AND book=? AND chapter=? ORDER BY verse"
+            ).use { statement ->
+                statement.setString(1, translation)
+                statement.setInt(2, book)
+                statement.setInt(3, chapter)
+                statement.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        verses += Verse(
+                            number = rs.getInt(1),
+                            text = rs.getString(2) ?: "",
+                            tokens = parseTokens(rs.getString(3)),
+                            hasRed = rs.getInt(4) == 1
+                        )
+                    }
                 }
             }
         }
@@ -101,56 +134,63 @@ class DesktopBible(path: String) : AutoCloseable {
     }
 
     fun verseText(translation: String, book: Int, chapter: Int, verse: Int): String? {
-        connection.prepareStatement(
-            "SELECT text FROM verses WHERE translation=? AND book=? AND chapter=? AND verse=?"
-        ).use { statement ->
-            statement.setString(1, translation)
-            statement.setInt(2, book)
-            statement.setInt(3, chapter)
-            statement.setInt(4, verse)
-            statement.executeQuery().use { rs -> if (rs.next()) return rs.getString(1) }
+        val store = storeFor(translation)
+        synchronized(store) {
+            store.prepareStatement(
+                "SELECT text FROM verses WHERE translation=? AND book=? AND chapter=? AND verse=?"
+            ).use { statement ->
+                statement.setString(1, translation)
+                statement.setInt(2, book)
+                statement.setInt(3, chapter)
+                statement.setInt(4, verse)
+                statement.executeQuery().use { rs -> if (rs.next()) return rs.getString(1) }
+            }
         }
         return null
     }
 
     fun search(raw: String, translation: String, limit: Int = 200): List<SearchHit> {
         val expression = SearchQuery.ftsExpression(raw) ?: return emptyList()
+        val store = storeFor(translation)
         val out = mutableListOf<SearchHit>()
-        runCatching {
-            connection.prepareStatement(
-                "SELECT book,chapter,verse,text,snippet(search,'⟦','⟧','…',-1,14) " +
-                    "FROM search WHERE search MATCH ? AND translation=? LIMIT ?"
-            ).use { statement ->
-                statement.setString(1, expression)
-                statement.setString(2, translation)
-                statement.setInt(3, limit)
-                statement.executeQuery().use { rs ->
-                    while (rs.next()) {
-                        val text = rs.getString(4) ?: ""
-                        out += SearchHit(
-                            book = rs.getInt(1),
-                            chapter = rs.getInt(2),
-                            verse = rs.getInt(3),
-                            text = text,
-                            snippet = rs.getString(5) ?: text,
-                            score = 0.0
-                        )
+        synchronized(store) {
+            val ftsOk = runCatching {
+                store.prepareStatement(
+                    "SELECT book,chapter,verse,text,snippet(search,'⟦','⟧','…',-1,14) " +
+                        "FROM search WHERE search MATCH ? AND translation=? LIMIT ?"
+                ).use { statement ->
+                    statement.setString(1, expression)
+                    statement.setString(2, translation)
+                    statement.setInt(3, limit)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            val text = rs.getString(4) ?: ""
+                            out += SearchHit(
+                                book = rs.getInt(1),
+                                chapter = rs.getInt(2),
+                                verse = rs.getInt(3),
+                                text = text,
+                                snippet = rs.getString(5) ?: text,
+                                score = 0.0
+                            )
+                        }
                     }
                 }
-            }
-        }.onFailure {
-            // Packs built without an FTS row fall back to a literal scan.
-            val like = "%${raw.trim()}%"
-            connection.prepareStatement(
-                "SELECT book,chapter,verse,text FROM verses WHERE translation=? AND text LIKE ? ORDER BY book,chapter,verse LIMIT ?"
-            ).use { statement ->
-                statement.setString(1, translation)
-                statement.setString(2, like)
-                statement.setInt(3, limit)
-                statement.executeQuery().use { rs ->
-                    while (rs.next()) {
-                        val text = rs.getString(4) ?: ""
-                        out += SearchHit(rs.getInt(1), rs.getInt(2), rs.getInt(3), text, text, 0.0)
+            }.isSuccess
+            if (!ftsOk || out.isEmpty()) {
+                // Packs built without an FTS row fall back to a literal scan.
+                val like = "%${raw.trim()}%"
+                store.prepareStatement(
+                    "SELECT book,chapter,verse,text FROM verses WHERE translation=? AND text LIKE ? ORDER BY book,chapter,verse LIMIT ?"
+                ).use { statement ->
+                    statement.setString(1, translation)
+                    statement.setString(2, like)
+                    statement.setInt(3, limit)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            val text = rs.getString(4) ?: ""
+                            out += SearchHit(rs.getInt(1), rs.getInt(2), rs.getInt(3), text, text, 0.0)
+                        }
                     }
                 }
             }
@@ -365,7 +405,18 @@ class DesktopBible(path: String) : AutoCloseable {
     }
 
     fun credit(code: String): String {
-        connection.prepareStatement("SELECT license, attribution FROM translations WHERE code=?").use { statement ->
+        // Packs usually carry no `translations` table; fall back to the core
+        // metadata, but prefer the pack's row when a pack ships one.
+        val pack = packs.database(code)
+        if (pack != null) {
+            val text = synchronized(pack) { runCatching { readCredit(pack, code) }.getOrNull() }
+            if (!text.isNullOrBlank()) return text
+        }
+        return synchronized(connection) { readCredit(connection, code) }
+    }
+
+    private fun readCredit(store: Connection, code: String): String {
+        store.prepareStatement("SELECT license, attribution FROM translations WHERE code=?").use { statement ->
             statement.setString(1, code)
             statement.executeQuery().use { rs ->
                 if (!rs.next()) return ""
@@ -400,5 +451,8 @@ class DesktopBible(path: String) : AutoCloseable {
         return (0 until array.length()).mapNotNull { array.optString(it).takeIf { s -> s.isNotBlank() } }
     }
 
-    override fun close() = connection.close()
+    override fun close() {
+        runCatching { packs.close() }
+        connection.close()
+    }
 }
