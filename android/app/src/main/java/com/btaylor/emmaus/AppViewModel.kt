@@ -32,6 +32,7 @@ import com.btaylor.emmaus.data.PlanDefinition
 import com.btaylor.emmaus.data.PlanLibrary
 import com.btaylor.emmaus.data.ReadingLocation
 import com.btaylor.emmaus.data.ReadingPlan
+import com.btaylor.emmaus.data.ReferenceParser
 import com.btaylor.emmaus.data.AvailableUpdate
 import com.btaylor.emmaus.data.RemotePack
 import com.btaylor.emmaus.data.UpdateChecker
@@ -728,8 +729,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun openReference(reference: String): Boolean {
-        val r = parseReference(reference) ?: return false
-        open(r.first, r.second, r.third)
+        val parsed = ReferenceParser.parse(reference, bible.books) ?: return false
+        val r = ReferenceParser.validated(parsed) { book, chapter, verse ->
+            bible.hasVerse(translationCode, book, chapter, verse)
+        }
+        open(r.book, r.chapter, r.verse)
         return true
     }
 
@@ -1354,39 +1358,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // Reference parser
 
-    private val aliases: Map<String, Int> by lazy {
-        buildMap {
-        bible.books.forEach { b ->
-            put(b.name.lowercase(), b.id)
-            put(b.short.lowercase(), b.id)
-        }
-        val extra = mapOf(
-            "gen" to 1, "ge" to 1, "ex" to 2, "exo" to 2, "lev" to 3, "num" to 4, "deut" to 5,
-            "josh" to 6, "judg" to 7, "ruth" to 8, "1sa" to 9, "2sa" to 10, "1ki" to 11, "2ki" to 12,
-            "1ch" to 13, "2ch" to 14, "ezr" to 15, "neh" to 16, "est" to 17, "job" to 18,
-            "ps" to 19, "psa" to 19, "prov" to 20, "eccl" to 21, "song" to 22, "isa" to 23,
-            "jer" to 24, "lam" to 25, "ezek" to 26, "dan" to 27, "hos" to 28, "joel" to 29,
-            "amos" to 30, "obad" to 31, "jonah" to 32, "mic" to 33, "nah" to 34, "hab" to 35,
-            "zeph" to 36, "hag" to 37, "zech" to 38, "mal" to 39, "matt" to 40, "mt" to 40,
-            "mark" to 41, "mk" to 41, "luke" to 42, "lk" to 42, "john" to 43, "jn" to 43,
-            "acts" to 44, "rom" to 45, "1cor" to 46, "2cor" to 47, "gal" to 48, "eph" to 49,
-            "phil" to 50, "col" to 51, "1thess" to 52, "2thess" to 53, "1tim" to 54, "2tim" to 55,
-            "titus" to 56, "phlm" to 57, "heb" to 58, "jas" to 59, "1pet" to 60, "2pet" to 61,
-            "1john" to 62, "2john" to 63, "3john" to 64, "jude" to 65, "rev" to 66
-        )
-        putAll(extra)
-        }
-    }
-
     fun parseReference(input: String): Triple<Int, Int, Int?>? {
-        val s = input.trim().lowercase().replace(Regex("\\s+"), " ")
-        val m = Regex("^([1-3]?\\s*[a-z][a-z ]*?)\\s*(\\d+)(?:\\s*[:.]\\s*(\\d+))?$").find(s) ?: return null
-        val rawBook = m.groupValues[1].trim()
-        val book = aliases[rawBook] ?: aliases[rawBook.replace(" ", "")]
-        val chapter = m.groupValues[2].toIntOrNull() ?: return null
-        val verse = m.groupValues[3].toIntOrNull()
-        if (book == null) return null
-        return Triple(book, chapter, verse)
+        val parsed = ReferenceParser.parse(input, bible.books) ?: return null
+        return Triple(parsed.book, parsed.chapter, parsed.verse)
     }
 
     fun refLabel(verse: Int? = null): String = refLabel(activeBook, chapter, verse)
