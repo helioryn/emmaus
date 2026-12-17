@@ -6,14 +6,21 @@ import com.btaylor.emmaus.data.CommentaryEntry
 import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DictionaryEntry
 import com.btaylor.emmaus.data.InterlinearWord
+import com.btaylor.emmaus.data.Occurrence
 import com.btaylor.emmaus.data.SearchHit
 import com.btaylor.emmaus.data.SearchQuery
+import com.btaylor.emmaus.data.SearchScope
+import com.btaylor.emmaus.data.SearchScopeKind
 import com.btaylor.emmaus.data.StrongsEntry
+import com.btaylor.emmaus.data.StrongsSearch
 import com.btaylor.emmaus.data.Token
 import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.Translation
 import com.btaylor.emmaus.data.Verse
+import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.SQLException
@@ -32,6 +39,8 @@ import java.sql.SQLException
 class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore()) : AutoCloseable {
     private val connection: Connection = DriverManager.getConnection("jdbc:sqlite:$path")
     private val coreLock = Any()
+    private val plainLock = Any()
+    private val plainCorpora = HashMap<String, List<PlainVerse>>()
 
     init {
         connection.createStatement().use { it.execute("PRAGMA query_only=ON") }
@@ -78,6 +87,7 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
     /** Re-scan the packs folder after an import or removal. */
     fun reloadPacks() {
         packs.reload()
+        synchronized(plainLock) { plainCorpora.clear() }
     }
 
     /** Loads the small core lookups once so startup can do it off the UI thread. */
@@ -180,60 +190,365 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
         }
     }
 
-    fun search(raw: String, translation: String, limit: Int = 200): List<SearchHit> {
+    /**
+     * Search one translation within [scope] (All, Old Testament, New Testament
+     * or one book). FTS hits are ranked by relevance; translations without an
+     * FTS index (and packs built without `search`) fall back to a literal scan,
+     * with folded Hebrew/Greek/Arabic matching as a last resort. [isActive] is
+     * polled between rows so a cancelled coroutine stops promptly, and every
+     * query runs under the T-050 core/pack locks.
+     */
+    fun search(
+        raw: String,
+        translation: String,
+        scope: SearchScope = SearchScope.All,
+        limit: Int = 200,
+        isActive: () -> Boolean = { true }
+    ): List<SearchHit> {
         val expression = SearchQuery.ftsExpression(raw) ?: return emptyList()
+        if (limit <= 0) return emptyList()
+        checkActive(isActive)
         return catchSql(emptyList()) {
-            withReader(translation) { store ->
-                val out = mutableListOf<SearchHit>()
-                val ftsOk = runCatching {
-                    store.prepareStatement(
-                        "SELECT book,chapter,verse,text,snippet(search,'⟦','⟧','…',-1,14) " +
-                            "FROM search WHERE search MATCH ? AND translation=? LIMIT ?"
-                    ).use { statement ->
-                        statement.setString(1, expression)
-                        statement.setString(2, translation)
-                        statement.setInt(3, limit)
-                        statement.executeQuery().use { rs ->
-                            while (rs.next()) {
-                                val text = rs.getString(4) ?: ""
-                                out += SearchHit(
-                                    book = rs.getInt(1),
-                                    chapter = rs.getInt(2),
-                                    verse = rs.getInt(3),
-                                    text = text,
-                                    snippet = rs.getString(5) ?: text,
-                                    score = 0.0
-                                )
-                            }
-                        }
-                    }
-                }.isSuccess
-                if (!ftsOk || out.isEmpty()) {
-                    // A failed FTS query may have produced partial rows; clear
-                    // them before the literal scan. Packs built without an FTS
-                    // row fall back to a literal scan here as well.
-                    out.clear()
-                    val like = "%${escapeLike(raw.trim())}%"
-                    store.prepareStatement(
-                        "SELECT book,chapter,verse,text FROM verses " +
-                            "WHERE translation=? AND text LIKE ? ESCAPE '\\' " +
-                            "ORDER BY book,chapter,verse LIMIT ?"
-                    ).use { statement ->
-                        statement.setString(1, translation)
-                        statement.setString(2, like)
-                        statement.setInt(3, limit)
-                        statement.executeQuery().use { rs ->
-                            while (rs.next()) {
-                                val text = rs.getString(4) ?: ""
-                                out += SearchHit(rs.getInt(1), rs.getInt(2), rs.getInt(3), text, text, 0.0)
-                            }
-                        }
-                    }
-                }
-                out.sortedWith(compareBy({ it.book }, { it.chapter }, { it.verse }))
+            val fts = fullTextSearch(expression, translation, scope, limit, isActive)
+            if (fts.isNotEmpty()) return@catchSql fts
+            checkActive(isActive)
+            val literal = literalSearch(raw, translation, scope, limit, isActive)
+            if (literal.isNotEmpty()) return@catchSql literal
+            if (usesDiacritics(translation)) {
+                normalizedSearch(raw, translation, scope, limit, isActive)
+            } else {
+                emptyList()
             }
         }
     }
+
+    private fun fullTextSearch(
+        expression: String,
+        translation: String,
+        scope: SearchScope,
+        limit: Int,
+        isActive: () -> Boolean
+    ): List<SearchHit> {
+        val out = mutableListOf<SearchHit>()
+        val args = mutableListOf(expression, translation)
+        val sql = StringBuilder(
+            "SELECT book,chapter,verse,text,snippet(search,'⟦','⟧','…',-1,14), matchinfo(search,'pcx') " +
+                "FROM search WHERE search MATCH ? AND translation=?"
+        )
+        appendScope(sql, scope, args)
+        // Fetch enough candidates to rank by relevance and still able to page
+        // past the old 200-result ceiling.
+        val fetch = maxOf(limit + 1, 400)
+        sql.append(" LIMIT ?")
+        args += fetch.toString()
+        val ok = try {
+            withReader(translation) { store ->
+                store.prepareStatement(sql.toString()).use { statement ->
+                    args.forEachIndexed { index, value -> statement.setString(index + 1, value) }
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            checkActive(isActive)
+                            val text = rs.getString(4) ?: ""
+                            out += SearchHit(
+                                book = rs.getInt(1),
+                                chapter = rs.getInt(2),
+                                verse = rs.getInt(3),
+                                text = text,
+                                snippet = rs.getString(5) ?: text,
+                                score = matchInfoScore(rs.getBytes(6), text.length)
+                            )
+                        }
+                    }
+                }
+            }
+            true
+        } catch (_: SQLException) {
+            false
+        }
+        if (!ok) {
+            out.clear()
+            return emptyList()
+        }
+        return out.sortedWith(
+            compareByDescending<SearchHit> { it.score }
+                .thenBy { it.book }
+                .thenBy { it.chapter }
+                .thenBy { it.verse }
+        ).take(limit)
+    }
+
+    private fun literalSearch(
+        raw: String,
+        translation: String,
+        scope: SearchScope,
+        limit: Int,
+        isActive: () -> Boolean
+    ): List<SearchHit> {
+        val terms = literalLikeTerms(raw)
+        if (terms.isEmpty()) return emptyList()
+        val sql = StringBuilder("SELECT book,chapter,verse,text FROM verses WHERE translation=?")
+        val args = mutableListOf(translation)
+        for (term in terms.take(8)) {
+            sql.append(" AND text LIKE ? ESCAPE '\\'")
+            args += "%${escapeLike(term)}%"
+        }
+        appendScope(sql, scope, args)
+        sql.append(" ORDER BY book,chapter,verse LIMIT ?")
+        args += limit.toString()
+        val out = mutableListOf<SearchHit>()
+        withReader(translation) { store ->
+            store.prepareStatement(sql.toString()).use { statement ->
+                args.forEachIndexed { index, value -> statement.setString(index + 1, value) }
+                statement.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        checkActive(isActive)
+                        val text = rs.getString(4) ?: ""
+                        out += SearchHit(
+                            book = rs.getInt(1),
+                            chapter = rs.getInt(2),
+                            verse = rs.getInt(3),
+                            text = text,
+                            snippet = highlight(text, terms),
+                            score = 1.0
+                        )
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    private fun appendScope(sql: StringBuilder, scope: SearchScope, args: MutableList<String>) {
+        when (scope.kind) {
+            SearchScopeKind.ALL -> Unit
+            SearchScopeKind.OLD -> sql.append(" AND book<=39")
+            SearchScopeKind.NEW -> sql.append(" AND book>=40")
+            SearchScopeKind.BOOK -> {
+                sql.append(" AND book=?")
+                args += (scope.book ?: 0).toString()
+            }
+        }
+    }
+
+    /**
+     * Literal terms for the LIKE fallback. Unlike the FTS expression, this
+     * keeps punctuation such as `%` and `_` as literal characters (they are
+     * escaped for LIKE), so "50%" finds "50%" and not "500".
+     */
+    private fun literalLikeTerms(raw: String): List<String> {
+        val terms = SearchQuery.tokenize(raw).mapNotNull { token ->
+            when (token) {
+                is SearchQuery.Token.Word -> token.text.trim().takeIf { it.isNotEmpty() }
+                is SearchQuery.Token.Phrase -> token.text.trim().takeIf { it.isNotEmpty() }
+                is SearchQuery.Token.Op -> null
+            }
+        }.distinct()
+        if (terms.isNotEmpty()) return terms
+        return SearchQuery.sanitize(raw, allowSpaces = true)?.let { listOf(it) } ?: emptyList()
+    }
+
+    private fun highlight(text: String, terms: List<String>): String {
+        var out = text
+        for (term in terms) {
+            if (term.isEmpty()) continue
+            out = Regex(Regex.escape(term), RegexOption.IGNORE_CASE).replace(out) { "⟦${it.value}⟧" }
+        }
+        return out
+    }
+
+    /** matchinfo('pcx') gives phrase/column hit counts for relevance ranking. */
+    private fun matchInfoScore(blob: ByteArray?, textLength: Int): Double {
+        if (blob == null || blob.size < 8) return 0.0
+        val buf = ByteBuffer.wrap(blob).order(ByteOrder.nativeOrder()).asIntBuffer()
+        if (buf.limit() < 2) return 0.0
+        val phrases = buf.get(0)
+        val columns = buf.get(1)
+        var index = 2
+        var score = 0.0
+        for (p in 0 until phrases) {
+            for (col in 0 until columns) {
+                if (index + 2 >= buf.limit()) return score
+                val hits = buf.get(index).toDouble()
+                if (hits > 0) score += hits * 8.0 + hits / maxOf(textLength, 1) * 100.0
+                index += 3
+            }
+        }
+        return score
+    }
+
+    /** Languages whose bundled text is written with points or accents. */
+    private val diacriticLanguages = setOf("he", "grc", "el", "ar")
+
+    private fun usesDiacritics(code: String): Boolean =
+        translation(code)?.langCode in diacriticLanguages
+
+    private data class PlainVerse(
+        val book: Int,
+        val chapter: Int,
+        val verse: Int,
+        val text: String,
+        val plain: String
+    )
+
+    /** Folded verses for one translation, built once and kept in memory. */
+    private fun plainCorpus(code: String, isActive: () -> Boolean): List<PlainVerse> {
+        synchronized(plainLock) { plainCorpora[code] }?.let { return it }
+        checkActive(isActive)
+        val built = withReader(code) { store ->
+            val out = ArrayList<PlainVerse>()
+            store.prepareStatement(
+                "SELECT book,chapter,verse,text FROM verses WHERE translation=? ORDER BY book,chapter,verse"
+            ).use { statement ->
+                statement.setString(1, code)
+                statement.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        checkActive(isActive)
+                        val text = rs.getString(4) ?: ""
+                        out += PlainVerse(
+                            book = rs.getInt(1),
+                            chapter = rs.getInt(2),
+                            verse = rs.getInt(3),
+                            text = text,
+                            plain = SearchQuery.plain(text)
+                        )
+                    }
+                }
+            }
+            out
+        }
+        synchronized(plainLock) { plainCorpora[code] = built }
+        return built
+    }
+
+    /** Matches an unpointed query against pointed Hebrew, Greek or Arabic. */
+    private fun normalizedSearch(
+        raw: String,
+        translation: String,
+        scope: SearchScope,
+        limit: Int,
+        isActive: () -> Boolean
+    ): List<SearchHit> {
+        var needles = literalLikeTerms(raw).map { SearchQuery.plain(it) }.filter { it.isNotEmpty() }
+        if (needles.isEmpty()) {
+            val phrase = SearchQuery.plain(raw)
+            if (phrase.isNotEmpty()) needles = listOf(phrase)
+        }
+        if (needles.isEmpty()) return emptyList()
+        val out = mutableListOf<SearchHit>()
+        for (verse in plainCorpus(translation, isActive)) {
+            checkActive(isActive)
+            if (!scope.matches(verse.book)) continue
+            if (needles.all { verse.plain.contains(it) }) {
+                out += SearchHit(
+                    book = verse.book,
+                    chapter = verse.chapter,
+                    verse = verse.verse,
+                    text = verse.text,
+                    snippet = verse.text,
+                    score = 1.0
+                )
+                if (out.size >= limit) break
+            }
+        }
+        return out
+    }
+
+    private fun checkActive(isActive: () -> Boolean) {
+        if (!isActive()) throw CancellationException("Search cancelled")
+    }
+
+    /** Commentary entries whose body mentions [query], for the one search box. */
+    fun searchCommentary(query: String, limit: Int = 12): List<CommentaryEntry> =
+        catchSql(emptyList()) {
+            val trimmed = query.trim()
+            if (trimmed.isEmpty()) return@catchSql emptyList()
+            val out = mutableListOf<CommentaryEntry>()
+            withCore { store ->
+                store.prepareStatement(
+                    "SELECT work,book,chapter,verse_start,verse_end,body FROM commentaries " +
+                        "WHERE body LIKE ? ESCAPE '\\' ORDER BY book,chapter,verse_start LIMIT ?"
+                ).use { statement ->
+                    statement.setString(1, "%${escapeLike(trimmed)}%")
+                    statement.setInt(2, limit)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            out += CommentaryEntry(
+                                work = rs.getString(1) ?: "",
+                                book = rs.getInt(2),
+                                chapter = rs.getInt(3),
+                                verseStart = rs.getInt(4),
+                                verseEnd = rs.getInt(5),
+                                body = rs.getString(6) ?: ""
+                            )
+                        }
+                    }
+                }
+            }
+            out
+        }
+
+    /** Lexicon search ranked by [StrongsSearch] (gloss/usage before definitions). */
+    fun searchStrongs(query: String, limit: Int = 60): List<StrongsEntry> =
+        catchSql(emptyList()) {
+            val terms = StrongsSearch.terms(query)
+            if (terms.isEmpty()) return@catchSql emptyList()
+            val columns = listOf("id", "lemma", "translit", "gloss", "kjv_usage", "definition")
+            val predicates = terms.flatMap { _ ->
+                columns.map { "$it LIKE ? ESCAPE '\\'" }
+            }.joinToString(" OR ")
+            val out = mutableListOf<StrongsEntry>()
+            withCore { store ->
+                store.prepareStatement("SELECT * FROM strongs WHERE $predicates LIMIT ?").use { statement ->
+                    var index = 1
+                    for (term in terms) {
+                        for (column in columns) {
+                            statement.setString(index++, "%${escapeLike(term)}%")
+                        }
+                    }
+                    statement.setInt(index, 600)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next() && out.size < 600) out += strongsFrom(rs)
+                    }
+                }
+            }
+            StrongsSearch.ranked(out, query, limit)
+        }
+
+    /** Every occurrence matching a parsing pattern ("V-A__%"), optionally one book. */
+    fun morphologicalOccurrences(pattern: String, book: Int? = null, limit: Int = 200): List<Occurrence> =
+        catchSql(emptyList()) {
+            val out = mutableListOf<Occurrence>()
+            val seen = mutableSetOf<String>()
+            val sql = if (book != null) {
+                "SELECT book,chapter,verse,form,morph FROM occurrences WHERE morph LIKE ? AND book=? " +
+                    "ORDER BY book,chapter,verse LIMIT ?"
+            } else {
+                "SELECT book,chapter,verse,form,morph FROM occurrences WHERE morph LIKE ? " +
+                    "ORDER BY book,chapter,verse LIMIT ?"
+            }
+            withCore { store ->
+                store.prepareStatement(sql).use { statement ->
+                    statement.setString(1, pattern)
+                    var index = 2
+                    if (book != null) statement.setInt(index++, book)
+                    statement.setInt(index, limit * 3)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next() && out.size < limit) {
+                            val occurrence = Occurrence(
+                                book = rs.getInt(1),
+                                chapter = rs.getInt(2),
+                                verse = rs.getInt(3),
+                                form = rs.getString(4) ?: "",
+                                morph = rs.getString(5) ?: ""
+                            )
+                            val key = "${occurrence.book}-${occurrence.chapter}-${occurrence.verse}-${occurrence.morph}"
+                            if (seen.add(key)) out += occurrence
+                        }
+                    }
+                }
+            }
+            out
+        }
 
     fun crossReferences(book: Int, chapter: Int, verse: Int, limit: Int = 30): List<CrossRef> =
         catchSql(emptyList()) {

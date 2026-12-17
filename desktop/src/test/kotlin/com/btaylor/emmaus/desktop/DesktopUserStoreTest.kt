@@ -66,6 +66,29 @@ class DesktopUserStoreTest {
     }
 
     @Test
+    fun searchHistoryDedupesCapsAndPersists() {
+        val file = tempFile()
+        val store = DesktopUserStore(file)
+        store.addSearchHistory("  love  ")
+        store.addSearchHistory("grace")
+        store.addSearchHistory("")
+        store.addSearchHistory("love")
+        assertEquals(listOf("love", "grace"), store.recentSearches())
+        assertEquals(listOf("love"), store.recentSearches(limit = 1))
+
+        val reopened = DesktopUserStore(file)
+        assertEquals(listOf("love", "grace"), reopened.recentSearches())
+
+        reopened.clearSearchHistory()
+        assertTrue(reopened.recentSearches().isEmpty())
+        assertTrue(DesktopUserStore(file).recentSearches().isEmpty())
+
+        for (i in 1..30) store.addSearchHistory("query $i")
+        assertEquals(DesktopUserStore.MAX_SEARCH_HISTORY, store.recentSearches(limit = 100).size)
+        assertEquals("query 30", store.recentSearches(limit = 100).first())
+    }
+
+    @Test
     fun pathProgressCompletes() {
         val file = tempFile()
         val store = DesktopUserStore(file)

@@ -85,9 +85,17 @@ use the first-run screen for the library.
 
 ## What works in this preview
 
-- Reader with book/chapter/translation navigation
-- Study panel: cross-references, commentary, interlinear
-- Full-text search in the current translation
+- Reader with book/chapter/translation navigation and back/forward passage
+  history
+- Study panel: cross-references, commentary, interlinear with morphology
+  parsing
+- One-box search across all installed translations or one chosen translation,
+  with All / Old Testament / New Testament / current-book scopes, relevance
+  ranking, "Show all" and "Load more" past 200 results, commentary, dictionary
+  and Strong's sections, recent searches, and live cancellation
+- Go to reference from Home, the reader toolbar and the search box
+  (`John 3:16`, `Ps 23`, `1 Cor 13:4-7`, `Gen. 1:1`); uninstalled packs prompt
+  to install or switch to an installed translation
 - Dictionary (Easton, Smith, Hitchcock)
 - Topics (Nave's)
 - Translation packs: **Translations & packs** in the sidebar lists the 38 extra
@@ -98,8 +106,9 @@ use the first-run screen for the library.
   "not installed" in the reader's translation menu; packs are stored in
   `~/.local/share/Emmaus/packs`.
 
-Plans, sermons, notes and TTS are the next Linux slices. The macOS app
-remains SwiftUI; this build is for Linux.
+Notes search will arrive with the notes slice (slice 3). Plans, sermons and TTS
+are the next Linux slices. The macOS app remains SwiftUI; this build is for
+Linux.
 
 ## Tests
 

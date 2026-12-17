@@ -36,12 +36,15 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     val pathProgress = mutableStateMapOf<String, Boolean>()
     val settings = mutableStateMapOf<String, String>()
     val celebrationQueue = mutableStateListOf<Milestone>()
+    val searchHistory = mutableStateListOf<String>()
 
     init {
         load()
     }
 
     companion object {
+        const val MAX_SEARCH_HISTORY = 20
+
         fun defaultFile(): File =
             File(System.getProperty("user.home"), ".local/share/Emmaus/user.json")
     }
@@ -70,6 +73,14 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         root.optJSONObject("settings")?.let { o ->
             o.keys().forEach { k -> settings[k] = o.optString(k) }
         }
+        searchHistory.clear()
+        root.optJSONArray("searchHistory")?.let { array ->
+            for (i in 0 until array.length()) {
+                array.optString(i).trim()
+                    .takeIf { it.isNotEmpty() && it !in searchHistory }
+                    ?.let { searchHistory += it }
+            }
+        }
     }
 
     private fun save() {
@@ -84,6 +95,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             root.put("milestoneSeen", JSONObject(milestoneSeen.toMap() as Map<*, *>))
             root.put("pathProgress", JSONObject(pathProgress.toMap() as Map<*, *>))
             root.put("settings", JSONObject(settings.toMap() as Map<*, *>))
+            root.put("searchHistory", org.json.JSONArray().apply { searchHistory.forEach { put(it) } })
             file.parentFile?.mkdirs()
             val temp = File(file.parentFile, "${file.name}.tmp")
             temp.writeText(root.toString())
@@ -107,6 +119,27 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     fun setSettings(values: Map<String, String>) {
         if (values.isEmpty()) return
         values.forEach { (key, value) -> settings[key] = value }
+        save()
+    }
+
+    // Search history (most recent first, matching macOS `recentSearches`)
+
+    fun addSearchHistory(query: String) {
+        val clean = query.trim()
+        if (clean.isEmpty()) return
+        searchHistory.remove(clean)
+        searchHistory.add(0, clean)
+        while (searchHistory.size > MAX_SEARCH_HISTORY) {
+            searchHistory.removeAt(searchHistory.lastIndex)
+        }
+        save()
+    }
+
+    fun recentSearches(limit: Int = 8): List<String> = searchHistory.take(limit.coerceAtLeast(0))
+
+    fun clearSearchHistory() {
+        if (searchHistory.isEmpty()) return
+        searchHistory.clear()
         save()
     }
 
