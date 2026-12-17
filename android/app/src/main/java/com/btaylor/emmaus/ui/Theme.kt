@@ -11,7 +11,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.font.FontFamily
@@ -141,8 +140,6 @@ fun EmmausTheme(themeName: String, content: @Composable () -> Unit) {
             val activity = view.context as? Activity
             if (activity != null) {
                 val window = activity.window
-                window.statusBarColor = colors.background.toArgb()
-                window.navigationBarColor = colors.surfaceAlt.toArgb()
                 val controller = WindowCompat.getInsetsController(window, view)
                 controller.isAppearanceLightStatusBars = !colors.isDark
                 controller.isAppearanceLightNavigationBars = !colors.isDark

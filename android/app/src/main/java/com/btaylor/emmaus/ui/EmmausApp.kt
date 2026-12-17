@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
@@ -190,7 +191,7 @@ fun EmmausApp(vm: AppViewModel) {
 
         if (actionBarVisible) {
             Box(
-                Modifier.fillMaxSize().padding(bottom = 92.dp),
+                Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 92.dp),
                 contentAlignment = Alignment.BottomCenter
             ) {
                 VerseActionBar(vm)
@@ -207,6 +208,7 @@ fun EmmausApp(vm: AppViewModel) {
             Box(
                 Modifier
                     .fillMaxSize()
+                    .navigationBarsPadding()
                     .padding(bottom = noticeLift),
                 contentAlignment = Alignment.BottomCenter
             ) {
@@ -234,6 +236,7 @@ private fun StorageBanner(vm: AppViewModel, bottomPadding: Dp) {
     Box(
         Modifier
             .fillMaxSize()
+            .navigationBarsPadding()
             .padding(start = 16.dp, end = 16.dp, bottom = bottomPadding),
         contentAlignment = Alignment.BottomCenter
     ) {
