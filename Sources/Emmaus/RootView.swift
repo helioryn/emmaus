@@ -77,7 +77,7 @@ struct SidebarView: View {
     private var nav: some View {
         let t = app.theme
         return VStack(spacing: 2) {
-            ForEach([AppSection.home, .read, .search, .library, .notebook]) { item in
+            ForEach([AppSection.home, .journey, .follow, .read, .search, .library, .notebook]) { item in
                 Button {
                     app.section = item
                 } label: {
@@ -253,6 +253,8 @@ struct RootView: View {
                 Group {
                     switch app.section {
                     case .home: HomeView()
+                    case .journey: JourneyView()
+                    case .follow: FollowView()
                     case .read:
                         if app.showBookOverview { BookOverviewView() } else { ReaderView() }
                     case .search: SearchView()
@@ -309,6 +311,13 @@ struct RootView: View {
                     .background(app.theme.bg)
             }
         }
+        .overlay {
+            if let milestone = app.celebrationQueue.first {
+                MilestoneCelebrationView(milestone: milestone) {
+                    app.dismissCelebration()
+                }
+            }
+        }
         .overlay(alignment: .bottom) {
             if let toast = app.toast {
                 ToastView(message: toast, theme: t)
@@ -360,12 +369,19 @@ enum SnapshotHook {
            let rawC = env["SELAH_SNAPSHOT_CHAPTER"], let c = Int(rawC) {
             app.open(book: b, chapter: c)
         }
+        if let mode = env["SELAH_SNAPSHOT_JOURNEY_VIEW"], !mode.isEmpty {
+            app.user.setSetting("journeyView", mode)
+        }
         if let raw = env["SELAH_SNAPSHOT_SECTION"], let section = AppSection(rawValue: raw) { app.section = section }
+        if let id = env["SELAH_SNAPSHOT_MILESTONE"], let milestone = Milestones.byID(id) {
+            app.celebrationQueue = [milestone]
+        }
         if app.section == .read { app.showInspector = true }
         if let code = env["SELAH_SNAPSHOT_TRANSLATION"], !code.isEmpty {
             app.changeTranslation(code)
         }
         if let raw = env["SELAH_SNAPSHOT_VERSE"], let verse = Int(raw) { app.selectedVerse = verse }
+        if let word = env["SELAH_SNAPSHOT_WORD"], !word.isEmpty { app.selectedStrongs = word }
         if let raw = env["SELAH_SNAPSHOT_TAB"], let tab = InspectorTab(rawValue: raw) { app.inspectorTab = tab }
         if let q = env["SELAH_SNAPSHOT_QUERY"], !q.isEmpty {
             if app.section == .search { app.searchQuery = q; app.runSearch() }

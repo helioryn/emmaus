@@ -93,7 +93,10 @@ struct MorphSearchView: View {
         }
         .frame(width: 640, height: 560)
         .background(t.bg)
-        .onAppear { if !searched { run() } }
+        .onAppear {
+            app.user.bumpEvent("parsingSearch")
+            if !searched { run() }
+        }
     }
 
     private func picker(_ options: [(String, String)], _ value: Binding<String>, _ t: Theme) -> some View {

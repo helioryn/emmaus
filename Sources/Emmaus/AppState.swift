@@ -3,14 +3,16 @@ import SwiftUI
 import AppKit
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, read, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, settings
+    case home, journey, follow, read, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, settings
 
     /// Destinations reached from the Library hub. The sidebar highlights Library for these.
-    static let libraryTools: [AppSection] = [.sermons, .wordStudy, .dictionary, .topics, .plans, .packs]
+    static let libraryTools: [AppSection] = [.journey, .follow, .sermons, .wordStudy, .dictionary, .topics, .plans, .packs]
     var id: String { rawValue }
     var title: String {
         switch self {
         case .home: return "Home"
+        case .journey: return "Journey"
+        case .follow: return "Follow"
         case .read: return "Read"
         case .search: return "Search"
         case .library: return "Library"
@@ -27,6 +29,8 @@ enum AppSection: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .home: return "house"
+        case .journey: return "point.topleft.down.to.point.bottomright.curvepath"
+        case .follow: return "arrow.triangle.branch"
         case .read: return "book"
         case .search: return "magnifyingglass"
         case .library: return "books.vertical"
@@ -180,7 +184,10 @@ final class AppState: ObservableObject {
         let current = Location(book: bookId, chapter: chapter, verse: selectedVerse)
         history = [current]
         historyIndex = 0
+        trail = self.user.activeThread?.stops ?? []
         loadChapter(keepSelection: true)
+        self.user.onChange = { [weak self] in self?.refreshMilestones() }
+        refreshMilestones()
         syncReminders()
         showOnboarding = !self.user.bool("onboarded", false)
 
@@ -292,6 +299,7 @@ final class AppState: ObservableObject {
         chapterData = bible.chapter(translation: tr.code, book: bookId, chapter: chapter)
         isLoading = false
         user.recordHistory(book: bookId, chapter: chapter)
+        user.recordTranslationUse(tr.code)
         savePosition()
         refreshParallel()
         refreshGlosses()
@@ -487,6 +495,7 @@ final class AppState: ObservableObject {
             selectedStrongs = s
             inspectorTab = .word
             showInspector = true
+            user.bumpEvent("wordStudy")
         } else {
             inspectorTab = .study
             showInspector = true
@@ -503,6 +512,10 @@ final class AppState: ObservableObject {
     /// The chain of passages the reader has followed, newest last.
     @Published var trail: [Location] = []
 
+    /// Marks waiting to be celebrated, oldest first.
+    @Published var celebrationQueue: [Milestone] = []
+    private var isRefreshingMilestones = false
+
     func addCurrentToTrail() {
         guard let verse = selectedVerse else { return }
         follow(book: bookId, chapter: chapter, verse: verse)
@@ -510,11 +523,34 @@ final class AppState: ObservableObject {
 
     func follow(book: Int, chapter: Int, verse: Int?) {
         let location = Location(book: book, chapter: chapter, verse: verse)
-        if trail.last != location { trail.append(location) }
+        guard trail.last != location else { return }
+        trail.append(location)
+        user.followLocation(location)
     }
 
     func clearTrail() {
         trail.removeAll()
+        user.clearActiveThread()
+    }
+
+    /// Leaves the current thread saved and starts ready for a new one.
+    func newThread() {
+        trail.removeAll()
+        user.endActiveThread()
+    }
+
+    func openThread(_ id: String) {
+        user.activateThread(id)
+        trail = user.activeThread?.stops ?? []
+    }
+
+    func renameThread(_ id: String, title: String) {
+        user.renameThread(id, title: title)
+    }
+
+    func deleteThread(_ id: String) {
+        user.deleteThread(id)
+        trail = user.activeThread?.stops ?? []
     }
 
     var trailMarkdown: String {
@@ -528,10 +564,86 @@ final class AppState: ObservableObject {
         guard !trail.isEmpty, let data = chapterData else { return }
         let verse = selectedVerse ?? 1
         let existing = user.note(book: data.book, chapter: data.chapter, verse: verse)?.body ?? ""
-        let addition = "\n\nTrail\n" + trailMarkdown
+        let addition = "\n\nThread\n" + trailMarkdown
         user.saveNote(book: data.book, chapter: data.chapter, verse: verse,
                       body: existing + addition)
-        toastMessage("Trail saved to this verse's note")
+        toastMessage("Thread saved to this verse's note")
+    }
+
+    // MARK: - Guided paths
+
+    func togglePathStop(_ pathId: String, _ stop: Int) {
+        user.togglePathStop(pathId, stop)
+    }
+
+    /// Opening a stop marks it done; the reader lands on the passage.
+    func openPathStop(_ path: GuidedPath, _ stopIndex: Int) {
+        guard path.stops.indices.contains(stopIndex) else { return }
+        let stop = path.stops[stopIndex]
+        user.setPathStop(path.id, stopIndex, done: true)
+        open(Location(book: stop.book, chapter: stop.chapter, verse: stop.verse))
+    }
+
+    // MARK: - Milestones
+
+    func milestoneSnapshot() -> MilestoneSnapshot {
+        let rhythm = ActivityRhythm.stats(user.activityDays)
+        var read: [Int: Set<Int>] = [:]
+        for book in bible.books {
+            let chapters = user.readChapters(book: book.id)
+            if !chapters.isEmpty { read[book.id] = chapters }
+        }
+        let plans = Set(user.completedDays.compactMap { $0.split(separator: "#").first.map(String.init) })
+        var snapshot = MilestoneSnapshot()
+        snapshot.daysRead = user.readingDaysTotal
+        snapshot.currentStreak = user.streak
+        snapshot.bestStreak = rhythm.bestStreak
+        snapshot.fullWeek = rhythm.fullWeek
+        snapshot.steadyWeeks = rhythm.steadyWeeks
+        snapshot.comeback = rhythm.comeback
+        snapshot.booksFinished = ScriptureProgress.booksFinished(read, books: bible.books)
+        snapshot.bothTestaments = ScriptureProgress.readBothTestaments(read, books: bible.books)
+        snapshot.gospelsFinished = ScriptureProgress.gospelsFinished(read, books: bible.books)
+        snapshot.newTestament = ScriptureProgress.newTestamentFinished(read, books: bible.books)
+        snapshot.oldTestament = ScriptureProgress.oldTestamentFinished(read, books: bible.books)
+        snapshot.psalmsAndProverbs = ScriptureProgress.psalmsAndProverbs(read)
+        snapshot.translationsUsed = user.usedTranslations.count
+        snapshot.packsInstalled = installedPackCount
+        snapshot.notes = user.notes.count
+        snapshot.highlights = user.highlights.count
+        snapshot.bookmarks = user.bookmarks.count
+        snapshot.wordStudies = user.eventCount("wordStudy")
+        snapshot.parsingSearches = user.eventCount("parsingSearch")
+        snapshot.threads = user.threads.filter { !$0.stops.isEmpty }.count
+        snapshot.sermons = user.sermons.count
+        snapshot.plansStarted = plans.count
+        snapshot.pathsCompleted = user.completedPathCount()
+        return snapshot
+    }
+
+    /// Re-checks milestones; queues any newly earned ones for celebration.
+    func refreshMilestones() {
+        guard !isRefreshingMilestones else { return }
+        isRefreshingMilestones = true
+        defer { isRefreshingMilestones = false }
+        let newly = user.syncMilestones(milestoneSnapshot())
+        let pending = newly + user.unseenMilestones()
+        guard !pending.isEmpty else { return }
+        var existing = Set(celebrationQueue.map { $0.id })
+        for milestone in pending where !existing.contains(milestone.id) {
+            celebrationQueue.append(milestone)
+            existing.insert(milestone.id)
+        }
+    }
+
+    func dismissCelebration() {
+        guard let first = celebrationQueue.first else { return }
+        user.markMilestoneSeen(first.id)
+        celebrationQueue.removeFirst()
+    }
+
+    func milestoneProgress() -> [MilestoneProgress] {
+        Milestones.progress(for: milestoneSnapshot(), earned: user.earnedMilestones)
     }
 
     /// The morphology code of the selected word in this verse, if the translation has it.
@@ -810,6 +922,7 @@ final class AppState: ObservableObject {
                 }.value
                 bible.reloadPacks()
                 objectWillChange.send()
+                refreshMilestones()
                 toastMessage("Installed \(pack.code).")
                 if bible.isInstalled(translationCode) { loadChapter(keepSelection: true) }
             } catch {
@@ -835,6 +948,7 @@ final class AppState: ObservableObject {
             DispatchQueue.main.async {
                 self.bible.reloadPacks()
                 self.objectWillChange.send()
+                self.refreshMilestones()
                 if let failure {
                     self.toastMessage("Imported \(imported.count). \(failure)")
                 } else {

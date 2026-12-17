@@ -230,6 +230,8 @@ struct CommandPaletteView: View {
         case .plans: return "Bible in a year and more"
         case .notebook: return "Notes, highlights and bookmarks"
         case .home: return "Your reading desk"
+        case .journey: return "Your rhythm, garden and marks"
+        case .follow: return "Threads and guided paths"
         default: return ""
         }
     }

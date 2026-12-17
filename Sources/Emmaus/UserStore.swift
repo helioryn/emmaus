@@ -7,7 +7,10 @@ enum AppPaths {
     }
 
     static var userDatabase: URL {
-        supportDirectory.appendingPathComponent("user.db")
+        if let override = ProcessInfo.processInfo.environment["EMMAUS_USER_DB"], !override.isEmpty {
+            return URL(fileURLWithPath: override)
+        }
+        return supportDirectory.appendingPathComponent("user.db")
     }
 
     static var config: URL {
@@ -61,6 +64,17 @@ final class UserStore: ObservableObject {
     @Published private(set) var recentReadings: [Location] = []
     @Published private(set) var sermons: [Sermon] = []
     @Published private(set) var noteTags: [VerseKey: [String]] = [:]
+    @Published private(set) var threads: [SavedThread] = []
+    @Published private(set) var earnedMilestones: Set<String> = []
+    @Published private(set) var seenMilestones: Set<String> = []
+    @Published private(set) var pathProgress: Set<String> = []
+    @Published private(set) var usedTranslations: Set<String> = []
+    @Published private(set) var eventCounts: [String: Int] = [:]
+
+    /// Called after personal progress changes, so milestones can be re-checked.
+    var onChange: (() -> Void)?
+
+    private func changed() { onChange?() }
 
     init(path: URL? = nil) {
         if let path {
@@ -137,6 +151,19 @@ final class UserStore: ObservableObject {
             application TEXT, conclusion TEXT, prayer TEXT, notes TEXT, status TEXT, updated REAL,
             context TEXT, observation TEXT, interpretation TEXT, fallen_condition TEXT,
             christ_connection TEXT, audience TEXT, response TEXT);
+        CREATE TABLE IF NOT EXISTS threads(
+            id TEXT PRIMARY KEY, title TEXT, updated REAL);
+        CREATE TABLE IF NOT EXISTS thread_stops(
+            thread_id TEXT, position INT, book INT, chapter INT, verse INT,
+            PRIMARY KEY(thread_id, position));
+        CREATE TABLE IF NOT EXISTS milestones(
+            id TEXT PRIMARY KEY, earned_at REAL, seen INT DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS path_progress(
+            path TEXT, stop INT, completed REAL, PRIMARY KEY(path, stop));
+        CREATE TABLE IF NOT EXISTS used_translations(
+            code TEXT PRIMARY KEY, used REAL);
+        CREATE TABLE IF NOT EXISTS events(
+            name TEXT PRIMARY KEY, count INT);
         """)
         ensureSermonColumns()
     }
@@ -194,6 +221,38 @@ final class UserStore: ObservableObject {
             guard let b = $0["book"] as? Int, let c = $0["chapter"] as? Int else { return nil }
             return Location(book: b, chapter: c, verse: nil)
         }
+        loadThreads()
+        earnedMilestones = Set(db.rows("SELECT id FROM milestones").compactMap { $0["id"] as? String })
+        seenMilestones = Set(db.rows("SELECT id FROM milestones WHERE seen=1").compactMap { $0["id"] as? String })
+        pathProgress = Set(db.rows("SELECT path, stop FROM path_progress").compactMap { row in
+            guard let p = row["path"] as? String, let s = row["stop"] as? Int else { return nil }
+            return "\(p):\(s)"
+        })
+        usedTranslations = Set(db.rows("SELECT code FROM used_translations").compactMap { $0["code"] as? String })
+        eventCounts = [:]
+        for row in db.rows("SELECT name, count FROM events") {
+            if let name = row["name"] as? String { eventCounts[name] = row["count"] as? Int ?? 0 }
+        }
+    }
+
+    private func loadThreads() {
+        var loaded: [SavedThread] = []
+        for row in db.rows("SELECT id, title, updated FROM threads ORDER BY updated DESC") {
+            guard let id = row["id"] as? String else { continue }
+            var stops: [Location] = []
+            for stop in db.rows("SELECT book, chapter, verse FROM thread_stops WHERE thread_id=? ORDER BY position", [id]) {
+                guard let b = stop["book"] as? Int, let c = stop["chapter"] as? Int else { continue }
+                let v = stop["verse"] as? Int
+                stops.append(Location(book: b, chapter: c, verse: (v ?? 0) > 0 ? v : nil))
+            }
+            loaded.append(SavedThread(
+                id: id,
+                title: row["title"] as? String ?? "Thread",
+                stops: stops,
+                updatedAt: row["updated"] as? Double ?? 0
+            ))
+        }
+        threads = loaded
     }
 
     // MARK: - Settings
@@ -311,7 +370,7 @@ final class UserStore: ObservableObject {
                   sermon.application, sermon.conclusion, sermon.prayer, sermon.notes, sermon.status,
                   Date().timeIntervalSince1970, sermon.context, sermon.observation, sermon.interpretation,
                   sermon.fallenCondition, sermon.christConnection, sermon.audience, sermon.response])
-        if ok { reloadSermons() }
+        if ok { reloadSermons(); changed() }
         return ok
     }
 
@@ -322,7 +381,7 @@ final class UserStore: ObservableObject {
     }
 
     func deleteSermon(_ id: String) {
-        if persist("DELETE FROM sermons WHERE id=?", [id]) { reloadSermons() }
+        if persist("DELETE FROM sermons WHERE id=?", [id]) { reloadSermons(); changed() }
     }
 
     func recordHistory(book: Int, chapter: Int) {
@@ -337,6 +396,7 @@ final class UserStore: ObservableObject {
         recentReadings.removeAll { $0.book == book && $0.chapter == chapter }
         recentReadings.insert(Location(book: book, chapter: chapter, verse: nil), at: 0)
         if recentReadings.count > 12 { recentReadings = Array(recentReadings.prefix(12)) }
+        changed()
     }
 
     static func dayKey(_ date: Date) -> String {
@@ -435,6 +495,7 @@ final class UserStore: ObservableObject {
         if trimmed.isEmpty {
             guard persist("DELETE FROM notes WHERE book=? AND chapter=? AND verse=?", [book, chapter, verse]) else { return }
             notes.removeValue(forKey: key)
+            changed()
             return
         }
         guard persist("""
@@ -446,11 +507,13 @@ final class UserStore: ObservableObject {
         } else if let id = db.rows("SELECT id FROM notes WHERE book=? AND chapter=? AND verse=?", [book, chapter, verse]).first?["id"] as? Int {
             notes[key] = Note(id: id, book: book, chapter: chapter, verse: verse, body: trimmed, updated: Date())
         }
+        changed()
     }
 
     func deleteNote(_ note: Note) {
         notes.removeValue(forKey: VerseKey(book: note.book, chapter: note.chapter, verse: note.verse))
         persist("DELETE FROM notes WHERE id=?", [note.id])
+        changed()
     }
 
     var allNotes: [Note] {
@@ -473,6 +536,7 @@ final class UserStore: ObservableObject {
             highlights.removeValue(forKey: key)
             persist("DELETE FROM highlights WHERE book=? AND chapter=? AND verse=?", [book, chapter, verse])
         }
+        changed()
     }
 
     func isBookmarked(book: Int, chapter: Int, verse: Int) -> Bool {
@@ -489,6 +553,7 @@ final class UserStore: ObservableObject {
             persist("INSERT OR REPLACE INTO bookmarks(book,chapter,verse,created) VALUES(?,?,?,?)",
                         [book, chapter, verse, Date().timeIntervalSince1970])
         }
+        changed()
     }
 
     var allBookmarks: [VerseKey] {
@@ -516,6 +581,7 @@ final class UserStore: ObservableObject {
             guard persist("DELETE FROM plan_progress WHERE plan=? AND day=?", [plan, day]) else { return }
             completedDays.remove(key)
         }
+        changed()
     }
 
     func markActivityToday() {
@@ -524,6 +590,170 @@ final class UserStore: ObservableObject {
         persist("INSERT OR REPLACE INTO activity_days(day,last) VALUES(?,?)", [day, now])
         activityDays.insert(day)
     }
+
+    // MARK: - Threads, guided paths and milestones
+
+    var activeThreadID: String? { settings["activeThreadId"].flatMap { $0.isEmpty ? nil : $0 } }
+    var activeThread: SavedThread? { threads.first { $0.id == activeThreadID } }
+
+    private func saveThreadStops(_ thread: SavedThread) {
+        _ = persist("DELETE FROM thread_stops WHERE thread_id=?", [thread.id])
+        for (index, stop) in thread.stops.enumerated() {
+            _ = persist("INSERT INTO thread_stops(thread_id,position,book,chapter,verse) VALUES(?,?,?,?,?)",
+                        [thread.id, index, stop.book, stop.chapter, stop.verse ?? 0])
+        }
+    }
+
+    @discardableResult
+    func followLocation(_ location: Location) -> SavedThread {
+        let now = Date().timeIntervalSince1970
+        if let current = activeThread {
+            var stops = current.stops
+            if stops.last != location { stops.append(location) }
+            var updated = current
+            updated.stops = stops
+            updated.updatedAt = now
+            _ = persist("UPDATE threads SET updated=? WHERE id=?", [now, updated.id])
+            saveThreadStops(updated)
+            if let index = threads.firstIndex(where: { $0.id == updated.id }) { threads[index] = updated }
+            changed()
+            return updated
+        }
+        let id = "t\(Int(now * 1000))"
+        let title = "Thread \(threads.count + 1)"
+        let created = SavedThread(id: id, title: title, stops: [location], updatedAt: now)
+        _ = persist("INSERT OR REPLACE INTO threads(id,title,updated) VALUES(?,?,?)", [id, title, now])
+        saveThreadStops(created)
+        threads.insert(created, at: 0)
+        setSetting("activeThreadId", id)
+        changed()
+        return created
+    }
+
+    func activateThread(_ id: String) {
+        guard threads.contains(where: { $0.id == id }) else { return }
+        setSetting("activeThreadId", id)
+    }
+
+    /// Stops adding to the active thread without deleting it.
+    func endActiveThread() {
+        setSetting("activeThreadId", "")
+    }
+
+    func clearActiveThread() {
+        guard let current = activeThread else { return }
+        deleteThread(current.id)
+    }
+
+    func deleteThread(_ id: String) {
+        _ = persist("DELETE FROM threads WHERE id=?", [id])
+        _ = persist("DELETE FROM thread_stops WHERE thread_id=?", [id])
+        threads.removeAll { $0.id == id }
+        if activeThreadID == id { setSetting("activeThreadId", "") }
+        changed()
+    }
+
+    func renameThread(_ id: String, title: String) {
+        let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = clean.isEmpty ? "Thread" : clean
+        guard let index = threads.firstIndex(where: { $0.id == id }) else { return }
+        _ = persist("UPDATE threads SET title=?, updated=? WHERE id=?",
+                    [name, Date().timeIntervalSince1970, id])
+        threads[index].title = name
+        threads[index].updatedAt = Date().timeIntervalSince1970
+    }
+
+    func recordTranslationUse(_ code: String) {
+        guard !code.isEmpty, !usedTranslations.contains(code) else { return }
+        _ = persist("INSERT OR REPLACE INTO used_translations(code,used) VALUES(?,?)",
+                    [code, Date().timeIntervalSince1970])
+        usedTranslations.insert(code)
+        changed()
+    }
+
+    func bumpEvent(_ name: String) {
+        let next = (eventCounts[name] ?? 0) + 1
+        _ = persist("INSERT OR REPLACE INTO events(name,count) VALUES(?,?)", [name, next])
+        eventCounts[name] = next
+        changed()
+    }
+
+    func eventCount(_ name: String) -> Int { eventCounts[name] ?? 0 }
+
+    private func pathKey(_ path: String, _ stop: Int) -> String { "\(path):\(stop)" }
+
+    func isPathStopDone(_ path: String, _ stop: Int) -> Bool {
+        pathProgress.contains(pathKey(path, stop))
+    }
+
+    func setPathStop(_ path: String, _ stop: Int, done: Bool) {
+        let key = pathKey(path, stop)
+        let current = pathProgress.contains(key)
+        guard current != done else { return }
+        if done {
+            _ = persist("INSERT OR REPLACE INTO path_progress(path,stop,completed) VALUES(?,?,?)",
+                        [path, stop, Date().timeIntervalSince1970])
+            pathProgress.insert(key)
+        } else {
+            _ = persist("DELETE FROM path_progress WHERE path=? AND stop=?", [path, stop])
+            pathProgress.remove(key)
+        }
+        changed()
+    }
+
+    func togglePathStop(_ path: String, _ stop: Int) {
+        setPathStop(path, stop, done: !isPathStopDone(path, stop))
+    }
+
+    func completedPathStops(_ path: GuidedPath) -> Int {
+        path.stops.indices.filter { isPathStopDone(path.id, $0) }.count
+    }
+
+    func isPathComplete(_ path: GuidedPath) -> Bool {
+        !path.stops.isEmpty && path.stops.indices.allSatisfy { isPathStopDone(path.id, $0) }
+    }
+
+    func completedPathCount() -> Int {
+        GuidedPaths.all.filter { isPathComplete($0) }.count
+    }
+
+    /// Records newly eligible marks. The first run backfills existing progress
+    /// quietly (seen = true). Returns marks that should be celebrated live.
+    func syncMilestones(_ snapshot: MilestoneSnapshot) -> [Milestone] {
+        let eligible = Milestones.eligible(snapshot)
+        let now = Date().timeIntervalSince1970
+        if string("milestonesBackfilled") != "1" {
+            for milestone in eligible where !earnedMilestones.contains(milestone.id) {
+                _ = persist("INSERT OR REPLACE INTO milestones(id,earned_at,seen) VALUES(?,?,1)",
+                            [milestone.id, now])
+                earnedMilestones.insert(milestone.id)
+                seenMilestones.insert(milestone.id)
+            }
+            setSetting("milestonesBackfilled", "1")
+            setSetting("milestonesBackfillCount", eligible.count)
+            return []
+        }
+        var newly: [Milestone] = []
+        for milestone in eligible where !earnedMilestones.contains(milestone.id) {
+            _ = persist("INSERT OR REPLACE INTO milestones(id,earned_at,seen) VALUES(?,?,0)",
+                        [milestone.id, now])
+            earnedMilestones.insert(milestone.id)
+            newly.append(milestone)
+        }
+        return newly
+    }
+
+    func markMilestoneSeen(_ id: String) {
+        guard !seenMilestones.contains(id) else { return }
+        _ = persist("UPDATE milestones SET seen=1 WHERE id=?", [id])
+        seenMilestones.insert(id)
+    }
+
+    func unseenMilestones() -> [Milestone] {
+        Milestones.all.filter { earnedMilestones.contains($0.id) && !seenMilestones.contains($0.id) }
+    }
+
+    var backfillCount: Int { int("milestonesBackfillCount", 0) }
 
     // MARK: - Cloud cache
 

@@ -1,0 +1,340 @@
+package com.btaylor.emmaus.desktop
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.btaylor.emmaus.data.ActivityDay
+import com.btaylor.emmaus.data.Book
+import com.btaylor.emmaus.data.GuidedPath
+import com.btaylor.emmaus.data.GuidedPaths
+import com.btaylor.emmaus.data.Milestone
+import com.btaylor.emmaus.data.Milestones
+import com.btaylor.emmaus.data.ReadingLocation
+import com.btaylor.emmaus.data.SavedThread
+import com.btaylor.emmaus.data.Threads
+import com.btaylor.emmaus.data.Trail
+import com.btaylor.emmaus.data.TrailLocation
+import org.json.JSONObject
+import java.io.File
+import java.time.LocalDate
+
+/**
+ * A small local store for the desktop preview: reading activity, history,
+ * saved threads, path progress and milestones. Same file shape ideas as the
+ * phone and Mac apps, kept simple for Linux.
+ */
+class DesktopUserStore(private val file: File = defaultFile()) {
+    val history = mutableStateMapOf<String, Long>()
+    val activityDays = mutableStateMapOf<String, Long>()
+    val translationsUsed = mutableStateMapOf<String, Boolean>()
+    val threads = mutableStateListOf<SavedThread>()
+    var activeThreadId by mutableStateOf<String?>(null)
+    val milestones = mutableStateMapOf<String, Long>()
+    val milestoneSeen = mutableStateMapOf<String, Boolean>()
+    val pathProgress = mutableStateMapOf<String, Boolean>()
+    val settings = mutableStateMapOf<String, String>()
+    val celebrationQueue = mutableStateListOf<Milestone>()
+
+    init {
+        load()
+    }
+
+    companion object {
+        fun defaultFile(): File =
+            File(System.getProperty("user.home"), ".local/share/Emmaus/user.json")
+    }
+
+    private fun load() {
+        if (!file.exists()) return
+        val root = runCatching { JSONObject(file.readText()) }.getOrNull() ?: return
+        root.optJSONObject("history")?.let { o -> o.keys().forEach { k -> history[k] = o.optLong(k) } }
+        root.optJSONObject("activityDays")?.let { o ->
+            o.keys().forEach { k -> activityDays[k] = o.optLong(k) }
+        }
+        root.optJSONObject("translationsUsed")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) translationsUsed[k] = true }
+        }
+        threads.clear()
+        threads.addAll(Threads.fromJsonArray(root.optJSONArray("threads")))
+        activeThreadId = root.optString("activeThreadId").takeIf { it.isNotBlank() }
+            ?.takeIf { id -> threads.any { it.id == id } }
+        root.optJSONObject("milestones")?.let { o -> o.keys().forEach { k -> milestones[k] = o.optLong(k) } }
+        root.optJSONObject("milestoneSeen")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) milestoneSeen[k] = true }
+        }
+        root.optJSONObject("pathProgress")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) pathProgress[k] = true }
+        }
+        root.optJSONObject("settings")?.let { o ->
+            o.keys().forEach { k -> settings[k] = o.optString(k) }
+        }
+    }
+
+    private fun save() {
+        runCatching {
+            val root = JSONObject()
+            root.put("history", JSONObject(history.toMap() as Map<*, *>))
+            root.put("activityDays", JSONObject(activityDays.toMap() as Map<*, *>))
+            root.put("translationsUsed", JSONObject(translationsUsed.toMap() as Map<*, *>))
+            root.put("threads", Threads.toJsonArray(threads))
+            activeThreadId?.let { root.put("activeThreadId", it) }
+            root.put("milestones", JSONObject(milestones.toMap() as Map<*, *>))
+            root.put("milestoneSeen", JSONObject(milestoneSeen.toMap() as Map<*, *>))
+            root.put("pathProgress", JSONObject(pathProgress.toMap() as Map<*, *>))
+            root.put("settings", JSONObject(settings.toMap() as Map<*, *>))
+            file.parentFile?.mkdirs()
+            val temp = File(file.parentFile, "${file.name}.tmp")
+            temp.writeText(root.toString())
+            if (!temp.renameTo(file)) {
+                temp.copyTo(file, overwrite = true)
+                temp.delete()
+            }
+        }
+    }
+
+    fun setting(key: String, fallback: String = ""): String = settings[key] ?: fallback
+
+    fun setSetting(key: String, value: String) {
+        settings[key] = value
+        save()
+    }
+
+    // Reading activity & history
+
+    fun recordRead(book: Int, chapter: Int) {
+        val now = System.currentTimeMillis()
+        history["$book-$chapter"] = now
+        activityDays[LocalDate.now().toString()] = now
+        save()
+        refreshMilestonesIfPossible()
+    }
+
+    fun recordTranslationUse(code: String) {
+        if (code.isBlank() || translationsUsed[code] == true) return
+        translationsUsed[code] = true
+        save()
+    }
+
+    val streak: Int
+        get() {
+            var day = LocalDate.now()
+            if (activityDays[day.toString()] == null) {
+                day = day.minusDays(1)
+                if (activityDays[day.toString()] == null) return 0
+            }
+            var count = 0
+            while (activityDays[day.toString()] != null) {
+                count++
+                day = day.minusDays(1)
+            }
+            return count
+        }
+
+    val chaptersRead: Int get() = history.size
+    val readingDaysTotal: Int get() = activityDays.size
+
+    val readingDaysThisYear: Int
+        get() {
+            val prefix = "${LocalDate.now().year}-"
+            return activityDays.keys.count { it.startsWith(prefix) }
+        }
+
+    val lastReading: ReadingLocation?
+        get() {
+            val entry = history.maxByOrNull { it.value } ?: return null
+            val parts = entry.key.split("-")
+            val book = parts.getOrNull(0)?.toIntOrNull() ?: return null
+            val chapter = parts.getOrNull(1)?.toIntOrNull() ?: return null
+            return ReadingLocation(book, chapter)
+        }
+
+    fun recentActivityDays(count: Int = 14): List<ActivityDay> {
+        val today = LocalDate.now()
+        return (count - 1 downTo 0).map { offset ->
+            val day = today.minusDays(offset.toLong())
+            ActivityDay(day, activityDays[day.toString()] != null)
+        }
+    }
+
+    fun readChapters(book: Int): Set<Int> {
+        val out = mutableSetOf<Int>()
+        for (key in history.keys) {
+            val parts = key.split("-")
+            if (parts.size == 2 && parts[0].toIntOrNull() == book) {
+                parts[1].toIntOrNull()?.let { out += it }
+            }
+        }
+        return out
+    }
+
+    private fun historyPairs(): List<Pair<Int, Int>> =
+        history.keys.mapNotNull { key ->
+            val parts = key.split("-")
+            val book = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+            val chapter = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+            book to chapter
+        }
+
+    // Threads
+
+    val activeThread: SavedThread?
+        get() = activeThreadId?.let { id -> threads.firstOrNull { it.id == id } }
+
+    fun followLocation(location: TrailLocation): SavedThread {
+        val current = activeThread
+        if (current != null) {
+            val updated = current.copy(
+                stops = Trail.add(current.stops, location),
+                updatedAt = System.currentTimeMillis()
+            )
+            val index = threads.indexOfFirst { it.id == updated.id }
+            if (index >= 0) threads[index] = updated
+            save()
+            return updated
+        }
+        val created = SavedThread(
+            id = "t${System.currentTimeMillis()}",
+            title = "Thread ${threads.size + 1}",
+            stops = listOf(location),
+            updatedAt = System.currentTimeMillis()
+        )
+        threads.add(0, created)
+        activeThreadId = created.id
+        save()
+        return created
+    }
+
+    fun endActiveThread() {
+        activeThreadId = null
+        save()
+    }
+
+    fun clearActiveThread() {
+        val current = activeThread ?: return
+        threads.removeAll { it.id == current.id }
+        activeThreadId = null
+        save()
+    }
+
+    fun activateThread(id: String) {
+        if (threads.none { it.id == id }) return
+        activeThreadId = id
+        save()
+    }
+
+    fun renameThread(id: String, title: String) {
+        val thread = threads.firstOrNull { it.id == id } ?: return
+        val clean = title.trim().ifBlank { "Thread" }
+        val index = threads.indexOfFirst { it.id == id }
+        threads[index] = thread.copy(title = clean, updatedAt = System.currentTimeMillis())
+        save()
+    }
+
+    fun deleteThread(id: String) {
+        if (threads.removeAll { it.id == id }) {
+            if (activeThreadId == id) activeThreadId = null
+            save()
+        }
+    }
+
+    // Guided paths
+
+    fun pathKey(pathId: String, stop: Int): String = "$pathId:$stop"
+    fun isPathStopDone(pathId: String, stop: Int): Boolean = pathProgress[pathKey(pathId, stop)] == true
+
+    fun setPathStop(pathId: String, stop: Int, done: Boolean) {
+        val key = pathKey(pathId, stop)
+        if ((pathProgress[key] == true) == done) return
+        if (done) pathProgress[key] = true else pathProgress.remove(key)
+        save()
+        refreshMilestonesIfPossible()
+    }
+
+    fun togglePathStop(pathId: String, stop: Int) =
+        setPathStop(pathId, stop, !isPathStopDone(pathId, stop))
+
+    fun completedPathStops(path: GuidedPath): Int =
+        path.stops.indices.count { isPathStopDone(path.id, it) }
+
+    fun isPathComplete(path: GuidedPath): Boolean =
+        path.stops.isNotEmpty() && path.stops.indices.all { isPathStopDone(path.id, it) }
+
+    fun completedPathCount(): Int = GuidedPaths.all.count { isPathComplete(it) }
+
+    // Milestones
+
+    private var cachedBooks: List<Book> = emptyList()
+
+    fun updateBooks(books: List<Book>) {
+        cachedBooks = books
+    }
+
+    private fun refreshMilestonesIfPossible() {
+        if (cachedBooks.isNotEmpty()) refreshMilestones(cachedBooks)
+    }
+
+    fun snapshot(books: List<Book> = cachedBooks) = Milestones.buildSnapshot(
+        activityDays = activityDays.keys,
+        currentStreak = streak,
+        history = historyPairs(),
+        books = books,
+        translationsUsed = translationsUsed.size,
+        packsInstalled = 0,
+        notes = 0,
+        highlights = 0,
+        bookmarks = 0,
+        wordStudies = 0,
+        parsingSearches = 0,
+        threads = threads.count { it.stops.isNotEmpty() },
+        sermons = 0,
+        plansStarted = 0,
+        pathsCompleted = completedPathCount()
+    )
+
+    fun refreshMilestones(books: List<Book>) {
+        cachedBooks = books
+        val snapshot = snapshot(books)
+        val eligible = Milestones.eligible(snapshot)
+        val now = System.currentTimeMillis()
+        if (setting("milestonesBackfilled") != "1") {
+            for (m in eligible) {
+                if (milestones[m.id] == null) {
+                    milestones[m.id] = now
+                    milestoneSeen[m.id] = true
+                }
+            }
+            settings["milestonesBackfilled"] = "1"
+            settings["milestonesBackfillCount"] = eligible.size.toString()
+            save()
+            return
+        }
+        val newly = mutableListOf<Milestone>()
+        for (m in eligible) {
+            if (milestones[m.id] == null) {
+                milestones[m.id] = now
+                milestoneSeen[m.id] = false
+                newly += m
+            }
+        }
+        val pending = (newly + Milestones.all.filter {
+            milestones[it.id] != null && milestoneSeen[it.id] != true
+        }).distinctBy { it.id }
+        val existing = celebrationQueue.map { it.id }.toSet()
+        pending.filter { it.id !in existing }.forEach { celebrationQueue.add(it) }
+        if (newly.isNotEmpty()) save()
+    }
+
+    fun dismissCelebration() {
+        val first = celebrationQueue.firstOrNull() ?: return
+        milestoneSeen[first.id] = true
+        celebrationQueue.removeAt(0)
+        save()
+    }
+
+    fun earnedMilestoneIds(): Set<String> = milestones.keys.toSet()
+    fun progress(books: List<Book> = cachedBooks) =
+        Milestones.progress(snapshot(books), earnedMilestoneIds())
+    val backfillCount: Int get() = setting("milestonesBackfillCount", "0").toIntOrNull() ?: 0
+}

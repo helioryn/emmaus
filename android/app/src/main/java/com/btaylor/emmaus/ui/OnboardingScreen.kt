@@ -416,7 +416,7 @@ private fun DoneStep(reminders: Boolean) {
     val c = Emmaus.colors
     StepHeading(
         "You’re ready.",
-        "Home keeps your place, the Packs tab adds translations, and Plans keeps the streak. Everything stays on this device."
+        "Home keeps your place, the Packs tab adds translations, and Journey keeps your rhythm and threads. Everything stays on this device."
     )
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.surface).padding(14.dp),

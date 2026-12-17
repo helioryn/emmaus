@@ -1,5 +1,6 @@
 package com.btaylor.emmaus.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,7 +36,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -44,8 +49,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
 import com.btaylor.emmaus.Screen
+import com.btaylor.emmaus.data.ActivityRhythm
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.BookNote
+import com.btaylor.emmaus.data.GuidedPaths
 import com.btaylor.emmaus.data.PlanLibrary
 import com.btaylor.emmaus.data.ReadingLocation
 import com.btaylor.emmaus.data.refLabel
@@ -120,7 +127,9 @@ fun HomeScreen(vm: AppViewModel) {
                 )
             }
 
-            item { ActivityCard(vm) }
+            item { RhythmHeroCard(vm) }
+
+            item { FollowHomeCard(vm) }
 
             item { HomePlanCard(vm) }
             item { HomeSermonsCard(vm) }
@@ -400,66 +409,176 @@ private fun StatsRow(chapters: Int, notes: Int, bookmarks: Int) {
 }
 
 /**
- * Consistency rather than volume: how many days this year had a reading, the
- * last fortnight as a strip, and the streak. All of it comes from the local
- * activity days in `user.json`; nothing leaves the device.
+ * The hero Rhythm card: lit lanterns for the last fortnight, streak and year
+ * progress. All local, from activity days in `user.json`.
  */
 @Composable
-private fun ActivityCard(vm: AppViewModel) {
+private fun RhythmHeroCard(vm: AppViewModel) {
     val c = Emmaus.colors
-    val days = vm.user.readingDaysThisYear
+    val user = vm.user
+    val days = user.readingDaysThisYear
     val elapsed = LocalDate.now().dayOfYear
     val fraction = if (elapsed > 0) (days.toFloat() / elapsed).coerceIn(0f, 1f) else 0f
-    val recent = vm.user.recentActivityDays(14)
+    val recent = user.recentActivityDays(14)
+    val best = remember(user.activityDays.size, user.activityDays.keys.toList()) {
+        ActivityRhythm.stats(user.activityDays.keys).bestStreak
+    }
+    val progress = vm.milestoneProgress()
+    val next = progress.filter { !it.earned }.minByOrNull { it.remaining.toFloat() / it.target.coerceAtLeast(1) }
+    val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(c.surface)
-            .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
-            .padding(14.dp)
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(c.surface, c.accent.copy(alpha = 0.09f))))
+            .border(0.7.dp, c.accent.copy(alpha = 0.22f), shape)
+            .clickable { vm.screen = Screen.JOURNEY }
+            .padding(17.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Reading rhythm")
             Spacer(Modifier.weight(1f))
             Text("$days of $elapsed days", color = c.muted, fontSize = 9.5.sp)
+            Spacer(Modifier.width(4.dp))
+            Text("→", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
+        Canvas(Modifier.fillMaxWidth().height(52.dp)) {
+            val count = recent.size
+            if (count == 0) return@Canvas
+            val step = size.width / (count - 1).coerceAtLeast(1)
+            val mid = size.height * 0.6f
+            val path = Path()
+            for (i in 0 until count) {
+                val wave = if (i == 0) 0f else ((i % 2).toFloat() - 0.5f) * size.height * 0.2f
+                val x = i * step
+                val y = mid + wave
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(path, color = c.border.copy(alpha = 0.8f), style = Stroke(width = 1.3.dp.toPx(), cap = StrokeCap.Round))
+            for (i in 0 until count) {
+                val wave = if (i == 0) 0f else ((i % 2).toFloat() - 0.5f) * size.height * 0.2f
+                val x = i * step
+                val y = mid + wave
+                if (recent[i].read) {
+                    drawCircle(color = c.accent.copy(alpha = 0.16f), radius = 9.dp.toPx(), center = Offset(x, y - 7.dp.toPx()))
+                    drawCircle(color = c.accent, radius = 3.2.dp.toPx(), center = Offset(x, y - 7.dp.toPx()))
+                } else {
+                    drawCircle(color = c.surface, radius = 2.8.dp.toPx(), center = Offset(x, y))
+                    drawCircle(color = c.border, radius = 2.8.dp.toPx(), center = Offset(x, y), style = Stroke(width = 1.dp.toPx()))
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
         LinearProgressIndicator(
             progress = { fraction },
             modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
             color = c.accent,
             trackColor = c.border.copy(alpha = 0.6f)
         )
-        Spacer(Modifier.height(9.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            recent.forEach { day ->
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .height(16.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(
-                            if (day.read) c.accent.copy(alpha = 0.85f)
-                            else c.border.copy(alpha = 0.45f)
-                        )
-                        .semantics {
-                            contentDescription =
-                                "${day.date.monthValue}/${day.date.dayOfMonth}: " +
-                                    if (day.read) "read" else "no reading"
-                        }
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ActivityStat(user.streak, "day streak", Modifier.weight(1f))
+            ActivityStat(best, "best streak", Modifier.weight(1f))
+            ActivityStat(user.readingDaysTotal, "days read", Modifier.weight(1f))
+        }
+        next?.let { item ->
+            Spacer(Modifier.height(10.dp))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(c.accent.copy(alpha = 0.07f))
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("NEXT MARK", color = c.accent, fontSize = 8.5.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    "${item.milestone.title} · ${item.remaining} to go",
+                    color = c.ink.copy(alpha = 0.85f),
+                    fontSize = 10.sp
                 )
             }
         }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActivityStat(vm.streak, "day streak", Modifier.weight(1f))
-            ActivityStat(vm.user.readingDaysTotal, "days read", Modifier.weight(1f))
+    }
+}
+
+/** Threads you're following plus the next guided path, all one tap away. */
+@Composable
+private fun FollowHomeCard(vm: AppViewModel) {
+    val c = Emmaus.colors
+    val user = vm.user
+    val active = user.activeThread
+    val path = GuidedPaths.all.firstOrNull { !user.isPathComplete(it) } ?: GuidedPaths.all.firstOrNull()
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.surface)
+            .border(0.7.dp, c.border, shape)
+            .clickable { vm.screen = Screen.FOLLOW }
+            .padding(17.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Follow")
+            Spacer(Modifier.weight(1f))
+            Text("${user.threads.size} ${if (user.threads.size == 1) "thread" else "threads"}", color = c.muted, fontSize = 9.5.sp)
+            Spacer(Modifier.width(4.dp))
+            Text("→", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActivityStat(vm.user.chaptersRead, "chapters", Modifier.weight(1f))
-            ActivityStat(vm.user.appOpens, "app opens", Modifier.weight(1f))
+        Text(
+            active?.title ?: "Follow a thread through Scripture",
+            color = c.ink,
+            fontFamily = ReadingFont,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            if (active != null && active.stops.isNotEmpty()) {
+                active.stops.takeLast(3).joinToString("  ·  ") { loc ->
+                    refLabel(vm.bible.book(loc.book), loc.chapter, loc.verse ?: 1)
+                }
+            } else {
+                "Tap a cross-reference in Study and it is saved as you go."
+            },
+            color = c.muted,
+            fontSize = 10.5.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        path?.let { item ->
+            val done = user.completedPathStops(item)
+            val total = item.stops.size
+            Spacer(Modifier.height(12.dp))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(c.accent.copy(alpha = 0.07f))
+                    .padding(horizontal = 11.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("GUIDED PATH", color = c.accent, fontSize = 8.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.0.sp)
+                    Text(
+                        item.title,
+                        color = c.ink,
+                        fontFamily = ReadingFont,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                Text(
+                    if (user.isPathComplete(item)) "Complete ✓" else "$done of $total",
+                    color = c.muted,
+                    fontSize = 9.5.sp
+                )
+            }
         }
     }
 }

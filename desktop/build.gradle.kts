@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.btaylor.emmaus"
-version = "1.0.6"
+version = "1.1.0"
 
 repositories {
     google()
@@ -38,7 +38,10 @@ val syncSharedData = tasks.register<Sync>("syncSharedData") {
             "com/btaylor/emmaus/data/VerseCardSpec.kt",
             "com/btaylor/emmaus/data/NoteExport.kt",
             "com/btaylor/emmaus/data/Handout.kt",
-            "com/btaylor/emmaus/data/BookIntros.kt"
+            "com/btaylor/emmaus/data/BookIntros.kt",
+            "com/btaylor/emmaus/data/Paths.kt",
+            "com/btaylor/emmaus/data/Milestones.kt",
+            "com/btaylor/emmaus/data/Threads.kt"
         )
     }
     into(sharedDataDir)
@@ -60,7 +63,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Emmaus"
-            packageVersion = "1.0.6"
+            packageVersion = "1.1.0"
             description = "A free, offline study Bible"
             vendor = "Helioryn"
         }

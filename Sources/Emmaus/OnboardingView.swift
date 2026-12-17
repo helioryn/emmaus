@@ -330,7 +330,7 @@ struct OnboardingView: View {
     private func done(_ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             heading("You’re ready.",
-                    "Home keeps your place, Translations adds Bibles, and Plans keeps the streak. Everything stays on this Mac.", t)
+                    "Home keeps your place, Translations adds Bibles, and Journey keeps your rhythm and threads. Everything stays on this Mac.", t)
             VStack(alignment: .leading, spacing: 5) {
                 Text("Read: click a word for the original language.")
                 Text("Search: phrases, AND/OR, Strong's numbers.")

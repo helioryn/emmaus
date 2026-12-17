@@ -626,12 +626,12 @@ struct StudyPanel: View {
         }
     }
 
-    /// The path of passages followed from this one, kept for the session.
+    /// The thread of passages followed from this one, saved automatically.
     @ViewBuilder
     private func trailSection(_ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                SectionLabel(text: "Trail", theme: t)
+                SectionLabel(text: "Thread", theme: t)
                 Spacer()
                 if !app.trail.isEmpty {
                     Button("Save to note") { app.saveTrailToNotes() }
@@ -648,7 +648,7 @@ struct StudyPanel: View {
                 Button {
                     app.addCurrentToTrail()
                 } label: {
-                    Text("Start a trail from this verse")
+                    Text("Follow from this verse")
                         .panelFont(10.5)
                         .foregroundColor(t.accent)
                 }

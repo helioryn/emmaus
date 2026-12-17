@@ -59,18 +59,25 @@ import com.btaylor.emmaus.data.InterlinearWord
 import com.btaylor.emmaus.data.SearchHit
 import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.Translation
+import com.btaylor.emmaus.data.TrailLocation
 
 private enum class DesktopScreen(val title: String) {
-    READ("Read"), SEARCH("Search"), DICTIONARY("Dictionary"), TOPICS("Topics"),
+    HOME("Home"), READ("Read"), SEARCH("Search"), JOURNEY("Journey"), FOLLOW("Follow"),
+    DICTIONARY("Dictionary"), TOPICS("Topics"),
     PLANS("Reading plans"), SERMONS("Sermons"), NOTES("Notes")
 }
 
 @Composable
 fun DesktopApp(dbPath: String? = null) {
     val bible = remember { DesktopBible(dbPath ?: DesktopBible.defaultPath()) }
+    val store = remember { DesktopUserStore() }
     DisposableEffect(Unit) { onDispose { bible.close() } }
+    LaunchedEffect(Unit) {
+        store.updateBooks(bible.books)
+        store.refreshMilestones(bible.books)
+    }
 
-    var screen by remember { mutableStateOf(DesktopScreen.READ) }
+    var screen by remember { mutableStateOf(DesktopScreen.HOME) }
     var translationCode by remember { mutableStateOf("BSB") }
     var bookId by remember { mutableStateOf(43) }
     var chapter by remember { mutableStateOf(1) }
@@ -79,8 +86,14 @@ fun DesktopApp(dbPath: String? = null) {
     var panelScale by remember { mutableStateOf(1f) }
 
     LaunchedEffect(translationCode, bookId, chapter) {
-        data = bible.chapter(translationCode, bookId, chapter)
+        val loaded = bible.chapter(translationCode, bookId, chapter)
+        data = loaded
         selectedVerse = null
+        if (loaded != null && loaded.verses.isNotEmpty()) {
+            store.updateBooks(bible.books)
+            store.recordTranslationUse(translationCode)
+            store.recordRead(bookId, chapter)
+        }
     }
 
     fun open(book: Int, ch: Int, verse: Int? = null) {
@@ -92,33 +105,60 @@ fun DesktopApp(dbPath: String? = null) {
 
     DesktopTheme {
         val c = Emmaus.colors
-        Row(Modifier.fillMaxSize().background(c.background)) {
-            Sidebar(screen) { screen = it }
-            Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
-            Box(Modifier.weight(1f).fillMaxHeight()) {
-                when (screen) {
-                    DesktopScreen.READ -> Reader(
-                        bible = bible,
-                        translationCode = translationCode,
-                        onTranslation = { translationCode = it },
-                        bookId = bookId,
-                        chapter = chapter,
-                        data = data,
-                        selectedVerse = selectedVerse,
-                        panelScale = panelScale,
-                        onPanelScale = { panelScale = (panelScale + it).coerceIn(0.85f, 1.5f) },
-                        onSelectVerse = { selectedVerse = it },
-                        onOpen = { b, ch, v -> open(b, ch, v) },
-                        onBook = { bookId = it; chapter = 1 },
-                        onChapter = { chapter = it }
-                    )
-                    DesktopScreen.SEARCH -> SearchScreen(bible, translationCode) { b, ch, v ->
-                        open(b, ch, v)
+        Box(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxSize().background(c.background)) {
+                Sidebar(screen) { screen = it }
+                Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    when (screen) {
+                        DesktopScreen.HOME -> DesktopHomeScreen(
+                            store = store,
+                            bible = bible,
+                            onContinue = { b, ch -> open(b, ch, null) },
+                            onOpenJourney = { screen = DesktopScreen.JOURNEY },
+                            onOpenFollow = { screen = DesktopScreen.FOLLOW }
+                        )
+                        DesktopScreen.JOURNEY -> DesktopJourneyScreen(store, bible) {
+                            screen = DesktopScreen.HOME
+                        }
+                        DesktopScreen.FOLLOW -> DesktopFollowScreen(
+                            store = store,
+                            bible = bible,
+                            currentBook = bookId,
+                            currentChapter = chapter,
+                            onOpen = { b, ch, v -> open(b, ch, v) },
+                            onBack = { screen = DesktopScreen.HOME }
+                        )
+                        DesktopScreen.READ -> Reader(
+                            bible = bible,
+                            translationCode = translationCode,
+                            onTranslation = { translationCode = it },
+                            bookId = bookId,
+                            chapter = chapter,
+                            data = data,
+                            selectedVerse = selectedVerse,
+                            panelScale = panelScale,
+                            onPanelScale = { panelScale = (panelScale + it).coerceIn(0.85f, 1.5f) },
+                            onSelectVerse = { selectedVerse = it },
+                            onOpen = { b, ch, v -> open(b, ch, v) },
+                            onFollow = { b, ch, v ->
+                                store.followLocation(TrailLocation(b, ch, v))
+                                store.refreshMilestones(bible.books)
+                            },
+                            onBook = { bookId = it; chapter = 1 },
+                            onChapter = { chapter = it }
+                        )
+                        DesktopScreen.SEARCH -> SearchScreen(bible, translationCode) { b, ch, v ->
+                            open(b, ch, v)
+                        }
+                        DesktopScreen.DICTIONARY -> DictionaryScreen(bible)
+                        DesktopScreen.TOPICS -> TopicsScreen(bible)
+                        else -> ComingSoon(screen.title)
                     }
-                    DesktopScreen.DICTIONARY -> DictionaryScreen(bible)
-                    DesktopScreen.TOPICS -> TopicsScreen(bible)
-                    else -> ComingSoon(screen.title)
                 }
+            }
+            store.celebrationQueue.firstOrNull()?.let { milestone ->
+                DesktopMilestoneCelebration(milestone) { store.dismissCelebration() }
             }
         }
     }
@@ -171,6 +211,7 @@ private fun Reader(
     onPanelScale: (Float) -> Unit,
     onSelectVerse: (Int?) -> Unit,
     onOpen: (Int, Int, Int?) -> Unit,
+    onFollow: (Int, Int, Int?) -> Unit,
     onBook: (Int) -> Unit,
     onChapter: (Int) -> Unit
 ) {
@@ -308,6 +349,7 @@ private fun Reader(
                         panelScale = panelScale,
                         onPanelScale = onPanelScale,
                         onOpen = onOpen,
+                        onFollow = onFollow,
                         onClose = { onSelectVerse(null) }
                     )
                 }
@@ -326,6 +368,7 @@ private fun StudyPanel(
     panelScale: Float,
     onPanelScale: (Float) -> Unit,
     onOpen: (Int, Int, Int?) -> Unit,
+    onFollow: (Int, Int, Int?) -> Unit,
     onClose: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -360,7 +403,10 @@ private fun StudyPanel(
             crossRefs.forEach { ref ->
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.surfaceAlt.copy(alpha = 0.55f))
-                        .clickable { onOpen(ref.toBook, ref.toChapter, ref.toVerseStart) }
+                        .clickable {
+                            onFollow(ref.toBook, ref.toChapter, ref.toVerseStart)
+                            onOpen(ref.toBook, ref.toChapter, ref.toVerseStart)
+                        }
                         .padding(9.dp)
                 ) {
                     Text(

@@ -19,7 +19,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FormatListBulleted
+import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
@@ -43,6 +45,18 @@ private data class LibraryEntry(
 )
 
 private val libraryEntries = listOf(
+    LibraryEntry(
+        Screen.JOURNEY,
+        "Journey",
+        "Your rhythm, garden and the marks along the way",
+        Icons.Outlined.Timeline
+    ),
+    LibraryEntry(
+        Screen.FOLLOW,
+        "Follow",
+        "Threads through Scripture and guided reading paths",
+        Icons.Outlined.Explore
+    ),
     LibraryEntry(
         Screen.SERMONS,
         "Sermons",

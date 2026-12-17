@@ -1,12 +1,11 @@
 package com.btaylor.emmaus.data
 
-/** One passage on the reader's trail. */
+/** One passage on a thread the reader is following. */
 data class TrailLocation(val book: Int, val chapter: Int, val verse: Int? = null)
 
 /**
- * The path of passages a reader has followed out of the passage they were
- * studying. Kept for the session only, like the Mac app: nothing is written to
- * storage until "Save to note".
+ * The passages a reader has followed out of the passage they were studying.
+ * Kept as a persistent thread by the apps, and also saveable into a note.
  */
 object Trail {
     /** Appends [location], skipping a repeat of the passage already at the end. */
@@ -20,10 +19,10 @@ object Trail {
     fun markdown(trail: List<TrailLocation>, label: (TrailLocation) -> String): String =
         trail.joinToString("\n") { "• " + label(it) }
 
-    /** The note body with the trail appended under a "Trail" heading. */
+    /** The note body with the thread appended under a "Thread" heading. */
     fun noteBody(
         existing: String,
         trail: List<TrailLocation>,
         label: (TrailLocation) -> String
-    ): String = if (trail.isEmpty()) existing else existing + "\n\nTrail\n" + markdown(trail, label)
+    ): String = if (trail.isEmpty()) existing else existing + "\n\nThread\n" + markdown(trail, label)
 }

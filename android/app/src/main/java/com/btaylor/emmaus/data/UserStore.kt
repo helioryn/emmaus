@@ -17,6 +17,13 @@ class UserStore(private val file: File) {
 
     private val lock = Any()
 
+    /** Called after personal progress changes, so milestones can be re-checked. */
+    var onChange: (() -> Unit)? = null
+
+    private fun changed() {
+        onChange?.invoke()
+    }
+
     /** Set when the saved file existed but could not be parsed. A copy was kept. */
     var readError by mutableStateOf<String?>(null)
         private set
@@ -38,6 +45,19 @@ class UserStore(private val file: File) {
     val noteTags = mutableStateMapOf<String, List<String>>()
     /** Sermons, newest edit first. */
     val sermons = mutableStateListOf<Sermon>()
+    /** Saved threads the reader is following. */
+    val threads = mutableStateListOf<SavedThread>()
+    var activeThreadId by mutableStateOf<String?>(null)
+    /** Earned milestones: id -> timestamp (ms). */
+    val milestones = mutableStateMapOf<String, Long>()
+    /** Whether an earned milestone has been celebrated/dismissed. */
+    val milestoneSeen = mutableStateMapOf<String, Boolean>()
+    /** Guided path progress, keyed "pathId:stopIndex". */
+    val pathProgress = mutableStateMapOf<String, Boolean>()
+    /** Translation codes the reader has opened a chapter in. */
+    val translationsUsed = mutableStateMapOf<String, Boolean>()
+    /** Local event counters for study actions that are not stored elsewhere. */
+    val events = mutableStateMapOf<String, Int>()
 
     init {
         load()
@@ -92,6 +112,25 @@ class UserStore(private val file: File) {
         }
         readNoteTags(root.optJSONObject("noteTags"))
         root.optJSONArray("sermons")?.let { readSermons(it) }
+        threads.clear()
+        threads.addAll(Threads.fromJsonArray(root.optJSONArray("threads")))
+        activeThreadId = root.optString("activeThreadId").takeIf { it.isNotBlank() }
+            ?.takeIf { id -> threads.any { it.id == id } }
+        root.optJSONObject("milestones")?.let { o ->
+            o.keys().forEach { k -> milestones[k] = o.optLong(k) }
+        }
+        root.optJSONObject("milestoneSeen")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) milestoneSeen[k] = true }
+        }
+        root.optJSONObject("pathProgress")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) pathProgress[k] = true }
+        }
+        root.optJSONObject("translationsUsed")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) translationsUsed[k] = true }
+        }
+        root.optJSONObject("events")?.let { o ->
+            o.keys().forEach { k -> events[k] = o.optInt(k) }
+        }
     }
 
     private fun readNoteTags(objects: JSONObject?) {
@@ -164,6 +203,13 @@ class UserStore(private val file: File) {
         root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
         root.put("noteTags", noteTagsJson())
         root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
+        root.put("threads", Threads.toJsonArray(threads))
+        activeThreadId?.let { root.put("activeThreadId", it) }
+        root.put("milestones", JSONObject(milestones.toMap() as Map<*, *>))
+        root.put("milestoneSeen", JSONObject(milestoneSeen.toMap() as Map<*, *>))
+        root.put("pathProgress", JSONObject(pathProgress.toMap() as Map<*, *>))
+        root.put("translationsUsed", JSONObject(translationsUsed.toMap() as Map<*, *>))
+        root.put("events", JSONObject(events.toMap() as Map<*, *>))
         return root.toString()
     }
 
@@ -209,6 +255,7 @@ class UserStore(private val file: File) {
             noteTimes[key] = System.currentTimeMillis()
         }
         save()
+        changed()
     }
 
     fun highlight(book: Int, chapter: Int, verse: Int): Int? =
@@ -218,6 +265,7 @@ class UserStore(private val file: File) {
         val key = verseKey(book, chapter, verse)
         if (color == null) highlights.remove(key) else highlights[key] = color
         save()
+        changed()
     }
 
     fun isBookmarked(book: Int, chapter: Int, verse: Int): Boolean =
@@ -227,6 +275,7 @@ class UserStore(private val file: File) {
         val key = verseKey(book, chapter, verse)
         if (bookmarks[key] == true) bookmarks.remove(key) else bookmarks[key] = true
         save()
+        changed()
     }
 
     // Tags and links
@@ -279,6 +328,7 @@ class UserStore(private val file: File) {
         history[chapterKey(book, chapter)] = now
         activityDays[LocalDate.now().toString()] = now
         save()
+        changed()
     }
 
     val streak: Int
@@ -432,6 +482,13 @@ class UserStore(private val file: File) {
         root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
         root.put("noteTags", noteTagsJson())
         root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
+        root.put("threads", Threads.toJsonArray(threads))
+        activeThreadId?.let { root.put("activeThreadId", it) }
+        root.put("milestones", JSONObject(milestones.toMap() as Map<*, *>))
+        root.put("milestoneSeen", JSONObject(milestoneSeen.toMap() as Map<*, *>))
+        root.put("pathProgress", JSONObject(pathProgress.toMap() as Map<*, *>))
+        root.put("translationsUsed", JSONObject(translationsUsed.toMap() as Map<*, *>))
+        root.put("events", JSONObject(events.toMap() as Map<*, *>))
         return root.toString(2)
     }
 
@@ -465,8 +522,186 @@ class UserStore(private val file: File) {
         }
         readNoteTags(root.optJSONObject("noteTags"))
         root.optJSONArray("sermons")?.let { readSermons(it) }
+        root.optJSONArray("threads")?.let { array ->
+            threads.clear()
+            threads.addAll(Threads.fromJsonArray(array))
+        }
+        activeThreadId = root.optString("activeThreadId").takeIf { it.isNotBlank() }
+            ?.takeIf { id -> threads.any { it.id == id } }
+        root.optJSONObject("pathProgress")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) pathProgress[k] = true }
+        }
+        root.optJSONObject("translationsUsed")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) translationsUsed[k] = true }
+        }
+        root.optJSONObject("events")?.let { o ->
+            o.keys().forEach { k -> events[k] = o.optInt(k) }
+        }
+        root.optJSONObject("milestones")?.let { o ->
+            o.keys().forEach { k -> milestones[k] = o.optLong(k) }
+        }
+        root.optJSONObject("milestoneSeen")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) milestoneSeen[k] = true }
+        }
         return save()
     }
+
+    // Threads and guided paths
+
+    fun recordTranslationUse(code: String) {
+        if (code.isBlank() || translationsUsed[code] == true) return
+        translationsUsed[code] = true
+        save()
+        changed()
+    }
+
+    fun bumpEvent(name: String, by: Int = 1) {
+        events[name] = (events[name] ?: 0) + by
+        save()
+        changed()
+    }
+
+    fun eventCount(name: String): Int = events[name] ?: 0
+
+    val activeThread: SavedThread?
+        get() = activeThreadId?.let { id -> threads.firstOrNull { it.id == id } }
+
+    fun followLocation(location: TrailLocation): SavedThread {
+        val current = activeThread
+        if (current != null) {
+            val updated = current.copy(
+                stops = Trail.add(current.stops, location),
+                updatedAt = System.currentTimeMillis()
+            )
+            replaceThread(updated)
+            save()
+            changed()
+            return updated
+        }
+        val created = SavedThread(
+            id = "t${System.currentTimeMillis()}",
+            title = "Thread ${threads.size + 1}",
+            stops = listOf(location),
+            updatedAt = System.currentTimeMillis()
+        )
+        threads.add(0, created)
+        activeThreadId = created.id
+        save()
+        changed()
+        return created
+    }
+
+    fun clearActiveThread() {
+        val current = activeThread ?: return
+        threads.removeAll { it.id == current.id }
+        activeThreadId = null
+        save()
+        changed()
+    }
+
+    fun renameThread(id: String, title: String) {
+        val thread = threads.firstOrNull { it.id == id } ?: return
+        val clean = title.trim().ifBlank { "Thread" }
+        replaceThread(thread.copy(title = clean, updatedAt = System.currentTimeMillis()))
+        save()
+    }
+
+    fun deleteThread(id: String) {
+        if (threads.removeAll { it.id == id }) {
+            if (activeThreadId == id) activeThreadId = null
+            save()
+            changed()
+        }
+    }
+
+    fun activateThread(id: String) {
+        if (threads.none { it.id == id }) return
+        activeThreadId = id
+        save()
+    }
+
+    /** Stops adding to the current thread without deleting it. */
+    fun endActiveThread() {
+        activeThreadId = null
+        save()
+    }
+
+    private fun replaceThread(updated: SavedThread) {
+        val index = threads.indexOfFirst { it.id == updated.id }
+        if (index >= 0) threads[index] = updated else threads.add(0, updated)
+    }
+
+    fun pathKey(pathId: String, stop: Int): String = "$pathId:$stop"
+
+    fun isPathStopDone(pathId: String, stop: Int): Boolean =
+        pathProgress[pathKey(pathId, stop)] == true
+
+    fun setPathStop(pathId: String, stop: Int, done: Boolean) {
+        val key = pathKey(pathId, stop)
+        val current = pathProgress[key] == true
+        if (current == done) return
+        if (done) pathProgress[key] = true else pathProgress.remove(key)
+        save()
+        changed()
+    }
+
+    fun togglePathStop(pathId: String, stop: Int) =
+        setPathStop(pathId, stop, !isPathStopDone(pathId, stop))
+
+    fun completedPathStops(path: GuidedPath): Int =
+        path.stops.indices.count { isPathStopDone(path.id, it) }
+
+    fun isPathComplete(path: GuidedPath): Boolean =
+        path.stops.isNotEmpty() && path.stops.indices.all { isPathStopDone(path.id, it) }
+
+    fun completedPathCount(): Int = GuidedPaths.all.count { isPathComplete(it) }
+
+    // Milestones
+
+    fun earnedMilestoneIds(): Set<String> = milestones.keys.toSet()
+
+    /**
+     * Records any newly eligible milestones. The first run backfills existing
+     * progress quietly (seen = true) so upgrading users are not buried in
+     * celebrations. Returns newly earned marks that should be celebrated.
+     */
+    fun syncMilestones(snapshot: MilestoneSnapshot): List<Milestone> {
+        val eligible = Milestones.eligible(snapshot)
+        val now = System.currentTimeMillis()
+        if (settings["milestonesBackfilled"] != "1") {
+            for (m in eligible) {
+                if (milestones[m.id] == null) {
+                    milestones[m.id] = now
+                    milestoneSeen[m.id] = true
+                }
+            }
+            settings["milestonesBackfilled"] = "1"
+            settings["milestonesBackfillCount"] = eligible.size.toString()
+            save()
+            return emptyList()
+        }
+        val newly = mutableListOf<Milestone>()
+        for (m in eligible) {
+            if (milestones[m.id] == null) {
+                milestones[m.id] = now
+                milestoneSeen[m.id] = false
+                newly += m
+            }
+        }
+        if (newly.isNotEmpty()) save()
+        return newly
+    }
+
+    fun markMilestoneSeen(id: String) {
+        if (milestoneSeen[id] == true) return
+        milestoneSeen[id] = true
+        save()
+    }
+
+    fun unseenMilestones(): List<Milestone> =
+        Milestones.all.filter { milestones[it.id] != null && milestoneSeen[it.id] != true }
+
+    val backfillCount: Int get() = intSetting("milestonesBackfillCount", 0)
 
     // Sermons
 
@@ -488,11 +723,15 @@ class UserStore(private val file: File) {
         sermons.clear()
         sermons.addAll(next)
         save()
+        changed()
         return saved
     }
 
     fun deleteSermon(id: String) {
-        if (sermons.removeAll { it.id == id }) save()
+        if (sermons.removeAll { it.id == id }) {
+            save()
+            changed()
+        }
     }
 
     fun sermon(id: String): Sermon? = sermons.firstOrNull { it.id == id }
@@ -507,6 +746,7 @@ class UserStore(private val file: File) {
         val key = planDayKey(plan, day)
         if (done) planDays[key] = System.currentTimeMillis() else planDays.remove(key)
         save()
+        changed()
     }
 
     fun completedPlanDays(plan: String): Int =

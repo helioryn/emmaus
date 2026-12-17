@@ -11,6 +11,8 @@ struct LibraryView: View {
     }
 
     private let entries: [Entry] = [
+        Entry(section: .journey, subtitle: "Your rhythm, garden and the marks along the way"),
+        Entry(section: .follow, subtitle: "Threads through Scripture and guided reading paths"),
         Entry(section: .sermons, subtitle: "Outlines, illustrations and handouts for preaching"),
         Entry(section: .wordStudy, subtitle: "Strong's numbers, original words and every occurrence"),
         Entry(section: .dictionary, subtitle: "Easton, Smith and Hitchcock Bible dictionaries"),

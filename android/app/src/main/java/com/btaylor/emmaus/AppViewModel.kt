@@ -18,6 +18,11 @@ import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DailyVerse
 import com.btaylor.emmaus.data.InterlinearWord
 import com.btaylor.emmaus.data.Morphology
+import com.btaylor.emmaus.data.Milestone
+import com.btaylor.emmaus.data.MilestoneSnapshot
+import com.btaylor.emmaus.data.Milestones
+import com.btaylor.emmaus.data.GuidedPath
+import com.btaylor.emmaus.data.GuidedPaths
 import com.btaylor.emmaus.data.Occurrence
 import com.btaylor.emmaus.data.PackCatalog
 import com.btaylor.emmaus.data.PassageHistory
@@ -52,7 +57,7 @@ import java.io.File
 import java.time.LocalDate
 
 enum class Screen {
-    HOME, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS, DICTIONARY, TOPICS
+    HOME, JOURNEY, FOLLOW, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS, DICTIONARY, TOPICS
 }
 enum class SheetTab(val label: String) {
     STUDY("Study"), WORD("Word"), ORIGINAL("Original"), COMPARE("Compare"), NOTES("Notes")
@@ -258,8 +263,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val activeBook: Book?
         get() = bible.book(bookId)
 
+    /** Marks waiting to be celebrated, oldest first. */
+    var celebrationQueue by mutableStateOf<List<Milestone>>(emptyList())
+        private set
+
     init {
         user.recordAppOpen()
+        user.onChange = { refreshMilestones() }
         startPrepare()
     }
 
@@ -284,9 +294,58 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             prepared = true
             refreshPacks()
             loadChapter(record = true)
+            refreshMilestones()
             maybeCheckForUpdates()
         }
     }
+
+    fun milestoneSnapshot(): MilestoneSnapshot {
+        val history = user.history.keys.mapNotNull { key ->
+            val parts = key.split("-")
+            if (parts.size != 2) return@mapNotNull null
+            val book = parts[0].toIntOrNull() ?: return@mapNotNull null
+            val chapter = parts[1].toIntOrNull() ?: return@mapNotNull null
+            book to chapter
+        }
+        val plansStarted = user.planDays.keys.map { it.substringBefore(":") }.distinct().size
+        return Milestones.buildSnapshot(
+            activityDays = user.activityDays.keys,
+            currentStreak = user.streak,
+            history = history,
+            books = runCatching { bible.books }.getOrDefault(emptyList()),
+            translationsUsed = user.translationsUsed.size,
+            packsInstalled = installedPacks.size,
+            notes = user.notes.size,
+            highlights = user.highlights.size,
+            bookmarks = user.bookmarks.size,
+            wordStudies = user.eventCount("wordStudy"),
+            parsingSearches = user.eventCount("parsingSearch"),
+            threads = user.threads.count { it.stops.isNotEmpty() },
+            sermons = user.sermons.size,
+            plansStarted = plansStarted,
+            pathsCompleted = user.completedPathCount()
+        )
+    }
+
+    /** Re-checks milestones; queues any newly earned ones for celebration. */
+    fun refreshMilestones() {
+        if (!prepared) return
+        val newly = user.syncMilestones(milestoneSnapshot())
+        val pending = (newly + user.unseenMilestones()).distinctBy { it.id }
+        if (pending.isNotEmpty()) {
+            val seenIds = celebrationQueue.map { it.id }.toSet()
+            celebrationQueue = (celebrationQueue + pending.filter { it.id !in seenIds }).distinctBy { it.id }
+        }
+    }
+
+    fun dismissCelebration() {
+        val first = celebrationQueue.firstOrNull() ?: return
+        user.markMilestoneSeen(first.id)
+        celebrationQueue = celebrationQueue.drop(1)
+    }
+
+    fun milestoneProgress() =
+        Milestones.progress(milestoneSnapshot(), user.earnedMilestoneIds())
 
     private fun maybeCheckForUpdates() {
         val context = getApplication<Application>()
@@ -379,6 +438,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             bible.reloadPacks()
             refreshPacks()
+            refreshMilestones()
             val imported = results.count { it.isSuccess }
             val failure = results.firstOrNull { it.isFailure }?.exceptionOrNull()
             toast = if (imported > 0) {
@@ -433,6 +493,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (installed.isSuccess) {
                 bible.reloadPacks()
                 refreshPacks()
+                refreshMilestones()
                 toast = "Installed ${pack.code}."
                 if (bible.isInstalled(translationCode)) loadChapter(record = false)
             } else {
@@ -492,7 +553,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             user.setSetting("book", bookId)
             user.setSetting("chapter", chapter)
             user.setSetting("translation", translationCode)
-            if (record) user.recordRead(requestedBook, requestedChapter)
+            if (record) {
+                user.recordRead(requestedBook, requestedChapter)
+                user.recordTranslationUse(requestedTranslation)
+            }
             val verse = selectedVerse
             if (sheetOpen && verse != null) loadStudy(verse)
         }
@@ -782,12 +846,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         loadStudy(verse)
         sheetTab = SheetTab.WORD
         sheetOpen = true
+        user.bumpEvent("wordStudy")
     }
 
     fun openStrongs(id: String) {
         selectedStrongs = bible.strongs(id)
         sheetTab = SheetTab.WORD
         sheetOpen = true
+        user.bumpEvent("wordStudy")
     }
 
     /**
@@ -881,7 +947,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // Trails
 
     /** The chain of passages followed out of the one being studied, newest last. */
-    var trail by mutableStateOf<List<TrailLocation>>(emptyList())
+    var trail by mutableStateOf<List<TrailLocation>>(user.activeThread?.stops ?: emptyList())
         private set
 
     fun addCurrentToTrail() {
@@ -890,14 +956,52 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun follow(book: Int, chapter: Int, verse: Int?) {
-        trail = Trail.add(trail, TrailLocation(book, chapter, verse))
+        val location = TrailLocation(book, chapter, verse)
+        val updated = Trail.add(trail, location)
+        if (updated == trail) return
+        trail = updated
+        user.followLocation(location)
     }
 
     fun clearTrail() {
         trail = emptyList()
+        user.clearActiveThread()
     }
 
-    /** Appends the trail to this verse's note, so the path survives the session. */
+    /** Leaves the current thread saved and starts ready for a new one. */
+    fun newThread() {
+        trail = emptyList()
+        user.endActiveThread()
+    }
+
+    /** Opens a saved thread, making it the active one. */
+    fun openThread(threadId: String) {
+        user.activateThread(threadId)
+        trail = user.activeThread?.stops ?: emptyList()
+    }
+
+    fun renameThread(threadId: String, title: String) {
+        user.renameThread(threadId, title)
+        if (user.activeThreadId == threadId) trail = user.activeThread?.stops ?: emptyList()
+    }
+
+    fun deleteThread(threadId: String) {
+        user.deleteThread(threadId)
+        trail = user.activeThread?.stops ?: emptyList()
+    }
+
+    fun followCurrentThreadFrom(book: Int, chapter: Int, verse: Int? = null) {
+        openThreadIfNeeded()
+        follow(book, chapter, verse)
+    }
+
+    private fun openThreadIfNeeded() {
+        if (user.activeThread == null && trail.isNotEmpty()) {
+            for (location in trail) user.followLocation(location)
+        }
+    }
+
+    /** Appends the thread to this verse's note, so the path survives in a note. */
     fun saveTrailToNotes() {
         if (trail.isEmpty()) return
         val verse = selectedVerse ?: 1
@@ -908,7 +1012,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 refLabel(bible.book(location.book), location.chapter, location.verse ?: 1)
             }
         )
-        toast = "Trail saved to this verse's note"
+        toast = "Thread saved to this verse's note"
+    }
+
+    // Guided paths
+
+    fun togglePathStop(pathId: String, stop: Int) {
+        user.togglePathStop(pathId, stop)
+    }
+
+    /** Opening a stop marks it done; the reader lands on the passage. */
+    fun openPathStop(path: GuidedPath, stopIndex: Int) {
+        val stop = path.stops.getOrNull(stopIndex) ?: return
+        user.setPathStop(path.id, stopIndex, true)
+        open(stop.book, stop.chapter, stop.verse)
     }
 
     // Search
@@ -987,6 +1104,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Opens the sheet and runs the unfiltered query the first time, like the Mac. */
     fun openMorphSearch() {
         morphOpen = true
+        user.bumpEvent("parsingSearch")
         if (!morphSearched) runMorphSearch(Morphology.GreekFilter())
     }
 

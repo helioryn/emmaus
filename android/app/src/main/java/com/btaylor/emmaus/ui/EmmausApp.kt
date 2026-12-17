@@ -147,6 +147,8 @@ fun EmmausApp(vm: AppViewModel) {
                 } else {
                     when (vm.screen) {
                         Screen.HOME -> HomeScreen(vm)
+                        Screen.JOURNEY -> JourneyScreen(vm)
+                        Screen.FOLLOW -> FollowScreen(vm)
                         Screen.READ -> if (vm.overviewOpen) BookOverviewScreen(vm) else ReaderScreen(vm, listState)
                         Screen.SEARCH -> SearchScreen(vm)
                         Screen.PLANS -> PlansScreen(vm)
@@ -166,6 +168,10 @@ fun EmmausApp(vm: AppViewModel) {
             vm.settingsOpen -> SettingsSheet(vm)
             vm.bookPickerOpen -> BookPickerSheet(vm)
             vm.sheetOpen && !paneOpen -> StudySheet(vm)
+        }
+
+        vm.celebrationQueue.firstOrNull()?.let { milestone ->
+            MilestoneCelebration(milestone) { vm.dismissCelebration() }
         }
 
         if (vm.morphOpen) {

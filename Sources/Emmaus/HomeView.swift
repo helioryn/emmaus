@@ -26,6 +26,8 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 topBar
+                rhythmCard
+                followCard
                 HStack(alignment: .top, spacing: 18) {
                     VStack(spacing: 18) {
                         continueCard
@@ -36,7 +38,6 @@ struct HomeView: View {
                     .frame(maxWidth: .infinity)
                     VStack(spacing: 18) {
                         planCard
-                        activityCard
                         studyCard
                         quickCard
                     }
@@ -199,49 +200,170 @@ struct HomeView: View {
         }
     }
 
-    /// Consistency, not volume: how many days this year had a reading, plus the
-    /// last fortnight as a strip. Everything is computed from the local
-    /// `activity_days` table.
-    private var activityCard: some View {
+    /// The hero Rhythm card: lit lanterns for the last fortnight, year progress
+    /// and the next mark. Everything comes from local activity days.
+    private var rhythmCard: some View {
         let t = app.theme
         let calendar = Calendar.current
         let elapsed = calendar.ordinality(of: .day, in: .year, for: Date()) ?? 1
         let days = user.readingDaysThisYear
         let fraction = elapsed > 0 ? Double(days) / Double(elapsed) : 0
         let recent = user.recentActivity(14)
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                SectionLabel(text: "Reading Rhythm", theme: t)
-                Spacer()
-                Text("\(days) of \(elapsed) days")
-                    .font(.system(size: 9.5, weight: .medium))
-                    .foregroundColor(t.secondary)
-            }
-            ProgressBar(value: fraction, theme: t)
-                .frame(height: 6)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Reading days this year")
-                .accessibilityValue("\(days) of \(elapsed) days")
-            HStack(spacing: 3) {
-                ForEach(recent) { day in
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(day.read ? t.accent.opacity(0.85) : t.border.opacity(0.45))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 16)
-                        .accessibilityLabel(
-                            "\(day.date.formatted(.dateTime.month().day())): \(day.read ? "read" : "no reading")"
-                        )
+        let best = ActivityRhythm.stats(user.activityDays).bestStreak
+        let next = app.milestoneProgress()
+            .filter { !$0.earned }
+            .min { Double($0.remaining) / Double(max(1, $0.target)) < Double($1.remaining) / Double(max(1, $1.target)) }
+        return Button {
+            app.section = .journey
+        } label: {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    SectionLabel(text: "Reading Rhythm", theme: t)
+                    Spacer()
+                    Text("\(days) of \(elapsed) days")
+                        .font(.system(size: 9.5, weight: .medium))
+                        .foregroundColor(t.secondary)
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 9.5, weight: .semibold))
+                        .foregroundColor(t.accent)
+                }
+                ZStack {
+                    GeometryReader { geo in
+                        Path { path in
+                            let step = geo.size.width / CGFloat(max(1, recent.count - 1))
+                            for (index, _) in recent.enumerated() {
+                                let x = CGFloat(index) * step
+                                let wave = index == 0 ? 0 : (index % 2 == 0 ? 1 : -1) * geo.size.height * 0.1
+                                let y = geo.size.height * 0.56 + wave
+                                if index == 0 { path.move(to: CGPoint(x: x, y: y)) }
+                                else { path.addLine(to: CGPoint(x: x, y: y)) }
+                            }
+                        }
+                        .stroke(t.border.opacity(0.8), style: StrokeStyle(lineWidth: 1.3, lineCap: .round))
+                    }
+                    .frame(height: 48)
+                    HStack(spacing: 0) {
+                        ForEach(Array(recent.enumerated()), id: \.offset) { index, day in
+                            Circle()
+                                .fill(day.read ? t.accent : t.card)
+                                .frame(width: day.read ? 9 : 5, height: day.read ? 9 : 5)
+                                .overlay(Circle().strokeBorder(day.read ? Color.clear : t.border, lineWidth: 1))
+                                .shadow(color: day.read ? t.accent.opacity(0.45) : .clear, radius: 4)
+                                .frame(maxWidth: .infinity)
+                                .offset(y: index == 0 ? 0 : (index % 2 == 0 ? 4 : -4))
+                                .accessibilityLabel(
+                                    "\(day.date.formatted(.dateTime.month().day())): \(day.read ? "read" : "no reading")"
+                                )
+                        }
+                    }
+                }
+                .frame(height: 48)
+                ProgressBar(value: fraction, theme: t)
+                    .frame(height: 5)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Reading days this year")
+                    .accessibilityValue("\(days) of \(elapsed) days")
+                HStack(spacing: 8) {
+                    stat("\(user.streak)", "day streak", "flame")
+                    stat("\(best)", "best streak", "flame.fill")
+                    stat("\(user.readingDaysTotal)", "days read", "calendar")
+                }
+                if let next {
+                    HStack(spacing: 8) {
+                        Text("NEXT MARK")
+                            .font(.system(size: 8.5, weight: .semibold))
+                            .tracking(0.8)
+                            .foregroundColor(t.accent)
+                        Text("\(next.milestone.title) · \(next.remaining) to go")
+                            .font(.system(size: 10.5))
+                            .foregroundColor(t.ink.opacity(0.85))
+                    }
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 9)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(t.accent.opacity(0.07)))
                 }
             }
-            HStack(spacing: 8) {
-                stat("\(user.streak)", "day streak", "flame")
-                stat("\(user.readingDaysTotal)", "days read", "calendar")
-                stat("\(user.appOpens)", "app opens", "arrow.clockwise")
-            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(LinearGradient(colors: [t.card, t.accent.opacity(0.09)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(t.accent.opacity(0.22), lineWidth: 0.7))
+            )
         }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 12).fill(t.card))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(t.border.opacity(0.7), lineWidth: 0.7))
+        .buttonStyle(.plain)
+    }
+
+    /// Threads you're following plus the next guided path.
+    private var followCard: some View {
+        let t = app.theme
+        let active = user.activeThread
+        let path = GuidedPaths.all.first { !user.isPathComplete($0) } ?? GuidedPaths.all.first
+        return Button {
+            app.section = .follow
+        } label: {
+            VStack(alignment: .leading, spacing: 9) {
+                HStack {
+                    SectionLabel(text: "Follow", theme: t)
+                    Spacer()
+                    Text("\(user.threads.count) \(user.threads.count == 1 ? "thread" : "threads")")
+                        .font(.system(size: 9.5, weight: .medium))
+                        .foregroundColor(t.secondary)
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 9.5, weight: .semibold))
+                        .foregroundColor(t.accent)
+                }
+                Text(active?.title ?? "Follow a thread through Scripture")
+                    .font(Typography.reading(size: 18, serif: true, weight: .semibold))
+                    .foregroundColor(t.ink)
+                Text(threadPreview(active))
+                    .font(.system(size: 10.5))
+                    .foregroundColor(t.secondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                if let path {
+                    let done = user.completedPathStops(path)
+                    let total = path.stops.count
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("GUIDED PATH")
+                                .font(.system(size: 8, weight: .semibold))
+                                .tracking(0.9)
+                                .foregroundColor(t.accent)
+                            Text(path.title)
+                                .font(Typography.reading(size: 13.5, serif: true, weight: .medium))
+                                .foregroundColor(t.ink)
+                        }
+                        Spacer()
+                        Text(user.isPathComplete(path) ? "Complete ✓" : "\(done) of \(total)")
+                            .font(.system(size: 9.5))
+                            .foregroundColor(t.secondary)
+                    }
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(t.accent.opacity(0.07)))
+                }
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(t.card)
+                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(t.border.opacity(0.7), lineWidth: 0.7))
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func threadPreview(_ active: SavedThread?) -> String {
+        guard let active, !active.stops.isEmpty else {
+            return "Click a cross-reference in Study and it is saved as you go."
+        }
+        return active.stops.suffix(3).map { loc in
+            ReferenceParser.label(book: loc.book, chapter: loc.chapter, verse: loc.verse ?? 1)
+        }.joined(separator: "  ·  ")
     }
 
     @ViewBuilder

@@ -45,7 +45,7 @@ class TrailTest {
     @Test
     fun noteBodyAppendsTheTrailUnderAHeading() {
         assertEquals(
-            "My note\n\nTrail\n• Book 43 15:1\n• Book 51 2:6",
+            "My note\n\nThread\n• Book 43 15:1\n• Book 51 2:6",
             Trail.noteBody("My note", listOf(john15, colossians), ::label)
         )
     }

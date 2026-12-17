@@ -278,7 +278,7 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
     }
 }
 
-/** The path of passages followed from this one, kept for the session. */
+/** The thread of passages followed from this one, saved automatically. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TrailSection(vm: AppViewModel) {
@@ -292,7 +292,7 @@ private fun TrailSection(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Trail")
+            SectionLabel("Thread")
             Spacer(Modifier.weight(1f))
             if (vm.trail.isNotEmpty()) {
                 Text(
@@ -317,7 +317,7 @@ private fun TrailSection(vm: AppViewModel) {
         }
         if (vm.trail.isEmpty()) {
             Text(
-                "Start a trail from this verse",
+                "Follow from this verse",
                 color = c.accent,
                 fontSize = 10.5.sp,
                 modifier = Modifier

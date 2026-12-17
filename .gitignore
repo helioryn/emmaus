@@ -35,3 +35,4 @@ __pycache__/
 *.pyc
 desktop/.gradle/
 desktop/build/
+marketing_videos/
