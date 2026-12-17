@@ -244,10 +244,9 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             SectionLabel("Theologians")
             listOf(
-                "Grace to You" to "John MacArthur sermons & resources",
-                "Desiring God" to "John Piper",
-                "Ligonier" to "R.C. Sproul",
-                "The Gospel Coalition" to "Essays and commentary"
+                "Desiring God" to "John Piper sermons & articles",
+                "Ligonier" to "R.C. Sproul teaching",
+                "Bible Hub" to "Parallel commentaries & lexicons"
             ).forEach { (name, subtitle) ->
                 Row(
                     Modifier

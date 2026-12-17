@@ -1385,13 +1385,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun theologianUrl(name: String): String {
-        val q = refLabel(selectedVerse).replace(" ", "+")
+        val q = java.net.URLEncoder.encode(refLabel(selectedVerse), "UTF-8")
+        val slug = activeBook?.name?.lowercase().orEmpty()
+        val book = if (slug == "song of solomon") "songs" else slug.replace(" ", "_")
+        val passage = selectedVerse?.let { "$chapter-$it" } ?: "$chapter"
         return when (name) {
-            "Grace to You" -> "https://www.gty.org/search?q=$q"
             "Desiring God" -> "https://www.desiringgod.org/search/results?q=$q"
-            "Ligonier" -> "https://learn.ligonier.org/search?q=$q"
-            "The Gospel Coalition" -> "https://www.thegospelcoalition.org/search/?q=$q"
-            else -> "https://biblehub.com/search/?q=$q"
+            "Ligonier" -> "https://search.ligonier.org/?query=$q"
+            else -> "https://biblehub.com/$book/$passage.htm"
         }
     }
 

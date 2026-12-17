@@ -998,15 +998,15 @@ final class AppState: ObservableObject {
     // MARK: - Bible tools
 
     func theologianLinks() -> [TheologianLink] {
-        let ref = chapterTitle.replacingOccurrences(of: " ", with: "+")
-        let q = (ReferenceParser.label(book: bookId, chapter: chapter, verse: selectedVerse)).addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ref
-        func url(_ s: String) -> URL { URL(string: s) ?? URL(string: "https://www.gty.org")! }
+        let q = (ReferenceParser.label(book: bookId, chapter: chapter, verse: selectedVerse)).addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        func url(_ s: String) -> URL { URL(string: s) ?? URL(string: "https://biblehub.com")! }
+        let slug = (activeBook?.name ?? "").lowercased()
+        let book = slug == "song of solomon" ? "songs" : slug.replacingOccurrences(of: " ", with: "_")
+        let passage = selectedVerse.map { "\(chapter)-\($0)" } ?? "\(chapter)"
         return [
-            TheologianLink(name: "Grace to You", subtitle: "John MacArthur sermons & resources", url: url("https://www.gty.org/search?q=\(q)")),
             TheologianLink(name: "Desiring God", subtitle: "John Piper sermons & articles", url: url("https://www.desiringgod.org/search/results?q=\(q)")),
-            TheologianLink(name: "Ligonier", subtitle: "R.C. Sproul teaching", url: url("https://learn.ligonier.org/search?q=\(q)")),
-            TheologianLink(name: "The Gospel Coalition", subtitle: "Essays, sermons and commentary", url: url("https://www.thegospelcoalition.org/search/?q=\(q)")),
-            TheologianLink(name: "Bible Hub", subtitle: "Parallel commentaries & lexicons", url: url("https://biblehub.com/search/?q=\(q)")),
+            TheologianLink(name: "Ligonier", subtitle: "R.C. Sproul teaching", url: url("https://search.ligonier.org/?query=\(q)")),
+            TheologianLink(name: "Bible Hub", subtitle: "Parallel commentaries & lexicons", url: url("https://biblehub.com/\(book)/\(passage).htm")),
         ]
     }
 
