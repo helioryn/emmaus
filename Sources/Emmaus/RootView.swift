@@ -436,6 +436,7 @@ struct WindowAccessor: NSViewRepresentable {
         let view = NSView()
         DispatchQueue.main.async {
             guard let w = view.window else { return }
+            WindowDirector.shared.register(window: w)
             w.title = "Emmaus"
             w.isMovableByWindowBackground = true
             w.titlebarAppearsTransparent = true

@@ -3,6 +3,7 @@ import AppKit
 
 @main
 struct EmmausApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var app = AppState()
 
     init() {
@@ -13,18 +14,30 @@ struct EmmausApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
-            RootView()
-                .environmentObject(app)
-                .environmentObject(app.user)
-                .environmentObject(app.speech)
-                .frame(minWidth: 1000, minHeight: 660)
+        // A single `Window` scene (not `WindowGroup`): Emmaus has one window,
+        // and SwiftUI can reopen this scene by id after the window is closed.
+        Window("Emmaus", id: WindowDirector.mainWindowID) {
+            MainWindowRoot(app: app)
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1320, height: 880)
         .commands {
             AppCommands(app: app)
         }
+    }
+}
+
+private struct MainWindowRoot: View {
+    @ObservedObject var app: AppState
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        RootView()
+            .environmentObject(app)
+            .environmentObject(app.user)
+            .environmentObject(app.speech)
+            .frame(minWidth: 1000, minHeight: 660)
+            .onAppear { WindowDirector.shared.register(openWindow: openWindow) }
     }
 }
 
