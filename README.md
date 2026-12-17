@@ -100,9 +100,9 @@ rest. Nothing copyrighted is shipped in the app.
 
 | Platform | Status | How |
 |---|---|---|
-| **macOS 14+** | Beta 1.0.6 | [Download `Emmaus-1.0.6.dmg`](../../releases/download/v1.0.6/Emmaus-1.0.6.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
-| **Android 8+** | Beta 1.0.6 | [Download `Emmaus-1.0.6.apk`](../../releases/download/v1.0.6/Emmaus-1.0.6.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending. |
-| **Linux (preview)** | Preview 1.0.6 | Debian/Ubuntu [`.deb`](../../releases/download/v1.0.6/emmaus_1.0.6_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.0.6/emmaus_1.0.6_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.0.6/Emmaus-1.0.6-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.0.6/emmaus_1.0.6_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.0.6/bible.db) (227 MB). Place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
+| **macOS 14+** | Beta 1.1.0 | [Download `Emmaus-1.1.0.dmg`](../../releases/download/v1.1.0/Emmaus-1.1.0.dmg) (83 MB DMG, 240 MB installed; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
+| **Android 8+** | Beta 1.1.0 | [Download `Emmaus-1.1.0.apk`](../../releases/download/v1.1.0/Emmaus-1.1.0.apk) (76 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v1). Play closed testing pending. |
+| **Linux (preview)** | Preview 1.1.0 | Debian/Ubuntu [`.deb`](../../releases/download/v1.1.0/emmaus_1.1.0_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.1.0/emmaus_1.1.0_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.1.0/Emmaus-1.1.0-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.1.0/emmaus_1.1.0_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.1.0/bible.db) (227 MB). Place the library beside the app or pass `--db=`. Reader, study panel, search, dictionary and topics today; plans, sermons, notes, packs and TTS are next. |
 
 All three share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android, and Compose Multiplatform for the Linux preview. No Electron,
@@ -153,9 +153,9 @@ have it yet.
 
 | | |
 |---|---|
-| **macOS** | Beta 1.0.6. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
-| **Android** | Beta 1.0.6. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
-| **Linux** | Preview 1.0.6. Reader, study panel, search, dictionary and topics from the same library; plans, sermons, notes, packs and TTS are next. |
+| **macOS** | Beta 1.1.0. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
+| **Android** | Beta 1.1.0. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
+| **Linux** | Preview 1.1.0. Reader, study panel, search, dictionary and topics from the same library; plans, sermons, notes, packs and TTS are next. |
 | **iOS** | Not started. |
 | **Sync** | Not built. Personal data is local-only, exportable as JSON and Markdown. |
 
