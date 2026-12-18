@@ -26,10 +26,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +75,16 @@ fun DesktopSermonsScreen(
     var exportMessage by remember { mutableStateOf<String?>(null) }
     var exportFailed by remember { mutableStateOf(false) }
     var exportedTarget by remember { mutableStateOf<File?>(null) }
+    var saveNotice by remember { mutableStateOf<String?>(null) }
     val translationShort = bible.translation(translationCode)?.short ?: translationCode
+    val latestDraft by rememberUpdatedState(draft)
+
+    // A sidebar switch or window close disposes the screen; save any pending edit.
+    DisposableEffect(Unit) {
+        onDispose {
+            latestDraft?.let { store.saveSermon(it) }
+        }
+    }
 
     fun clearExportNotice() {
         exportMessage = null
@@ -83,11 +94,13 @@ fun DesktopSermonsScreen(
 
     fun openSermon(sermon: Sermon) {
         clearExportNotice()
+        saveNotice = null
         draft = sermon
     }
 
     fun createFrom(template: SermonTemplate) {
         clearExportNotice()
+        saveNotice = null
         showTemplates = false
         draft = store.saveSermon(template.scaffold())
     }
@@ -95,6 +108,7 @@ fun DesktopSermonsScreen(
     fun leaveEditor() {
         draft?.let { store.saveSermon(it) }
         clearExportNotice()
+        saveNotice = null
         draft = null
     }
 
@@ -109,6 +123,7 @@ fun DesktopSermonsScreen(
         val saved = store.saveSermon(current)
         val copy = store.duplicateSermon(saved.id) ?: return
         clearExportNotice()
+        saveNotice = null
         draft = copy
     }
 
@@ -144,12 +159,19 @@ fun DesktopSermonsScreen(
         SermonEditor(
             sermon = current,
             translationShort = translationShort,
-            onChange = { draft = it },
+            onChange = {
+                draft = it
+                saveNotice = null
+            },
             onBack = ::leaveEditor,
-            onSave = { draft = store.saveSermon(current) },
+            onSave = {
+                draft = store.saveSermon(current)
+                saveNotice = if (store.saveError == null) "Saved" else "Couldn't save — see the notice above."
+            },
             onDuplicate = { duplicateCurrent(current) },
             onDelete = { confirmDelete = true },
             onExport = { exportCurrent(current) },
+            saveNotice = saveNotice,
             exportMessage = exportMessage,
             exportFailed = exportFailed,
             exportedFolder = exportedTarget?.absoluteFile?.parentFile,
@@ -438,6 +460,7 @@ private fun SermonEditor(
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
     onExport: () -> Unit,
+    saveNotice: String?,
     exportMessage: String?,
     exportFailed: Boolean,
     exportedFolder: File?,
@@ -473,6 +496,15 @@ private fun SermonEditor(
                 DesktopActionPill("Duplicate", onClick = onDuplicate)
                 DesktopActionPill("Export Markdown", onClick = onExport)
                 DesktopActionPill("Delete", onClick = onDelete)
+            }
+            saveNotice?.let { message ->
+                Text(
+                    message,
+                    color = if (message.startsWith("Couldn't")) c.red else c.accent,
+                    fontSize = DesktopType.label,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.semantics { contentDescription = message }
+                )
             }
             exportMessage?.let { message ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

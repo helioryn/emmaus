@@ -105,6 +105,27 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         private val jvmLocks = ConcurrentHashMap<String, Any>()
     }
 
+    private data class StagedState(
+        val notes: Map<String, String>,
+        val noteTimes: Map<String, Long>,
+        val highlights: Map<String, Int>,
+        val bookmarks: Map<String, Boolean>,
+        val noteTags: Map<String, List<String>>,
+        val history: Map<String, Long>,
+        val activityDays: Map<String, Long>,
+        val translationsUsed: Map<String, Boolean>,
+        val planDays: Map<String, Long>,
+        val threads: List<SavedThread>,
+        val activeThreadId: String?,
+        val milestones: Map<String, Long>,
+        val milestoneSeen: Map<String, Boolean>,
+        val pathProgress: Map<String, Boolean>,
+        val settings: Map<String, String>,
+        val searchHistory: List<String>,
+        val sermons: List<Sermon>,
+        val preservedKeys: Map<String, Any>
+    )
+
     private fun load() {
         if (!file.exists()) return
         val root = try {
@@ -113,63 +134,106 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             readError = unreadableMessage(keepUnreadableCopy())
             return
         }
+        applyState(parseState(root, unknownKeys(root)))
+    }
+
+    /** Top-level keys written by other apps/versions that this build does not know. */
+    private fun unknownKeys(root: JSONObject): Map<String, Any> {
+        val out = linkedMapOf<String, Any>()
         for (key in root.keys()) {
-            if (key !in KNOWN_KEYS) root.opt(key)?.let { preservedKeys[key] = it }
+            if (key !in KNOWN_KEYS) root.opt(key)?.let { out[key] = it }
         }
+        return out
+    }
+
+    private fun parseState(root: JSONObject, preserved: Map<String, Any>): StagedState {
+        val parsedNotes = linkedMapOf<String, String>()
         root.optJSONObject("notes")?.let { o ->
-            o.keys().forEach { k -> notes[k] = o.optString(k) }
+            o.keys().forEach { k -> parsedNotes[k] = o.optString(k) }
         }
+        val parsedNoteTimes = linkedMapOf<String, Long>()
         root.optJSONObject("noteTimes")?.let { o ->
-            o.keys().forEach { k -> noteTimes[k] = o.optLong(k) }
+            o.keys().forEach { k -> parsedNoteTimes[k] = o.optLong(k) }
         }
+        val parsedHighlights = linkedMapOf<String, Int>()
         root.optJSONObject("highlights")?.let { o ->
             o.keys().forEach { k ->
                 val index = o.optInt(k, -1)
-                if (index in 0 until DesktopHighlights.COUNT) highlights[k] = index
+                if (index in 0 until DesktopHighlights.COUNT) parsedHighlights[k] = index
             }
         }
+        val parsedBookmarks = linkedMapOf<String, Boolean>()
         root.optJSONObject("bookmarks")?.let { o ->
-            o.keys().forEach { k -> if (o.optBoolean(k)) bookmarks[k] = true }
+            o.keys().forEach { k -> if (o.optBoolean(k)) parsedBookmarks[k] = true }
         }
-        readNoteTags(root.optJSONObject("noteTags"))
-        root.optJSONObject("history")?.let { o -> o.keys().forEach { k -> history[k] = o.optLong(k) } }
+        val parsedHistory = linkedMapOf<String, Long>()
+        root.optJSONObject("history")?.let { o ->
+            o.keys().forEach { k -> parsedHistory[k] = o.optLong(k) }
+        }
+        val parsedActivityDays = linkedMapOf<String, Long>()
         root.optJSONObject("activityDays")?.let { o ->
-            o.keys().forEach { k -> activityDays[k] = o.optLong(k) }
+            o.keys().forEach { k -> parsedActivityDays[k] = o.optLong(k) }
         }
+        val parsedTranslationsUsed = linkedMapOf<String, Boolean>()
         root.optJSONObject("translationsUsed")?.let { o ->
-            o.keys().forEach { k -> if (o.optBoolean(k)) translationsUsed[k] = true }
+            o.keys().forEach { k -> if (o.optBoolean(k)) parsedTranslationsUsed[k] = true }
         }
+        val parsedPlanDays = linkedMapOf<String, Long>()
         root.optJSONObject("planDays")?.let { o ->
-            o.keys().forEach { k -> planDays[k] = o.optLong(k) }
+            o.keys().forEach { k -> parsedPlanDays[k] = o.optLong(k) }
         }
-        threads.clear()
-        threads.addAll(Threads.fromJsonArray(root.optJSONArray("threads")))
-        activeThreadId = root.optString("activeThreadId").takeIf { it.isNotBlank() }
-            ?.takeIf { id -> threads.any { it.id == id } }
-        root.optJSONObject("milestones")?.let { o -> o.keys().forEach { k -> milestones[k] = o.optLong(k) } }
+        val parsedThreads = Threads.fromJsonArray(root.optJSONArray("threads"))
+        val parsedActiveThreadId = root.optString("activeThreadId").takeIf { it.isNotBlank() }
+            ?.takeIf { id -> parsedThreads.any { it.id == id } }
+        val parsedMilestones = linkedMapOf<String, Long>()
+        root.optJSONObject("milestones")?.let { o ->
+            o.keys().forEach { k -> parsedMilestones[k] = o.optLong(k) }
+        }
+        val parsedMilestoneSeen = linkedMapOf<String, Boolean>()
         root.optJSONObject("milestoneSeen")?.let { o ->
-            o.keys().forEach { k -> if (o.optBoolean(k)) milestoneSeen[k] = true }
+            o.keys().forEach { k -> if (o.optBoolean(k)) parsedMilestoneSeen[k] = true }
         }
+        val parsedPathProgress = linkedMapOf<String, Boolean>()
         root.optJSONObject("pathProgress")?.let { o ->
-            o.keys().forEach { k -> if (o.optBoolean(k)) pathProgress[k] = true }
+            o.keys().forEach { k -> if (o.optBoolean(k)) parsedPathProgress[k] = true }
         }
+        val parsedSettings = linkedMapOf<String, String>()
         root.optJSONObject("settings")?.let { o ->
-            o.keys().forEach { k -> settings[k] = o.optString(k) }
+            o.keys().forEach { k -> parsedSettings[k] = o.optString(k) }
         }
-        searchHistory.clear()
+        val parsedSearchHistory = mutableListOf<String>()
         root.optJSONArray("searchHistory")?.let { array ->
             for (i in 0 until array.length()) {
                 array.optString(i).trim()
-                    .takeIf { it.isNotEmpty() && it !in searchHistory }
-                    ?.let { searchHistory += it }
+                    .takeIf { it.isNotEmpty() && it !in parsedSearchHistory }
+                    ?.let { parsedSearchHistory += it }
             }
         }
-        readSermons(root.optJSONArray("sermons"))
+        return StagedState(
+            notes = parsedNotes,
+            noteTimes = parsedNoteTimes,
+            highlights = parsedHighlights,
+            bookmarks = parsedBookmarks,
+            noteTags = parseNoteTags(root.optJSONObject("noteTags")),
+            history = parsedHistory,
+            activityDays = parsedActivityDays,
+            translationsUsed = parsedTranslationsUsed,
+            planDays = parsedPlanDays,
+            threads = parsedThreads,
+            activeThreadId = parsedActiveThreadId,
+            milestones = parsedMilestones,
+            milestoneSeen = parsedMilestoneSeen,
+            pathProgress = parsedPathProgress,
+            settings = parsedSettings,
+            searchHistory = parsedSearchHistory,
+            sermons = parseSermons(root.optJSONArray("sermons")),
+            preservedKeys = preserved
+        )
     }
 
     /** Reads Android/macOS `sermons` entries, skipping malformed items safely. */
-    private fun readSermons(array: JSONArray?) {
-        if (array == null) return
+    private fun parseSermons(array: JSONArray?): List<Sermon> {
+        if (array == null) return emptyList()
         val byId = linkedMapOf<String, Sermon>()
         for (i in 0 until array.length()) {
             val obj = array.optJSONObject(i) ?: continue
@@ -181,26 +245,95 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             }
             byId[sermon.id] = sermon
         }
-        sermons.clear()
-        sermons.addAll(byId.values.sortedByDescending { it.updated })
+        return byId.values.sortedByDescending { it.updated }
     }
 
-    private fun readNoteTags(objects: JSONObject?) {
-        if (objects == null) return
+    private fun parseNoteTags(objects: JSONObject?): Map<String, List<String>> {
+        if (objects == null) return emptyMap()
+        val out = linkedMapOf<String, List<String>>()
         objects.keys().forEach { key ->
             val array = objects.optJSONArray(key) ?: return@forEach
             val tags = (0 until array.length())
                 .mapNotNull { index -> array.optString(index).trim().lowercase().takeIf { it.isNotEmpty() } }
                 .distinct()
                 .sorted()
-            if (tags.isNotEmpty()) noteTags[key] = tags
+            if (tags.isNotEmpty()) out[key] = tags
         }
+        return out
     }
 
-    private fun noteTagsJson(): JSONObject {
-        val out = JSONObject()
-        for ((key, tags) in noteTags) out.put(key, JSONArray(tags))
-        return out
+    private fun currentState(): StagedState = StagedState(
+        notes = notes.toMap(),
+        noteTimes = noteTimes.toMap(),
+        highlights = highlights.toMap(),
+        bookmarks = bookmarks.toMap(),
+        noteTags = noteTags.toMap(),
+        history = history.toMap(),
+        activityDays = activityDays.toMap(),
+        translationsUsed = translationsUsed.toMap(),
+        planDays = planDays.toMap(),
+        threads = threads.toList(),
+        activeThreadId = activeThreadId,
+        milestones = milestones.toMap(),
+        milestoneSeen = milestoneSeen.toMap(),
+        pathProgress = pathProgress.toMap(),
+        settings = settings.toMap(),
+        searchHistory = searchHistory.toList(),
+        sermons = sermons.toList(),
+        preservedKeys = preservedKeys.toMap()
+    )
+
+    private fun applyState(state: StagedState) {
+        preservedKeys.clear()
+        preservedKeys.putAll(state.preservedKeys)
+        notes.clear(); notes.putAll(state.notes)
+        noteTimes.clear(); noteTimes.putAll(state.noteTimes)
+        highlights.clear(); highlights.putAll(state.highlights)
+        bookmarks.clear(); bookmarks.putAll(state.bookmarks)
+        noteTags.clear(); noteTags.putAll(state.noteTags)
+        history.clear(); history.putAll(state.history)
+        activityDays.clear(); activityDays.putAll(state.activityDays)
+        translationsUsed.clear(); translationsUsed.putAll(state.translationsUsed)
+        planDays.clear(); planDays.putAll(state.planDays)
+        threads.clear(); threads.addAll(state.threads)
+        activeThreadId = state.activeThreadId
+        milestones.clear(); milestones.putAll(state.milestones)
+        milestoneSeen.clear(); milestoneSeen.putAll(state.milestoneSeen)
+        pathProgress.clear(); pathProgress.putAll(state.pathProgress)
+        settings.clear(); settings.putAll(state.settings)
+        searchHistory.clear(); searchHistory.addAll(state.searchHistory)
+        sermons.clear(); sermons.addAll(state.sermons)
+        celebrationQueue.clear()
+    }
+
+    private fun buildRoot(state: StagedState, filterSecrets: Boolean): JSONObject {
+        val root = JSONObject()
+        state.preservedKeys.forEach { (key, value) -> root.put(key, value) }
+        root.put("notes", JSONObject(state.notes as Map<*, *>))
+        root.put("noteTimes", JSONObject(state.noteTimes as Map<*, *>))
+        root.put("highlights", JSONObject(state.highlights as Map<*, *>))
+        root.put("bookmarks", JSONObject(state.bookmarks as Map<*, *>))
+        val tagsJson = JSONObject()
+        for ((key, tags) in state.noteTags) tagsJson.put(key, JSONArray(tags))
+        root.put("noteTags", tagsJson)
+        root.put("history", JSONObject(state.history as Map<*, *>))
+        root.put("activityDays", JSONObject(state.activityDays as Map<*, *>))
+        root.put("translationsUsed", JSONObject(state.translationsUsed as Map<*, *>))
+        root.put("planDays", JSONObject(state.planDays as Map<*, *>))
+        root.put("threads", Threads.toJsonArray(state.threads))
+        state.activeThreadId?.let { root.put("activeThreadId", it) }
+        root.put("milestones", JSONObject(state.milestones as Map<*, *>))
+        root.put("milestoneSeen", JSONObject(state.milestoneSeen as Map<*, *>))
+        root.put("pathProgress", JSONObject(state.pathProgress as Map<*, *>))
+        val outSettings = if (filterSecrets) {
+            DesktopBackup.exportableSettings(state.settings)
+        } else {
+            state.settings
+        }
+        root.put("settings", JSONObject(outSettings as Map<*, *>))
+        root.put("searchHistory", JSONArray().apply { state.searchHistory.forEach { put(it) } })
+        root.put("sermons", JSONArray(state.sermons.map { SermonBuilder.toJson(it) }))
+        return root
     }
 
     /**
@@ -231,26 +364,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
      */
     private fun save(): Boolean = synchronized(lock) {
         try {
-            val root = JSONObject()
-            preservedKeys.forEach { (key, value) -> root.put(key, value) }
-            root.put("notes", JSONObject(notes.toMap() as Map<*, *>))
-            root.put("noteTimes", JSONObject(noteTimes.toMap() as Map<*, *>))
-            root.put("highlights", JSONObject(highlights.toMap() as Map<*, *>))
-            root.put("bookmarks", JSONObject(bookmarks.toMap() as Map<*, *>))
-            root.put("noteTags", noteTagsJson())
-            root.put("history", JSONObject(history.toMap() as Map<*, *>))
-            root.put("activityDays", JSONObject(activityDays.toMap() as Map<*, *>))
-            root.put("translationsUsed", JSONObject(translationsUsed.toMap() as Map<*, *>))
-            root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
-            root.put("threads", Threads.toJsonArray(threads))
-            activeThreadId?.let { root.put("activeThreadId", it) }
-            root.put("milestones", JSONObject(milestones.toMap() as Map<*, *>))
-            root.put("milestoneSeen", JSONObject(milestoneSeen.toMap() as Map<*, *>))
-            root.put("pathProgress", JSONObject(pathProgress.toMap() as Map<*, *>))
-            root.put("settings", JSONObject(settings.toMap() as Map<*, *>))
-            root.put("searchHistory", JSONArray().apply { searchHistory.forEach { put(it) } })
-            root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
-            writeAtomically(root.toString())
+            writeAtomically(buildRoot(currentState(), filterSecrets = false).toString())
             saveError = null
             true
         } catch (_: Exception) {
@@ -324,6 +438,60 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     }
 
     fun retrySave(): Boolean = save()
+
+    /** Pretty-printed JSON backup of every desktop value, without secret-shaped settings. */
+    fun exportJson(): String = synchronized(lock) {
+        buildRoot(currentState(), filterSecrets = true).toString(2)
+    }
+
+    /**
+     * Replaces this store's data with a validated backup. The current file is
+     * copied aside first and the new snapshot is written atomically; a broken
+     * backup or a failed write leaves existing data untouched.
+     */
+    fun importJson(text: String): BackupImportResult = synchronized(lock) {
+        val root = when (val parsed = DesktopBackup.parse(text)) {
+            is BackupParse.Invalid -> return BackupImportResult(false, parsed.message)
+            is BackupParse.Valid -> parsed.root
+        }
+        val mergedUnknown = linkedMapOf<String, Any>()
+        unknownKeys(root).forEach { (key, value) -> mergedUnknown[key] = value }
+        preservedKeys.forEach { (key, value) -> if (key !in mergedUnknown) mergedUnknown[key] = value }
+        val staged = parseState(root, mergedUnknown)
+        val safety: File? = if (file.exists()) {
+            val destination = DesktopBackup.safetyBackup(file)
+            try {
+                file.copyTo(destination, overwrite = false)
+                destination
+            } catch (error: Exception) {
+                val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+                return BackupImportResult(
+                    false,
+                    "Could not keep a safety copy of your current data, so nothing was changed: $reason"
+                )
+            }
+        } else {
+            null
+        }
+        try {
+            writeAtomically(buildRoot(staged, filterSecrets = false).toString())
+            applyState(staged)
+            readError = null
+            saveError = null
+            val message = if (safety != null) {
+                "Backup imported. Your previous data was saved as ${safety.name}."
+            } else {
+                "Backup imported."
+            }
+            BackupImportResult(true, message, safety)
+        } catch (error: Exception) {
+            val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+            BackupImportResult(
+                false,
+                "Could not write the imported backup; your current data was not changed: $reason"
+            )
+        }
+    }
 
     fun dismissReadError() {
         readError = null

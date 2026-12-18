@@ -22,6 +22,9 @@ dependencies {
     implementation(compose.material3)
     implementation("org.xerial:sqlite-jdbc:3.55.0.0")
     implementation("org.json:json:20260814")
+    // Apache PDFBox 2.0.x (Apache-2.0): headless PDF writing for chapter handouts.
+    // 2.0 avoids the optional BouncyCastle jars 3.x requires (about 4.4 MB total).
+    implementation("org.apache.pdfbox:pdfbox:2.0.37")
     testImplementation(kotlin("test"))
 }
 

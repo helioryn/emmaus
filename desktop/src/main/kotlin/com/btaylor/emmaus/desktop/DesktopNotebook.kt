@@ -46,6 +46,9 @@ import com.btaylor.emmaus.data.NoteSearch
 import com.btaylor.emmaus.data.refLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.awt.FileDialog
+import java.awt.Frame
+import java.io.File
 
 /**
  * Pure filtering for the Notebook. Reference queries are compared without
@@ -110,9 +113,60 @@ fun DesktopNotebookScreen(
     var query by remember { mutableStateOf("") }
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<BookNote?>(null) }
+    var exportMessage by remember { mutableStateOf<String?>(null) }
+    var exportFailed by remember { mutableStateOf(false) }
+    var exportedTarget by remember { mutableStateOf<File?>(null) }
+    var exportedFolder by remember { mutableStateOf<File?>(null) }
     val tabs = listOf("Notes", "Highlights", "Bookmarks")
     val books = bible.books
+    val bookName: (Int) -> String = { id -> books.firstOrNull { it.id == id }?.name ?: "Book $id" }
     val parsedQuery = remember(query, books) { NotebookSearch.parseReference(query, books) }
+
+    fun clearExportNotice() {
+        exportMessage = null
+        exportFailed = false
+        exportedTarget = null
+        exportedFolder = null
+    }
+
+    fun exportMarkdown(only: BookNote? = null) {
+        clearExportNotice()
+        val dialog = FileDialog(
+            null as Frame?,
+            if (only == null) "Export notes as Markdown" else "Export note as Markdown",
+            FileDialog.SAVE
+        )
+        dialog.file = if (only == null) {
+            DesktopExports.notesFileName()
+        } else {
+            DesktopExports.noteFileName(bookName(only.book), only.chapter, only.verse)
+        }
+        dialog.isVisible = true
+        val chosenName = dialog.file ?: return
+        val directory = dialog.directory
+        val target = if (directory != null) File(directory, chosenName) else File(chosenName)
+        val allNotes = store.notesInBookAll()
+        val markdown = DesktopExports.notesMarkdown(
+            notes = if (only == null) allNotes else listOf(only),
+            bookmarkKeys = if (only == null) store.bookmarkKeys() else emptyList(),
+            highlights = if (only == null) store.highlights.toMap() else emptyMap(),
+            noteTags = store.noteTags.toMap(),
+            allNotes = allNotes,
+            bookName = bookName
+        )
+        val error = DesktopExports.writeText(markdown, target)
+        if (error == null) {
+            exportMessage = "Exported Markdown to ${target.absolutePath}"
+            exportedTarget = target
+            exportedFolder = target.absoluteFile.parentFile
+            exportFailed = false
+        } else {
+            exportMessage = error
+            exportedTarget = null
+            exportedFolder = null
+            exportFailed = true
+        }
+    }
 
     val allNotes = store.notesInBookAll()
     val highlightKeys = store.highlightKeys()
@@ -159,25 +213,56 @@ fun DesktopNotebookScreen(
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 24.dp)) {
-        Text(
-            "Notebook",
-            color = c.ink,
-            fontFamily = ReadingFont,
-            fontSize = DesktopType.title,
-            fontWeight = FontWeight.SemiBold
-        )
-        Text(
-            "${store.notes.size} notes · ${store.highlights.size} highlights · ${store.bookmarks.size} bookmarks",
-            color = c.muted,
-            fontSize = DesktopType.body,
-            modifier = Modifier.padding(top = 2.dp)
-        )
-        Text(
-            "Stored on this device only — no account, no cloud, no telemetry.",
-            color = c.muted,
-            fontSize = DesktopType.caption,
-            modifier = Modifier.padding(top = 2.dp)
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Notebook",
+                    color = c.ink,
+                    fontFamily = ReadingFont,
+                    fontSize = DesktopType.title,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "${store.notes.size} notes · ${store.highlights.size} highlights · ${store.bookmarks.size} bookmarks",
+                    color = c.muted,
+                    fontSize = DesktopType.body,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+                Text(
+                    "Stored on this device only — no account, no cloud, no telemetry.",
+                    color = c.muted,
+                    fontSize = DesktopType.caption,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            DesktopActionPill(
+                "Export Markdown",
+                enabled = store.notes.isNotEmpty() || store.highlights.isNotEmpty() || store.bookmarks.isNotEmpty()
+            ) { exportMarkdown() }
+        }
+        exportMessage?.let { message ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    message,
+                    color = if (exportFailed) c.red else c.accent,
+                    fontSize = DesktopType.label,
+                    lineHeight = 20.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                val folder = exportedFolder
+                if (!exportFailed && folder != null && folder.exists()) {
+                    NotebookLink("Open folder", "Open the export folder") {
+                        if (!DesktopLinks.openFolder(folder)) {
+                            exportMessage = "Could not open ${folder.absolutePath}. The file is at ${exportedTarget?.absolutePath ?: message}."
+                            exportFailed = true
+                        }
+                    }
+                }
+            }
+        }
         Spacer(Modifier.height(14.dp))
 
         Row(
@@ -283,6 +368,7 @@ fun DesktopNotebookScreen(
                     filtering = filtering,
                     onOpen = onOpen,
                     onEdit = { editing = it },
+                    onExport = { exportMarkdown(it) },
                     onOpenRead = onOpenRead
                 )
                 1 -> HighlightsList(
@@ -334,6 +420,7 @@ private fun NotesList(
     filtering: Boolean,
     onOpen: (Int, Int, Int) -> Unit,
     onEdit: (BookNote) -> Unit,
+    onExport: (BookNote) -> Unit,
     onOpenRead: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -371,6 +458,8 @@ private fun NotesList(
                         modifier = Modifier.weight(1f)
                     )
                     NotebookLink("Edit", "Edit note on $label") { onEdit(note) }
+                    Spacer(Modifier.width(4.dp))
+                    NotebookLink("Export", "Export note on $label") { onExport(note) }
                     Spacer(Modifier.width(4.dp))
                     NotebookLink("Delete", "Delete note on $label") {
                         store.deleteNote(note.book, note.chapter, note.verse)

@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -41,6 +42,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.data.Support
+import java.awt.FileDialog
+import java.awt.Frame
+import java.io.File
+
+private data class PendingImport(
+    val fileName: String,
+    val text: String,
+    val summary: BackupSummary
+)
 
 @Composable
 fun DesktopSettingsScreen(
@@ -54,14 +64,79 @@ fun DesktopSettingsScreen(
     onPanelScale: (Float) -> Unit,
     libraryPath: String,
     onOpenPacks: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    onImported: () -> Unit = {}
 ) {
     val c = Emmaus.colors
     var linkError by remember { mutableStateOf<String?>(null) }
+    var backupMessage by remember { mutableStateOf<String?>(null) }
+    var backupFailed by remember { mutableStateOf(false) }
+    var backupFolder by remember { mutableStateOf<File?>(null) }
+    var pendingImport by remember { mutableStateOf<PendingImport?>(null) }
     val theme = DesktopThemes.parse(store.setting(DesktopThemes.KEY, DesktopThemes.DEFAULT))
     val installed = bible.translations.filter { bible.isInstalled(it.code) }
     val currentTranslation = bible.translation(translationCode)
     val packsDir = DesktopPackStore.defaultDirectory().absolutePath
+
+    fun clearBackupNotice() {
+        backupMessage = null
+        backupFailed = false
+        backupFolder = null
+    }
+
+    fun exportBackup() {
+        clearBackupNotice()
+        val dialog = FileDialog(null as Frame?, "Export Emmaus backup", FileDialog.SAVE)
+        dialog.file = DesktopBackup.fileName()
+        dialog.isVisible = true
+        val chosen = dialog.file ?: return
+        val directory = dialog.directory
+        val target = if (directory != null) File(directory, chosen) else File(chosen)
+        val text = try {
+            store.exportJson()
+        } catch (error: Exception) {
+            val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+            backupMessage = "Could not prepare the backup: $reason"
+            backupFailed = true
+            return
+        }
+        val error = DesktopExports.writeBackup(text, target)
+        if (error == null) {
+            backupMessage = "Backup saved to ${target.absolutePath}"
+            backupFolder = target.absoluteFile.parentFile
+            backupFailed = false
+        } else {
+            backupMessage = error
+            backupFolder = null
+            backupFailed = true
+        }
+    }
+
+    fun pickBackup() {
+        clearBackupNotice()
+        val dialog = FileDialog(null as Frame?, "Import Emmaus backup", FileDialog.LOAD)
+        dialog.isVisible = true
+        val chosen = dialog.file ?: return
+        val directory = dialog.directory
+        val source = if (directory != null) File(directory, chosen) else File(chosen)
+        val text = try {
+            source.readText(Charsets.UTF_8)
+        } catch (error: Exception) {
+            val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+            backupMessage = "Could not read ${source.name}: $reason"
+            backupFailed = true
+            return
+        }
+        when (val parsed = DesktopBackup.parse(text)) {
+            is BackupParse.Invalid -> {
+                backupMessage = parsed.message
+                backupFailed = true
+            }
+            is BackupParse.Valid -> {
+                pendingImport = PendingImport(source.name, text, parsed.summary)
+            }
+        }
+    }
 
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(
@@ -248,6 +323,47 @@ fun DesktopSettingsScreen(
                     SettingsStat("${store.bookmarks.size}", "bookmarks", Modifier.weight(1f))
                     SettingsStat("${store.chaptersRead}", "chapters read", Modifier.weight(1f))
                 }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    DesktopActionPill("Export backup…", onClick = ::exportBackup)
+                    DesktopActionPill("Import backup…", onClick = ::pickBackup)
+                    DesktopActionPill("Open data folder") {
+                        val folder = store.storageFile.absoluteFile.parentFile
+                        if (folder == null || !DesktopLinks.openFolder(folder)) {
+                            backupMessage = "Could not open ${folder?.absolutePath ?: "the data folder"}."
+                            backupFailed = true
+                            backupFolder = null
+                        }
+                    }
+                }
+                backupMessage?.let { message ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            message,
+                            color = if (backupFailed) c.red else c.accent,
+                            fontSize = DesktopType.label,
+                            lineHeight = 20.sp
+                        )
+                        val folder = backupFolder
+                        if (!backupFailed && folder != null && folder.exists()) {
+                            SettingsLink("Open folder", "Open the backup folder") {
+                                if (!DesktopLinks.openFolder(folder)) {
+                                    backupMessage = "Could not open ${folder.absolutePath}."
+                                    backupFailed = true
+                                }
+                            }
+                        }
+                    }
+                }
+                Text(
+                    "A backup is one JSON file with notes, highlights, bookmarks, reading plans, sermons, settings and history. Importing replaces this computer's data after a confirmation and keeps a safety copy of the current file. Same JSON keys as Android and macOS user.json.",
+                    color = c.muted,
+                    fontSize = DesktopType.caption,
+                    lineHeight = 19.sp
+                )
             }
 
             SettingsCard("Support Emmaus") {
@@ -302,6 +418,56 @@ fun DesktopSettingsScreen(
             Spacer(Modifier.height(20.dp))
         }
     }
+
+    pendingImport?.let { pending ->
+        Dialog(onDismissRequest = { pendingImport = null }) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(c.surface)
+                    .border(0.7.dp, c.border, RoundedCornerShape(18.dp))
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "Import backup?",
+                    color = c.ink,
+                    fontFamily = ReadingFont,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "This replaces all notes, highlights, bookmarks, reading plans, sermons, settings and history on this computer with the contents of ${pending.fileName} (${pending.summary.line()}). A safety copy of your current data will be kept. This cannot be undone.",
+                    color = c.muted,
+                    fontSize = DesktopType.body,
+                    lineHeight = 22.sp
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Spacer(Modifier.weight(1f))
+                    DesktopActionPill("Cancel") { pendingImport = null }
+                    DesktopActionPill("Replace my data", primary = true) {
+                        val result = store.importJson(pending.text)
+                        pendingImport = null
+                        if (result.ok) {
+                            backupMessage = result.message
+                            backupFailed = false
+                            backupFolder = store.storageFile.absoluteFile.parentFile
+                            onImported()
+                        } else {
+                            backupMessage = result.message
+                            backupFailed = true
+                            backupFolder = null
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -351,6 +517,29 @@ private fun SettingsStat(value: String, label: String, modifier: Modifier = Modi
         Text(value, color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         Text(label, color = c.muted, fontSize = DesktopType.caption)
     }
+}
+
+@Composable
+private fun SettingsLink(
+    label: String,
+    description: String,
+    onClick: () -> Unit
+) {
+    val c = Emmaus.colors
+    Text(
+        label,
+        color = c.accent,
+        fontSize = DesktopType.label,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+            }
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 6.dp)
+    )
 }
 
 @Composable

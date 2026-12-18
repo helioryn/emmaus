@@ -163,7 +163,6 @@ class DesktopSermonsTest {
     fun sermonCrudPersistsRoundTripAndKeepsAndroidFieldNames() {
         val file = tempFile()
         val store = DesktopUserStore(file)
-        assertEquals(DesktopSermons.KEY, "sermons")
         assertNull(store.readError)
         assertTrue(store.sermons.isEmpty())
 

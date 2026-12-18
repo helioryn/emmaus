@@ -147,9 +147,27 @@ use the first-run screen for the library.
   offers the template picker. **Export Markdown** writes the same deterministic
   handout as Android/macOS through the native save dialog, validates the path
   with clear inline messages and offers to open the exported folder. Sermons
-  stay in `user.json` under Android's `sermons` key. Passage loading,
-  cross-reference/commentary inserts and OS TTS/PDF/verse-card features are not
-  built yet, so those controls are not shown.
+  stay in `user.json` under Android's `sermons` key. Passage loading and
+  cross-reference/commentary inserts are not built yet, so those controls are
+  not shown.
+- Exports and backup: **Notebook → Export Markdown** writes all notes,
+  highlights and bookmarks (or **Export** on one note row for just that note)
+  through the shared `NoteExport.kt` builder, preserving tags, backlinks
+  ("Mentioned in") and highlight colours; the native save dialog validates the
+  path with clear inline messages and offers to open the exported folder.
+  The reader's **Export…** menu writes the current chapter handout as Markdown
+  or PDF using the shared `Handout.kt` content: the chapter text, your notes on
+  it and the translation credit. PDFs are A4 with word wrapping, line-based
+  pagination and "Page x of y" footers, written headlessly by Apache PDFBox
+  2.0.37 (Apache-2.0, about 4.4 MB of jars). **Settings → Data & storage** has
+  **Export backup…** and **Import backup…** for one JSON file containing notes,
+  highlights, bookmarks, reading plans, sermons, settings and history with the
+  same JSON keys as Android/macOS `user.json`. Import validates the file,
+  shows counts and asks for explicit confirmation, keeps a sibling
+  `user.json.pre-import-*` safety copy, and replaces the data atomically;
+  invalid files leave existing data untouched. Unknown top-level keys from
+  either file are kept verbatim, and secret-shaped settings are left out of
+  exports. **Open data folder** opens the personal-data directory.
 - Translation packs: **Translations & packs** in the sidebar lists the 38 extra
   translations (sizes from the `packs-v2` manifest), downloads them with
   SHA-256 verification and progress/cancel (or **Import file…** for a local
@@ -164,9 +182,15 @@ use the first-run screen for the library.
   appearance, translation, reading position, panel scale, search scope, journey
   view and reading-plan progress persist in `~/.local/share/Emmaus/user.json`.
 
-Share cards, the other exports/backups (handouts, notes, JSON), read-aloud
-(TTS) and updates are later Linux slices; the verse action bar shows only the
-actions available now. The macOS app remains SwiftUI; this build is for Linux.
+Share cards, read-aloud (TTS) and updates are later Linux slices; the verse
+action bar shows only the actions available now. The macOS app remains SwiftUI;
+this build is for Linux.
+
+## Third-party libraries
+
+- [Apache PDFBox](https://pdfbox.apache.org/) 2.0.37 (Apache License 2.0) writes
+  chapter handout PDFs headlessly. Gradle resolves `pdfbox`, `fontbox` and
+  `commons-logging` (about 4.4 MB of jars total).
 
 ## Tests
 
