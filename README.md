@@ -93,7 +93,7 @@ and attribution.
 </tr>
 <tr>
 <td align="center"><img src="docs/screenshots/android-chinese.jpg" width="240"><br><sub>Chinese Union Version</sub></td>
-<td align="center"><img src="docs/screenshots/android-settings.jpg" width="240"><br><sub>Settings — reading and offline library</sub></td>
+<td align="center"><img src="docs/screenshots/android-settings.jpg" width="240"><br><sub>Settings — appearance, pronunciation and online Bibles</sub></td>
 <td align="center"><img src="docs/screenshots/desktop-study.jpg" width="240"><br><sub>macOS — reader + study panel</sub></td>
 </tr>
 </table>
