@@ -22,6 +22,24 @@ translations, accessibility work, and maintenance when macOS or Android changes.
 
 ## Ways to sponsor
 
+## Support Emmaus
+
+Emmaus is free and will always be free. If you find it useful 
+and would like to support its continued development, donations 
+are appreciated but never expected.
+
+<p align="center">
+  <a href="[https://paypal.me/nordicnomad73]">
+    <img src="assets/paypal-donation-qr.png"
+         alt="Donate to Emmaus through PayPal"
+         width="200">
+  </a>
+  <br>
+  <strong>Support Emmaus Development</strong>
+  <br>
+  <a href="YOUR_PAYPAL_DONATION_LINK">Donate via PayPal</a>
+</p>
+
 - **Email about supporting the project** — GitHub Sponsors is not available yet.
   Until it is live, email <hello@helioryn.com> with the subject
   "Supporting Emmaus" to arrange or discuss supporting the project. GitHub
