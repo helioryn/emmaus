@@ -104,6 +104,18 @@ use the first-run screen for the library.
   install or switch to an installed translation
 - Dictionary (Easton, Smith, Hitchcock)
 - Topics (Nave's)
+- Notes, highlights and bookmarks: select a verse for its action bar (note
+  editor with tags, five-colour highlight or remove, bookmark toggle, copy
+  verse). The **Notebook** in the sidebar lists notes, highlights and bookmarks
+  with search by text or reference, tag filters, backlinks ("Mentioned in your
+  notes"), jump-to-verse, edit and delete, and counts. Personal study data is
+  stored on this device only in `~/.local/share/Emmaus/user.json`, using the
+  same note/highlight/bookmark JSON shapes as Android, with atomic writes and a
+  kept copy if the file is unreadable. Unknown top-level keys written by other
+  versions (for example Android `planDays`, `sermons` and `events`) are kept
+  verbatim when the file is rewritten, though desktop does not yet use those
+  features; a storage banner reports unreadable files (with OK) and failed saves
+  (with Retry).
 - Translation packs: **Translations & packs** in the sidebar lists the 38 extra
   translations (sizes from the `packs-v2` manifest), downloads them with
   SHA-256 verification and progress/cancel (or **Import file…** for a local
@@ -112,9 +124,9 @@ use the first-run screen for the library.
   "not installed" in the reader's translation menu; packs are stored in
   `~/.local/share/Emmaus/packs`.
 
-Notes search will arrive with the notes slice (slice 3). Plans, sermons and TTS
-are the next Linux slices. The macOS app remains SwiftUI; this build is for
-Linux.
+Share cards, exports/backups, read-aloud (TTS), plans, sermons and settings are
+later Linux slices; the verse action bar shows only the actions available now.
+The macOS app remains SwiftUI; this build is for Linux.
 
 ## Tests
 

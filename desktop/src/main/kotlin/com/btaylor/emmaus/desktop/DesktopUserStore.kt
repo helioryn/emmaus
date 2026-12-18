@@ -7,17 +7,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.btaylor.emmaus.data.ActivityDay
 import com.btaylor.emmaus.data.Book
+import com.btaylor.emmaus.data.BookNote
 import com.btaylor.emmaus.data.GuidedPath
 import com.btaylor.emmaus.data.GuidedPaths
 import com.btaylor.emmaus.data.Milestone
 import com.btaylor.emmaus.data.Milestones
+import com.btaylor.emmaus.data.NoteSearch
 import com.btaylor.emmaus.data.ReadingLocation
 import com.btaylor.emmaus.data.SavedThread
 import com.btaylor.emmaus.data.Threads
 import com.btaylor.emmaus.data.Trail
 import com.btaylor.emmaus.data.TrailLocation
+import com.btaylor.emmaus.data.verseKey
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.LocalDate
 
 /**
@@ -26,6 +33,16 @@ import java.time.LocalDate
  * phone and Mac apps, kept simple for Linux.
  */
 class DesktopUserStore(private val file: File = defaultFile()) {
+    private val lock = Any()
+
+    /** Set when the saved file existed but could not be parsed. A copy was kept. */
+    var readError by mutableStateOf<String?>(null)
+        private set
+
+    /** Set when the last write failed. Cleared by the next successful save. */
+    var saveError by mutableStateOf<String?>(null)
+        private set
+
     val history = mutableStateMapOf<String, Long>()
     val activityDays = mutableStateMapOf<String, Long>()
     val translationsUsed = mutableStateMapOf<String, Boolean>()
@@ -38,6 +55,22 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     val celebrationQueue = mutableStateListOf<Milestone>()
     val searchHistory = mutableStateListOf<String>()
 
+    // Personal study data, using the same JSON object shapes and verse keys
+    // ("book-chapter-verse") as Android's `user.json`.
+    val notes = mutableStateMapOf<String, String>()
+    val noteTimes = mutableStateMapOf<String, Long>()
+    val highlights = mutableStateMapOf<String, Int>()
+    val bookmarks = mutableStateMapOf<String, Boolean>()
+    /** Tags on a verse's note, keyed by verse key; independent of the note body. */
+    val noteTags = mutableStateMapOf<String, List<String>>()
+
+    /**
+     * Top-level keys written by other apps/versions (for example Android's
+     * `planDays`, `sermons` or `events`) that this build doesn't use yet. Kept
+     * verbatim so saving desktop data never drops them from a shared backup.
+     */
+    private val preservedKeys = linkedMapOf<String, Any>()
+
     init {
         load()
     }
@@ -45,13 +78,43 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     companion object {
         const val MAX_SEARCH_HISTORY = 20
 
+        private val KNOWN_KEYS = setOf(
+            "notes", "noteTimes", "highlights", "bookmarks", "noteTags",
+            "history", "activityDays", "translationsUsed", "threads", "activeThreadId",
+            "milestones", "milestoneSeen", "pathProgress", "settings", "searchHistory"
+        )
+
         fun defaultFile(): File =
             File(System.getProperty("user.home"), ".local/share/Emmaus/user.json")
     }
 
     private fun load() {
         if (!file.exists()) return
-        val root = runCatching { JSONObject(file.readText()) }.getOrNull() ?: return
+        val root = try {
+            JSONObject(file.readText())
+        } catch (_: Exception) {
+            readError = unreadableMessage(keepUnreadableCopy())
+            return
+        }
+        for (key in root.keys()) {
+            if (key !in KNOWN_KEYS) root.opt(key)?.let { preservedKeys[key] = it }
+        }
+        root.optJSONObject("notes")?.let { o ->
+            o.keys().forEach { k -> notes[k] = o.optString(k) }
+        }
+        root.optJSONObject("noteTimes")?.let { o ->
+            o.keys().forEach { k -> noteTimes[k] = o.optLong(k) }
+        }
+        root.optJSONObject("highlights")?.let { o ->
+            o.keys().forEach { k ->
+                val index = o.optInt(k, -1)
+                if (index in 0 until DesktopHighlights.COUNT) highlights[k] = index
+            }
+        }
+        root.optJSONObject("bookmarks")?.let { o ->
+            o.keys().forEach { k -> if (o.optBoolean(k)) bookmarks[k] = true }
+        }
+        readNoteTags(root.optJSONObject("noteTags"))
         root.optJSONObject("history")?.let { o -> o.keys().forEach { k -> history[k] = o.optLong(k) } }
         root.optJSONObject("activityDays")?.let { o ->
             o.keys().forEach { k -> activityDays[k] = o.optLong(k) }
@@ -83,9 +146,59 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         }
     }
 
-    private fun save() {
+    private fun readNoteTags(objects: JSONObject?) {
+        if (objects == null) return
+        objects.keys().forEach { key ->
+            val array = objects.optJSONArray(key) ?: return@forEach
+            val tags = (0 until array.length())
+                .mapNotNull { index -> array.optString(index).trim().lowercase().takeIf { it.isNotEmpty() } }
+                .distinct()
+                .sorted()
+            if (tags.isNotEmpty()) noteTags[key] = tags
+        }
+    }
+
+    private fun noteTagsJson(): JSONObject {
+        val out = JSONObject()
+        for ((key, tags) in noteTags) out.put(key, JSONArray(tags))
+        return out
+    }
+
+    /**
+     * Copies an unparseable file aside before the next save replaces it. Returns the
+     * copy's name, or null if even the copy failed.
+     */
+    private fun keepUnreadableCopy(): String? {
+        val copy = File(file.absoluteFile.parentFile, "${file.name}.unreadable-${System.currentTimeMillis()}")
+        return try {
+            file.copyTo(copy)
+            copy.name
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun unreadableMessage(copyName: String?): String =
+        if (copyName != null) {
+            "Your saved notes could not be read. A copy was kept as $copyName. Starting fresh."
+        } else {
+            "Your saved notes could not be read, and the copy could not be made. Starting fresh."
+        }
+
+    /**
+     * Writes the full snapshot atomically. Returns false and sets [saveError] if the
+     * write fails. In-memory state is kept either way, so the next successful save
+     * writes everything.
+     */
+    private fun save(): Boolean = synchronized(lock) {
         try {
             val root = JSONObject()
+            preservedKeys.forEach { (key, value) -> root.put(key, value) }
+            root.put("notes", JSONObject(notes.toMap() as Map<*, *>))
+            root.put("noteTimes", JSONObject(noteTimes.toMap() as Map<*, *>))
+            root.put("highlights", JSONObject(highlights.toMap() as Map<*, *>))
+            root.put("bookmarks", JSONObject(bookmarks.toMap() as Map<*, *>))
+            root.put("noteTags", noteTagsJson())
             root.put("history", JSONObject(history.toMap() as Map<*, *>))
             root.put("activityDays", JSONObject(activityDays.toMap() as Map<*, *>))
             root.put("translationsUsed", JSONObject(translationsUsed.toMap() as Map<*, *>))
@@ -95,17 +208,40 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             root.put("milestoneSeen", JSONObject(milestoneSeen.toMap() as Map<*, *>))
             root.put("pathProgress", JSONObject(pathProgress.toMap() as Map<*, *>))
             root.put("settings", JSONObject(settings.toMap() as Map<*, *>))
-            root.put("searchHistory", org.json.JSONArray().apply { searchHistory.forEach { put(it) } })
-            file.parentFile?.mkdirs()
-            val temp = File(file.parentFile, "${file.name}.tmp")
-            temp.writeText(root.toString())
-            if (!temp.renameTo(file)) {
-                temp.copyTo(file, overwrite = true)
-                temp.delete()
-            }
+            root.put("searchHistory", JSONArray().apply { searchHistory.forEach { put(it) } })
+            writeAtomically(root.toString())
+            saveError = null
+            true
         } catch (_: Exception) {
             // Saving personal data is best effort; keep the app usable.
+            saveError = "Couldn't save your notes and settings. Check available storage, then retry."
+            false
         }
+    }
+
+    /** Write + replace, so a crash mid-save cannot truncate the only copy. */
+    private fun writeAtomically(text: String) {
+        val destination = file.absoluteFile
+        val directory = destination.parentFile
+        directory?.mkdirs()
+        val temp = File(directory, "${destination.name}.tmp")
+        temp.writeText(text)
+        try {
+            Files.move(
+                temp.toPath(),
+                destination.toPath(),
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE
+            )
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(temp.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+
+    fun retrySave(): Boolean = save()
+
+    fun dismissReadError() {
+        readError = null
     }
 
     fun setting(key: String, fallback: String = ""): String = settings[key] ?: fallback
@@ -141,6 +277,184 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         if (searchHistory.isEmpty()) return
         searchHistory.clear()
         save()
+    }
+
+    // Notes, highlights and bookmarks
+
+    fun parseKey(key: String): Triple<Int, Int, Int>? {
+        val parts = key.split("-")
+        if (parts.size != 3) return null
+        val book = parts[0].toIntOrNull() ?: return null
+        val chapter = parts[1].toIntOrNull() ?: return null
+        val verse = parts[2].toIntOrNull() ?: return null
+        return Triple(book, chapter, verse)
+    }
+
+    fun note(book: Int, chapter: Int, verse: Int): String? =
+        notes[verseKey(book, chapter, verse)]
+
+    private fun setNoteBody(key: String, body: String) {
+        val trimmed = body.trim()
+        if (trimmed.isEmpty()) {
+            notes.remove(key)
+            noteTimes.remove(key)
+        } else {
+            notes[key] = trimmed
+            noteTimes[key] = System.currentTimeMillis()
+        }
+    }
+
+    /** Saves a note body; a blank body removes the note but keeps its tags, as on Android. */
+    fun saveNote(book: Int, chapter: Int, verse: Int, body: String) {
+        setNoteBody(verseKey(book, chapter, verse), body)
+        save()
+        refreshMilestonesIfPossible()
+    }
+
+    /** Saves the note body and its tags together with a single write. */
+    fun saveNoteWithTags(
+        book: Int,
+        chapter: Int,
+        verse: Int,
+        body: String,
+        rawTags: Collection<String>
+    ) {
+        val key = verseKey(book, chapter, verse)
+        setNoteBody(key, body)
+        applyTags(key, rawTags)
+        save()
+        refreshMilestonesIfPossible()
+    }
+
+    fun deleteNote(book: Int, chapter: Int, verse: Int) = saveNote(book, chapter, verse, "")
+
+    fun highlight(book: Int, chapter: Int, verse: Int): Int? =
+        highlights[verseKey(book, chapter, verse)]
+
+    fun setHighlight(book: Int, chapter: Int, verse: Int, color: Int?) {
+        if (color != null && color !in 0 until DesktopHighlights.COUNT) return
+        val key = verseKey(book, chapter, verse)
+        if (color == null) highlights.remove(key) else highlights[key] = color
+        save()
+        refreshMilestonesIfPossible()
+    }
+
+    fun isBookmarked(book: Int, chapter: Int, verse: Int): Boolean =
+        bookmarks[verseKey(book, chapter, verse)] == true
+
+    fun setBookmark(book: Int, chapter: Int, verse: Int, marked: Boolean) {
+        val key = verseKey(book, chapter, verse)
+        if (marked) bookmarks[key] = true else bookmarks.remove(key)
+        save()
+        refreshMilestonesIfPossible()
+    }
+
+    /** Returns the new bookmarked state. */
+    fun toggleBookmark(book: Int, chapter: Int, verse: Int): Boolean {
+        val next = !isBookmarked(book, chapter, verse)
+        setBookmark(book, chapter, verse, next)
+        return next
+    }
+
+    fun tags(book: Int, chapter: Int, verse: Int): List<String> =
+        noteTags[verseKey(book, chapter, verse)] ?: emptyList()
+
+    val allTags: List<String>
+        get() = noteTags.values.flatten().toSet().sorted()
+
+    private fun cleanTag(raw: String): String = raw.trim().lowercase()
+
+    private fun cleanTags(rawTags: Collection<String>): List<String> =
+        rawTags.map(::cleanTag).filter { it.isNotEmpty() }.distinct().sorted()
+
+    private fun applyTags(key: String, rawTags: Collection<String>): Boolean {
+        val clean = cleanTags(rawTags)
+        return if (clean.isEmpty()) {
+            noteTags.remove(key) != null
+        } else if (noteTags[key] != clean) {
+            noteTags[key] = clean
+            true
+        } else {
+            false
+        }
+    }
+
+    /** Replaces a verse's tags. Blank and duplicate tags are dropped; tags are stored sorted. */
+    fun setTags(book: Int, chapter: Int, verse: Int, rawTags: Collection<String>) {
+        val key = verseKey(book, chapter, verse)
+        if (applyTags(key, rawTags)) save()
+    }
+
+    /** Adds a trimmed, lower-case tag. Ignores blanks and duplicates. */
+    fun addTag(book: Int, chapter: Int, verse: Int, raw: String): Boolean {
+        val tag = cleanTag(raw)
+        if (tag.isEmpty()) return false
+        val key = verseKey(book, chapter, verse)
+        val current = noteTags[key] ?: emptyList()
+        if (tag in current) return false
+        noteTags[key] = (current + tag).sorted()
+        save()
+        return true
+    }
+
+    fun removeTag(book: Int, chapter: Int, verse: Int, tag: String) {
+        val key = verseKey(book, chapter, verse)
+        val current = noteTags[key] ?: return
+        if (tag !in current) return
+        val next = current - tag
+        if (next.isEmpty()) noteTags.remove(key) else noteTags[key] = next
+        save()
+    }
+
+    /** All notes, most recently edited first. */
+    fun notesInBookAll(): List<BookNote> {
+        val out = mutableListOf<BookNote>()
+        for ((key, body) in notes) {
+            val (book, chapter, verse) = parseKey(key) ?: continue
+            out += BookNote(book, chapter, verse, body, noteTimes[key] ?: 0L)
+        }
+        return out.sortedByDescending { it.updated }
+    }
+
+    fun notesInBook(book: Int): List<BookNote> = notesInBookAll().filter { it.book == book }
+
+    /** Notes whose text contains [query], most recently edited first (shared NoteSearch). */
+    fun notesMatching(query: String, limit: Int = 12): List<BookNote> =
+        NoteSearch.matching(notesInBookAll(), query, limit)
+
+    private fun mentionsPassage(note: BookNote, label: String, book: Int, chapter: Int, verse: Int): Boolean =
+        !(note.book == book && note.chapter == chapter && note.verse == verse) &&
+            note.body.contains(label, ignoreCase = true)
+
+    /** How many other notes mention this passage by reference, without a cap. */
+    fun mentionCount(label: String, book: Int, chapter: Int, verse: Int): Int {
+        if (label.length <= 3) return 0
+        return notesInBookAll().count { mentionsPassage(it, label, book, chapter, verse) }
+    }
+
+    /** Notes elsewhere that mention this passage by reference, e.g. "John 3:16". */
+    fun notesMentioning(
+        label: String,
+        book: Int,
+        chapter: Int,
+        verse: Int,
+        limit: Int = 5
+    ): List<BookNote> {
+        if (label.length <= 3) return emptyList()
+        return notesInBookAll()
+            .filter { mentionsPassage(it, label, book, chapter, verse) }
+            .take(limit.coerceAtLeast(0))
+    }
+
+    fun noteKeys(): List<String> = notes.keys.sorted()
+    fun highlightKeys(): List<String> = highlights.keys.sorted()
+    fun bookmarkKeys(): List<String> = bookmarks.keys.sorted()
+
+    fun chapterHasMarks(book: Int, chapter: Int): Boolean {
+        val prefix = "$book-$chapter-"
+        return notes.keys.any { it.startsWith(prefix) } ||
+            highlights.keys.any { it.startsWith(prefix) } ||
+            bookmarks.keys.any { it.startsWith(prefix) }
     }
 
     // Reading activity & history
@@ -324,9 +638,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         books = books,
         translationsUsed = translationsUsed.size,
         packsInstalled = 0,
-        notes = 0,
-        highlights = 0,
-        bookmarks = 0,
+        notes = notes.size,
+        highlights = highlights.size,
+        bookmarks = bookmarks.size,
         wordStudies = 0,
         parsingSearches = 0,
         threads = threads.count { it.stops.isNotEmpty() },
