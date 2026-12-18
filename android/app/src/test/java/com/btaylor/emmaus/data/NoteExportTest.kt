@@ -63,15 +63,14 @@ class NoteExportTest {
             highlightName = { colours[it] },
             backlinks = mapOf("43-3-16" to listOf("Psalms 23:1"))
         )
+        val expected = "### John 3:16\n\nFor God so loved\n\nTags: #love #grace\n\n" +
+            "Mentioned in: Psalms 23:1\n\n"
+        assertTrue("markdown was:\n$md", md.contains(expected))
         assertTrue(
-            md.contains(
-                "### John 3:16\n\nFor God so loved\n\nTags: #love #grace\n\n" +
-                    "Mentioned in: Psalms 23:1\n\n"
-            ),
-            md
+            "markdown was:\n$md",
+            md.contains("## Highlights\n\n- Psalms 23:1 — rose\n- John 3:16 — sage\n\n")
         )
-        assertTrue(md.contains("## Highlights\n\n- Psalms 23:1 — rose\n- John 3:16 — sage\n\n"), md)
-        assertTrue(md.contains("## Bookmarks\n\n- Psalms 23:1\n"), md)
+        assertTrue("markdown was:\n$md", md.contains("## Bookmarks\n\n- Psalms 23:1\n"))
     }
 
     @Test
