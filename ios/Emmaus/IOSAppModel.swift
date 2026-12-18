@@ -147,6 +147,13 @@ final class IOSAppModel: ObservableObject {
         let newBook = max(1, min(66, book))
         let lastChapter = bible.book(newBook)?.chapters ?? 150
         let newChapter = max(1, min(lastChapter, chapter))
+        // Drop a verse that does not exist in the translation before it reaches
+        // selection or the saved position (e.g. "John 3:99").
+        let resolvedVerse: Int? = ReferenceParser.validated(
+            (book: newBook, chapter: newChapter, verse: verse)
+        ) { b, c, v in
+            bible.hasVerse(translation: activeTranslation.code, book: b, chapter: c, verse: v)
+        }.verse
         let shown = chapterData
         let changed = newBook != bookId || newChapter != self.chapter
             || shown?.book != newBook || shown?.chapter != newChapter
@@ -158,10 +165,13 @@ final class IOSAppModel: ObservableObject {
             selectedStrongs = nil
             loadChapter(resetSelection: false)
         }
-        if let verse {
-            selectedVerse = verse
+        if let resolvedVerse {
+            selectedVerse = resolvedVerse
             selectedStrongs = nil
-            user.setSetting("pos.\(newBook).\(newChapter)", verse)
+            user.setSetting("pos.\(newBook).\(newChapter)", resolvedVerse)
+        } else if verse != nil {
+            selectedVerse = nil
+            selectedStrongs = nil
         }
     }
 

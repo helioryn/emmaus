@@ -158,6 +158,14 @@ final class BibleStore {
         )
     }
 
+    /// True when the translation has this verse.
+    func hasVerse(translation: String, book: Int, chapter: Int, verse: Int) -> Bool {
+        !store(for: translation).rows(
+            "SELECT 1 FROM verses WHERE translation=? AND book=? AND chapter=? AND verse=? LIMIT 1",
+            [translation, book, chapter, verse]
+        ).isEmpty
+    }
+
     // MARK: - Strong's
 
     private func strongsFromRow(_ r: [String: Any]) -> StrongsEntry {
@@ -194,7 +202,7 @@ final class BibleStore {
         if let r = db.rows("SELECT * FROM strongs WHERE id=?", [base]).first {
             return strongsFromRow(r)
         }
-        if let r = db.rows("SELECT * FROM strongs WHERE id LIKE ? ORDER BY LENGTH(id) LIMIT 1", [base + "%"]).first {
+        if let r = db.rows("SELECT * FROM strongs WHERE id LIKE ? ESCAPE '\\' ORDER BY LENGTH(id) LIMIT 1", ["\(Self.escapeLike(base))%"]).first {
             return strongsFromRow(r)
         }
         return nil
@@ -214,8 +222,8 @@ final class BibleStore {
         var args: [Any?] = []
         for term in terms {
             for column in columns {
-                predicates.append("\(column) LIKE ?")
-                args.append("%\(term)%")
+                predicates.append("\(column) LIKE ? ESCAPE '\\'")
+                args.append("%\(Self.escapeLike(term))%")
             }
         }
         args.append(600)
@@ -406,14 +414,19 @@ final class BibleStore {
         }
     }
 
-    /// Commentary passages containing the query, for the single search box.
+    /// Commentary entries whose body mentions every term in `query`, for the
+    /// single search box. Uses the same tokenizing AND semantics as the verse
+    /// literal fallback, with LIKE wildcards escaped.
     func searchCommentary(_ query: String, limit: Int = 12) -> [CommentaryEntry] {
-        let q = "%\(query.trimmingCharacters(in: .whitespacesAndNewlines))%"
-        guard q != "%%" else { return [] }
+        let terms = Array(SearchQuery.likeTerms(query).prefix(8))
+        guard !terms.isEmpty, limit > 0 else { return [] }
+        let predicates = terms.map { _ in "body LIKE ? ESCAPE '\\'" }.joined(separator: " AND ")
+        var params: [Any?] = terms.map { "%\(Self.escapeLike($0))%" }
+        params.append(limit)
         return db.rows("""
             SELECT work,book,chapter,verse_start,verse_end,body FROM commentaries
-            WHERE body LIKE ? ORDER BY book,chapter,verse_start LIMIT ?
-            """, [q, limit]).map { row in
+            WHERE \(predicates) ORDER BY book,chapter,verse_start LIMIT ?
+            """, params).map { row in
             CommentaryEntry(
                 id: "\(row["work"] as? String ?? "")-\(row["book"] as? Int ?? 0)-\(row["chapter"] as? Int ?? 0)-\(row["verse_start"] as? Int ?? 0)",
                 work: row["work"] as? String ?? "",
@@ -433,16 +446,36 @@ final class BibleStore {
 
     // MARK: - Dictionary
 
+    /// Dictionary entries matching every term in `query` (terms may match the
+    /// headword or body), with LIKE wildcards escaped. A blank query still
+    /// lists entries alphabetically for the Dictionary screen.
     func dictionarySearch(_ query: String, source: String? = nil, limit: Int = 80) -> [DictionaryEntry] {
-        let q = "%\(query)%"
-        var sql = "SELECT * FROM dictionary WHERE (headword LIKE ? OR body LIKE ?)"
-        var params: [Any?] = [q, q]
-        if let source, !source.isEmpty {
+        let terms: [String]
+        if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            terms = [""]
+        } else {
+            let parsed = SearchQuery.likeTerms(query)
+            guard !parsed.isEmpty else { return [] }
+            terms = parsed
+        }
+        guard limit > 0 else { return [] }
+        let used = Array(terms.prefix(8))
+        let predicates = used.map { _ in
+            "(headword LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\')"
+        }.joined(separator: " AND ")
+        var sql = "SELECT * FROM dictionary WHERE \(predicates)"
+        var params: [Any?] = []
+        for term in used {
+            let pattern = "%\(Self.escapeLike(term))%"
+            params.append(pattern)
+            params.append(pattern)
+        }
+        if let source, !source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             sql += " AND source=?"
             params.append(source)
         }
-        sql += " ORDER BY CASE WHEN headword LIKE ? THEN 0 ELSE 1 END, LENGTH(headword), headword LIMIT ?"
-        params.append(query + "%")
+        sql += " ORDER BY CASE WHEN headword LIKE ? ESCAPE '\\' THEN 0 ELSE 1 END, LENGTH(headword), headword LIMIT ?"
+        params.append("\(Self.escapeLike(used[0]))%")
         params.append(limit)
         return db.rows(sql, params).map {
             DictionaryEntry(
@@ -530,13 +563,26 @@ final class BibleStore {
 
     func search(_ raw: String, translation: String, scope: SearchScope = .all, limit: Int = 200) -> [SearchHit] {
         let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return [] }
+        guard !query.isEmpty, limit > 0 else { return [] }
 
         let store = store(for: translation)
-        if isIndexed(translation, in: store) {
-            let hits = fullTextSearch(query, translation: translation, scope: scope, in: store)
-            if !hits.isEmpty { return Array(hits.prefix(limit)) }
-            return []
+        let indexed = isIndexed(translation, in: store)
+        if usesDiacritics(translation) {
+            // Accent-insensitive matching is a superset of a literal scan:
+            // union FTS, literal and folded hits so an indexed diacritic
+            // translation cannot hide a pointed target behind an FTS hit,
+            // and an unaccented query still finds both pointed targets and
+            // any literal substring matches.
+            let fts = indexed
+                ? fullTextSearch(query, translation: translation, scope: scope, limit: limit, in: store)
+                : []
+            let literal = literalSearch(query, translation: translation, scope: scope, limit: limit, in: store)
+            let normalized = normalizedSearch(query, translation: translation, scope: scope, limit: limit, in: store)
+            return Self.mergeSearchHits([fts, literal, normalized], limit: limit)
+        }
+        if indexed {
+            let hits = fullTextSearch(query, translation: translation, scope: scope, limit: limit, in: store)
+            if !hits.isEmpty { return hits }
         }
 
         // Translations imported from eBible.org are not tokenised into the FTS
@@ -564,10 +610,11 @@ final class BibleStore {
         _ raw: String,
         translation: String,
         scope: SearchScope,
+        limit: Int,
         in store: Database
     ) -> [SearchHit] {
         let expr = SearchQuery.ftsExpression(raw)
-        guard !expr.isEmpty else { return [] }
+        guard !expr.isEmpty, limit > 0 else { return [] }
         var sql = """
             SELECT translation, book, chapter, verse, text,
                    snippet(search, '⟦', '⟧', '…', -1, 14) AS snip,
@@ -598,12 +645,13 @@ final class BibleStore {
                 score: score
             ))
         }
-        return hits.sorted {
+        let sorted = hits.sorted {
             if abs($0.score - $1.score) > 0.0001 { return $0.score > $1.score }
             if $0.book != $1.book { return $0.book < $1.book }
             if $0.chapter != $1.chapter { return $0.chapter < $1.chapter }
             return $0.verse < $1.verse
         }
+        return Array(sorted.prefix(limit))
     }
 
     /// Plain substring search for translations the FTS index does not cover.
@@ -615,12 +663,8 @@ final class BibleStore {
         limit: Int,
         in store: Database
     ) -> [SearchHit] {
-        var terms = SearchQuery.literalTerms(raw)
-        if terms.isEmpty,
-           let phrase = SearchQuery.sanitize(raw, allowSpaces: true) {
-            terms = [phrase]
-        }
-        guard !terms.isEmpty else { return [] }
+        let terms = SearchQuery.likeTerms(raw)
+        guard !terms.isEmpty, limit > 0 else { return [] }
 
         var sql = "SELECT translation, book, chapter, verse, text FROM verses WHERE translation = ?"
         var params: [Any?] = [translation]
@@ -635,13 +679,9 @@ final class BibleStore {
         case .book(let b): sql += " AND book = ?"; params.append(b)
         }
         sql += " ORDER BY book, chapter, verse LIMIT ?"
-        params.append(max(limit, 1))
+        params.append(limit)
 
         let rows = store.rows(sql, params)
-        if rows.isEmpty, usesDiacritics(translation) {
-            return normalizedSearch(raw, translation: translation, scope: scope, limit: limit, in: store)
-        }
-
         return rows.map { r in
             let text = r["text"] as? String ?? ""
             return SearchHit(
@@ -698,8 +738,7 @@ final class BibleStore {
         return corpus
     }
 
-    /// Matches an unpointed query against pointed text. Runs only when the plain
-    /// scan found nothing, and only for Hebrew, Greek and Arabic.
+    /// Matches an unpointed query against pointed text, for Hebrew, Greek and Arabic.
     private func normalizedSearch(
         _ raw: String,
         translation: String,
@@ -707,7 +746,8 @@ final class BibleStore {
         limit: Int,
         in store: Database
     ) -> [SearchHit] {
-        var needles = SearchQuery.literalTerms(raw).map(SearchQuery.plain).filter { !$0.isEmpty }
+        guard limit > 0 else { return [] }
+        var needles = SearchQuery.likeTerms(raw).map(SearchQuery.plain).filter { !$0.isEmpty }
         if needles.isEmpty {
             let phrase = SearchQuery.plain(raw)
             if !phrase.isEmpty { needles = [phrase] }
@@ -735,6 +775,39 @@ final class BibleStore {
             if hits.count >= limit { break }
         }
         return hits
+    }
+
+    /// Unions hit lists in priority order (FTS relevance hits first, then
+    /// literal, then folded matches), deduplicating by verse. The first hit for
+    /// a verse keeps its score and position, but a snippet with ⟦ ⟧ markers is
+    /// preferred when another list has one. The union is re-sorted by score and
+    /// then canonically so merging never disturbs FTS ranking.
+    private static func mergeSearchHits(_ groups: [[SearchHit]], limit: Int) -> [SearchHit] {
+        guard limit > 0 else { return [] }
+        var merged: [String: SearchHit] = [:]
+        var order: [String] = []
+        for hits in groups {
+            for hit in hits {
+                let key = "\(hit.book)-\(hit.chapter)-\(hit.verse)"
+                if var existing = merged[key] {
+                    if !existing.snippet.contains("⟦") && hit.snippet.contains("⟦") {
+                        existing.snippet = hit.snippet
+                        merged[key] = existing
+                    }
+                } else {
+                    merged[key] = hit
+                    order.append(key)
+                }
+            }
+        }
+        let values = order.compactMap { merged[$0] }
+        let sorted = values.sorted {
+            if abs($0.score - $1.score) > 0.0001 { return $0.score > $1.score }
+            if $0.book != $1.book { return $0.book < $1.book }
+            if $0.chapter != $1.chapter { return $0.chapter < $1.chapter }
+            return $0.verse < $1.verse
+        }
+        return Array(sorted.prefix(limit))
     }
 
     private static func escapeLike(_ term: String) -> String {
