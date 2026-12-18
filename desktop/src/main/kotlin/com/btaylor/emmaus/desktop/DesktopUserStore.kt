@@ -124,7 +124,18 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         val searchHistory: List<String>,
         val sermons: List<Sermon>,
         val preservedKeys: Map<String, Any>
-    )
+    ) {
+        /** True when this snapshot holds anything worth keeping as a safety copy. */
+        fun hasUserData(): Boolean =
+            notes.isNotEmpty() || noteTimes.isNotEmpty() || highlights.isNotEmpty() ||
+                bookmarks.isNotEmpty() || noteTags.isNotEmpty() || history.isNotEmpty() ||
+                activityDays.isNotEmpty() || translationsUsed.isNotEmpty() ||
+                planDays.isNotEmpty() || threads.isNotEmpty() || activeThreadId != null ||
+                milestones.isNotEmpty() || milestoneSeen.isNotEmpty() ||
+                pathProgress.isNotEmpty() || settings.isNotEmpty() ||
+                searchHistory.isNotEmpty() || sermons.isNotEmpty() ||
+                preservedKeys.isNotEmpty()
+    }
 
     private fun load() {
         if (!file.exists()) return
@@ -458,10 +469,19 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         unknownKeys(root).forEach { (key, value) -> mergedUnknown[key] = value }
         preservedKeys.forEach { (key, value) -> if (key !in mergedUnknown) mergedUnknown[key] = value }
         val staged = parseState(root, mergedUnknown)
-        val safety: File? = if (file.exists()) {
+        val existingState = currentState()
+        val safety: File? = if (file.exists() || existingState.hasUserData()) {
             val destination = DesktopBackup.safetyBackup(file)
             try {
-                file.copyTo(destination, overwrite = false)
+                // Serialise memory, not the on-disk file: if an earlier save failed,
+                // the in-memory edits are the current data the user expects to keep.
+                val safetyText = buildRoot(existingState, filterSecrets = false).toString(2)
+                Files.write(
+                    destination.toPath(),
+                    safetyText.toByteArray(Charsets.UTF_8),
+                    StandardOpenOption.CREATE_NEW,
+                    StandardOpenOption.WRITE
+                )
                 destination
             } catch (error: Exception) {
                 val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName

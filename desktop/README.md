@@ -159,12 +159,38 @@ use the first-run screen for the library.
   or PDF using the shared `Handout.kt` content: the chapter text, your notes on
   it and the translation credit. PDFs are A4 with word wrapping, line-based
   pagination and "Page x of y" footers, written headlessly by Apache PDFBox
-  2.0.37 (Apache-2.0, about 4.4 MB of jars). **Settings → Data & storage** has
+  2.0.37 (Apache-2.0, about 4.4 MB of jars). Latin text uses Helvetica, while
+  Greek, Hebrew, Cyrillic, Arabic/Persian and Turkish characters are drawn with
+  an embedded subset of the bundled DejaVu Sans font (759,720-byte font file,
+  about 382 KB compressed in the app jar; Bitstream Vera and Arev Fonts
+  licences, including Tavmjong Bah's 2006 Arev copyright); RTL runs are
+  visually reordered and genuine Bidi_Mirrored brackets/symbols (including
+  common math relations) are mirrored with Java Bidi, while curly quotes are not
+  Bidi_Mirrored and are left as-is, so common RTL text renders and extracts in
+  logical order. If the bundled font is missing, export still succeeds with `?`
+  replacements. Unsupported combining marks (Mn/Me) are dropped instead of
+  becoming `?`: this covers Hebrew cantillation marks (U+0591–U+05AE) and the
+  upper/lower dots (U+05C4/U+05C5), while niqqud (U+05B0–U+05BD) and marks
+  DejaVu Sans contains stay. Unsupported base/standalone characters become `?`
+  and are named in a printed note with distinct code-point counts; scripts
+  DejaVu Sans does not cover (such as CJK, Thai, Myanmar, Indic and emoji) are
+  detected and named there too. In Arabic/Persian text, alif wasla (U+0671)
+  folds to alif (U+0627) and Persian heh with yeh above (U+06C0) folds to heh
+  (U+0647); with those mappings the shipped HEB, ARB and PES text has no
+  remaining uncovered base characters, and extraction returns the folded forms.
+  Arabic/Persian letters embed and extract correctly but PDFBox does not apply
+  complex joining/shaping. Combining marks are embedded as separate glyphs, and
+  PDFBox's extractor can reorder marks on an isolated Hebrew letter with niqqud
+  inside an otherwise LTR line (for example `A בְּ B`); full Hebrew words in RTL
+  runs or LTR-embedded Hebrew without that isolated-mark edge case extract in
+  logical order.
+  **Settings → Data & storage** has
   **Export backup…** and **Import backup…** for one JSON file containing notes,
   highlights, bookmarks, reading plans, sermons, settings and history with the
   same JSON keys as Android/macOS `user.json`. Import validates the file,
   shows counts and asks for explicit confirmation, keeps a sibling
-  `user.json.pre-import-*` safety copy, and replaces the data atomically;
+  `user.json.pre-import-*` safety copy serialised from the current in-memory
+  state (including edits whose save failed), and replaces the data atomically;
   invalid files leave existing data untouched. Unknown top-level keys from
   either file are kept verbatim, and secret-shaped settings are left out of
   exports. **Open data folder** opens the personal-data directory.
@@ -191,6 +217,13 @@ this build is for Linux.
 - [Apache PDFBox](https://pdfbox.apache.org/) 2.0.37 (Apache License 2.0) writes
   chapter handout PDFs headlessly. Gradle resolves `pdfbox`, `fontbox` and
   `commons-logging` (about 4.4 MB of jars total).
+- [DejaVu Sans](https://dejavu-fonts.github.io/) 2.37 (Bitstream Vera and Arev
+  Fonts licences, including Tavmjong Bah's 2006 Arev copyright; permissive) is
+  bundled at `src/main/resources/fonts/DejaVuSans.ttf` (759,720 bytes, about
+  382 KB compressed in the app jar) for non-Latin handout PDF text. The full
+  copyright and licence notices ship beside it in
+  `src/main/resources/fonts/DejaVuSans-LICENSE.txt`; PDFBox embeds only the
+  glyph subset a handout uses in each generated PDF.
 
 ## Tests
 

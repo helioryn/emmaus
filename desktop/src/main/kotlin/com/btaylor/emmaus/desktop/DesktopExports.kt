@@ -5,6 +5,9 @@ import com.btaylor.emmaus.data.Handout
 import com.btaylor.emmaus.data.HandoutInputs
 import com.btaylor.emmaus.data.NoteExport
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.LocalDate
 
 /**
@@ -139,13 +142,7 @@ object DesktopExports {
         example: String = "Handout.md"
     ): String? {
         exportError(target, kind, extension, example)?.let { return it }
-        return try {
-            target.writeText(text, Charsets.UTF_8)
-            null
-        } catch (error: Exception) {
-            val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
-            "Could not save ${target.name}: $reason"
-        }
+        return writeBytesAtomically(text.toByteArray(Charsets.UTF_8), target)
     }
 
     fun writeHandoutMarkdown(inputs: HandoutInputs, target: File): String? {
@@ -161,17 +158,57 @@ object DesktopExports {
 
     fun writeHandoutPdf(inputs: HandoutInputs, target: File): String? {
         pdfExportError(target)?.let { return it }
-        return try {
-            target.writeBytes(DesktopHandoutPdf.bytes(inputs))
-            null
+        val bytes = try {
+            DesktopHandoutPdf.bytes(inputs)
         } catch (error: Exception) {
-            val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
-            "Could not save ${target.name}: $reason"
+            return saveError(target, error)
         }
+        return writeBytesAtomically(bytes, target)
     }
 
     fun writeBackup(text: String, target: File): String? {
         backupExportError(target)?.let { return it }
         return writeText(text, target, "backup file", "json", "Emmaus-backup.json")
+    }
+
+    /**
+     * Writes to a sibling temp file and renames it over [target], so a failed
+     * export never truncates or corrupts an existing file. The temp file is
+     * removed on any failure.
+     */
+    private fun writeBytesAtomically(bytes: ByteArray, target: File): String? {
+        val destination = target.absoluteFile
+        val parent = destination.parentFile
+        val temp = File(
+            parent,
+            ".${destination.name}.tmp-${ProcessHandle.current().pid()}-${System.nanoTime()}"
+        )
+        return try {
+            temp.writeBytes(bytes)
+            try {
+                Files.move(
+                    temp.toPath(),
+                    destination.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE
+                )
+            } catch (_: AtomicMoveNotSupportedException) {
+                Files.move(
+                    temp.toPath(),
+                    destination.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING
+                )
+            }
+            null
+        } catch (error: Exception) {
+            saveError(target, error)
+        } finally {
+            if (temp.exists()) temp.delete()
+        }
+    }
+
+    private fun saveError(target: File, error: Exception): String {
+        val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
+        return "Could not save ${target.name}: $reason"
     }
 }

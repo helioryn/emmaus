@@ -32,6 +32,14 @@ object DesktopSermons {
         updated = 0.0
     )
 
+    /**
+     * True when [draft] has content that differs from [stored] and should be
+     * saved. The `updated` edit timestamp is ignored, so opening and closing an
+     * unchanged sermon does not re-stamp it or move it up the list.
+     */
+    fun needsSave(draft: Sermon, stored: Sermon?): Boolean =
+        stored == null || draft.copy(updated = 0.0) != stored.copy(updated = 0.0)
+
     // Outline editing helpers (immutable updates used by the editor and tests).
 
     fun withPointAdded(sermon: Sermon): Sermon =
