@@ -18,8 +18,10 @@ import java.text.Bidi
  * Text wraps at word boundaries (long words break by character), pages break
  * only between lines, and every page carries a "Page x of y" footer. Latin text
  * uses the standard Helvetica fonts; characters outside WinAnsi are drawn with
- * an embedded subset of DejaVu Sans (Bitstream Vera licence, about 742 KB in the
- * app), covering Greek, Hebrew, Cyrillic, Arabic/Persian and Turkish letters.
+ * an embedded subset of DejaVu Sans (Bitstream Vera and Arev Fonts licences,
+ * 759,720-byte font file, about 382 KB compressed in the app jar), covering
+ * Greek, Hebrew, Cyrillic, Arabic/Persian and Turkish letters, with RTL bidi
+ * reordering and bracket mirroring.
  * If that font is missing the export still succeeds with "?" replacements.
  * Scripts it does not cover (for example CJK, Thai or Indic) are detected and
  * named in a printed notice instead of silently becoming "?".
@@ -136,6 +138,7 @@ object DesktopHandoutPdf {
             codePoint == '\u00A0'.code || codePoint == '\t'.code ||
                 codePoint == '\r'.code || codePoint == '\n'.code -> " "
             codePoint < 0x20 || codePoint == 0x7F -> ""
+            Character.isWhitespace(codePoint) || Character.isSpaceChar(codePoint) -> " "
             else -> String(Character.toChars(codePoint))
         }
 
@@ -217,14 +220,15 @@ object DesktopHandoutPdf {
             "U+" + codePoint.toString(16).uppercase().padStart(4, '0')
         }
         val count = unsupported.size
+        val noun = if (count == 1) "code point" else "code points"
         if (!fontAvailable) {
-            return "Note: Some characters could not be rendered because the bundled Unicode font " +
-                "was not found and were replaced with \"?\" ($count characters: $sample)."
+            return "Note: $count distinct $noun could not be rendered because the bundled Unicode " +
+                "font was not found; they were replaced with \"?\" (e.g. $sample)."
         }
         val scripts = unsupported.mapNotNull(::scriptLabel).distinct().sorted()
         val scope = if (scripts.isEmpty()) "" else " from unsupported scripts (${scripts.joinToString(", ")})"
-        return "Note: Some characters$scope could not be rendered with the bundled font and were " +
-            "replaced with \"?\" ($count characters: $sample)."
+        return "Note: $count distinct $noun$scope could not be rendered with the bundled font and " +
+            "were replaced with \"?\" (e.g. $sample)."
     }
 
     private fun scriptLabel(codePoint: Int): String? = when (codePoint) {
@@ -273,15 +277,23 @@ object DesktopHandoutPdf {
         val levels = ByteArray(count) { bidi.getRunLevel(it).toByte() }
         val runOrder = Array(count) { it }
         Bidi.reorderVisually(levels, 0, runOrder, 0, count)
-        val visualOrder = mutableListOf<Int>()
+        val visualCodePoints = mutableListOf<Int>()
+        val visualStyles = mutableListOf<FontStyle>()
         for (run in runOrder) {
             val start = bidi.getRunStart(run)
             val limit = bidi.getRunLimit(run)
             val inRun = codePoints.indices.filter { charOffsets[it] in start until limit }
             if ((levels[run].toInt() and 1) == 1) {
-                for (i in inRun.asReversed()) visualOrder += i
+                for (i in inRun.asReversed()) {
+                    // Unicode Bidi rule L4: paired brackets resolve mirrored in RTL runs.
+                    visualCodePoints += mirrorCodePoint(codePoints[i])
+                    visualStyles += styles[i]
+                }
             } else {
-                visualOrder += inRun
+                for (i in inRun) {
+                    visualCodePoints += codePoints[i]
+                    visualStyles += styles[i]
+                }
             }
         }
 
@@ -304,9 +316,9 @@ object DesktopHandoutPdf {
             pendingFont = null
         }
 
-        for (index in visualOrder) {
-            val style = styles[index]
-            val piece = encoder.piece(style, codePoints[index]) ?: continue
+        for (index in visualCodePoints.indices) {
+            val style = visualStyles[index]
+            val piece = encoder.piece(style, visualCodePoints[index]) ?: continue
             if (pendingFont != null && (pendingFont !== piece.font || pendingSize != style.size)) {
                 flushPending()
             }
@@ -316,6 +328,51 @@ object DesktopHandoutPdf {
         }
         flushPending()
     }
+
+    /** Mirrors paired brackets and quotes for RTL visual output (Unicode Bidi rule L4). */
+    private fun mirrorCodePoint(codePoint: Int): Int = when (codePoint) {
+        '('.code -> ')'.code
+        ')'.code -> '('.code
+        '['.code -> ']'.code
+        ']'.code -> '['.code
+        '{'.code -> '}'.code
+        '}'.code -> '{'.code
+        '<'.code -> '>'.code
+        '>'.code -> '<'.code
+        0x00AB -> 0x00BB
+        0x00BB -> 0x00AB
+        0x2018 -> 0x2019
+        0x2019 -> 0x2018
+        0x201C -> 0x201D
+        0x201D -> 0x201C
+        0x2039 -> 0x203A
+        0x203A -> 0x2039
+        0x27E8 -> 0x27E9
+        0x27E9 -> 0x27E8
+        0x3008 -> 0x3009
+        0x3009 -> 0x3008
+        0x300A -> 0x300B
+        0x300B -> 0x300A
+        0x300C -> 0x300D
+        0x300D -> 0x300C
+        0x300E -> 0x300F
+        0x300F -> 0x300E
+        0x3010 -> 0x3011
+        0x3011 -> 0x3010
+        0x3014 -> 0x3015
+        0x3015 -> 0x3014
+        0x3016 -> 0x3017
+        0x3017 -> 0x3016
+        0x3018 -> 0x3019
+        0x3019 -> 0x3018
+        0x301A -> 0x301B
+        0x301B -> 0x301A
+        else -> codePoint
+    }
+
+    private fun isLayoutWhitespace(ch: Char): Boolean =
+        ch == ' ' || ch == '\t' || ch == '\u00A0' ||
+            Character.isWhitespace(ch) || Character.isSpaceChar(ch)
 
     private fun drawFooter(
         stream: PDPageContentStream,
@@ -444,10 +501,15 @@ object DesktopHandoutPdf {
                         index++
                         continue
                     }
-                    if (ch == ' ' || ch == '\t') {
+                    if (isLayoutWhitespace(ch)) {
                         var end = index
-                        while (end < text.length && (text[end] == ' ' || text[end] == '\t')) end++
-                        val spaces = text.substring(index, end).replace('\t', ' ')
+                        while (end < text.length && isLayoutWhitespace(text[end]) &&
+                            text[end] != '\n' && text[end] != '\r'
+                        ) {
+                            end++
+                        }
+                        if (end == index) end++ // always advance, never spin on odd whitespace
+                        val spaces = " ".repeat(end - index)
                         if (current.isNotEmpty()) {
                             val spacesWidth = widthOf(style, encoder, spaces)
                             if (currentWidth + spacesWidth <= contentWidth) {
@@ -462,7 +524,8 @@ object DesktopHandoutPdf {
                         continue
                     }
                     var end = index
-                    while (end < text.length && !text[end].isWhitespace()) end++
+                    while (end < text.length && !isLayoutWhitespace(text[end])) end++
+                    if (end == index) end++ // defensive: every iteration advances
                     val word = text.substring(index, end)
                     val wordWidth = widthOf(style, encoder, word)
                     if (wordWidth > contentWidth) {

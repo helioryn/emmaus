@@ -225,6 +225,10 @@ class DesktopBackupTest {
         file.writeText("{ broken")
         val store = DesktopUserStore(file)
         assertNotNull(store.readError)
+        val corruptCopy = file.parentFile.listFiles().orEmpty()
+            .firstOrNull { it.name.startsWith("user.json.unreadable-") }
+        assertNotNull(corruptCopy)
+        assertEquals("{ broken", corruptCopy.readText())
 
         val result = store.importJson("""{"notes":{"43-3-16":"Restored"}}""")
         assertTrue(result.ok, result.message)

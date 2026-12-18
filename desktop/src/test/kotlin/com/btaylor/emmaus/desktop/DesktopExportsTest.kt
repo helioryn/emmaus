@@ -251,6 +251,75 @@ class DesktopExportsTest {
     }
 
     @Test
+    fun handoutPdfHandlesUnicodeWhitespaceWithoutHanging() {
+        val inputs = HandoutInputs(
+            reference = "John 3",
+            translationName = "Berean Standard Bible",
+            credit = "Public domain",
+            verses = listOf(
+                1 to "A\u00A0B",
+                2 to "A\u2009B",
+                3 to "A\u3000B",
+                4 to "Mixed\u00A0one\u2009two\u3000three"
+            ),
+            notes = mapOf(
+                16 to "God's love\u00A0for\u2009the\u3000world",
+                1 to "Note\u00A0with\u2009space\u3000here"
+            ),
+            exportedOn = day
+        )
+        val file = File(tempDir(), "whitespace.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            val normalized = text.replace(Regex("\\s+"), " ")
+            assertTrue(normalized.contains("1 A B"), text)
+            assertTrue(normalized.contains("2 A B"), text)
+            assertTrue(normalized.contains("3 A B"), text)
+            assertTrue(normalized.contains("4 Mixed one two three"), text)
+            assertTrue(normalized.contains("Note with space here"), text)
+            assertTrue(text.contains("Page 1 of 1"), text)
+        }
+    }
+
+    @Test
+    fun handoutPdfMirrorsBracketsInRtlText() {
+        val parentheses = "(בראשית)"
+        val mixed = "ראה (John 3:16) כאן"
+        val brackets = "ראה [John 3:16] כאן"
+        val inputs = sampleHandout(
+            verses = listOf(
+                1 to parentheses,
+                2 to mixed,
+                3 to brackets
+            )
+        )
+        val file = File(tempDir(), "rtl-brackets.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            assertTrue(text.contains(parentheses), text)
+            assertTrue(text.contains(mixed), text)
+            assertTrue(text.contains(brackets), text)
+            assertFalse(text.contains(")בראשית("), text)
+        }
+    }
+
+    @Test
+    fun handoutPdfUnsupportedNoticeCountsDistinctCodePoints() {
+        val inputs = sampleHandout(verses = listOf(1 to "中中"))
+        val file = File(tempDir(), "distinct-codepoints.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            val normalized = text.replace(Regex("\\s+"), " ")
+            assertTrue(normalized.contains("1 distinct code point"), text)
+            assertTrue(normalized.contains("U+4E2D"), text)
+            assertTrue(normalized.contains("replaced with \"?\""), text)
+        }
+    }
+
+    @Test
     fun handoutPdfWarnsForScriptsOutsideTheBundledFont() {
         val chinese = "起初，神创造天地"
         val inputs = sampleHandout(
@@ -282,9 +351,10 @@ class DesktopExportsTest {
         file.writeBytes(DesktopHandoutPdf.bytes(inputs) { null })
         PDDocument.load(file).use { document ->
             val text = PDFTextStripper().getText(document)
+            val normalized = text.replace(Regex("\\s+"), " ")
             assertTrue(text.contains("John 3"), text)
             assertTrue(text.contains("Plain Latin survives"), text)
-            assertTrue(text.contains("bundled Unicode font was not found"), text)
+            assertTrue(normalized.contains("bundled Unicode font was not found"), text)
             assertTrue(text.contains("?"), text)
             assertTrue(text.contains("Page 1 of 1"), text)
         }

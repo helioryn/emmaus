@@ -161,13 +161,20 @@ use the first-run screen for the library.
   pagination and "Page x of y" footers, written headlessly by Apache PDFBox
   2.0.37 (Apache-2.0, about 4.4 MB of jars). Latin text uses Helvetica, while
   Greek, Hebrew, Cyrillic, Arabic/Persian and Turkish characters are drawn with
-  an embedded subset of the bundled DejaVu Sans font (about 742 KB in the app,
-  Bitstream Vera licence); RTL runs are visually reordered so they read and
-  extract in logical order. If the bundled font is missing, export still
-  succeeds with `?` replacements. Scripts DejaVu Sans does not cover (such as
-  CJK, Thai, Myanmar, Indic and emoji) are detected and named in a printed note
-  in the PDF instead of silently becoming `?`; Arabic/Persian letters embed and
-  extract correctly but PDFBox does not apply complex joining/shaping.
+  an embedded subset of the bundled DejaVu Sans font (759,720-byte font file,
+  about 382 KB compressed in the app jar; Bitstream Vera and Arev Fonts
+  licences, including Tavmjong Bah's 2006 Arev copyright); RTL runs are
+  visually reordered and paired brackets mirrored with Java Bidi so common RTL
+  text renders and extracts in logical order. If the bundled font is missing,
+  export still succeeds with `?` replacements. Scripts DejaVu Sans does not
+  cover (such as CJK, Thai, Myanmar, Indic and emoji) are detected and named in
+  a printed note in the PDF instead of silently becoming `?`; the notice counts
+  distinct unsupported code points. Arabic/Persian letters embed and extract
+  correctly but PDFBox does not apply complex joining/shaping. Combining marks
+  are embedded as separate glyphs, and PDFBox's extractor can reorder marks on
+  an isolated Hebrew letter with niqqud inside an otherwise LTR line (for
+  example `A בְּ B`); full Hebrew words in RTL runs or LTR-embedded Hebrew
+  without that isolated-mark edge case extract in logical order.
   **Settings → Data & storage** has
   **Export backup…** and **Import backup…** for one JSON file containing notes,
   highlights, bookmarks, reading plans, sermons, settings and history with the
@@ -201,10 +208,11 @@ this build is for Linux.
 - [Apache PDFBox](https://pdfbox.apache.org/) 2.0.37 (Apache License 2.0) writes
   chapter handout PDFs headlessly. Gradle resolves `pdfbox`, `fontbox` and
   `commons-logging` (about 4.4 MB of jars total).
-- [DejaVu Sans](https://dejavu-fonts.github.io/) 2.37 (Bitstream Vera Fonts
-  licence, permissive) is bundled at
-  `src/main/resources/fonts/DejaVuSans.ttf` (about 742 KB) for non-Latin
-  handout PDF text. The copyright and licence notice ships beside it in
+- [DejaVu Sans](https://dejavu-fonts.github.io/) 2.37 (Bitstream Vera and Arev
+  Fonts licences, including Tavmjong Bah's 2006 Arev copyright; permissive) is
+  bundled at `src/main/resources/fonts/DejaVuSans.ttf` (759,720 bytes, about
+  382 KB compressed in the app jar) for non-Latin handout PDF text. The full
+  copyright and licence notices ship beside it in
   `src/main/resources/fonts/DejaVuSans-LICENSE.txt`; PDFBox embeds only the
   glyph subset a handout uses in each generated PDF.
 
