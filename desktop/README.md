@@ -108,14 +108,16 @@ use the first-run screen for the library.
   editor with tags, five-colour highlight or remove, bookmark toggle, copy
   verse). The **Notebook** in the sidebar lists notes, highlights and bookmarks
   with search by text or reference, tag filters, backlinks ("Mentioned in your
-  notes"), jump-to-verse, edit and delete, and counts. Personal study data and
-  reading-plan progress are stored on this device only in
-  `~/.local/share/Emmaus/user.json`, using the same note/highlight/bookmark and
-  `planDays` (`planId:day`) JSON shapes as Android, with atomic writes and a
-  kept copy if the file is unreadable. Unknown top-level keys and unknown keys
-  inside `planDays` written by other versions (for example `sermons` and
-  `events`) are kept verbatim when the file is rewritten; a storage banner
-  reports unreadable files (with OK) and failed saves (with Retry).
+  notes"), jump-to-verse, edit and delete, and counts. Personal study data,
+  reading-plan progress and sermons are stored on this device only in
+  `~/.local/share/Emmaus/user.json`, using the same note/highlight/bookmark,
+  `planDays` (`planId:day`) and `sermons` JSON shapes as Android (including
+  Android's full sermon field names), with atomic writes and a kept copy if the
+  file is unreadable. Unknown top-level keys and unknown keys inside `planDays`
+  written by other versions (for example `events`) are kept verbatim when the
+  file is rewritten; malformed sermon entries are skipped safely rather than
+  failing the load, and a storage banner reports unreadable files (with OK) and
+  failed saves (with Retry).
 - Reading plans: six built-in plans from the shared `Plans.kt` model (The Bible
   in a Year, New Testament in 90 Days, Gospels in 60 Days, Psalms & Proverbs in
   31 Days, Paul in 30 Days, Wisdom Literature in 30 Days) plus a custom plan
@@ -131,6 +133,23 @@ use the first-run screen for the library.
   `customPlan.days` (Android/macOS compatible) plus `customPlan.name` /
   `customPlan.entries` for named daily passages. OS reminders are not built yet,
   so no reminder controls are shown.
+- Sermons: **Sermons** in the sidebar opens a local sermon desk on the shared
+  `Sermons.kt` model. Create a sermon from one of seven templates (Expository,
+  Topical, Narrative, Textual, Easter, Advent, Funeral), edit title, series,
+  date, passage, status (draft/ready/preached), the Study, Shape and
+  Proclamation fields (context, observe, interpret, big idea, fallen condition,
+  Christ connection, introduction, illustration, application, for this hearer,
+  response, conclusion, prayer and study notes), and a structured outline with
+  headings, references, notes, transitions, add/remove/reorder and a live word
+  count and speaking-time estimate (130 words per minute, one-minute floor).
+  Sermons autosave and can be saved, duplicated and deleted; the saved list
+  shows reference, date, status, template and length, and the empty state
+  offers the template picker. **Export Markdown** writes the same deterministic
+  handout as Android/macOS through the native save dialog, validates the path
+  with clear inline messages and offers to open the exported folder. Sermons
+  stay in `user.json` under Android's `sermons` key. Passage loading,
+  cross-reference/commentary inserts and OS TTS/PDF/verse-card features are not
+  built yet, so those controls are not shown.
 - Translation packs: **Translations & packs** in the sidebar lists the 38 extra
   translations (sizes from the `packs-v2` manifest), downloads them with
   SHA-256 verification and progress/cancel (or **Import file…** for a local
@@ -145,9 +164,9 @@ use the first-run screen for the library.
   appearance, translation, reading position, panel scale, search scope, journey
   view and reading-plan progress persist in `~/.local/share/Emmaus/user.json`.
 
-Share cards, exports/backups, read-aloud (TTS), sermons and updates are later
-Linux slices; the verse action bar shows only the actions available now.
-The macOS app remains SwiftUI; this build is for Linux.
+Share cards, the other exports/backups (handouts, notes, JSON), read-aloud
+(TTS) and updates are later Linux slices; the verse action bar shows only the
+actions available now. The macOS app remains SwiftUI; this build is for Linux.
 
 ## Tests
 
