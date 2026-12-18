@@ -77,6 +77,15 @@ final class SearchQueryTests: XCTestCase {
         XCTAssertEqual(SearchQuery.literalTerms("love OR grace"), ["love", "grace"])
     }
 
+    func testLikeTermsKeepPhrasesAndWildcardCharacters() {
+        XCTAssertEqual(SearchQuery.likeTerms("love grace"), ["love", "grace"])
+        XCTAssertEqual(SearchQuery.likeTerms("love OR grace"), ["love", "grace"])
+        XCTAssertEqual(SearchQuery.likeTerms("\"in the beginning\""), ["in the beginning"])
+        XCTAssertEqual(SearchQuery.likeTerms("50%"), ["50%"])
+        XCTAssertEqual(SearchQuery.likeTerms("gr_ce"), ["gr_ce"])
+        XCTAssertEqual(SearchQuery.likeTerms("   "), [])
+    }
+
     func testSanitizeKeepsUnicodeLetters() {
         XCTAssertEqual(SearchQuery.sanitize("Liebe", allowSpaces: false), "Liebe")
         XCTAssertEqual(SearchQuery.sanitize("ἀγάπη", allowSpaces: false), "ἀγάπη")

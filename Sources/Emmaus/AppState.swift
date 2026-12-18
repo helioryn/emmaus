@@ -368,6 +368,13 @@ final class AppState: ObservableObject {
         let newBook = max(1, min(66, book))
         let bookMeta = bible.book(newBook)
         let newChapter = max(1, min(bookMeta?.chapters ?? 150, chapter))
+        // Drop a verse that does not exist in the translation before it reaches
+        // selection, position or history (e.g. "John 3:99").
+        let resolvedVerse: Int? = ReferenceParser.validated(
+            (book: newBook, chapter: newChapter, verse: verse)
+        ) { b, c, v in
+            bible.hasVerse(translation: translationCode, book: b, chapter: c, verse: v)
+        }.verse
         // Compare against what is actually on screen, not just the state vars: the book
         // sidebar moves bookId without loading a chapter, so book 45 / chapter 1 can be
         // "selected" while the reader still shows book 32 / chapter 1.
@@ -383,12 +390,14 @@ final class AppState: ObservableObject {
         if changed {
             loadChapter(keepSelection: true)
         }
-        if let verse {
-            selectedVerse = verse
-            user.setSetting("pos.\(newBook).\(newChapter)", verse)
+        if let resolvedVerse {
+            selectedVerse = resolvedVerse
+            user.setSetting("pos.\(newBook).\(newChapter)", resolvedVerse)
             if !showInspector { showInspector = true }
+        } else if verse != nil {
+            selectedVerse = nil
         }
-        if push { pushHistory(Location(book: newBook, chapter: newChapter, verse: verse)) }
+        if push { pushHistory(Location(book: newBook, chapter: newChapter, verse: resolvedVerse)) }
         savePosition()
     }
 

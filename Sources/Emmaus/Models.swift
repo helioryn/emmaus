@@ -261,27 +261,55 @@ enum ReferenceParser {
         return map
     }()
 
+    private static let referencePattern = try? NSRegularExpression(
+        pattern: #"^([1-3]?\s*[a-z][a-z .]*?)\s*(\d+)(?:\s*[:.]\s*(\d+)(?:\s*[-–—]\s*\d+)?)?$"#
+    )
+
     static func parse(_ input: String) -> (book: Int, chapter: Int, verse: Int?)? {
         var s = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        s = s.replacingOccurrences(of: "  ", with: " ")
-        let pattern = #"^([1-3]?\s*[a-z][a-z .]*?)\s*(\d+)(?:\s*[:.]\s*(\d+))?"#
-        guard let re = try? NSRegularExpression(pattern: pattern),
+        s = s.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+        guard !s.isEmpty, let re = referencePattern,
               let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
         func group(_ i: Int) -> String? {
             guard let r = Range(m.range(at: i), in: s) else { return nil }
             return String(s[r]).trimmingCharacters(in: .whitespaces)
         }
-        guard let rawBook = group(1)?.trimmingCharacters(in: .whitespaces),
-              let chStr = group(2), let chapter = Int(chStr) else { return nil }
+        guard let rawBook = group(1), !rawBook.isEmpty,
+              let chStr = group(2), let chapter = Int(chStr), chapter >= 1 else { return nil }
+        let verse: Int?
+        if let vStr = group(3) {
+            guard let value = Int(vStr), value >= 1 else { return nil }
+            verse = value
+        } else {
+            verse = nil
+        }
         // "Gen." and "1 Cor." are abbreviations, not part of the name.
         var name = rawBook.replacingOccurrences(of: ".", with: "")
+        name = name.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
         // numeric prefix without space: "1john"
         if let first = name.first, "123".contains(first), !name.contains(" ") {
             name = String(first) + " " + name.dropFirst()
         }
         guard let book = alias[name] ?? alias[name.replacingOccurrences(of: " ", with: "")] else { return nil }
-        let verse = group(3).flatMap(Int.init)
-        return (book, chapter, verse)
+        let maxChapter = DemoBooks.book(book)?.chapters ?? 0
+        // Single-chapter books are commonly cited as "Jude 3" or "2 John 5",
+        // meaning chapter 1 verse N.
+        if maxChapter == 1 && verse == nil && chapter > 1 {
+            return (book: book, chapter: 1, verse: chapter)
+        }
+        if maxChapter > 0 && chapter > maxChapter { return nil }
+        return (book: book, chapter: chapter, verse: verse)
+    }
+
+    /// Drops a verse that is not in the translation, so opening "John 3:99"
+    /// lands on the chapter without selecting or recording an invalid verse.
+    static func validated(
+        _ ref: (book: Int, chapter: Int, verse: Int?),
+        hasVerse: (_ book: Int, _ chapter: Int, _ verse: Int) -> Bool
+    ) -> (book: Int, chapter: Int, verse: Int?) {
+        guard let verse = ref.verse else { return ref }
+        if hasVerse(ref.book, ref.chapter, verse) { return ref }
+        return (book: ref.book, chapter: ref.chapter, verse: nil)
     }
 
     static func label(book: Int, chapter: Int, verse: Int? = nil) -> String {

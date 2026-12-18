@@ -160,6 +160,29 @@ enum SearchQuery {
         }
     }
 
+    /// Splits a query into the words and phrases a literal (LIKE) search
+    /// should require. Unlike `literalTerms`, punctuation such as `%` and `_`
+    /// is kept as literal characters (callers escape it for LIKE), so "50%"
+    /// finds "50%" and not "500".
+    static func likeTerms(_ raw: String) -> [String] {
+        var terms: [String] = []
+        for token in tokenize(raw) {
+            let text: String
+            switch token {
+            case .word(let word, _):
+                text = word.trimmingCharacters(in: .whitespacesAndNewlines)
+            case .phrase(let phrase):
+                text = phrase.trimmingCharacters(in: .whitespacesAndNewlines)
+            case .op:
+                continue
+            }
+            if !text.isEmpty && !terms.contains(text) { terms.append(text) }
+        }
+        if !terms.isEmpty { return terms }
+        if let fallback = sanitize(raw, allowSpaces: true) { return [fallback] }
+        return []
+    }
+
     /// Letters only, lowercased, with marks and punctuation removed.
     ///
     /// The original-language texts carry points and accents — Hebrew niqqud,
