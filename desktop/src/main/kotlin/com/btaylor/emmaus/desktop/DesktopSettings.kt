@@ -117,10 +117,10 @@ object DesktopSettings {
     ) {
         "old" -> SearchScope(SearchScopeKind.OLD)
         "new" -> SearchScope(SearchScopeKind.NEW)
-        "book" -> SearchScope(
-            SearchScopeKind.BOOK,
-            store.setting(KEY_SEARCH_BOOK).toIntOrNull()?.takeIf { it in 1..66 }
-        )
+        "book" -> store.setting(KEY_SEARCH_BOOK).toIntOrNull()
+            ?.takeIf { it in 1..66 }
+            ?.let { SearchScope(SearchScopeKind.BOOK, it) }
+            ?: SearchScope.All
         else -> SearchScope.All
     }
 

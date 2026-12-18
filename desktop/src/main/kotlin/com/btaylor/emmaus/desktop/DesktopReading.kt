@@ -32,7 +32,7 @@ data class ReadingAppearance(
             mapOf(
                 KEY_FONT_SIZE to fontSize.toString(),
                 KEY_LINE_SPACING to lineSpacing.toString(),
-                KEY_SERIF to serif.toString()
+                KEY_SERIF to if (serif) "1" else "0"
             )
         )
     }

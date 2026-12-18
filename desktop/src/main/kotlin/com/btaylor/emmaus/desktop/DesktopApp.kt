@@ -310,7 +310,8 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                             onOpenSearch = { screen = DesktopScreen.SEARCH },
                             onOpenNotes = { screen = DesktopScreen.NOTES },
                             onOpenPacks = { screen = DesktopScreen.PACKS },
-                            onOpenSettings = { screen = DesktopScreen.SETTINGS }
+                            onOpenSettings = { screen = DesktopScreen.SETTINGS },
+                            onOpenPlans = { screen = DesktopScreen.PLANS }
                         )
                         DesktopScreen.NOTES -> DesktopNotebookScreen(
                             bible = bible,
@@ -393,6 +394,11 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                             bible = bible,
                             translationCode = translationCode,
                             onBack = { screen = DesktopScreen.SETTINGS }
+                        )
+                        DesktopScreen.PLANS -> DesktopPlansScreen(
+                            store = store,
+                            bible = bible,
+                            onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) }
                         )
                         else -> ComingSoon(screen.title)
                         }

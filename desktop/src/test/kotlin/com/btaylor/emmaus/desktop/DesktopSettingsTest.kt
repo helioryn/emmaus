@@ -178,10 +178,23 @@ class DesktopSettingsTest {
             assertEquals(scope, DesktopSettings.loadSearchScope(DesktopUserStore(store.storageFile)))
             assertEquals(scope, DesktopSettings.loadSearchScope(store))
         }
-        // A book scope with no valid book stays readable instead of crashing.
+        // A book scope with a missing or invalid book falls back to All.
         store.setSetting(DesktopSettings.KEY_SEARCH_SCOPE, "book")
         store.setSetting(DesktopSettings.KEY_SEARCH_BOOK, "")
-        assertEquals(SearchScope(SearchScopeKind.BOOK, null), DesktopSettings.loadSearchScope(store))
+        assertEquals(SearchScope.All, DesktopSettings.loadSearchScope(store))
+        for (bad in listOf("abc", "0", "67", "999", "-1")) {
+            store.setSetting(DesktopSettings.KEY_SEARCH_BOOK, bad)
+            assertEquals(SearchScope.All, DesktopSettings.loadSearchScope(store), "searchBook=$bad")
+        }
+        val missingBookFile = tempFile()
+        missingBookFile.writeText("""{"settings":{"searchScope":"book"}}""")
+        assertEquals(SearchScope.All, DesktopSettings.loadSearchScope(DesktopUserStore(missingBookFile)))
+        val validBook = tempFile()
+        validBook.writeText("""{"settings":{"searchScope":"book","searchBook":"43"}}""")
+        assertEquals(
+            SearchScope(SearchScopeKind.BOOK, 43),
+            DesktopSettings.loadSearchScope(DesktopUserStore(validBook))
+        )
     }
 
     @Test
