@@ -22,10 +22,13 @@ import com.btaylor.emmaus.data.verseKey
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.nio.channels.FileChannel
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
 import java.time.LocalDate
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * A small local store for the desktop preview: reading activity, history,
@@ -42,6 +45,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     /** Set when the last write failed. Cleared by the next successful save. */
     var saveError by mutableStateOf<String?>(null)
         private set
+
+    /** Where this store keeps its JSON, shown in Settings → Data. */
+    val storageFile: File get() = file
 
     val history = mutableStateMapOf<String, Long>()
     val activityDays = mutableStateMapOf<String, Long>()
@@ -86,6 +92,10 @@ class DesktopUserStore(private val file: File = defaultFile()) {
 
         fun defaultFile(): File =
             File(System.getProperty("user.home"), ".local/share/Emmaus/user.json")
+
+        /** One JVM-side monitor per user.json so two store objects in one process
+         *  do not race for the same OS file lock. */
+        private val jvmLocks = ConcurrentHashMap<String, Any>()
     }
 
     private fun load() {
@@ -219,22 +229,66 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         }
     }
 
-    /** Write + replace, so a crash mid-save cannot truncate the only copy. */
+    /**
+     * Write + replace, so a crash mid-save cannot truncate the only copy. Each
+     * save uses a unique temp name and, when another Emmaus window is saving
+     * the same file, waits on a best-effort advisory lock before replacing it.
+     */
     private fun writeAtomically(text: String) {
         val destination = file.absoluteFile
         val directory = destination.parentFile
         directory?.mkdirs()
-        val temp = File(directory, "${destination.name}.tmp")
-        temp.writeText(text)
-        try {
-            Files.move(
-                temp.toPath(),
-                destination.toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE
-            )
-        } catch (_: AtomicMoveNotSupportedException) {
-            Files.move(temp.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        val jvmLock = synchronized(jvmLocks) {
+            jvmLocks.computeIfAbsent(destination.path) { Any() }
+        }
+        synchronized(jvmLock) {
+            val lockFile = File(directory, ".${destination.name}.lock")
+            val channel = try {
+                FileChannel.open(
+                    lockFile.toPath(),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.WRITE
+                )
+            } catch (_: Exception) {
+                null
+            }
+            val lock = try {
+                channel?.lock()
+            } catch (_: Exception) {
+                null
+            }
+            try {
+                val temp = File(
+                    directory,
+                    "${destination.name}.tmp-${ProcessHandle.current().pid()}-${System.nanoTime()}"
+                )
+                try {
+                    temp.writeText(text)
+                    try {
+                        Files.move(
+                            temp.toPath(),
+                            destination.toPath(),
+                            StandardCopyOption.REPLACE_EXISTING,
+                            StandardCopyOption.ATOMIC_MOVE
+                        )
+                    } catch (_: AtomicMoveNotSupportedException) {
+                        Files.move(temp.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    }
+                } finally {
+                    if (temp.exists()) temp.delete()
+                }
+            } finally {
+                try {
+                    lock?.release()
+                } catch (_: Exception) {
+                    // Best effort; closing the channel releases the lock too.
+                }
+                try {
+                    channel?.close()
+                } catch (_: Exception) {
+                    // Best effort.
+                }
+            }
         }
     }
 
@@ -533,6 +587,21 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             book to chapter
         }
 
+    /** Most recently read chapters first, for Home's Jump Back In row. */
+    fun recentReadings(limit: Int = 6): List<ReadingLocation> {
+        if (limit <= 0) return emptyList()
+        return history.entries
+            .sortedByDescending { it.value }
+            .mapNotNull { entry ->
+                val parts = entry.key.split("-")
+                val book = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+                val chapter = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+                if (book !in 1..66 || chapter < 1) return@mapNotNull null
+                ReadingLocation(book, chapter)
+            }
+            .take(limit)
+    }
+
     // Threads
 
     val activeThread: SavedThread?
@@ -622,9 +691,15 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     // Milestones
 
     private var cachedBooks: List<Book> = emptyList()
+    private var cachedPacksInstalled: Int = 0
 
     fun updateBooks(books: List<Book>) {
         cachedBooks = books
+    }
+
+    /** Count of installed translation packs, refreshed when packs change. */
+    fun updateInstalledPacks(count: Int) {
+        cachedPacksInstalled = count.coerceAtLeast(0)
     }
 
     private fun refreshMilestonesIfPossible() {
@@ -637,7 +712,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         history = historyPairs(),
         books = books,
         translationsUsed = translationsUsed.size,
-        packsInstalled = 0,
+        packsInstalled = cachedPacksInstalled,
         notes = notes.size,
         highlights = highlights.size,
         bookmarks = bookmarks.size,

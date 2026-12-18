@@ -56,7 +56,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.data.ActivityRhythm
+import com.btaylor.emmaus.data.DailyVerse
 import com.btaylor.emmaus.data.GuidedPath
 import com.btaylor.emmaus.data.GuidedPaths
 import com.btaylor.emmaus.data.Milestone
@@ -72,6 +75,9 @@ import com.btaylor.emmaus.data.MilestoneCategory
 import com.btaylor.emmaus.data.MilestoneProgress
 import com.btaylor.emmaus.data.TrailLocation
 import com.btaylor.emmaus.data.refLabel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -81,10 +87,15 @@ import kotlin.random.Random
 fun DesktopHomeScreen(
     store: DesktopUserStore,
     bible: DesktopBible,
+    translationCode: String,
     onContinue: (Int, Int) -> Unit,
     onOpenReference: (SearchReference) -> Unit,
     onOpenJourney: () -> Unit,
-    onOpenFollow: () -> Unit
+    onOpenFollow: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenNotes: () -> Unit,
+    onOpenPacks: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val c = Emmaus.colors
     val books = remember { bible.books }
@@ -92,9 +103,20 @@ fun DesktopHomeScreen(
     val progress = store.progress(books)
     val next = progress.filter { !it.earned }.minByOrNull { it.remaining.toFloat() / it.target.coerceAtLeast(1) }
     var referenceQuery by remember { mutableStateOf("") }
+    var showGoTo by remember { mutableStateOf(false) }
     val parsedReference = remember(referenceQuery, books) {
         DesktopReferenceParser.parse(referenceQuery, books)
     }
+    val today = LocalDate.now()
+    var dailyVerse by remember(translationCode) { mutableStateOf<DailyVerse?>(null) }
+    LaunchedEffect(translationCode, today) {
+        dailyVerse = withContext(Dispatchers.IO) {
+            DesktopDailyVerse.resolve(today, translationCode) { code, book, chapter, verse ->
+                bible.verseText(code, book, chapter, verse)
+            }
+        }
+    }
+    val recentReads = store.recentReadings(6)
     fun goToParsedReference() {
         val reference = parsedReference ?: return
         onOpenReference(reference)
@@ -130,6 +152,87 @@ fun DesktopHomeScreen(
             Text("Open where you left off →", color = c.muted, fontSize = 14.5.sp)
         }
         Spacer(Modifier.height(16.dp))
+
+        // Verse for today (deterministic daily reference, same list as Android/macOS)
+        dailyVerse?.let { daily ->
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
+                    .background(c.surface)
+                    .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
+                    .clickable {
+                        onOpenReference(SearchReference(daily.book, daily.chapter, daily.verse))
+                    }
+                    .padding(20.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SectionLabel("Verse for today")
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        refLabel(bible.book(daily.book), daily.chapter, daily.verse),
+                        color = c.accent,
+                        fontSize = DesktopType.label,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    daily.text.ifBlank { "Open the passage to read today's verse." },
+                    color = c.ink,
+                    fontFamily = ReadingFont,
+                    fontSize = 17.sp,
+                    lineHeight = 25.sp
+                )
+                Spacer(Modifier.height(8.dp))
+                Row {
+                    Spacer(Modifier.weight(1f))
+                    Text("Open passage →", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+
+        // Jump Back In (recent passages from persisted history)
+        if (recentReads.isNotEmpty()) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
+                    .background(c.surface)
+                    .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
+                    .padding(18.dp)
+            ) {
+                SectionLabel("Jump back in")
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    recentReads.forEach { location ->
+                        val book = bible.book(location.book)
+                        Text(
+                            "${book?.short ?: "Book"} ${location.chapter}",
+                            color = c.accent,
+                            fontSize = DesktopType.label,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(99.dp))
+                                .background(c.accent.copy(alpha = 0.09f))
+                                .semantics {
+                                    role = Role.Button
+                                    contentDescription = "Open ${book?.name ?: "Book"} ${location.chapter}"
+                                }
+                                .clickable(role = Role.Button) {
+                                    onContinue(location.book, location.chapter)
+                                }
+                                .padding(horizontal = 12.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
 
         // Go to reference
         Column(
@@ -324,6 +427,39 @@ fun DesktopHomeScreen(
                 }
             }
         }
+
+        Spacer(Modifier.height(16.dp))
+
+        // Quick actions
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
+                .background(c.surface)
+                .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
+                .padding(18.dp)
+        ) {
+            SectionLabel("Quick actions")
+            Spacer(Modifier.height(8.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                DesktopActionPill("Go to reference") { showGoTo = true }
+                DesktopActionPill("Search", onClick = onOpenSearch)
+                DesktopActionPill("Notes", onClick = onOpenNotes)
+                DesktopActionPill("Packs", onClick = onOpenPacks)
+                DesktopActionPill("Settings", onClick = onOpenSettings)
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+    }
+    if (showGoTo) {
+        ReferenceJumpDialog(
+            bible = bible,
+            onDismiss = { showGoTo = false },
+            onGo = { reference -> onOpenReference(reference) }
+        )
     }
 }
 

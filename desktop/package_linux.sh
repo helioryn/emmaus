@@ -3,7 +3,7 @@
 # tarball. Run on Linux; the AppImage tool is downloaded and checksum-verified.
 #
 #   bash package_linux.sh            # version from build.gradle.kts
-#   bash package_linux.sh 1.0.6      # explicit version
+#   bash package_linux.sh 1.1.3      # explicit version
 #   EMMAUS_DIST=/tmp/out bash package_linux.sh
 set -euo pipefail
 cd "$(dirname "$0")"

@@ -1,0 +1,140 @@
+package com.btaylor.emmaus.desktop
+
+import com.btaylor.emmaus.data.Book
+import com.btaylor.emmaus.data.SearchScope
+import com.btaylor.emmaus.data.SearchScopeKind
+
+/** The reader position restored on launch. Keys match Android/macOS `settings`. */
+data class DesktopPosition(
+    val translationCode: String,
+    val book: Int,
+    val chapter: Int,
+    val verse: Int?
+)
+
+/**
+ * Settings keys and parsing shared by the desktop reader, Home and Settings.
+ * Keys use the same names as Android and macOS (`translation`, `book`,
+ * `chapter`, `selectedVerse`, `panelScale`, `searchTranslation`, `theme`) so a
+ * `user.json` moved between platforms keeps its choices.
+ */
+object DesktopSettings {
+    const val KEY_TRANSLATION = "translation"
+    const val KEY_BOOK = "book"
+    const val KEY_CHAPTER = "chapter"
+    const val KEY_VERSE = "selectedVerse"
+    const val KEY_PANEL_SCALE = "panelScale"
+    const val KEY_SEARCH_SCOPE = "searchScope"
+    const val KEY_SEARCH_BOOK = "searchBook"
+    const val KEY_SEARCH_TRANSLATION = "searchTranslation"
+    const val KEY_JOURNEY_VIEW = "journeyView"
+
+    const val DEFAULT_TRANSLATION = "BSB"
+    const val DEFAULT_BOOK = 43
+    const val DEFAULT_CHAPTER = 1
+    const val DEFAULT_PANEL_SCALE = 1f
+    const val MIN_PANEL_SCALE = 0.85f
+    const val MAX_PANEL_SCALE = 1.5f
+
+    fun parsePanelScale(raw: String?): Float =
+        (raw?.trim()?.toFloatOrNull() ?: DEFAULT_PANEL_SCALE)
+            .coerceIn(MIN_PANEL_SCALE, MAX_PANEL_SCALE)
+
+    fun loadPanelScale(store: DesktopUserStore): Float =
+        parsePanelScale(store.setting(KEY_PANEL_SCALE))
+
+    /** Clamps and persists a panel scale change, returning the stored value. */
+    fun adjustPanelScale(store: DesktopUserStore, current: Float, delta: Float): Float {
+        val next = (current + delta).coerceIn(MIN_PANEL_SCALE, MAX_PANEL_SCALE)
+        if (next != current) store.setSetting(KEY_PANEL_SCALE, next.toString())
+        return next
+    }
+
+    fun resolveTranslation(stored: String?, installed: Collection<String>): String {
+        val available = installed.toSet()
+        val clean = stored?.trim().orEmpty()
+        return when {
+            clean.isNotEmpty() && clean in available -> clean
+            DEFAULT_TRANSLATION in available -> DEFAULT_TRANSLATION
+            else -> available.minOrNull() ?: DEFAULT_TRANSLATION
+        }
+    }
+
+    /**
+     * Reads the saved position and repairs anything a different library or an
+     * older version left behind: missing/uninstalled translation falls back to
+     * an installed one, the book must exist and the chapter stays in range.
+     */
+    fun loadPosition(
+        store: DesktopUserStore,
+        books: List<Book>,
+        installedTranslations: Collection<String>
+    ): DesktopPosition {
+        val translation = resolveTranslation(store.setting(KEY_TRANSLATION), installedTranslations)
+        val storedBook = store.setting(KEY_BOOK).toIntOrNull()
+        val book = books.firstOrNull { it.id == storedBook }
+            ?: books.firstOrNull { it.id == DEFAULT_BOOK }
+            ?: books.firstOrNull()
+        val storedChapter = store.setting(KEY_CHAPTER).toIntOrNull()
+        val chapter = when {
+            storedChapter == null || storedChapter < 1 -> DEFAULT_CHAPTER
+            book != null -> storedChapter.coerceAtMost(book.chapters.coerceAtLeast(1))
+            else -> storedChapter
+        }
+        val verse = store.setting(KEY_VERSE).toIntOrNull()?.takeIf { it > 0 }
+        return DesktopPosition(
+            translationCode = translation,
+            book = book?.id ?: storedBook?.takeIf { it in 1..66 } ?: DEFAULT_BOOK,
+            chapter = chapter.coerceAtLeast(1),
+            verse = verse
+        )
+    }
+
+    fun positionSettings(
+        translationCode: String,
+        book: Int,
+        chapter: Int,
+        verse: Int?
+    ): Map<String, String> = mapOf(
+        KEY_TRANSLATION to translationCode,
+        KEY_BOOK to book.toString(),
+        KEY_CHAPTER to chapter.toString(),
+        KEY_VERSE to (verse ?: 0).toString()
+    )
+
+    fun savePosition(
+        store: DesktopUserStore,
+        translationCode: String,
+        book: Int,
+        chapter: Int,
+        verse: Int?
+    ) {
+        store.setSettings(positionSettings(translationCode, book, chapter, verse))
+    }
+
+    fun loadSearchScope(store: DesktopUserStore): SearchScope = when (
+        store.setting(KEY_SEARCH_SCOPE, "all").trim().lowercase()
+    ) {
+        "old" -> SearchScope(SearchScopeKind.OLD)
+        "new" -> SearchScope(SearchScopeKind.NEW)
+        "book" -> SearchScope(
+            SearchScopeKind.BOOK,
+            store.setting(KEY_SEARCH_BOOK).toIntOrNull()?.takeIf { it in 1..66 }
+        )
+        else -> SearchScope.All
+    }
+
+    fun searchScopeSettings(scope: SearchScope): Map<String, String> = when (scope.kind) {
+        SearchScopeKind.ALL -> mapOf(KEY_SEARCH_SCOPE to "all")
+        SearchScopeKind.OLD -> mapOf(KEY_SEARCH_SCOPE to "old")
+        SearchScopeKind.NEW -> mapOf(KEY_SEARCH_SCOPE to "new")
+        SearchScopeKind.BOOK -> mapOf(
+            KEY_SEARCH_SCOPE to "book",
+            KEY_SEARCH_BOOK to (scope.book ?: 0).toString()
+        )
+    }
+
+    fun saveSearchScope(store: DesktopUserStore, scope: SearchScope) {
+        store.setSettings(searchScopeSettings(scope))
+    }
+}

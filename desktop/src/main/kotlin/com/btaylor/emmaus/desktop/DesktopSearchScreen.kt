@@ -135,7 +135,7 @@ fun DesktopSearchScreen(
     val c = Emmaus.colors
     val books = remember { bible.books }
     var query by remember { mutableStateOf("") }
-    var scopeSelection by remember { mutableStateOf(SearchScope.All) }
+    var scopeSelection by remember { mutableStateOf(DesktopSettings.loadSearchScope(store)) }
     var mode by remember {
         mutableStateOf(SearchTranslationMode.parse(store.setting("searchTranslation")))
     }
@@ -356,6 +356,7 @@ fun DesktopSearchScreen(
             fun applyScope(next: SearchScope) {
                 if (scopeSelection == next) return
                 scopeSelection = next
+                DesktopSettings.saveSearchScope(store, next)
                 limit = DesktopSearchEngine.DEFAULT_LIMIT
                 showAllVerses = false
                 searchNow.value = true
@@ -471,7 +472,8 @@ fun DesktopSearchScreen(
                             (searchedQuery?.takeIf { it.isNotBlank() }?.let { " for “$it”" } ?: "")
                     outcome?.error != null -> "Search could not finish"
                     else -> {
-                        val scopeLabel = scopeSelection.label(currentBook?.name)
+                        val scopeBookName = scopeSelection.book?.let { bible.book(it)?.name } ?: currentBook?.name
+                        val scopeLabel = scopeSelection.label(scopeBookName)
                         val target = when (selectedMode) {
                             SearchTranslationMode.AllInstalled -> "all installed translations"
                             is SearchTranslationMode.Only ->

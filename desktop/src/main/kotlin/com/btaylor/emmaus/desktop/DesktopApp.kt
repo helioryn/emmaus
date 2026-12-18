@@ -81,10 +81,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class DesktopScreen(val title: String) {
+private enum class DesktopScreen(val title: String, val inSidebar: Boolean = true) {
     HOME("Home"), READ("Read"), SEARCH("Search"), JOURNEY("Journey"), FOLLOW("Follow"),
     NOTES("Notebook"), DICTIONARY("Dictionary"), TOPICS("Topics"), PACKS("Translations & packs"),
-    PLANS("Reading plans"), SERMONS("Sermons")
+    PLANS("Reading plans"), SERMONS("Sermons"), SETTINGS("Settings"),
+    ABOUT("About", inSidebar = false)
 }
 
 @Composable
@@ -146,35 +147,66 @@ private fun DesktopMain(dbPath: String) {
             }
         }
     } else {
-        DesktopMainContent(opened)
+        DesktopMainContent(opened, dbPath)
     }
 }
 
 @Composable
-private fun DesktopMainContent(bible: DesktopBible) {
+private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
     val store = remember { DesktopUserStore() }
-    LaunchedEffect(Unit) {
-        val books = withContext(Dispatchers.IO) { bible.books }
-        store.updateBooks(books)
-        store.refreshMilestones(books)
+    val books = remember { bible.books }
+    val installedCodes = remember {
+        bible.translations.map { it.code }.filter { bible.isInstalled(it) }
+    }
+    val initialPosition = remember {
+        DesktopSettings.loadPosition(store, books, installedCodes)
     }
 
     var screen by remember { mutableStateOf(DesktopScreen.HOME) }
-    var translationCode by remember { mutableStateOf("BSB") }
-    var bookId by remember { mutableStateOf(43) }
-    var chapter by remember { mutableStateOf(1) }
+    var translationCode by remember { mutableStateOf(initialPosition.translationCode) }
+    var bookId by remember { mutableStateOf(initialPosition.book) }
+    var chapter by remember { mutableStateOf(initialPosition.chapter) }
     var data by remember { mutableStateOf<ChapterData?>(null) }
-    var selectedVerse by remember { mutableStateOf<Int?>(null) }
-    var panelScale by remember { mutableStateOf(1f) }
+    var selectedVerse by remember { mutableStateOf<Int?>(initialPosition.verse) }
+    var panelScale by remember { mutableStateOf(DesktopSettings.loadPanelScale(store)) }
     var packsVersion by remember { mutableStateOf(0) }
     var appearance by remember(store) { mutableStateOf(ReadingAppearance.load(store)) }
     val passageHistory = remember {
-        PassageHistory().apply { start(PassageHistory.Entry(43, 1, null)) }
+        PassageHistory().apply {
+            start(PassageHistory.Entry(initialPosition.book, initialPosition.chapter, initialPosition.verse))
+        }
     }
     var historyTick by remember { mutableStateOf(0) }
     var packPrompt by remember { mutableStateOf<PendingJump?>(null) }
     val navScope = rememberCoroutineScope()
     val navGeneration = remember { mutableStateOf(0) }
+
+    fun persistPosition() {
+        DesktopSettings.savePosition(store, translationCode, bookId, chapter, selectedVerse)
+    }
+
+    fun selectTranslation(code: String) {
+        if (translationCode == code) return
+        translationCode = code
+        persistPosition()
+    }
+
+    fun selectVerse(verse: Int?) {
+        if (selectedVerse == verse) return
+        selectedVerse = verse
+        persistPosition()
+    }
+
+    LaunchedEffect(packsVersion) {
+        val loaded = withContext(Dispatchers.IO) {
+            val allBooks = bible.books
+            val installedPacks = bible.packs.installed().size
+            allBooks to installedPacks
+        }
+        store.updateBooks(loaded.first)
+        store.updateInstalledPacks(loaded.second)
+        store.refreshMilestones(loaded.first)
+    }
 
     LaunchedEffect(translationCode, bookId, chapter, packsVersion) {
         val loaded = withContext(Dispatchers.IO) { bible.chapter(translationCode, bookId, chapter) }
@@ -184,10 +216,11 @@ private fun DesktopMainContent(bible: DesktopBible) {
         val chosen = selectedVerse
         if (chosen != null && loaded != null && loaded.verses.none { it.number == chosen }) {
             selectedVerse = null
+            persistPosition()
         }
         if (loaded != null && loaded.verses.isNotEmpty()) {
-            val books = withContext(Dispatchers.IO) { bible.books }
-            store.updateBooks(books)
+            val loadedBooks = withContext(Dispatchers.IO) { bible.books }
+            store.updateBooks(loadedBooks)
             store.recordTranslationUse(translationCode)
             store.recordRead(bookId, chapter)
         }
@@ -201,6 +234,7 @@ private fun DesktopMainContent(bible: DesktopBible) {
         screen = DesktopScreen.READ
         passageHistory.push(PassageHistory.Entry(book, ch, verse))
         historyTick++
+        persistPosition()
     }
 
     /**
@@ -247,12 +281,13 @@ private fun DesktopMainContent(bible: DesktopBible) {
         selectedVerse = entry.verse
         screen = DesktopScreen.READ
         historyTick++
+        persistPosition()
     }
 
     val canGoBack = historyTick >= 0 && passageHistory.canGoBack
     val canGoForward = historyTick >= 0 && passageHistory.canGoForward
 
-    DesktopTheme {
+    DesktopTheme(DesktopThemes.parse(store.setting(DesktopThemes.KEY, DesktopThemes.DEFAULT))) {
         val c = Emmaus.colors
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().background(c.background)) {
@@ -265,12 +300,17 @@ private fun DesktopMainContent(bible: DesktopBible) {
                         DesktopScreen.HOME -> DesktopHomeScreen(
                             store = store,
                             bible = bible,
+                            translationCode = translationCode,
                             onContinue = { b, ch -> openWithPackPrompt(b, ch, null) },
                             onOpenReference = { ref ->
                                 openWithPackPrompt(ref.book, ref.chapter, ref.verse)
                             },
                             onOpenJourney = { screen = DesktopScreen.JOURNEY },
-                            onOpenFollow = { screen = DesktopScreen.FOLLOW }
+                            onOpenFollow = { screen = DesktopScreen.FOLLOW },
+                            onOpenSearch = { screen = DesktopScreen.SEARCH },
+                            onOpenNotes = { screen = DesktopScreen.NOTES },
+                            onOpenPacks = { screen = DesktopScreen.PACKS },
+                            onOpenSettings = { screen = DesktopScreen.SETTINGS }
                         )
                         DesktopScreen.NOTES -> DesktopNotebookScreen(
                             bible = bible,
@@ -294,7 +334,7 @@ private fun DesktopMainContent(bible: DesktopBible) {
                             bible = bible,
                             store = store,
                             translationCode = translationCode,
-                            onTranslation = { translationCode = it },
+                            onTranslation = { selectTranslation(it) },
                             bookId = bookId,
                             chapter = chapter,
                             data = data,
@@ -302,8 +342,10 @@ private fun DesktopMainContent(bible: DesktopBible) {
                             appearance = appearance,
                             onAppearance = { next -> appearance = next; next.save(store) },
                             panelScale = panelScale,
-                            onPanelScale = { panelScale = (panelScale + it).coerceIn(0.85f, 1.5f) },
-                            onSelectVerse = { selectedVerse = it },
+                            onPanelScale = { delta ->
+                                panelScale = DesktopSettings.adjustPanelScale(store, panelScale, delta)
+                            },
+                            onSelectVerse = { selectVerse(it) },
                             onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) },
                             onFollow = { b, ch, v ->
                                 store.followLocation(TrailLocation(b, ch, v))
@@ -332,6 +374,26 @@ private fun DesktopMainContent(bible: DesktopBible) {
                         DesktopScreen.DICTIONARY -> DictionaryScreen(bible)
                         DesktopScreen.TOPICS -> TopicsScreen(bible)
                         DesktopScreen.PACKS -> DesktopPacksScreen(bible) { packsVersion++ }
+                        DesktopScreen.SETTINGS -> DesktopSettingsScreen(
+                            store = store,
+                            bible = bible,
+                            translationCode = translationCode,
+                            onTranslation = { selectTranslation(it) },
+                            appearance = appearance,
+                            onAppearance = { next -> appearance = next; next.save(store) },
+                            panelScale = panelScale,
+                            onPanelScale = { delta ->
+                                panelScale = DesktopSettings.adjustPanelScale(store, panelScale, delta)
+                            },
+                            libraryPath = dbPath,
+                            onOpenPacks = { screen = DesktopScreen.PACKS },
+                            onOpenAbout = { screen = DesktopScreen.ABOUT }
+                        )
+                        DesktopScreen.ABOUT -> DesktopAboutScreen(
+                            bible = bible,
+                            translationCode = translationCode,
+                            onBack = { screen = DesktopScreen.SETTINGS }
+                        )
                         else -> ComingSoon(screen.title)
                         }
                     }
@@ -397,8 +459,8 @@ private fun Sidebar(current: DesktopScreen, store: DesktopUserStore, onPick: (De
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
         )
         Spacer(Modifier.height(16.dp))
-        DesktopScreen.entries.forEach { item ->
-            val active = item == current
+        DesktopScreen.entries.filter { it.inSidebar }.forEach { item ->
+            val active = item == current || (current == DesktopScreen.ABOUT && item == DesktopScreen.SETTINGS)
             val notebookCount = store.notes.size + store.highlights.size + store.bookmarks.size
             Row(
                 Modifier
@@ -855,7 +917,7 @@ private fun AppearanceMenu(appearance: ReadingAppearance, onAppearance: (Reading
 }
 
 @Composable
-private fun AppearanceStepper(
+internal fun AppearanceStepper(
     label: String,
     value: String,
     onMinus: () -> Unit,
@@ -882,7 +944,7 @@ private fun AppearanceStepper(
 }
 
 @Composable
-private fun AppearanceStep(label: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun AppearanceStep(label: String, enabled: Boolean, onClick: () -> Unit) {
     val c = Emmaus.colors
     Box(
         Modifier
