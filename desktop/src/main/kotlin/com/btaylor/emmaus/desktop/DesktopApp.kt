@@ -68,6 +68,7 @@ import com.btaylor.emmaus.data.ChapterData
 import com.btaylor.emmaus.data.CommentaryEntry
 import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DictionaryEntry
+import com.btaylor.emmaus.data.HandoutInputs
 import com.btaylor.emmaus.data.InterlinearWord
 import com.btaylor.emmaus.data.Morphology
 import com.btaylor.emmaus.data.PassageHistory
@@ -79,6 +80,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.awt.FileDialog
+import java.awt.Frame
 import java.io.File
 
 private enum class DesktopScreen(val title: String, val inSidebar: Boolean = true) {
@@ -389,7 +392,16 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                             },
                             libraryPath = dbPath,
                             onOpenPacks = { screen = DesktopScreen.PACKS },
-                            onOpenAbout = { screen = DesktopScreen.ABOUT }
+                            onOpenAbout = { screen = DesktopScreen.ABOUT },
+                            onImported = {
+                                appearance = ReadingAppearance.load(store)
+                                panelScale = DesktopSettings.loadPanelScale(store)
+                                val restored = DesktopSettings.loadPosition(store, books, installedCodes)
+                                translationCode = restored.translationCode
+                                bookId = restored.book
+                                chapter = restored.chapter
+                                selectedVerse = restored.verse
+                            }
                         )
                         DesktopScreen.ABOUT -> DesktopAboutScreen(
                             bible = bible,
@@ -551,8 +563,65 @@ private fun Reader(
     val listState = rememberLazyListState()
     val book = bible.book(bookId)
     val translationShort = bible.translation(translationCode)?.short ?: translationCode
+    var exportMenu by remember { mutableStateOf(false) }
+    var exportMessage by remember { mutableStateOf<String?>(null) }
+    var exportFailed by remember { mutableStateOf(false) }
+    var exportedFile by remember { mutableStateOf<File?>(null) }
+
+    fun clearExportNotice() {
+        exportMessage = null
+        exportFailed = false
+        exportedFile = null
+    }
+
+    fun exportHandout(extension: String) {
+        val chapterData = data ?: return
+        clearExportNotice()
+        val reference = "${book?.name ?: "Book $bookId"} $chapter"
+        val chapterNotes = linkedMapOf<Int, String>()
+        for (key in store.notes.keys) {
+            val (noteBook, noteChapter, noteVerse) = store.parseKey(key) ?: continue
+            if (noteBook == bookId && noteChapter == chapter) {
+                val body = store.note(noteBook, noteChapter, noteVerse).orEmpty()
+                if (body.isNotBlank()) chapterNotes[noteVerse] = body
+            }
+        }
+        val inputs = HandoutInputs(
+            reference = reference,
+            translationName = bible.translation(translationCode)?.name ?: translationCode,
+            credit = bible.credit(translationCode),
+            verses = chapterData.verses.map { it.number to it.text },
+            notes = chapterNotes,
+            exportedOn = java.time.LocalDate.now()
+        )
+        val dialog = FileDialog(
+            null as Frame?,
+            if (extension == "pdf") "Export chapter handout as PDF" else "Export chapter handout as Markdown",
+            FileDialog.SAVE
+        )
+        dialog.file = DesktopExports.handoutFileName(reference, extension)
+        dialog.isVisible = true
+        val chosenName = dialog.file ?: return
+        val directory = dialog.directory
+        val target = if (directory != null) File(directory, chosenName) else File(chosenName)
+        val error = if (extension == "pdf") {
+            DesktopExports.writeHandoutPdf(inputs, target)
+        } else {
+            DesktopExports.writeHandoutMarkdown(inputs, target)
+        }
+        if (error == null) {
+            exportMessage = "Exported handout to ${target.absolutePath}"
+            exportedFile = target
+            exportFailed = false
+        } else {
+            exportMessage = error
+            exportedFile = null
+            exportFailed = true
+        }
+    }
 
     LaunchedEffect(data) {
+        clearExportNotice()
         if (selectedVerse == null && data != null) listState.scrollToItem(0)
     }
     LaunchedEffect(data, selectedVerse) {
@@ -651,6 +720,27 @@ private fun Reader(
             Spacer(Modifier.weight(1f))
             DesktopActionPill("Go to…") { showGoTo = true }
             Box {
+                DesktopActionPill("Export…", enabled = data != null) { exportMenu = true }
+                DropdownMenu(expanded = exportMenu, onDismissRequest = { exportMenu = false }, containerColor = c.surface) {
+                    DropdownMenuItem(
+                        text = { Text("Chapter handout (Markdown)…", color = c.ink, fontSize = DesktopType.body) },
+                        onClick = {
+                            exportMenu = false
+                            exportHandout("md")
+                        },
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Chapter handout (PDF)…", color = c.ink, fontSize = DesktopType.body) },
+                        onClick = {
+                            exportMenu = false
+                            exportHandout("pdf")
+                        },
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
+                    )
+                }
+            }
+            Box {
                 Text(
                     "Aa",
                     color = c.ink.copy(alpha = 0.88f),
@@ -729,6 +819,46 @@ private fun Reader(
             ) {
                 if (chapter < (book?.chapters ?: 1)) onChapter(chapter + 1)
                 else if (bookId < 66) onOpen(bookId + 1, 1, null)
+            }
+        }
+        exportMessage?.let { message ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(c.surface)
+                    .padding(horizontal = 18.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    message,
+                    color = if (exportFailed) c.red else c.accent,
+                    fontSize = DesktopType.label,
+                    lineHeight = 20.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                val target = exportedFile
+                val folder = target?.absoluteFile?.parentFile
+                if (!exportFailed && target != null && folder != null && folder.exists()) {
+                    Text(
+                        "Open folder",
+                        color = c.accent,
+                        fontSize = DesktopType.label,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = "Open the export folder"
+                            }
+                            .clickable(role = Role.Button) {
+                                if (!DesktopLinks.openFolder(folder)) {
+                                    exportMessage = "Could not open ${folder.absolutePath}. The file is at ${target.absolutePath}."
+                                    exportFailed = true
+                                }
+                            }
+                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                    )
+                }
             }
         }
         HorizontalDivider(color = c.border.copy(alpha = 0.7f))
@@ -1552,5 +1682,3 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp)
     )
 }
-
-

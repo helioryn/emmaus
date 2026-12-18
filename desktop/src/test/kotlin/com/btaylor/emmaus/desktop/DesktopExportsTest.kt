@@ -1,0 +1,274 @@
+package com.btaylor.emmaus.desktop
+
+import com.btaylor.emmaus.data.BookNote
+import com.btaylor.emmaus.data.Handout
+import com.btaylor.emmaus.data.HandoutInputs
+import com.btaylor.emmaus.data.NoteExport
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.text.PDFTextStripper
+import java.io.File
+import java.nio.file.Files
+import java.time.LocalDate
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DesktopExportsTest {
+    private val tempDirs = mutableListOf<File>()
+
+    @AfterTest
+    fun cleanUpTempDirs() {
+        tempDirs.forEach { dir -> dir.deleteRecursively() }
+    }
+
+    private fun tempDir(): File =
+        Files.createTempDirectory("emmaus-desktop-exports-test").toFile().also { tempDirs += it }
+
+    private val bookNames = mapOf(1 to "Genesis", 19 to "Psalms", 43 to "John", 45 to "Romans")
+    private fun name(id: Int): String = bookNames[id] ?: "Book $id"
+
+    private val day = LocalDate.of(2026, 12, 17)
+
+    // Notebook Markdown
+
+    @Test
+    fun notesMarkdownIncludesTagsBacklinksHighlightsAndBookmarks() {
+        val notes = listOf(
+            BookNote(43, 3, 17, "This echoes John 3:16.", 30L),
+            BookNote(43, 3, 16, "  For God so loved the world  ", 20L),
+            BookNote(19, 23, 1, "The Lord is my shepherd.", 10L)
+        )
+        val tags = mapOf("43-3-16" to listOf("grace", "love"))
+        val highlights = mapOf("43-3-16" to 2, "19-23-1" to 0)
+        val bookmarks = listOf("19-23-1", "43-3-16")
+        val md = DesktopExports.notesMarkdown(
+            notes = notes,
+            bookmarkKeys = bookmarks,
+            highlights = highlights,
+            noteTags = tags,
+            allNotes = notes,
+            bookName = ::name,
+            today = day
+        )
+        assertTrue(md.startsWith("# Emmaus Study Notes\n\n_Exported 2026-12-17_\n\n"))
+        assertTrue(md.indexOf("## Psalms") < md.indexOf("## John"))
+        assertTrue(md.indexOf("### John 3:16") < md.indexOf("### John 3:17"))
+        assertTrue(md.contains("### John 3:16\n\nFor God so loved the world\n\nTags: #grace #love\n\nMentioned in: John 3:17\n"))
+        assertTrue(md.contains("### Psalms 23:1\n\nThe Lord is my shepherd.\n"))
+        assertTrue(md.contains("## Highlights\n\n- Psalms 23:1 — amber\n- John 3:16 — sage\n"))
+        assertTrue(md.contains("## Bookmarks\n\n- Psalms 23:1\n- John 3:16\n"))
+        assertEquals(md, DesktopExports.notesMarkdown(notes, bookmarks, highlights, tags, notes, ::name, day))
+
+        // Without extras the wrapper is byte-for-byte the shared builder.
+        assertEquals(
+            NoteExport.markdown(notes, bookmarks, ::name, day),
+            DesktopExports.notesMarkdown(notes, bookmarks, emptyMap(), emptyMap(), emptyList(), ::name, day)
+        )
+    }
+
+    @Test
+    fun selectedNoteKeepsItsOwnTagsAndBacklinksOnly() {
+        val target = BookNote(43, 3, 16, "For God so loved the world", 20L)
+        val other = BookNote(45, 8, 28, "Like John 3:16, this is love.", 30L)
+        val md = DesktopExports.notesMarkdown(
+            notes = listOf(target),
+            bookmarkKeys = emptyList(),
+            highlights = emptyMap(),
+            noteTags = mapOf("43-3-16" to listOf("love")),
+            allNotes = listOf(target, other),
+            bookName = ::name,
+            today = day
+        )
+        assertTrue(md.contains("### John 3:16\n\nFor God so loved the world\n\nTags: #love\n\nMentioned in: Romans 8:28\n"))
+        assertFalse(md.contains("### Romans 8:28"))
+        assertFalse(md.contains("## Highlights"))
+        assertFalse(md.contains("## Bookmarks"))
+    }
+
+    @Test
+    fun backlinksAreSortedCaseInsensitiveAndExcludeSelf() {
+        val notes = listOf(
+            BookNote(43, 3, 16, "self mention John 3:16", 0L),
+            BookNote(45, 8, 28, "see john 3:16 for this", 0L),
+            BookNote(1, 1, 1, "also JOHN 3:16", 0L)
+        )
+        val links = DesktopExports.backlinks(notes, ::name)
+        assertEquals(mapOf("43-3-16" to listOf("Genesis 1:1", "Romans 8:28")), links)
+    }
+
+    // Handout Markdown and PDF
+
+    private fun sampleHandout(verses: List<Pair<Int, String>> = listOf(
+        1 to "There was a man of the Pharisees named Nicodemus.",
+        16 to "For God so loved the world."
+    )): HandoutInputs = HandoutInputs(
+        reference = "John 3",
+        translationName = "Berean Standard Bible",
+        credit = "Public domain",
+        verses = verses,
+        notes = mapOf(16 to "God's love for the world"),
+        exportedOn = day
+    )
+
+    @Test
+    fun handoutMarkdownUsesSharedBuilderAndWritesThroughValidation() {
+        val inputs = sampleHandout()
+        val md = DesktopExports.handoutMarkdown(inputs)
+        assertEquals(Handout.chapter(inputs), md)
+        assertTrue(md.startsWith("# John 3\n\n*Berean Standard Bible*\n\n"))
+        assertTrue(md.contains("**16** For God so loved the world.\n\n"))
+        assertTrue(md.contains("## Notes\n\n- **16** God's love for the world\n"))
+        assertTrue(md.contains("Scripture: Public domain\nPrepared with Emmaus on 2026-12-17."))
+
+        val dir = tempDir()
+        val target = File(dir, "John 3 Handout.md")
+        assertNull(DesktopExports.writeHandoutMarkdown(inputs, target))
+        assertEquals(md, target.readText(Charsets.UTF_8))
+        assertEquals(
+            "That path is a folder. Choose a file name ending in .md.",
+            DesktopExports.writeHandoutMarkdown(inputs, dir)
+        )
+    }
+
+    @Test
+    fun handoutPdfIsValidWithContentNotesAndPageNumber() {
+        val inputs = sampleHandout()
+        val bytes = DesktopHandoutPdf.bytes(inputs)
+        assertTrue(bytes.size > 500)
+        assertTrue(String(bytes, 0, 5, Charsets.ISO_8859_1).startsWith("%PDF-"))
+
+        val file = File(tempDir(), "John 3.pdf")
+        file.writeBytes(bytes)
+        PDDocument.load(file).use { document ->
+            assertEquals(1, document.numberOfPages)
+            val text = PDFTextStripper().getText(document)
+            assertTrue(text.contains("John 3"), text)
+            assertTrue(text.contains("Berean Standard Bible"), text)
+            assertTrue(text.contains("Nicodemus"), text)
+            assertTrue(text.contains("1 "), text)
+            assertTrue(text.contains("16 For God so loved the world."), text)
+            assertTrue(text.contains("Notes"), text)
+            assertTrue(text.contains("God's love for the world"), text)
+            assertTrue(text.contains("Scripture: Public domain"), text)
+            assertTrue(text.contains("Prepared with Emmaus on 2026-12-17."), text)
+            assertTrue(text.contains("Page 1 of 1"), text)
+        }
+        // Same content gives the same extracted text.
+        val second = File(tempDir(), "again.pdf").also { it.writeBytes(DesktopHandoutPdf.bytes(inputs)) }
+        val firstText = PDDocument.load(file).use { PDFTextStripper().getText(it) }
+        val secondText = PDDocument.load(second).use { PDFTextStripper().getText(it) }
+        assertEquals(firstText, secondText)
+    }
+
+    @Test
+    fun handoutPdfPaginatesNumbersPagesAndWrapsLongContent() {
+        val longWord = "faith".repeat(90)
+        val verses = (1..180).map { number ->
+            number to if (number == 12) "A very long word: $longWord" else
+                "Verse $number with enough words to wrap across a couple of lines on the page so pagination is exercised."
+        }
+        val inputs = sampleHandout(verses = verses)
+        val file = File(tempDir(), "long.pdf")
+        file.writeBytes(DesktopHandoutPdf.bytes(inputs))
+        PDDocument.load(file).use { document ->
+            val pages = document.numberOfPages
+            assertTrue(pages >= 2, "expected multiple pages, got $pages")
+            val text = PDFTextStripper().getText(document)
+            for (page in 1..pages) {
+                assertTrue(text.contains("Page $page of $pages"), "missing footer for page $page")
+            }
+            assertTrue(text.contains("Verse 180"), "last verse should be present")
+            val squeezed = text.filterNot { it.isWhitespace() }
+            assertTrue(squeezed.contains(longWord), "long word should wrap without losing letters")
+        }
+    }
+
+    @Test
+    fun handoutPdfHandlesUnicodeAndFallbackCharacters() {
+        val inputs = HandoutInputs(
+            reference = "John 1",
+            translationName = "Test — Edition",
+            credit = "© Example",
+            verses = listOf(1 to "Ἐν ἀρχῇ ἦν ὁ λόγος — “light” שלום"),
+            notes = mapOf(1 to "Note with em dash — and ellipsis…"),
+            exportedOn = day
+        )
+        val file = File(tempDir(), "unicode.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            assertEquals(1, document.numberOfPages)
+            val text = PDFTextStripper().getText(document)
+            assertTrue(text.contains("John 1"), text)
+            assertTrue(text.contains("Page 1 of 1"), text)
+        }
+    }
+
+    // Filenames and validation
+
+    @Test
+    fun fileNamesAreSanitisedAndBounded() {
+        assertEquals("Emmaus Notes.md", DesktopExports.notesFileName())
+        assertEquals(
+            "Emmaus Note - John 3.16.md",
+            DesktopExports.noteFileName("John", 3, 16)
+        )
+        assertEquals("John 3 Handout.pdf", DesktopExports.handoutFileName("John 3", "pdf"))
+        assertEquals("John 3 Handout.md", DesktopExports.handoutFileName("John 3", "md"))
+        assertEquals("Chapter Handout.pdf", DesktopExports.handoutFileName("   ", "pdf"))
+        assertEquals(
+            "Emmaus-backup-2026-12-17.json",
+            DesktopBackup.fileName(LocalDate.of(2026, 12, 17))
+        )
+
+        val unsafe = DesktopExports.handoutFileName("A/B\\C:D*E?F\"G<H>I|J\nK", "pdf")
+        assertEquals("A B C D E F G H I J K Handout.pdf", unsafe)
+        assertFalse(unsafe.contains('/'))
+        assertFalse(unsafe.contains('\\'))
+        assertFalse(unsafe.contains('\n'))
+        val long = DesktopExports.handoutFileName("verylong ".repeat(30), "md")
+        assertTrue(long.length <= 95, "filename should be bounded: ${long.length}")
+        assertTrue(long.endsWith(".md"))
+    }
+
+    @Test
+    fun exportValidationReportsClearPathErrors() {
+        val dir = tempDir()
+        assertNull(DesktopExports.markdownExportError(File(dir, "out.md")))
+        assertNull(DesktopExports.pdfExportError(File(dir, "out.pdf")))
+        assertNull(DesktopExports.backupExportError(File(dir, "out.json")))
+
+        assertEquals("Choose where to save the Markdown file.", DesktopExports.markdownExportError(null))
+        assertEquals("Choose where to save the PDF file.", DesktopExports.pdfExportError(null))
+        assertEquals("Choose where to save the backup file.", DesktopExports.backupExportError(null))
+        assertEquals("Choose where to save the backup file.", DesktopExports.backupExportError(File("")))
+        assertEquals(
+            "That path is a folder. Choose a file name ending in .pdf.",
+            DesktopExports.pdfExportError(dir)
+        )
+        assertEquals(
+            "That path is a folder. Choose a file name ending in .json.",
+            DesktopExports.backupExportError(File("/"))
+        )
+        val missing = File(dir, "missing").resolve("out.json")
+        assertEquals(
+            "The folder does not exist: ${File(dir, "missing").absolutePath}",
+            DesktopExports.backupExportError(missing)
+        )
+        val fileAsParent = File(dir, "not-a-folder").also { it.writeText("x") }
+        assertEquals(
+            "That folder path is not a folder: ${fileAsParent.absolutePath}",
+            DesktopExports.pdfExportError(File(fileAsParent, "out.pdf"))
+        )
+
+        val target = File(dir, "backup.json")
+        assertNull(DesktopExports.writeBackup("{}", target))
+        assertEquals("{}", target.readText())
+        assertEquals(
+            "That path is a folder. Choose a file name ending in .json.",
+            DesktopExports.writeBackup("{}", dir)
+        )
+    }
+}

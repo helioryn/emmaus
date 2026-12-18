@@ -13,7 +13,6 @@ import java.util.UUID
  * functions so the preview matches Android and macOS semantics.
  */
 object DesktopSermons {
-    const val KEY = "sermons"
     val STATUSES = listOf("draft", "ready", "preached")
     val TEMPLATES: List<SermonTemplate> get() = SermonTemplate.entries
 
