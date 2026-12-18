@@ -321,8 +321,8 @@ fun DesktopSettingsScreen(
                 subtitle = "Offline local speech on this computer. Nothing is sent to a cloud voice."
             ) {
                 ReadingSpeedControl(readingSpeed, onReadingSpeed)
-                val engineSummary = remember(speech.state) { speech.engineSummary() }
-                val engineMissing = engineSummary == "No speech engine found"
+                val engineStatus = remember(speech.state) { speech.engineStatus() }
+                val engineMissing = !engineStatus.available
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -330,7 +330,7 @@ fun DesktopSettingsScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Speech engine", color = c.muted, fontSize = DesktopType.caption)
                         Text(
-                            engineSummary,
+                            engineStatus.summary,
                             color = if (engineMissing) c.red else c.ink,
                             fontSize = DesktopType.label,
                             fontWeight = FontWeight.Medium

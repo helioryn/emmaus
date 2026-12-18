@@ -106,7 +106,7 @@ fun ReadingSpeedControl(
             Column(Modifier.weight(1f)) {
                 Text("Reading speed", color = c.ink, fontSize = DesktopType.body)
                 Text(
-                    "Chapter read-aloud and spoken words · 1.0× is the earlier pace",
+                    "Read-aloud speed · 1.0× is the earlier pace",
                     color = c.muted,
                     fontSize = DesktopType.caption
                 )
@@ -152,7 +152,7 @@ fun ReadingSpeedControl(
             }
         }
         Text(
-            "Applies to chapter read-aloud and spoken words. Slower is on the left; " +
+            "Applies to read-aloud on this computer. Slower is on the left; " +
                 "1.0× is the earlier pace, and the default is slower.",
             color = c.muted,
             fontSize = DesktopType.caption,

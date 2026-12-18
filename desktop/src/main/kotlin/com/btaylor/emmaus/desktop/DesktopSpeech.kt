@@ -29,6 +29,16 @@ data class SpeechEngineChoice(
     val executable: String
 )
 
+/** Structured availability result for UI and tests (no brittle string matching). */
+data class SpeechEngineStatus(
+    val engine: SpeechEngineChoice?
+) {
+    val available: Boolean get() = engine != null
+    val summary: String
+        get() = engine?.let { "${it.engine.label} (${it.engine.command})" }
+            ?: DesktopSpeech.NO_ENGINE_SUMMARY
+}
+
 /** A running engine process; abstract so tests can use a fake process. */
 interface SpeechProcessHandle {
     /** Blocks until the process exits and returns its exit code (null if interrupted/unknown). */
@@ -129,6 +139,8 @@ sealed interface DesktopSpeechState {
 object DesktopSpeech {
     const val ESPEAK_BASE_WPM = 175
 
+    const val NO_ENGINE_SUMMARY = "No speech engine found"
+
     const val NO_ENGINE_MESSAGE =
         "No speech engine found. Install Speech Dispatcher " +
             "(sudo apt install speech-dispatcher) or espeak-ng " +
@@ -141,11 +153,21 @@ object DesktopSpeech {
     private val TAG = Regex("<[^>]*>")
     private val HEADING = Regex("(?m)^\\s{0,3}#{1,6}\\s+")
     private val EMPHASIS = Regex("[*_`~]+")
-    private val BRACKET_NOTE = Regex("\\[[^\\]]*]")
-    private val BRACE_NOTE = Regex("\\{[^}]*}")
+    // Only pure chapter:verse markers such as LUT's "[32:1]" are non-prose;
+    // bracketed words like DBY "[land]" or KJV "[but]" are Scripture and stay.
+    private val REFERENCE_MARKER = Regex("\\[\\s*\\d+\\s*:\\s*\\d+\\s*]")
+    private val BRACE_CODE = Regex("\\{[^}]*}")
+    private val BRACKET_CHAR = Regex("[\\[\\]]") // remove delimiters only; keep words and punctuation adjacent
     private val WHITESPACE = Regex("\\s+")
 
-    /** Strips markup/notes and returns speech-ready single-spaced plain text. */
+    /**
+     * Strips presentation markup and returns speech-ready single-spaced plain
+     * text. Bracketed words are kept: the corpus uses `[...]` and `[[...]]` as
+     * supplied-word or passage wrappers (DBY `[land]`, KJV `[but]`, GRK Mark
+     * 16:8–20 and Luke 23:34), including unpaired markers across verse joins,
+     * so only the bracket delimiters are removed. `{...}` morphology codes and
+     * pure `[chapter:verse]` reference markers are non-text and are dropped.
+     */
     fun plainText(raw: String): String {
         var text = raw
         text = COMMENT.replace(text, " ")
@@ -153,18 +175,20 @@ object DesktopSpeech {
         text = TAG.replace(text, " ")
         text = decodeEntities(text)
         text = HEADING.replace(text, " ")
-        text = EMPHASIS.replace(text, " ")
-        text = BRACKET_NOTE.replace(text, " ")
-        text = BRACE_NOTE.replace(text, " ")
+        text = EMPHASIS.replace(text, "")
+        text = REFERENCE_MARKER.replace(text, " ")
+        text = BRACE_CODE.replace(text, " ")
+        text = BRACKET_CHAR.replace(text, "")
         return WHITESPACE.replace(text, " ").trim()
     }
 
-    /** Joins passage/verse texts into one plain utterance. */
+    /**
+     * Joins raw verse texts first, then cleans once, so paired markers that
+     * span verse boundaries (for example GRK Mark 16:8–20 `[[...]]`) are
+     * handled consistently and no wrapper debris survives.
+     */
     fun plainText(parts: Collection<String>): String =
-        parts.asSequence()
-            .map(::plainText)
-            .filter { it.isNotEmpty() }
-            .joinToString(" ")
+        plainText(parts.joinToString(" "))
 
     private fun decodeEntities(text: String): String = text
         .replace("&nbsp;", " ")
@@ -188,14 +212,16 @@ object DesktopSpeech {
             .coerceIn(-100, 100)
 
     /** Language code for Speech Dispatcher; mirrors Android/macOS language mapping. */
-    fun spdLanguage(langCode: String?): String = when (val code = normalizeLanguage(langCode)) {
-        "en" -> "en"
-        else -> code
-    }
+    fun spdLanguage(langCode: String?): String = normalizeLanguage(langCode)
 
-    /** Voice name for espeak-ng/espeak; English uses the US voice like Android/macOS. */
+    /**
+     * Voice name for espeak-ng/espeak. English uses the US voice like
+     * Android/macOS, and Chinese uses Mandarin (`cmn`), which is espeak-ng's
+     * voice name (`zh` is not a valid espeak-ng voice).
+     */
     fun espeakVoice(langCode: String?): String = when (val code = normalizeLanguage(langCode)) {
         "en" -> "en-us"
+        "zh" -> "cmn"
         else -> code
     }
 
@@ -234,7 +260,13 @@ object DesktopSpeech {
         )
     }
 
-    /** Command that cancels the currently speaking utterance, when the engine has one. */
+    /**
+     * Command that stops the current utterance, when the engine has one.
+     * Speech Dispatcher uses `-C` (cancel all daemon messages, including the
+     * current one) rather than `-S` so no queued message survives a Stop or a
+     * new utterance; the controller waits for this process to exit before
+     * starting the next utterance so cancel and speak cannot race.
+     */
     fun stopCommand(engine: DesktopSpeechEngine, executable: String): List<String>? =
         when (engine) {
             DesktopSpeechEngine.SPEECH_DISPATCHER -> listOf(executable, "-C")
@@ -290,15 +322,11 @@ class DesktopSpeechController(
         return null
     }
 
-    /** Plain human status for Settings; detection is cheap `PATH` probing. */
-    fun engineSummary(): String {
-        val found = detectEngine()
-        return if (found != null) {
-            "${found.engine.label} (${found.engine.command})"
-        } else {
-            "No speech engine found"
-        }
-    }
+    /** Structured engine availability for Settings; detection is cheap `PATH` probing. */
+    fun engineStatus(): SpeechEngineStatus = SpeechEngineStatus(detectEngine())
+
+    /** Plain human status for Settings/back-compat helpers. */
+    fun engineSummary(): String = engineStatus().summary
 
     /** Speaks [text] after stripping markup. Cancels any previous utterance first. */
     fun speak(
@@ -397,10 +425,16 @@ class DesktopSpeechController(
             if (announceStop) {
                 engine?.let { found ->
                     DesktopSpeech.stopCommand(found.engine, found.executable)?.let { command ->
-                        try {
+                        val cancelHandle = try {
                             runtime.start(command)
                         } catch (_: Exception) {
                             // Best effort: the engine may already be gone.
+                            null
+                        }
+                        try {
+                            cancelHandle?.awaitExit()
+                        } catch (_: Exception) {
+                            // Best effort: proceed even if the cancel could not be awaited.
                         }
                     }
                 }

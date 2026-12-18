@@ -590,10 +590,13 @@ private fun Reader(
             return
         }
         val chapterData = data ?: return
-        val text = DesktopSpeech.plainText(chapterData.verses.map { it.text })
-        if (text.isBlank()) return
+        // Join raw verse text here and let the controller clean it once, so
+        // paired markers across verse boundaries (for example GRK Mark
+        // 16:8–20) are not stripped twice or split apart.
+        val rawText = chapterData.verses.joinToString(" ") { it.text }
+        if (rawText.isBlank()) return
         speech.speak(
-            text,
+            rawText,
             bible.translation(translationCode)?.langCode,
             readingSpeed,
             "${book?.name ?: "Book $bookId"} $chapter"

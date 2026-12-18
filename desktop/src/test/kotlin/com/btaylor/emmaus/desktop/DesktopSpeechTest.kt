@@ -67,7 +67,15 @@ class DesktopSpeechTest {
         override fun start(command: List<String>): SpeechProcessHandle {
             commands += command
             throwOnStart?.let { throw it }
-            return FakeHandle(exitCode, output).also { handles += it }
+            val handle = FakeHandle(exitCode, output)
+            // Speech Dispatcher cancel commands finish immediately; the
+            // controller awaits them before starting the next utterance.
+            if (command.size == 2 && command[1] == "-C") {
+                handle.finish(0)
+                return handle
+            }
+            handles += handle
+            return handle
         }
     }
 
@@ -172,11 +180,15 @@ class DesktopSpeechTest {
         assertEquals("el", DesktopSpeech.spdLanguage("el"))
         assertEquals("ar", DesktopSpeech.spdLanguage("ar"))
         assertEquals("it", DesktopSpeech.spdLanguage("la"))
+        assertEquals("zh", DesktopSpeech.spdLanguage("zh"))
+        assertEquals("zh", DesktopSpeech.spdLanguage("zh-CN"))
         assertEquals("en-us", DesktopSpeech.espeakVoice("en"))
         assertEquals("en-us", DesktopSpeech.espeakVoice(null))
         assertEquals("he", DesktopSpeech.espeakVoice("he"))
         assertEquals("el", DesktopSpeech.espeakVoice("grc"))
         assertEquals("it", DesktopSpeech.espeakVoice("la"))
+        assertEquals("cmn", DesktopSpeech.espeakVoice("zh"))
+        assertEquals("cmn", DesktopSpeech.espeakVoice("zh-CN"))
     }
 
     @Test
@@ -221,6 +233,26 @@ class DesktopSpeechTest {
                 "la"
             )
         )
+        assertEquals(
+            listOf("/usr/bin/espeak-ng", "-s", "125", "-v", "cmn", "--", "起初"),
+            DesktopSpeech.speakCommand(
+                DesktopSpeechEngine.ESPEAK_NG,
+                "/usr/bin/espeak-ng",
+                "起初",
+                0.75f,
+                "zh"
+            )
+        )
+        assertEquals(
+            listOf("/usr/bin/spd-say", "-w", "-r", "-29", "-l", "zh", "--", "起初"),
+            DesktopSpeech.speakCommand(
+                DesktopSpeechEngine.SPEECH_DISPATCHER,
+                "/usr/bin/spd-say",
+                "起初",
+                0.75f,
+                "zh"
+            )
+        )
         assertEquals(listOf("/usr/bin/spd-say", "-C"), DesktopSpeech.stopCommand(
             DesktopSpeechEngine.SPEECH_DISPATCHER,
             "/usr/bin/spd-say"
@@ -240,13 +272,86 @@ class DesktopSpeechTest {
         assertEquals("beginning", DesktopSpeech.plainText("beginning <!-- hidden -->"))
         assertEquals("love and peace", DesktopSpeech.plainText("**love** and _peace_"))
         assertEquals("Title verse", DesktopSpeech.plainText("# Title\nverse"))
-        assertEquals("verse", DesktopSpeech.plainText("verse [1] {note}"))
+        assertEquals("verse 1", DesktopSpeech.plainText("verse [1] {note}"))
+        assertEquals("", DesktopSpeech.plainText("[]"))
         assertEquals("A & B \"quoted\" <C>", DesktopSpeech.plainText("A &amp; B &quot;quoted&quot; &lt;C&gt;"))
         assertEquals("line one line two", DesktopSpeech.plainText("  line one\n\n  line two\t"))
         assertEquals("", DesktopSpeech.plainText(" <note>only a note</note> "))
         assertEquals(
             "first verse second verse",
             DesktopSpeech.plainText(listOf("first <i>verse</i>", " ", "<note>x</note>", "second verse"))
+        )
+    }
+
+    @Test
+    fun plainTextKeepsBracketedScriptureFromRealCorpus() {
+        val mark16v8 = "καὶ ἐξελθοῦσαι ταχὺ ἔφυγον ἀπὸ τοῦ μνημείου· εἶχεν γὰρ αὐτὰς τρόμος " +
+            "καὶ ἔκστασις. καὶ οὐδενὶ οὐδὲν εἶπαν· ἐφοβοῦντο γάρ. [[Πάντα δὲ τὰ παρηγγελμένα " +
+            "τοῖς περὶ τὸν Πέτρον συντόμως ἐξήγγειλαν. Μετὰ δὲ ταῦτα καὶ αὐτὸς ὁ Ἰησοῦς ἀπὸ " +
+            "ἀνατολῆς καὶ ἄχρι δύσεως ἐξαπέστειλεν δι᾽ αὐτῶν τὸ ἱερὸν καὶ ἄφθαρτον κήρυγμα " +
+            "τῆς αἰωνίου σωτηρίας. ἀμήν.]]"
+        val mark16v9 = "[[Ἀναστὰς δὲ πρωῒ πρώτῃ σαββάτου ἐφάνη πρῶτον Μαρίᾳ τῇ Μαγδαληνῇ, " +
+            "παρ᾽ ἧς ἐκβεβλήκει ἑπτὰ δαιμόνια."
+        val mark16v20 = "ἐκεῖνοι δὲ ἐξελθόντες ἐκήρυξαν πανταχοῦ, τοῦ κυρίου συνεργοῦντος " +
+            "καὶ τὸν λόγον βεβαιοῦντος διὰ τῶν ἐπακολουθούντων σημείων. ἀμήν.]]"
+        val chapter = DesktopSpeech.plainText(listOf(mark16v8, mark16v9, mark16v20))
+
+        assertTrue(chapter.contains("Πάντα δὲ τὰ παρηγγελμένα"))
+        assertTrue(chapter.contains("Ἀναστὰς δὲ πρωῒ"))
+        assertTrue(chapter.contains("ἐπακολουθούντων σημείων"))
+        assertTrue(chapter.contains("ἐφοβοῦντο γάρ. Πάντα"))
+        assertFalse(chapter.contains("["), "no open bracket debris: $chapter")
+        assertFalse(chapter.contains("]"), "no close bracket debris: $chapter")
+        assertEquals(chapter, DesktopSpeech.plainText(chapter))
+
+        val verse = DesktopSpeech.plainText(mark16v9)
+        assertTrue(verse.startsWith("Ἀναστὰς δὲ πρωῒ"))
+        val last = DesktopSpeech.plainText(mark16v20)
+        assertTrue(last.contains("ἐπακολουθούντων σημείων. ἀμήν."))
+        assertFalse(last.contains("[") || last.contains("]"))
+
+        val luke23v34 = DesktopSpeech.plainText(
+            "[[ὁ δὲ Ἰησοῦς ἔλεγεν· πάτερ, ἄφες αὐτοῖς· οὐ γὰρ οἴδασιν τί ποιοῦσιν.]] " +
+                "διαμεριζόμενοι δὲ τὰ ἱμάτια αὐτοῦ ἔβαλον κλήρους."
+        )
+        assertTrue(luke23v34.contains("πάτερ, ἄφες αὐτοῖς"))
+        assertTrue(luke23v34.contains("διαμεριζόμενοι δὲ τὰ ἱμάτια"))
+        assertFalse(luke23v34.contains("[") || luke23v34.contains("]"))
+
+        val kjv = DesktopSpeech.plainText(
+            "Whosoever denieth the Son, the same hath not the Father: [but] " +
+                "he that acknowledgeth the Son hath the Father also."
+        )
+        assertTrue(kjv.contains("Father: but he that acknowledgeth the Son"))
+
+        val dbyLand = DesktopSpeech.plainText(
+            "And God said, Let the waters under the heavens be gathered together to one place, " +
+                "and let the dry [land] appear. And it was so."
+        )
+        assertTrue(dbyLand.contains("let the dry land appear"))
+
+        val dbySon = DesktopSpeech.plainText(
+            "And he said, Take now thy son, thine only [son], whom thou lovest, Isaac, " +
+                "and get thee into the land of Moriah"
+        )
+        assertTrue(dbySon.contains("thine only son, whom thou lovest"))
+
+        val ylt = DesktopSpeech.plainText("and God saith, `Let light be;' and light is.")
+        assertEquals("and God saith, Let light be;' and light is.", ylt)
+
+        val tr = DesktopSpeech.plainText(
+            "7 ερωτησατε αυτος περι αυτου 848 αυτου 846 {P-GSM} λαλησει"
+        )
+        assertTrue(tr.contains("λαλησει"))
+        assertFalse(tr.contains("P-GSM"))
+        assertFalse(tr.contains("{") || tr.contains("}"))
+
+        // Unpaired/empty markers and pure chapter:verse markers.
+        assertEquals("Many are they that say Selah", DesktopSpeech.plainText("Many are they that say [Selah"))
+        assertEquals("", DesktopSpeech.plainText("[]"))
+        assertEquals(
+            "Des Morgens aber stand Laban früh auf",
+            DesktopSpeech.plainText("[32:1] Des Morgens aber stand Laban früh auf")
         )
     }
 
@@ -265,8 +370,13 @@ class DesktopSpeechTest {
         val noneController = DesktopSpeechController(runtimeWith())
         assertNull(noneController.detectEngine())
         assertEquals(DesktopSpeechState.Idle, noneController.state)
-        assertTrue(noneController.engineSummary().contains("No speech engine"))
+        assertFalse(noneController.engineStatus().available)
+        assertEquals(DesktopSpeech.NO_ENGINE_SUMMARY, noneController.engineSummary())
+        assertTrue(engineStatusFor("spd-say").available)
     }
+
+    private fun engineStatusFor(vararg installed: String): SpeechEngineStatus =
+        DesktopSpeechController(runtimeWith(*installed)).engineStatus()
 
     @Test
     fun controllerDoesNotAutoPlayAndSpeaksStrippedText() {
@@ -275,11 +385,11 @@ class DesktopSpeechTest {
         assertEquals(DesktopSpeechState.Idle, controller.state)
         assertTrue(harness.runtime.commands.isEmpty(), "constructing the controller must not play audio")
 
-        controller.speak("<i>In the beginning</i> [1]", "en", 0.75f, "Genesis 1:1")
+        controller.speak("<i>In the beginning</i> [land]", "en", 0.75f, "Genesis 1:1")
         assertEquals(DesktopSpeechState.Speaking("Genesis 1:1"), controller.state)
         assertEquals(1, harness.runtime.commands.size)
         assertEquals(
-            listOf("/usr/bin/spd-say", "-w", "-r", "-29", "-l", "en", "--", "In the beginning"),
+            listOf("/usr/bin/spd-say", "-w", "-r", "-29", "-l", "en", "--", "In the beginning land"),
             harness.runtime.commands.single()
         )
         val handle = harness.runtime.handles.single()
@@ -307,6 +417,21 @@ class DesktopSpeechTest {
         assertTrue(controller.state is DesktopSpeechState.Speaking)
         assertEquals("/usr/bin/espeak-ng", runtime.commands.single().first())
         assertEquals("Genesis 1:1", (controller.state as DesktopSpeechState.Speaking).label)
+    }
+
+    @Test
+    fun chapterSpeakCommandKeepsDoubleBracketedMarkPassage() {
+        val harness = Harness(runtimeWith("espeak-ng"))
+        val raw = listOf(
+            "καὶ ἐξελθοῦσαι ταχὺ ἔφυγον ἀπὸ τοῦ μνημείου· ἐφοβοῦντο γάρ. [[Πάντα δὲ τὰ παρηγγελμένα]]",
+            "[[Ἀναστὰς δὲ πρωῒ πρώτῃ σαββάτου ἐφάνη πρῶτον Μαρίᾳ τῇ Μαγδαληνῇ.",
+            "τῶν ἐπακολουθούντων σημείων. ἀμήν.]]"
+        ).joinToString(" ")
+        harness.controller.speak(raw, "grc", 0.75f, "Mark 16")
+        val spoken = harness.runtime.commands.single().last()
+        assertTrue(spoken.contains("Ἀναστὰς δὲ πρωῒ"))
+        assertTrue(spoken.contains("τῶν ἐπακολουθούντων σημείων"))
+        assertFalse(spoken.contains("[") || spoken.contains("]"))
     }
 
     @Test
