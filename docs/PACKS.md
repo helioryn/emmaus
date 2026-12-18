@@ -72,6 +72,12 @@ texts (KJV, BSB, HEB, GRK). `--bundle-core` rebuilds it from `bible-full.db`.
 `--verify` also checks each pack's licence/attribution metadata against the
 source `translations` table and the manifest.
 
+`--bundle-core` performs the full split before writing the shipping core, so on
+a clean clone the separate `build_packs.py` call and the `--bundle-core` call
+above split the library twice; calling `build_packs.py --bundle-core
+Resources/bible.db` once and then `--verify` produces the same files in one
+pass.
+
 ## Try the core-only macOS build
 
 ```bash
@@ -123,9 +129,21 @@ gh release create packs-v2 --repo helioryn/emmaus --prerelease --target <approve
   dist/packs/manifest.json dist/packs/*.db dist/bible.db
 ```
 
-Then dispatch the next app release with `db_tag=packs-v2` explicitly (the
-workflow defaults to the latest non-prerelease release, which remains v1.1.2
-carrying the 227 MB library until the next app release is published).
+Then dispatch the next app release with `db_tag=packs-v2` explicitly. A manual
+`workflow_dispatch` run is a dry run by default, so pass `dry_run=false` to
+publish:
+
+```bash
+gh workflow run release.yml --repo helioryn/emmaus \
+  -f tag=vX.Y.Z -f db_tag=packs-v2 -f dry_run=false
+```
+
+The workflow defaults to the latest non-prerelease release, which is now
+**v1.1.3** carrying the 204 MB library rebuilt for `packs-v2`; passing
+`db_tag=packs-v2` explicitly stays safe for prerelease rebuilds. The release
+publishes the DMG, APK, four Linux packages, `bible.db` and
+`SHA256SUMS-X.Y.Z.txt`; the checksum file lists bare asset filenames (no `./`
+prefix) so the website asset checker can match them.
 
 The apps do not download the core database: it ships inside the app, or is
 produced locally by `tools/build_packs.py` for a core-only build.
