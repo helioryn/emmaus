@@ -68,6 +68,10 @@ fun DesktopSettingsScreen(
     libraryPath: String,
     onOpenPacks: () -> Unit,
     onOpenAbout: () -> Unit,
+    updateChecking: Boolean,
+    updateResult: UpdateCheckResult?,
+    onCheckForUpdates: () -> Unit,
+    onShowTour: () -> Unit,
     onImported: () -> Unit = {}
 ) {
     val c = Emmaus.colors
@@ -441,6 +445,13 @@ fun DesktopSettingsScreen(
                 }
             }
 
+            DesktopUpdateCard(
+                store = store,
+                checking = updateChecking,
+                result = updateResult,
+                onCheckForUpdates = onCheckForUpdates
+            )
+
             SettingsCard("About Emmaus") {
                 Text(
                     DesktopAbout.versionLine,
@@ -455,7 +466,14 @@ fun DesktopSettingsScreen(
                     fontSize = DesktopType.label,
                     lineHeight = 21.sp
                 )
-                DesktopActionPill("About, licences & support", primary = true, onClick = onOpenAbout)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    DesktopActionPill("About, licences & support", primary = true, onClick = onOpenAbout)
+                    DesktopActionPill("Show welcome tour", onClick = onShowTour)
+                }
             }
             Spacer(Modifier.height(20.dp))
         }
@@ -513,7 +531,7 @@ fun DesktopSettingsScreen(
 }
 
 @Composable
-private fun SettingsCard(
+internal fun SettingsCard(
     title: String,
     subtitle: String? = null,
     content: @Composable () -> Unit

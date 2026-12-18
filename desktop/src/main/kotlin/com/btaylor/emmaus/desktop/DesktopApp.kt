@@ -157,6 +157,9 @@ private fun DesktopMain(dbPath: String) {
 @Composable
 private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
     val store = remember { DesktopUserStore() }
+    var showTour by remember { mutableStateOf(!DesktopOnboarding.isDone(store)) }
+    var updateChecking by remember { mutableStateOf(false) }
+    var updateResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
     val speech = remember { DesktopSpeechController() }
     DisposableEffect(speech) {
         onDispose { speech.shutdown() }
@@ -189,6 +192,20 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
     val navScope = rememberCoroutineScope()
     val navGeneration = remember { mutableStateOf(0) }
 
+    fun checkForUpdates() {
+        if (updateChecking) return
+        updateChecking = true
+        navScope.launch {
+            val result = try {
+                withContext(Dispatchers.IO) { DesktopUpdates.check(AppVersion.VERSION) }
+            } finally {
+                updateChecking = false
+            }
+            DesktopSettings.recordUpdateCheck(store, System.currentTimeMillis() / 1000)
+            updateResult = result
+        }
+    }
+
     fun persistPosition() {
         DesktopSettings.savePosition(store, translationCode, bookId, chapter, selectedVerse)
     }
@@ -207,6 +224,13 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
         if (selectedVerse == verse) return
         selectedVerse = verse
         persistPosition()
+    }
+
+    LaunchedEffect(Unit) {
+        // Only when the reader turned on the optional daily check. Off by default.
+        if (DesktopSettings.shouldAutoCheckForUpdates(store, System.currentTimeMillis() / 1000)) {
+            checkForUpdates()
+        }
     }
 
     LaunchedEffect(packsVersion) {
@@ -300,6 +324,18 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
     val canGoForward = historyTick >= 0 && passageHistory.canGoForward
 
     DesktopTheme(DesktopThemes.parse(store.setting(DesktopThemes.KEY, DesktopThemes.DEFAULT))) {
+        if (showTour) {
+            DesktopOnboardingScreen(
+                onSkip = {
+                    DesktopOnboarding.markDone(store)
+                    showTour = false
+                },
+                onFinish = {
+                    DesktopOnboarding.markDone(store)
+                    showTour = false
+                }
+            )
+        } else {
         val c = Emmaus.colors
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().background(c.background)) {
@@ -408,6 +444,10 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                             libraryPath = dbPath,
                             onOpenPacks = { screen = DesktopScreen.PACKS },
                             onOpenAbout = { screen = DesktopScreen.ABOUT },
+                            updateChecking = updateChecking,
+                            updateResult = updateResult,
+                            onCheckForUpdates = { checkForUpdates() },
+                            onShowTour = { showTour = true },
                             onImported = {
                                 appearance = ReadingAppearance.load(store)
                                 panelScale = DesktopSettings.loadPanelScale(store)
@@ -422,6 +462,11 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                         DesktopScreen.ABOUT -> DesktopAboutScreen(
                             bible = bible,
                             translationCode = translationCode,
+                            store = store,
+                            updateChecking = updateChecking,
+                            updateResult = updateResult,
+                            onCheckForUpdates = { checkForUpdates() },
+                            onShowTour = { showTour = true },
                             onBack = { screen = DesktopScreen.SETTINGS }
                         )
                         DesktopScreen.PLANS -> DesktopPlansScreen(
@@ -468,6 +513,7 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                     onDismiss = { packPrompt = null }
                 )
             }
+        }
         }
     }
 }

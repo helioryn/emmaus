@@ -256,10 +256,39 @@ use the first-run screen for the library.
   desktop with `speech-dispatcher` or `espeak-ng` installed is still needed**
   (including checking a bracketed passage such as GRK Mark 16 and a Chinese
   translation on espeak-ng).
+- Updates (manual, or optional once-a-day): **Settings → Updates** and
+  **About → Updates** have **Check for updates**. A check is one read-only HTTPS
+  GET to the public GitHub Releases API
+  (`https://api.github.com/repos/helioryn/emmaus/releases/latest`, with
+  `User-Agent: Emmaus-Desktop` and GitHub's JSON `Accept` header); there is no
+  update server, no account and no telemetry. The release tag is compared as
+  semver against the generated `AppVersion.VERSION` (shown in the sidebar, About
+  and Settings), and only a newer stable version is reported. Drafts,
+  prereleases, non-version tags such as `packs-v2`, tags with a platform suffix
+  and releases without a Linux package are ignored. The card reports up to date,
+  or update available with the version, up to 600 characters of release notes,
+  and links to the release page and the selected Linux download (AppImage, then
+  `.deb`, `.rpm` or tarball) opened in the desktop browser through
+  `DesktopLinks`; if the browser cannot be opened the address is shown to copy.
+  Offline, timeout, rate-limit and HTTP errors show a plain message and a retry
+  is always available; the app remains fully usable offline. **Check once a day
+  automatically** is off by default, and when on checks at most once every 24
+  hours at launch (preference in `settings.autoUpdateCheck`, last-check epoch
+  seconds in Android/macOS-compatible `settings.lastUpdateCheck`). Nothing is
+  downloaded or installed by the app: no auto-update, no self-replace, and no
+  telemetry.
+- Welcome tour: after the library is ready on first run, a short five-step tour
+  introduces only features present on Linux (reader and study panel,
+  search/dictionary/topics, notes/highlights/bookmarks and Notebook, translation
+  packs, reading plans, sermon desk, exports/backup, read-aloud, and
+  Settings/About/updates). **Skip**, **Back**, **Next** and **Finish** are
+  available on every step; finishing or skipping saves
+  Android/macOS-compatible `settings.onboarded = "1"` (an existing `"1"` skips
+  the tour), and **Show welcome tour** in Settings or About replays it at any
+  time.
 
-Share cards and updates are later Linux slices; the verse action bar shows
-only the actions available now. The macOS app remains SwiftUI; this build is
-for Linux.
+Share cards are a later Linux slice; the verse action bar shows only the
+actions available now. The macOS app remains SwiftUI; this build is for Linux.
 
 ## Third-party libraries
 
