@@ -27,7 +27,7 @@ user store, milestones, guided paths, themes) with a native SwiftUI UI.
 - No Library/Search/settings for Packs downloading (only the four bundled
   translations), no onboarding, no TTS, no verse card sharing, no sermon desk.
 - `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` are set in `project.yml`
-  (1.1.1 / 9) to match the current Mac release.
+  (1.1.3 / 11) to match the current Mac release.
 
 ## Build
 
@@ -59,4 +59,4 @@ For a device build or TestFlight, set a development team in `project.yml`
 - Shared files are referenced from `../Sources/Emmaus/` in `project.yml`;
   there are no copies of the core logic here.
 - `../Resources/bible.db` is bundled as the app's library (204 MB compact core
-  rebuilt for packs-v2; the published v1.1.2 library is 227 MB).
+  rebuilt for packs-v2, matching the v1.1.3 release).

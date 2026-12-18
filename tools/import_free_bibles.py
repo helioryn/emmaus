@@ -67,8 +67,8 @@ TRANS = [
 # Openly licensed texts from eBible.org. Their licence and copyright notice are
 # shown in the app (reader credit, share cards, Settings -> About) and recorded
 # in DATA-LICENSES.md. CC BY-ND allows redistribution of the unmodified text
-# with attribution: only the USFM markup is converted, never the words or
-# punctuation.
+# with attribution: USFM entries have only markup converted, and VPL entries are
+# imported verbatim, never the words or punctuation.
 # code, eBible id, name, short, language, lang_code, year, license, direction,
 # sort, attribution, source format
 # TUR uses eBible's VPL text directly so every verse matches turytc_vpl.txt
