@@ -159,12 +159,22 @@ use the first-run screen for the library.
   or PDF using the shared `Handout.kt` content: the chapter text, your notes on
   it and the translation credit. PDFs are A4 with word wrapping, line-based
   pagination and "Page x of y" footers, written headlessly by Apache PDFBox
-  2.0.37 (Apache-2.0, about 4.4 MB of jars). **Settings → Data & storage** has
+  2.0.37 (Apache-2.0, about 4.4 MB of jars). Latin text uses Helvetica, while
+  Greek, Hebrew, Cyrillic, Arabic/Persian and Turkish characters are drawn with
+  an embedded subset of the bundled DejaVu Sans font (about 742 KB in the app,
+  Bitstream Vera licence); RTL runs are visually reordered so they read and
+  extract in logical order. If the bundled font is missing, export still
+  succeeds with `?` replacements. Scripts DejaVu Sans does not cover (such as
+  CJK, Thai, Myanmar, Indic and emoji) are detected and named in a printed note
+  in the PDF instead of silently becoming `?`; Arabic/Persian letters embed and
+  extract correctly but PDFBox does not apply complex joining/shaping.
+  **Settings → Data & storage** has
   **Export backup…** and **Import backup…** for one JSON file containing notes,
   highlights, bookmarks, reading plans, sermons, settings and history with the
   same JSON keys as Android/macOS `user.json`. Import validates the file,
   shows counts and asks for explicit confirmation, keeps a sibling
-  `user.json.pre-import-*` safety copy, and replaces the data atomically;
+  `user.json.pre-import-*` safety copy serialised from the current in-memory
+  state (including edits whose save failed), and replaces the data atomically;
   invalid files leave existing data untouched. Unknown top-level keys from
   either file are kept verbatim, and secret-shaped settings are left out of
   exports. **Open data folder** opens the personal-data directory.
@@ -191,6 +201,12 @@ this build is for Linux.
 - [Apache PDFBox](https://pdfbox.apache.org/) 2.0.37 (Apache License 2.0) writes
   chapter handout PDFs headlessly. Gradle resolves `pdfbox`, `fontbox` and
   `commons-logging` (about 4.4 MB of jars total).
+- [DejaVu Sans](https://dejavu-fonts.github.io/) 2.37 (Bitstream Vera Fonts
+  licence, permissive) is bundled at
+  `src/main/resources/fonts/DejaVuSans.ttf` (about 742 KB) for non-Latin
+  handout PDF text. The copyright and licence notice ships beside it in
+  `src/main/resources/fonts/DejaVuSans-LICENSE.txt`; PDFBox embeds only the
+  glyph subset a handout uses in each generated PDF.
 
 ## Tests
 

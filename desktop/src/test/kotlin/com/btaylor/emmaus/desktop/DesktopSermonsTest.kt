@@ -406,6 +406,24 @@ class DesktopSermonsTest {
     }
 
     @Test
+    fun needsSaveIgnoresTimestampAndFlagsActualEdits() {
+        val stored = Sermon(
+            id = "s1",
+            title = "Grace",
+            bigIdea = "Love",
+            points = listOf(SermonPoint(id = "p1", heading = "One")),
+            updated = 100.0
+        )
+        // Opening and closing the same sermon, even with an older draft copy,
+        // must not count as an edit just because `updated` moved.
+        assertFalse(DesktopSermons.needsSave(stored.copy(updated = 50.0), stored))
+        assertFalse(DesktopSermons.needsSave(stored, stored))
+        assertTrue(DesktopSermons.needsSave(stored.copy(title = "Grace!"), stored))
+        assertTrue(DesktopSermons.needsSave(stored.copy(points = emptyList()), stored))
+        assertTrue(DesktopSermons.needsSave(stored, null))
+    }
+
+    @Test
     fun sermonCountFeedsMilestoneSnapshot() {
         val store = DesktopUserStore(tempFile())
         val books = listOf(

@@ -79,10 +79,15 @@ fun DesktopSermonsScreen(
     val translationShort = bible.translation(translationCode)?.short ?: translationCode
     val latestDraft by rememberUpdatedState(draft)
 
-    // A sidebar switch or window close disposes the screen; save any pending edit.
+    // A sidebar switch or window close disposes the screen; flush actual edits
+    // only, so viewing an older sermon does not re-stamp or reorder it.
     DisposableEffect(Unit) {
         onDispose {
-            latestDraft?.let { store.saveSermon(it) }
+            latestDraft?.let { current ->
+                if (DesktopSermons.needsSave(current, store.sermon(current.id))) {
+                    store.saveSermon(current)
+                }
+            }
         }
     }
 
@@ -106,7 +111,11 @@ fun DesktopSermonsScreen(
     }
 
     fun leaveEditor() {
-        draft?.let { store.saveSermon(it) }
+        draft?.let { current ->
+            if (DesktopSermons.needsSave(current, store.sermon(current.id))) {
+                store.saveSermon(current)
+            }
+        }
         clearExportNotice()
         saveNotice = null
         draft = null
@@ -116,7 +125,9 @@ fun DesktopSermonsScreen(
     LaunchedEffect(draft) {
         val current = draft ?: return@LaunchedEffect
         delay(500)
-        store.saveSermon(current)
+        if (DesktopSermons.needsSave(current, store.sermon(current.id))) {
+            store.saveSermon(current)
+        }
     }
 
     fun duplicateCurrent(current: Sermon) {

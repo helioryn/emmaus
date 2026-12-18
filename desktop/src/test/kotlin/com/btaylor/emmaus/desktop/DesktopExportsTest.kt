@@ -13,6 +13,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -202,7 +203,129 @@ class DesktopExportsTest {
             assertEquals(1, document.numberOfPages)
             val text = PDFTextStripper().getText(document)
             assertTrue(text.contains("John 1"), text)
+            assertTrue(text.contains("Ἐν ἀρχῇ ἦν ὁ λόγος"), text)
+            assertTrue(text.contains("שלום"), text)
+            assertTrue(text.contains("Note with em dash"), text)
             assertTrue(text.contains("Page 1 of 1"), text)
+        }
+    }
+
+    @Test
+    fun handoutPdfEmbedsCommonNonLatinScriptsForExtraction() {
+        val greek = "Ἐν ἀρχῇ ἦν ὁ λόγος"
+        val hebrew = "בְּרֵאשִׁית בָּרָא אֱלֹהִים"
+        val cyrillic = "В начале было Слово"
+        val turkish = "Yorumsuz Türkçe Çeviri: ı ş ğ İ"
+        val arabic = "في البدء كان الكلمة"
+        val persian = "در ابتدا کلمه بود"
+        val inputs = HandoutInputs(
+            reference = "Unicode 1",
+            translationName = "Multi-script Edition",
+            credit = "Public domain",
+            verses = listOf(
+                1 to greek,
+                2 to hebrew,
+                3 to cyrillic,
+                4 to turkish,
+                5 to arabic,
+                6 to persian,
+                7 to "Latin with — em dash, “quotes” and ellipsis…"
+            ),
+            notes = emptyMap(),
+            exportedOn = day
+        )
+        val file = File(tempDir(), "scripts.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            assertTrue(text.contains(greek), text)
+            assertTrue(text.contains(hebrew), text)
+            assertTrue(text.contains(cyrillic), text)
+            assertTrue(text.contains(turkish), text)
+            assertTrue(text.contains(arabic), text)
+            assertTrue(text.contains(persian), text)
+            assertTrue(text.contains("Latin with — em dash, “quotes” and ellipsis…"), text)
+            assertFalse(text.contains("could not be rendered"), text)
+            assertFalse(text.contains("?"), text)
+        }
+    }
+
+    @Test
+    fun handoutPdfWarnsForScriptsOutsideTheBundledFont() {
+        val chinese = "起初，神创造天地"
+        val inputs = sampleHandout(
+            verses = listOf(
+                1 to "In the beginning $chinese",
+                2 to "Regular text stays"
+            )
+        )
+        val file = File(tempDir(), "unsupported.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            val normalized = text.replace(Regex("\\s+"), " ")
+            assertTrue(text.contains("In the beginning"), text)
+            assertTrue(text.contains("Regular text stays"), text)
+            assertFalse(text.contains(chinese), text)
+            assertTrue(normalized.contains("replaced with \"?\""), text)
+            assertTrue(normalized.contains("unsupported scripts (CJK)"), text)
+            assertTrue(text.contains("U+8D77"), text)
+        }
+    }
+
+    @Test
+    fun handoutPdfFallsBackGracefullyWhenUnicodeFontIsMissing() {
+        val inputs = sampleHandout(
+            verses = listOf(1 to "Ἐν ἀρχῇ καὶ שלום ı ş ğ", 2 to "Plain Latin survives")
+        )
+        val file = File(tempDir(), "no-font.pdf")
+        file.writeBytes(DesktopHandoutPdf.bytes(inputs) { null })
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            assertTrue(text.contains("John 3"), text)
+            assertTrue(text.contains("Plain Latin survives"), text)
+            assertTrue(text.contains("bundled Unicode font was not found"), text)
+            assertTrue(text.contains("?"), text)
+            assertTrue(text.contains("Page 1 of 1"), text)
+        }
+    }
+
+    @Test
+    fun exportWritesAreAtomicAndKeepExistingFilesOnFailure() {
+        val dir = tempDir()
+        val markdown = File(dir, "handout.md")
+        markdown.writeText("old markdown")
+        assertNull(DesktopExports.writeText("new markdown — ✓", markdown))
+        assertEquals("new markdown — ✓", markdown.readText(Charsets.UTF_8))
+        assertTrue(dir.listFiles().orEmpty().none { it.name.contains(".tmp-") }, "temp file left behind")
+
+        val pdf = File(dir, "handout.pdf")
+        pdf.writeBytes("old bytes".toByteArray())
+        val inputs = sampleHandout()
+        assertNull(DesktopExports.writeHandoutPdf(inputs, pdf))
+        assertTrue(String(pdf.readBytes(), 0, 5, Charsets.ISO_8859_1).startsWith("%PDF-"))
+        assertTrue(dir.listFiles().orEmpty().none { it.name.contains(".tmp-") }, "temp file left behind")
+
+        val lockedDir = tempDir()
+        val existingMd = File(lockedDir, "existing.md").also { it.writeText("keep me") }
+        val existingPdf = File(lockedDir, "existing.pdf").also { it.writeBytes("old pdf bytes".toByteArray()) }
+        try {
+            assertTrue(lockedDir.setWritable(false))
+            val textError = DesktopExports.writeText("replacement", existingMd)
+            assertNotNull(textError)
+            assertTrue(textError.contains("Could not save existing.md"), textError)
+            assertEquals("keep me", existingMd.readText())
+
+            val pdfError = DesktopExports.writeHandoutPdf(inputs, existingPdf)
+            assertNotNull(pdfError)
+            assertTrue(pdfError.contains("Could not save existing.pdf"), pdfError)
+            assertEquals("old pdf bytes", existingPdf.readText())
+            assertTrue(
+                lockedDir.listFiles().orEmpty().none { it.name.contains(".tmp-") },
+                "failed export should clean up its temp file"
+            )
+        } finally {
+            lockedDir.setWritable(true)
         }
     }
 

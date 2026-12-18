@@ -232,10 +232,57 @@ class DesktopBackupTest {
         assertNull(store.saveError)
         assertEquals("Restored", store.note(43, 3, 16))
         val safety = assertNotNull(result.safetyBackup)
-        assertEquals("{ broken", safety.readText())
+        val safetyJson = JSONObject(safety.readText())
+        assertEquals(0, safetyJson.getJSONObject("notes").length())
         val reopened = DesktopUserStore(file)
         assertNull(reopened.readError)
         assertEquals("Restored", reopened.note(43, 3, 16))
+    }
+
+    @Test
+    fun safetyCopySerialisesUnsavedInMemoryEdits() {
+        val file = tempFile()
+        val store = DesktopUserStore(file)
+        store.saveNote(43, 3, 16, "Saved on disk")
+        val diskBefore = file.readText()
+        val parent = file.absoluteFile.parentFile!!
+        try {
+            assertTrue(parent.setWritable(false))
+            store.saveNote(43, 3, 16, "Edited only in memory")
+            assertNotNull(store.saveError)
+        } finally {
+            parent.setWritable(true)
+        }
+        assertEquals(diskBefore, file.readText())
+
+        val result = store.importJson("""{"notes":{"43-3-16":"From backup"}}""")
+        assertTrue(result.ok, result.message)
+        val safety = assertNotNull(result.safetyBackup)
+        val safetyJson = JSONObject(safety.readText())
+        assertEquals(
+            "Edited only in memory",
+            safetyJson.getJSONObject("notes").getString("43-3-16")
+        )
+        assertEquals("From backup", store.note(43, 3, 16))
+    }
+
+    @Test
+    fun safetyCopyIsWrittenWhenOnlyMemoryHasDataAndNoFileExistsYet() {
+        val file = tempFile("fresh.json")
+        val store = DesktopUserStore(file)
+        store.notes["43-3-16"] = "In memory"
+        store.noteTimes["43-3-16"] = 1L
+        assertFalse(file.exists())
+
+        val result = store.importJson("""{"notes":{"43-3-16":"Imported"}}""")
+        assertTrue(result.ok, result.message)
+        val safety = assertNotNull(result.safetyBackup)
+        assertTrue(safety.exists())
+        assertEquals(
+            "In memory",
+            JSONObject(safety.readText()).getJSONObject("notes").getString("43-3-16")
+        )
+        assertEquals("Imported", store.note(43, 3, 16))
     }
 
     @Test
