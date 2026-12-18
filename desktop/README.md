@@ -206,11 +206,60 @@ use the first-run screen for the library.
   generated app version, licence/data attribution, Support links, Verse for
   today, Jump Back In, Today's Reading and quick actions. Theme, reading
   appearance, translation, reading position, panel scale, search scope, journey
-  view and reading-plan progress persist in `~/.local/share/Emmaus/user.json`.
+  view, reading speed and reading-plan progress persist in
+  `~/.local/share/Emmaus/user.json`.
+- Read-aloud (TTS) and reading speed: the reader toolbar and the verse action
+  bar offer **Read aloud** / **Stop reading**. Read-aloud is offline and only
+  starts on a user action (never auto-plays). It uses an installed local
+  command-line speech engine, preferring Speech Dispatcher (`spd-say`), then
+  `espeak-ng`, then `espeak`; detection probes `PATH` when you press the
+  action or **Retry** in Settings. If none is installed, the app shows a plain
+  message with install hints (for Debian/Ubuntu: `sudo apt install
+  speech-dispatcher` or `sudo apt install espeak-ng`) and a **Retry** action
+  instead of a dead button; engine failures show an error message instead of
+  crashing. The Linux packages do not bundle or depend on a speech engine, and
+  no cloud/network voice is used.
+  Reading speed uses the shared pure `ReadingSpeed.kt` from Android (the same
+  values as macOS): default **0.75×**, range **0.6×–1.3×** in 0.05× steps, with
+  the presets **Slower · 0.60×**, **Default · 0.75×**, **Original speed ·
+  1.00×** and **Faster · 1.25×**. The reader toolbar shows the current speed
+  with the preset menu; **Settings → Read aloud** has the slider, presets and
+  engine status. The choice persists under the Android/macOS-compatible
+  `settings.readingSpeed` key (for example `"0.75"`). Speed maps through
+  `ReadingSpeed.chapterRate(multiplier)` (0.95 × multiplier): `espeak-ng` /
+  `espeak` use `round(175 wpm × chapterRate)` (about 125 wpm at the default,
+  matching macOS/Android's slower default; 1.0× is about 166 wpm), and
+  `spd-say` uses `round((chapterRate − 1) × 100)` for its −100…+100 `-r` rate.
+  The speed applies to read-aloud (chapter and verse). Verse text is sent as
+  plain text: HTML/XML tags, HTML comments, emphasis/backtick markers and
+  `{…}` morphology codes are removed, pure `[chapter:verse]` reference
+  markers such as LUT's `[32:1]` are dropped, and bracket wrappers (`[…]`,
+  `[[…]]`) are removed while the words inside are kept (DBY `[land]`, KJV
+  `[but]`, GRK Mark 16:8–20 and Luke 23:34, ASV `[Selah`). Chapter read-aloud
+  joins the raw verse texts and cleans once, so markers spanning verse
+  boundaries survive intact and are spoken as one utterance. `Stop` kills the
+  engine subprocess; with Speech Dispatcher it runs `spd-say -C` (cancel all
+  queued/current daemon messages), waits for that cancel process to finish,
+  and only then starts a new utterance or returns to idle, avoiding a
+  cancel/new-speak race. Language follows the translation's language code:
+  English uses `en-us` for espeak, Hebrew `he`, Greek `el`, Arabic `ar`, Latin
+  via Italian (`it`), and Chinese `zh` maps to Mandarin `cmn` for espeak-ng
+  (Speech Dispatcher keeps `zh`); other ISO codes are passed through. Voice
+  coverage depends on the data shipped by the installed Speech Dispatcher or
+  espeak-ng package: languages without a matching voice (for example some of
+  the smaller translation languages such as Hawaiian, Haitian Creole, Burmese,
+  Thai, Persian and others on minimal installs) may fall back to the engine's
+  default voice or fail with an error shown in the reader. Emmaus does not
+  bundle voice data. Pause/resume, current-verse highlighting, per-voice
+  selection and non-Linux voice pickers are not built yet. Headless CI cannot
+  verify actual audio output: **manual audio verification on a real Linux
+  desktop with `speech-dispatcher` or `espeak-ng` installed is still needed**
+  (including checking a bracketed passage such as GRK Mark 16 and a Chinese
+  translation on espeak-ng).
 
-Share cards, read-aloud (TTS) and updates are later Linux slices; the verse
-action bar shows only the actions available now. The macOS app remains SwiftUI;
-this build is for Linux.
+Share cards and updates are later Linux slices; the verse action bar shows
+only the actions available now. The macOS app remains SwiftUI; this build is
+for Linux.
 
 ## Third-party libraries
 
