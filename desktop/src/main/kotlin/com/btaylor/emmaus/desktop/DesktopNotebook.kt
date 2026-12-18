@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -284,12 +286,14 @@ fun DesktopNotebookScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
                         .background(if (active) c.accent else androidx.compose.ui.graphics.Color.Transparent)
+                        .controlFocusRing()
+                        .selectable(selected = active, role = Role.Tab, onClick = { tab = index })
                         .semantics {
                             role = Role.Tab
-                            contentDescription = "$title tab"
+                            contentDescription = "$title tab, $count items"
                             this.selected = active
+                            stateDescription = DesktopA11y.selectedState(active)
                         }
-                        .clickable(role = Role.Tab) { tab = index }
                         .padding(horizontal = 18.dp, vertical = 9.dp)
                 )
             }
@@ -334,7 +338,11 @@ fun DesktopNotebookScreen(
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .semantics { role = Role.Button }
+                        .controlFocusRing(RoundedCornerShape(8.dp))
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Clear notebook search and tag filter"
+                        }
                         .clickable(role = Role.Button) {
                             query = ""
                             selectedTag = null
@@ -446,7 +454,12 @@ private fun NotesList(
                     .clip(RoundedCornerShape(12.dp))
                     .background(c.surface)
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
-                    .clickable { onOpen(note.book, note.chapter, note.verse) }
+                    .controlFocusRing(RoundedCornerShape(12.dp))
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = "Open note on $label"
+                    }
+                    .clickable(role = Role.Button) { onOpen(note.book, note.chapter, note.verse) }
                     .padding(14.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -541,7 +554,12 @@ private fun HighlightsList(
                     .clip(RoundedCornerShape(12.dp))
                     .background(c.surface)
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
-                    .clickable { onOpen(book, chapter, verse) }
+                    .controlFocusRing(RoundedCornerShape(12.dp))
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = "Open highlight on $label"
+                    }
+                    .clickable(role = Role.Button) { onOpen(book, chapter, verse) }
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -608,7 +626,12 @@ private fun BookmarksList(
                     .clip(RoundedCornerShape(12.dp))
                     .background(c.surface)
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
-                    .clickable { onOpen(book, chapter, verse) }
+                    .controlFocusRing(RoundedCornerShape(12.dp))
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = "Open bookmark on $label"
+                    }
+                    .clickable(role = Role.Button) { onOpen(book, chapter, verse) }
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -646,11 +669,14 @@ private fun NotebookTagChip(label: String, active: Boolean, onClick: () -> Unit)
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(if (active) c.accent else c.surface)
+            .controlFocusRing()
+            .selectable(selected = active, role = Role.RadioButton, onClick = onClick)
             .semantics {
-                role = Role.Button
+                role = Role.RadioButton
+                this.selected = active
                 contentDescription = "Tag filter $label"
+                stateDescription = DesktopA11y.selectedState(active)
             }
-            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp)
     )
 }
@@ -665,6 +691,7 @@ private fun NotebookLink(label: String, description: String, onClick: () -> Unit
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(7.dp))
+            .controlFocusRing(RoundedCornerShape(7.dp))
             .semantics {
                 role = Role.Button
                 contentDescription = description
@@ -691,7 +718,11 @@ private fun NotebookEmpty(title: String, message: String, onOpenRead: () -> Unit
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(c.accent.copy(alpha = 0.10f))
-                    .semantics { role = Role.Button }
+                    .controlFocusRing(RoundedCornerShape(8.dp))
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = "Open the reader"
+                    }
                     .clickable(role = Role.Button, onClick = onOpenRead)
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             )

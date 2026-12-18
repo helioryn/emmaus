@@ -3,6 +3,7 @@ package com.btaylor.emmaus.desktop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,8 +48,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -91,9 +96,11 @@ fun DesktopActionPill(
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(if (primary) c.accent else c.surfaceAlt)
+            .controlFocusRing()
             .semantics {
                 role = Role.Button
                 contentDescription = label
+                stateDescription = if (enabled) "Available" else "Unavailable"
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp)
@@ -111,11 +118,14 @@ private fun SearchChip(label: String, active: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(if (active) c.accent else c.surface)
+            .controlFocusRing()
+            .selectable(selected = active, role = Role.RadioButton, onClick = onClick)
             .semantics {
-                role = Role.Button
-                contentDescription = if (active) "$label scope selected" else "Search scope $label"
+                role = Role.RadioButton
+                this.selected = active
+                contentDescription = DesktopA11y.searchScopeLabel(label, active)
+                stateDescription = DesktopA11y.selectedState(active)
             }
-            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp)
     )
 }
@@ -389,9 +399,11 @@ fun DesktopSearchScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
                         .background(c.accent.copy(alpha = 0.10f))
+                        .controlFocusRing()
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Search translation: $modeLabel"
+                            contentDescription = "Search translation: $modeLabel. Change search translation"
+                            stateDescription = modeLabel
                         }
                         .clickable(role = Role.Button) { translationMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -970,6 +982,7 @@ private fun SearchDetailDialog(
             Modifier
                 .width(560.dp)
                 .clip(RoundedCornerShape(18.dp))
+                .semantics { paneTitle = DesktopA11y.dialogTitle(title) }
                 .background(c.surface)
                 .padding(24.dp)
         ) {
@@ -980,7 +993,8 @@ private fun SearchDetailDialog(
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 26.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.semantics { heading() }
                     )
                     if (subtitle.isNotBlank()) {
                         Spacer(Modifier.height(2.dp))
@@ -1033,6 +1047,7 @@ fun ReferenceJumpDialog(
             Modifier
                 .width(460.dp)
                 .clip(RoundedCornerShape(18.dp))
+                .semantics { paneTitle = DesktopA11y.dialogTitle("Go to reference") }
                 .background(c.surface)
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1042,7 +1057,8 @@ fun ReferenceJumpDialog(
                 color = c.ink,
                 fontFamily = ReadingFont,
                 fontSize = DesktopType.heading,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() }
             )
             if (subtitle.isNotBlank()) {
                 Text(subtitle, color = c.muted, fontSize = DesktopType.label)
@@ -1053,6 +1069,7 @@ fun ReferenceJumpDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
+                    .semantics { contentDescription = "Bible reference" }
                     .onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown && event.key == Key.Enter) {
                             go()
@@ -1119,6 +1136,7 @@ fun PackPromptDialog(
             Modifier
                 .width(460.dp)
                 .clip(RoundedCornerShape(18.dp))
+                .semantics { paneTitle = DesktopA11y.dialogTitle("$translationLabel is not installed") }
                 .background(c.surface)
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1128,7 +1146,8 @@ fun PackPromptDialog(
                 color = c.ink,
                 fontFamily = ReadingFont,
                 fontSize = DesktopType.heading,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() }
             )
             Text(
                 buildString {

@@ -32,6 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -104,7 +107,8 @@ fun DesktopFirstRunScreen(
                     fontFamily = ReadingFont,
                     fontSize = 48.sp,
                     lineHeight = 56.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     "Emmaus needs its Bible library to show Scripture. The library is one file, " +
@@ -173,7 +177,13 @@ fun DesktopFirstRunScreen(
                     val fraction = progress.fraction
                     LinearProgressIndicator(
                         progress = { fraction ?: 0f },
-                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .semantics {
+                                contentDescription = "Downloading the Bible library"
+                            },
                         color = c.accent,
                         trackColor = c.border.copy(alpha = 0.6f)
                     )

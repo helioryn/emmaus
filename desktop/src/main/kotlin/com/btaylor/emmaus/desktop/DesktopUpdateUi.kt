@@ -1,7 +1,7 @@
 package com.btaylor.emmaus.desktop
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,8 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,13 +82,15 @@ internal fun DesktopUpdateCard(
             checking -> Text(
                 "Checking for updates…",
                 color = c.muted,
-                fontSize = DesktopType.label
+                fontSize = DesktopType.label,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
             result is UpdateCheckResult.UpToDate -> Text(
                 "Emmaus ${result.currentVersion} is up to date.",
                 color = c.accent,
                 fontSize = DesktopType.label,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
             result is UpdateCheckResult.Available -> {
                 val update = result.update
@@ -94,7 +99,8 @@ internal fun DesktopUpdateCard(
                         "Update available: ${update.version} (you have ${result.currentVersion}).",
                         color = c.accent,
                         fontSize = DesktopType.body,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
                     val notes = update.notes.trim()
                     if (notes.isNotEmpty()) {
@@ -135,7 +141,8 @@ internal fun DesktopUpdateCard(
                     result.message,
                     color = c.red,
                     fontSize = DesktopType.label,
-                    lineHeight = 20.sp
+                    lineHeight = 20.sp,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
                 Text(
                     "Emmaus stays fully usable offline. Try again when you have a connection.",
@@ -158,19 +165,23 @@ internal fun DesktopUpdateCard(
                 )
             }
             Text(
-                if (autoCheck) "On" else "Off",
+                DesktopA11y.toggleState(autoCheck),
                 color = if (autoCheck) c.background else c.muted,
                 fontSize = DesktopType.label,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(99.dp))
                     .background(if (autoCheck) c.accent else c.surfaceAlt)
+                    .controlFocusRing()
+                    .toggleable(
+                        value = autoCheck,
+                        role = Role.Switch,
+                        onValueChange = { DesktopSettings.saveAutoUpdateCheck(store, it) }
+                    )
                     .semantics {
                         role = Role.Switch
                         contentDescription = "Check for updates automatically once a day"
-                    }
-                    .clickable(role = Role.Switch) {
-                        DesktopSettings.saveAutoUpdateCheck(store, !autoCheck)
+                        stateDescription = DesktopA11y.toggleState(autoCheck)
                     }
                     .padding(horizontal = 16.dp, vertical = 9.dp)
             )

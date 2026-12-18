@@ -287,8 +287,37 @@ use the first-run screen for the library.
   the tour), and **Show welcome tour** in Settings or About replays it at any
   time.
 
-Share cards are a later Linux slice; the verse action bar shows only the
-actions available now. The macOS app remains SwiftUI; this build is for Linux.
+- Menu bar, keyboard shortcuts and accessibility: the main window has a native
+  menu bar (`File`, `Navigate`, `Go`, `Reading`, `Help`) wired only to actions
+  that exist on Linux, with shortcuts shown beside the items and enabled once
+  the library is ready. `File` has Settings, About Emmaus and Quit; `Navigate`
+  opens every sidebar screen; `Go` has Go to reference and Back/Forward
+  history; `Reading` toggles Read aloud / Stop reading; `Help` has the welcome
+  tour, Check for updates, Source repository and Licence. The window title
+  includes the current screen, app name and generated version
+  (`Emmaus — Home — 1.1.3`). Shortcuts use Ctrl, Alt or F1 and never plain
+  letters, so typing in text fields keeps working (Ctrl+C/V/X/A/Z are never
+  intercepted): `Ctrl+1` Home, `Ctrl+2` Read, `Ctrl+F` Search, `Ctrl+3`
+  Notebook, `Ctrl+4` Journey, `Ctrl+5` Follow, `Ctrl+6` Reading plans,
+  `Ctrl+7` Sermons, `Ctrl+8` Translations & packs, `Ctrl+,` Settings, `F1`
+  About, `Ctrl+G` Go to reference, `Alt+Left` / `Alt+Right` Back/Forward
+  history, `Ctrl+R` Read aloud/Stop, `Ctrl+Q` Quit. Shortcuts are handled at
+  the window level via `onPreviewKeyEvent` with a pure, unit-tested mapping
+  table (mapping, conflict and parsing rules); the same list is shown in
+  **Settings → Keyboard shortcuts** and **About → Keyboard shortcuts**.
+  Accessibility semantics were added across the app: sidebar items expose
+  selected state, reader toolbar and verse action bar controls have roles and
+  state descriptions, the speed pill/slider and search scope controls expose
+  their state, notebook rows and tabs, packs download/remove/status, reading
+  plan day checkboxes, sermon actions, Settings/About controls, the updates
+  card and onboarding steps are labelled, dialogs expose pane titles and close
+  labels, and switches/checkboxes use toggleable semantics. Custom pill/chip
+  controls show a visible keyboard focus ring; Material3 fields and buttons
+  keep their defaults, and Tab/Shift+Tab order follows the logical layout.
+  **Known limits:** headless CI cannot run a screen reader or real Tab
+  traversal, so a manual Orca/screen-reader and keyboard walkthrough on a real
+  Linux desktop is still pending. Focus trapping/restoration in dialogs has
+  not been manually verified beyond Compose Desktop's dialog behaviour.
 
 ## Third-party libraries
 

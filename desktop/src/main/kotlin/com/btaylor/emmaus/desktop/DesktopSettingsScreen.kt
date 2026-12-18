@@ -3,6 +3,8 @@ package com.btaylor.emmaus.desktop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,9 +36,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -181,13 +186,17 @@ fun DesktopSettingsScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
+                                .controlFocusRing(RoundedCornerShape(10.dp))
+                                .selectable(
+                                    selected = active,
+                                    role = Role.RadioButton,
+                                    onClick = { store.setSetting(DesktopThemes.KEY, option.id) }
+                                )
                                 .semantics {
                                     role = Role.RadioButton
-                                    selected = active
+                                    this.selected = active
                                     contentDescription = "${option.label} theme"
-                                }
-                                .clickable(role = Role.RadioButton) {
-                                    store.setSetting(DesktopThemes.KEY, option.id)
+                                    stateDescription = DesktopA11y.selectedState(active)
                                 }
                                 .padding(horizontal = 4.dp, vertical = 2.dp)
                         ) {
@@ -239,19 +248,23 @@ fun DesktopSettingsScreen(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Serif type", color = c.ink, fontSize = DesktopType.label, modifier = Modifier.weight(1f))
                     Text(
-                        if (appearance.serif) "On" else "Off",
+                        DesktopA11y.toggleState(appearance.serif),
                         color = if (appearance.serif) c.background else c.muted,
                         fontSize = DesktopType.label,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(99.dp))
                             .background(if (appearance.serif) c.accent else c.surfaceAlt)
+                            .controlFocusRing()
+                            .toggleable(
+                                value = appearance.serif,
+                                role = Role.Switch,
+                                onValueChange = { onAppearance(appearance.withSerif(it)) }
+                            )
                             .semantics {
                                 role = Role.Switch
                                 contentDescription = "Serif type"
-                            }
-                            .clickable(role = Role.Switch) {
-                                onAppearance(appearance.withSerif(!appearance.serif))
+                                stateDescription = DesktopA11y.toggleState(appearance.serif)
                             }
                             .padding(horizontal = 16.dp, vertical = 9.dp)
                     )
@@ -261,7 +274,11 @@ fun DesktopSettingsScreen(
                         Text("Study panel text size", color = c.ink, fontSize = DesktopType.label)
                         Text("Commentary, cross-references and notes", color = c.muted, fontSize = DesktopType.caption)
                     }
-                    AppearanceStep("−", enabled = panelScale > DesktopSettings.MIN_PANEL_SCALE + 0.001f) {
+                    AppearanceStep(
+                        label = "−",
+                        description = "Decrease study panel text size",
+                        enabled = panelScale > DesktopSettings.MIN_PANEL_SCALE + 0.001f
+                    ) {
                         onPanelScale(-0.1f)
                     }
                     Text(
@@ -269,9 +286,15 @@ fun DesktopSettingsScreen(
                         color = c.ink,
                         fontSize = DesktopType.label,
                         fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 12.dp)
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .semantics { contentDescription = "Study panel text size: ${(panelScale * 100).toInt()}%" }
                     )
-                    AppearanceStep("+", enabled = panelScale < DesktopSettings.MAX_PANEL_SCALE - 0.001f) {
+                    AppearanceStep(
+                        label = "+",
+                        description = "Increase study panel text size",
+                        enabled = panelScale < DesktopSettings.MAX_PANEL_SCALE - 0.001f
+                    ) {
                         onPanelScale(0.1f)
                     }
                 }
@@ -290,9 +313,11 @@ fun DesktopSettingsScreen(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(99.dp))
                                 .background(c.accent.copy(alpha = 0.10f))
+                                .controlFocusRing()
                                 .semantics {
                                     role = Role.Button
                                     contentDescription = "Default translation: ${currentTranslation?.name ?: translationCode}"
+                                    stateDescription = currentTranslation?.short ?: translationCode
                                 }
                                 .clickable(role = Role.Button) { menu = true }
                                 .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -452,6 +477,13 @@ fun DesktopSettingsScreen(
                 onCheckForUpdates = onCheckForUpdates
             )
 
+            SettingsCard(
+                "Keyboard shortcuts",
+                subtitle = "Linux keys for navigation, reading and help. Shortcuts never intercept typing or Ctrl+C/V/X/A/Z."
+            ) {
+                DesktopShortcutsList()
+            }
+
             SettingsCard("About Emmaus") {
                 Text(
                     DesktopAbout.versionLine,
@@ -485,6 +517,7 @@ fun DesktopSettingsScreen(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
+                    .semantics { paneTitle = DesktopA11y.dialogTitle("Import backup?") }
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(18.dp))
                     .padding(24.dp),
@@ -495,7 +528,8 @@ fun DesktopSettingsScreen(
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     "This replaces all notes, highlights, bookmarks, reading plans, sermons, settings and history on this computer with the contents of ${pending.fileName} (${pending.summary.line()}). A safety copy of your current data will be kept. This cannot be undone.",
@@ -593,6 +627,7 @@ private fun SettingsLink(
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
+            .controlFocusRing(RoundedCornerShape(8.dp))
             .semantics {
                 role = Role.Button
                 contentDescription = description
@@ -616,6 +651,7 @@ internal fun DesktopLinkText(
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
+            .controlFocusRing(RoundedCornerShape(8.dp))
             .semantics {
                 role = Role.Button
                 contentDescription = "$label: $url"

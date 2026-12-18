@@ -1,5 +1,6 @@
 package com.btaylor.emmaus.desktop
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -9,12 +10,19 @@ import androidx.compose.ui.window.rememberWindowState
 fun main(args: Array<String>) {
     val dbPath = args.firstOrNull { it.startsWith("--db=") }?.substringAfter("=")?.takeIf { it.isNotBlank() }
     application {
+        val shortcutHandler = remember { DesktopKeyHandler() }
         Window(
             onCloseRequest = ::exitApplication,
-            title = "Emmaus",
-            state = rememberWindowState(size = DpSize(1280.dp, 860.dp))
+            title = "Emmaus ${AppVersion.VERSION}",
+            state = rememberWindowState(size = DpSize(1280.dp, 860.dp)),
+            onPreviewKeyEvent = { event -> shortcutHandler.handler?.invoke(event) ?: false }
         ) {
-            DesktopApp(dbPath)
+            DesktopApp(
+                dbPath = dbPath,
+                window = this,
+                shortcutHandler = shortcutHandler,
+                onQuit = ::exitApplication
+            )
         }
     }
 }

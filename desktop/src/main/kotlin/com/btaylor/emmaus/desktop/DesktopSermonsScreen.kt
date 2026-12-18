@@ -38,9 +38,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -208,6 +211,7 @@ fun DesktopSermonsScreen(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
+                    .semantics { paneTitle = DesktopA11y.dialogTitle("Delete this sermon?") }
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(18.dp))
                     .padding(24.dp),
@@ -218,7 +222,8 @@ fun DesktopSermonsScreen(
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     "\"${current.displayTitle}\" and its outline will be removed from this device. This cannot be undone.",
@@ -337,6 +342,7 @@ private fun TemplateChooser(onPick: (SermonTemplate) -> Unit) {
                     .clip(RoundedCornerShape(12.dp))
                     .background(c.surfaceAlt.copy(alpha = 0.55f))
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
+                    .controlFocusRing(RoundedCornerShape(12.dp))
                     .semantics {
                         role = Role.Button
                         contentDescription = "New ${template.title} sermon"
@@ -382,6 +388,7 @@ private fun SermonListCard(sermon: Sermon, onOpen: () -> Unit) {
             .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
             .background(c.surface)
             .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
+            .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
             .semantics {
                 role = Role.Button
                 contentDescription = "Open ${sermon.displayTitle}"
@@ -432,6 +439,7 @@ private fun TemplatePickerDialog(
                 .widthIn(max = 560.dp)
                 .heightIn(max = 640.dp)
                 .clip(RoundedCornerShape(18.dp))
+                .semantics { paneTitle = DesktopA11y.dialogTitle("New sermon") }
                 .background(c.surface)
                 .border(0.7.dp, c.border, RoundedCornerShape(18.dp))
                 .verticalScroll(rememberScrollState())
@@ -445,7 +453,8 @@ private fun TemplatePickerDialog(
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 22.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.semantics { heading() }
                     )
                     Text(
                         "Pick a shape; prompts stay as placeholders.",
@@ -861,9 +870,11 @@ private fun TemplateMenu(selected: SermonTemplate, onPick: (SermonTemplate) -> U
             modifier = Modifier
                 .clip(RoundedCornerShape(99.dp))
                 .background(c.accent.copy(alpha = 0.10f))
+                .controlFocusRing()
                 .semantics {
                     role = Role.Button
                     contentDescription = "Template: ${selected.title}. Change template"
+                    stateDescription = selected.title
                 }
                 .clickable(role = Role.Button) { open = true }
                 .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -903,10 +914,12 @@ private fun StatusChip(label: String, active: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(if (active) c.accent else c.surfaceAlt)
+            .controlFocusRing()
             .semantics {
                 role = Role.RadioButton
-                selected = active
+                this.selected = active
                 contentDescription = "$label status"
+                stateDescription = DesktopA11y.selectedState(active)
             }
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -948,9 +961,11 @@ private fun SermonLink(
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
+            .controlFocusRing(RoundedCornerShape(8.dp))
             .semantics {
                 role = Role.Button
                 contentDescription = description
+                stateDescription = if (enabled) "Available" else "Unavailable"
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 7.dp)

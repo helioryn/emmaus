@@ -1,0 +1,334 @@
+package com.btaylor.emmaus.desktop
+
+/**
+ * The Linux menu bar, keyboard shortcuts and window-title model, kept pure so
+ * the mapping, parsing and conflict rules can be unit-tested without launching
+ * the UI.
+ */
+data class DesktopKeyChord(
+    val key: String,
+    val ctrl: Boolean = false,
+    val alt: Boolean = false,
+    val shift: Boolean = false,
+    val meta: Boolean = false
+) {
+    /** Human-readable Linux label, e.g. `Ctrl+F`, `Alt+Left`, `F1`. */
+    fun label(): String {
+        val parts = buildList {
+            if (ctrl) add("Ctrl")
+            if (alt) add("Alt")
+            if (shift) add("Shift")
+            if (meta) add("Meta")
+            add(
+                when (key) {
+                    "COMMA" -> ","
+                    "ARROW_LEFT" -> "Left"
+                    "ARROW_RIGHT" -> "Right"
+                    "ARROW_UP" -> "Up"
+                    "ARROW_DOWN" -> "Down"
+                    else -> key
+                }
+            )
+        }
+        return parts.joinToString("+")
+    }
+}
+
+enum class DesktopMenuAction(val label: String) {
+    NAV_HOME("Home"),
+    NAV_READ("Read"),
+    NAV_SEARCH("Search"),
+    NAV_NOTES("Notebook"),
+    NAV_DICTIONARY("Dictionary"),
+    NAV_TOPICS("Topics"),
+    NAV_PACKS("Translations & packs"),
+    NAV_PLANS("Reading plans"),
+    NAV_SERMONS("Sermons"),
+    NAV_JOURNEY("Journey"),
+    NAV_FOLLOW("Follow"),
+    NAV_SETTINGS("Settings…"),
+    NAV_ABOUT("About Emmaus"),
+    GO_TO_REFERENCE("Go to reference…"),
+    HISTORY_BACK("Back"),
+    HISTORY_FORWARD("Forward"),
+    TOGGLE_READ_ALOUD("Read aloud"),
+    WELCOME_TOUR("Welcome tour"),
+    CHECK_UPDATES("Check for updates…"),
+    OPEN_REPOSITORY("Source repository"),
+    OPEN_LICENCE("Licence"),
+    QUIT("Quit")
+}
+
+data class DesktopShortcut(
+    val action: DesktopMenuAction,
+    val chord: DesktopKeyChord
+)
+
+enum class DesktopShortcutConflictKind { CHORD, ACTION }
+
+data class DesktopShortcutConflict(
+    val kind: DesktopShortcutConflictKind,
+    val first: DesktopShortcut,
+    val second: DesktopShortcut
+)
+
+object DesktopShortcuts {
+    /**
+     * Documented Linux shortcut set. Never uses plain letters or the standard
+     * text-editing chords (Ctrl+C/V/X/A/Z) so typing in fields keeps working.
+     */
+    val all: List<DesktopShortcut> = listOf(
+        shortcut(DesktopMenuAction.NAV_HOME, "Ctrl+1"),
+        shortcut(DesktopMenuAction.NAV_READ, "Ctrl+2"),
+        shortcut(DesktopMenuAction.NAV_SEARCH, "Ctrl+F"),
+        shortcut(DesktopMenuAction.NAV_NOTES, "Ctrl+3"),
+        shortcut(DesktopMenuAction.NAV_JOURNEY, "Ctrl+4"),
+        shortcut(DesktopMenuAction.NAV_FOLLOW, "Ctrl+5"),
+        shortcut(DesktopMenuAction.NAV_PLANS, "Ctrl+6"),
+        shortcut(DesktopMenuAction.NAV_SERMONS, "Ctrl+7"),
+        shortcut(DesktopMenuAction.NAV_PACKS, "Ctrl+8"),
+        shortcut(DesktopMenuAction.NAV_SETTINGS, "Ctrl+,"),
+        shortcut(DesktopMenuAction.NAV_ABOUT, "F1"),
+        shortcut(DesktopMenuAction.GO_TO_REFERENCE, "Ctrl+G"),
+        shortcut(DesktopMenuAction.HISTORY_BACK, "Alt+Left"),
+        shortcut(DesktopMenuAction.HISTORY_FORWARD, "Alt+Right"),
+        shortcut(DesktopMenuAction.TOGGLE_READ_ALOUD, "Ctrl+R"),
+        shortcut(DesktopMenuAction.QUIT, "Ctrl+Q")
+    )
+
+    private fun shortcut(action: DesktopMenuAction, raw: String): DesktopShortcut {
+        val chord = requireNotNull(parseChord(raw)) { "Invalid built-in shortcut: $raw" }
+        return DesktopShortcut(action, chord)
+    }
+
+    /** Parses labels like `Ctrl+F`, `Ctrl+,`, `Alt+Left` and `F1`. */
+    fun parseChord(raw: String): DesktopKeyChord? {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return null
+        val parts = trimmed.split("+").map { it.trim() }
+        if (parts.isEmpty() || parts.any { it.isEmpty() }) return null
+        var ctrl = false
+        var alt = false
+        var shift = false
+        var meta = false
+        val seenModifiers = mutableSetOf<String>()
+        for (i in 0 until parts.lastIndex) {
+            val modifier = when (parts[i].lowercase()) {
+                "ctrl", "control" -> "ctrl"
+                "alt", "option" -> "alt"
+                "shift" -> "shift"
+                "meta", "cmd", "command", "super" -> "meta"
+                else -> return null
+            }
+            if (!seenModifiers.add(modifier)) return null
+            when (modifier) {
+                "ctrl" -> ctrl = true
+                "alt" -> alt = true
+                "shift" -> shift = true
+                "meta" -> meta = true
+            }
+        }
+        val key = normalizeKey(parts.last()) ?: return null
+        return DesktopKeyChord(key = key, ctrl = ctrl, alt = alt, shift = shift, meta = meta)
+    }
+
+    fun normalizeKey(raw: String): String? {
+        val value = raw.trim()
+        if (value.isEmpty()) return null
+        if (value == ",") return "COMMA"
+        val upper = value.uppercase()
+        if (upper == "COMMA") return "COMMA"
+        if (upper.length == 1 && (upper[0] in 'A'..'Z' || upper[0] in '0'..'9')) return upper
+        when (upper) {
+            "LEFT", "ARROW_LEFT", "ARROWLEFT" -> return "ARROW_LEFT"
+            "RIGHT", "ARROW_RIGHT", "ARROWRIGHT" -> return "ARROW_RIGHT"
+            "UP", "ARROW_UP", "ARROWUP" -> return "ARROW_UP"
+            "DOWN", "ARROW_DOWN", "ARROWDOWN" -> return "ARROW_DOWN"
+        }
+        if (upper.length in 2..3 && upper[0] == 'F') {
+            val number = upper.drop(1).toIntOrNull()
+            if (number != null && number in 1..12) return "F$number"
+        }
+        return null
+    }
+
+    fun chordFor(action: DesktopMenuAction): DesktopKeyChord? =
+        all.firstOrNull { it.action == action }?.chord
+
+    fun labelFor(action: DesktopMenuAction): String? = chordFor(action)?.label()
+
+    fun shortcutFor(action: DesktopMenuAction): DesktopShortcut? =
+        all.firstOrNull { it.action == action }
+
+    /**
+     * Resolves a key press to a shortcut. Only exact modifier matches count, so
+     * Ctrl+Shift+F is not treated as Ctrl+F.
+     */
+    fun actionFor(
+        key: String,
+        ctrl: Boolean = false,
+        alt: Boolean = false,
+        shift: Boolean = false,
+        meta: Boolean = false
+    ): DesktopMenuAction? {
+        val normalized = normalizeKey(key) ?: return null
+        val chord = DesktopKeyChord(normalized, ctrl = ctrl, alt = alt, shift = shift, meta = meta)
+        return all.firstOrNull { it.chord == chord }?.action
+    }
+
+    /** True for key combos owned by basic text editing; these are never bound. */
+    fun isTextEditingChord(chord: DesktopKeyChord): Boolean {
+        if (!chord.ctrl || chord.alt || chord.shift || chord.meta) return false
+        return chord.key in setOf("A", "C", "V", "X", "Z", "Y")
+    }
+
+    fun findConflicts(shortcuts: List<DesktopShortcut>): List<DesktopShortcutConflict> {
+        val conflicts = mutableListOf<DesktopShortcutConflict>()
+        for (i in shortcuts.indices) {
+            for (j in i + 1 until shortcuts.size) {
+                val first = shortcuts[i]
+                val second = shortcuts[j]
+                if (first.chord == second.chord) {
+                    conflicts += DesktopShortcutConflict(DesktopShortcutConflictKind.CHORD, first, second)
+                }
+                if (first.action == second.action) {
+                    conflicts += DesktopShortcutConflict(DesktopShortcutConflictKind.ACTION, first, second)
+                }
+            }
+        }
+        return conflicts
+    }
+
+    fun conflicts(): List<DesktopShortcutConflict> = findConflicts(all)
+
+    /** Shortcuts displayed in Help/About, in menu-friendly order. */
+    fun helpEntries(): List<DesktopShortcut> = all
+}
+
+enum class DesktopMenuId { FILE, NAVIGATE, GO, READING, HELP }
+
+sealed interface DesktopMenuEntry
+
+data class DesktopMenuItem(val action: DesktopMenuAction) : DesktopMenuEntry
+
+data object DesktopMenuSeparator : DesktopMenuEntry
+
+data class DesktopMenu(
+    val id: DesktopMenuId,
+    val title: String,
+    val mnemonic: Char,
+    val entries: List<DesktopMenuEntry>
+)
+
+data class DesktopMenuState(
+    val libraryReady: Boolean,
+    val canGoBack: Boolean = false,
+    val canGoForward: Boolean = false,
+    val chapterLoaded: Boolean = false,
+    val speaking: Boolean = false,
+    val checkingUpdates: Boolean = false,
+    val tourVisible: Boolean = false
+)
+
+object DesktopMenuModel {
+    val menus: List<DesktopMenu> = listOf(
+        DesktopMenu(
+            id = DesktopMenuId.FILE,
+            title = "File",
+            mnemonic = 'F',
+            entries = listOf(
+                DesktopMenuItem(DesktopMenuAction.NAV_SETTINGS),
+                DesktopMenuItem(DesktopMenuAction.NAV_ABOUT),
+                DesktopMenuSeparator,
+                DesktopMenuItem(DesktopMenuAction.QUIT)
+            )
+        ),
+        DesktopMenu(
+            id = DesktopMenuId.NAVIGATE,
+            title = "Navigate",
+            mnemonic = 'N',
+            entries = listOf(
+                DesktopMenuItem(DesktopMenuAction.NAV_HOME),
+                DesktopMenuItem(DesktopMenuAction.NAV_READ),
+                DesktopMenuItem(DesktopMenuAction.NAV_SEARCH),
+                DesktopMenuItem(DesktopMenuAction.NAV_NOTES),
+                DesktopMenuSeparator,
+                DesktopMenuItem(DesktopMenuAction.NAV_JOURNEY),
+                DesktopMenuItem(DesktopMenuAction.NAV_FOLLOW),
+                DesktopMenuSeparator,
+                DesktopMenuItem(DesktopMenuAction.NAV_PLANS),
+                DesktopMenuItem(DesktopMenuAction.NAV_SERMONS),
+                DesktopMenuItem(DesktopMenuAction.NAV_PACKS),
+                DesktopMenuSeparator,
+                DesktopMenuItem(DesktopMenuAction.NAV_DICTIONARY),
+                DesktopMenuItem(DesktopMenuAction.NAV_TOPICS)
+            )
+        ),
+        DesktopMenu(
+            id = DesktopMenuId.GO,
+            title = "Go",
+            mnemonic = 'G',
+            entries = listOf(
+                DesktopMenuItem(DesktopMenuAction.GO_TO_REFERENCE),
+                DesktopMenuSeparator,
+                DesktopMenuItem(DesktopMenuAction.HISTORY_BACK),
+                DesktopMenuItem(DesktopMenuAction.HISTORY_FORWARD)
+            )
+        ),
+        DesktopMenu(
+            id = DesktopMenuId.READING,
+            title = "Reading",
+            mnemonic = 'R',
+            entries = listOf(
+                DesktopMenuItem(DesktopMenuAction.TOGGLE_READ_ALOUD)
+            )
+        ),
+        DesktopMenu(
+            id = DesktopMenuId.HELP,
+            title = "Help",
+            mnemonic = 'H',
+            entries = listOf(
+                DesktopMenuItem(DesktopMenuAction.WELCOME_TOUR),
+                DesktopMenuItem(DesktopMenuAction.CHECK_UPDATES),
+                DesktopMenuSeparator,
+                DesktopMenuItem(DesktopMenuAction.OPEN_REPOSITORY),
+                DesktopMenuItem(DesktopMenuAction.OPEN_LICENCE)
+            )
+        )
+    )
+
+    val actions: List<DesktopMenuAction> = menus.flatMap { menu ->
+        menu.entries.filterIsInstance<DesktopMenuItem>().map { it.action }
+    }
+
+    fun menuFor(action: DesktopMenuAction): DesktopMenu? =
+        menus.firstOrNull { menu -> menu.entries.any { it is DesktopMenuItem && it.action == action } }
+
+    fun labelFor(action: DesktopMenuAction, speaking: Boolean): String =
+        if (action == DesktopMenuAction.TOGGLE_READ_ALOUD) {
+            if (speaking) "Stop reading" else "Read aloud"
+        } else {
+            action.label
+        }
+
+    fun isEnabled(action: DesktopMenuAction, state: DesktopMenuState): Boolean {
+        if (!state.libraryReady) return false
+        return when (action) {
+            DesktopMenuAction.HISTORY_BACK -> state.canGoBack
+            DesktopMenuAction.HISTORY_FORWARD -> state.canGoForward
+            DesktopMenuAction.TOGGLE_READ_ALOUD -> state.chapterLoaded || state.speaking
+            DesktopMenuAction.CHECK_UPDATES -> !state.checkingUpdates
+            else -> true
+        }
+    }
+}
+
+object DesktopWindowTitle {
+    fun title(screen: String, version: String): String = "Emmaus — $screen — $version"
+
+    fun firstRun(version: String): String = title("Welcome", version)
+
+    fun welcomeTour(version: String): String = title("Welcome tour", version)
+
+    fun opening(version: String): String = title("Opening library", version)
+}

@@ -56,6 +56,7 @@ fun ReadingSpeedMenuPill(
             modifier = Modifier
                 .clip(RoundedCornerShape(99.dp))
                 .background(c.surfaceAlt)
+                .controlFocusRing()
                 .semantics {
                     role = Role.Button
                     contentDescription = "Reading speed"
@@ -241,6 +242,7 @@ private fun SpeechNoticeAction(
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
+            .controlFocusRing(RoundedCornerShape(8.dp))
             .semantics {
                 role = Role.Button
                 contentDescription = description

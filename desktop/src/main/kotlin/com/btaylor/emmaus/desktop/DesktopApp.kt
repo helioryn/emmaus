@@ -23,6 +23,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
@@ -35,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,11 +48,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -63,6 +71,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.FrameWindowScope
+import androidx.compose.ui.window.MenuBar
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.ChapterData
 import com.btaylor.emmaus.data.CommentaryEntry
@@ -92,11 +102,17 @@ private enum class DesktopScreen(val title: String, val inSidebar: Boolean = tru
 }
 
 @Composable
-fun DesktopApp(dbPath: String? = null) {
+fun DesktopApp(
+    dbPath: String? = null,
+    window: FrameWindowScope? = null,
+    shortcutHandler: DesktopKeyHandler? = null,
+    onQuit: () -> Unit = {}
+) {
     val resolution = remember(dbPath) { DesktopLibrary.resolve(dbPath, System.getenv("EMMAUS_DB")) }
     var libraryPath by remember { mutableStateOf(resolution.existing?.path) }
     val activePath = libraryPath
     if (activePath == null) {
+        SideEffect { window?.window?.title = DesktopWindowTitle.firstRun(AppVersion.VERSION) }
         val target = remember { DesktopLibrary.standardTarget(File(System.getProperty("user.home"))) }
         DesktopFirstRunScreen(
             explicitPath = resolution.explicit?.path,
@@ -104,14 +120,24 @@ fun DesktopApp(dbPath: String? = null) {
             onLibraryReady = { libraryPath = it }
         )
     } else {
-        DesktopMain(activePath)
+        DesktopMain(activePath, window, shortcutHandler, onQuit)
     }
 }
 
 @Composable
-private fun DesktopMain(dbPath: String) {
+private fun DesktopMain(
+    dbPath: String,
+    window: FrameWindowScope?,
+    shortcutHandler: DesktopKeyHandler?,
+    onQuit: () -> Unit
+) {
     var bible by remember(dbPath) { mutableStateOf<DesktopBible?>(null) }
     var startupError by remember(dbPath) { mutableStateOf<String?>(null) }
+    SideEffect {
+        if (bible == null) {
+            window?.window?.title = DesktopWindowTitle.opening(AppVersion.VERSION)
+        }
+    }
 
     LaunchedEffect(dbPath) {
         val result = withContext(Dispatchers.IO) {
@@ -150,12 +176,18 @@ private fun DesktopMain(dbPath: String) {
             }
         }
     } else {
-        DesktopMainContent(opened, dbPath)
+        DesktopMainContent(opened, dbPath, window, shortcutHandler, onQuit)
     }
 }
 
 @Composable
-private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
+private fun DesktopMainContent(
+    bible: DesktopBible,
+    dbPath: String,
+    window: FrameWindowScope?,
+    shortcutHandler: DesktopKeyHandler?,
+    onQuit: () -> Unit
+) {
     val store = remember { DesktopUserStore() }
     var showTour by remember { mutableStateOf(!DesktopOnboarding.isDone(store)) }
     var updateChecking by remember { mutableStateOf(false) }
@@ -189,6 +221,8 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
     }
     var historyTick by remember { mutableStateOf(0) }
     var packPrompt by remember { mutableStateOf<PendingJump?>(null) }
+    var showGoTo by remember { mutableStateOf(false) }
+    var menuNotice by remember { mutableStateOf<String?>(null) }
     val navScope = rememberCoroutineScope()
     val navGeneration = remember { mutableStateOf(0) }
 
@@ -322,6 +356,127 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
 
     val canGoBack = historyTick >= 0 && passageHistory.canGoBack
     val canGoForward = historyTick >= 0 && passageHistory.canGoForward
+    val speaking = speech.state is DesktopSpeechState.Speaking
+
+    fun closeTour() {
+        if (showTour) {
+            DesktopOnboarding.markDone(store)
+            showTour = false
+        }
+    }
+
+    fun toggleChapterSpeech() {
+        if (speech.state is DesktopSpeechState.Speaking) {
+            speech.stop()
+            return
+        }
+        val chapterData = data ?: return
+        val rawText = chapterData.verses.joinToString(" ") { it.text }
+        if (rawText.isBlank()) return
+        speech.speak(
+            rawText,
+            bible.translation(translationCode)?.langCode,
+            readingSpeed,
+            "${bible.book(bookId)?.name ?: "Book $bookId"} $chapter"
+        )
+    }
+
+    fun openMenuUrl(url: String) {
+        menuNotice = if (DesktopLinks.openUrl(url)) {
+            null
+        } else {
+            "Could not open $url. Copy the address into your browser."
+        }
+    }
+
+    val menuState = DesktopMenuState(
+        libraryReady = true,
+        canGoBack = canGoBack,
+        canGoForward = canGoForward,
+        chapterLoaded = data != null,
+        speaking = speaking,
+        checkingUpdates = updateChecking,
+        tourVisible = showTour
+    )
+
+    fun performMenuAction(action: DesktopMenuAction) {
+        when (action) {
+            DesktopMenuAction.NAV_HOME -> { closeTour(); screen = DesktopScreen.HOME }
+            DesktopMenuAction.NAV_READ -> { closeTour(); screen = DesktopScreen.READ }
+            DesktopMenuAction.NAV_SEARCH -> { closeTour(); screen = DesktopScreen.SEARCH }
+            DesktopMenuAction.NAV_NOTES -> { closeTour(); screen = DesktopScreen.NOTES }
+            DesktopMenuAction.NAV_DICTIONARY -> { closeTour(); screen = DesktopScreen.DICTIONARY }
+            DesktopMenuAction.NAV_TOPICS -> { closeTour(); screen = DesktopScreen.TOPICS }
+            DesktopMenuAction.NAV_PACKS -> { closeTour(); screen = DesktopScreen.PACKS }
+            DesktopMenuAction.NAV_PLANS -> { closeTour(); screen = DesktopScreen.PLANS }
+            DesktopMenuAction.NAV_SERMONS -> { closeTour(); screen = DesktopScreen.SERMONS }
+            DesktopMenuAction.NAV_JOURNEY -> { closeTour(); screen = DesktopScreen.JOURNEY }
+            DesktopMenuAction.NAV_FOLLOW -> { closeTour(); screen = DesktopScreen.FOLLOW }
+            DesktopMenuAction.NAV_SETTINGS -> { closeTour(); screen = DesktopScreen.SETTINGS }
+            DesktopMenuAction.NAV_ABOUT -> { closeTour(); screen = DesktopScreen.ABOUT }
+            DesktopMenuAction.GO_TO_REFERENCE -> { closeTour(); showGoTo = true }
+            DesktopMenuAction.HISTORY_BACK -> {
+                closeTour()
+                if (canGoBack) passageHistory.back()?.let { applyHistoryEntry(it) }
+            }
+            DesktopMenuAction.HISTORY_FORWARD -> {
+                closeTour()
+                if (canGoForward) passageHistory.forward()?.let { applyHistoryEntry(it) }
+            }
+            DesktopMenuAction.TOGGLE_READ_ALOUD -> { closeTour(); toggleChapterSpeech() }
+            DesktopMenuAction.WELCOME_TOUR -> { showTour = true }
+            DesktopMenuAction.CHECK_UPDATES -> checkForUpdates()
+            DesktopMenuAction.OPEN_REPOSITORY -> openMenuUrl(DesktopAbout.REPOSITORY_URL)
+            DesktopMenuAction.OPEN_LICENCE -> openMenuUrl(DesktopAbout.LICENSING_URL)
+            DesktopMenuAction.QUIT -> onQuit()
+        }
+    }
+
+    fun handleShortcut(event: KeyEvent): Boolean {
+        val native = event.nativeKeyEvent
+        if (native is java.awt.event.KeyEvent && native.isConsumed) return false
+        val action = DesktopKeybindings.actionFor(event) ?: return false
+        if (DesktopMenuModel.isEnabled(action, menuState)) {
+            performMenuAction(action)
+        }
+        if (native is java.awt.event.KeyEvent) native.consume()
+        return true
+    }
+
+    SideEffect {
+        shortcutHandler?.handler = { event -> handleShortcut(event) }
+        window?.window?.title = if (showTour) {
+            DesktopWindowTitle.welcomeTour(AppVersion.VERSION)
+        } else {
+            DesktopWindowTitle.title(screen.title, AppVersion.VERSION)
+        }
+    }
+    DisposableEffect(shortcutHandler) {
+        onDispose { shortcutHandler?.handler = null }
+    }
+
+    if (window != null) {
+        window.MenuBar {
+            DesktopMenuModel.menus.forEach { menu ->
+                Menu(menu.title, mnemonic = menu.mnemonic) {
+                    menu.entries.forEach { entry ->
+                        when (entry) {
+                            DesktopMenuSeparator -> Separator()
+                            is DesktopMenuItem -> {
+                                val action = entry.action
+                                Item(
+                                    text = DesktopMenuModel.labelFor(action, speaking),
+                                    enabled = DesktopMenuModel.isEnabled(action, menuState),
+                                    shortcut = DesktopKeybindings.shortcutFor(action),
+                                    onClick = { performMenuAction(action) }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     DesktopTheme(DesktopThemes.parse(store.setting(DesktopThemes.KEY, DesktopThemes.DEFAULT))) {
         if (showTour) {
@@ -339,6 +494,27 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
         val c = Emmaus.colors
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().background(c.background)) {
+                menuNotice?.let { message ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(c.red.copy(alpha = 0.10f))
+                            .padding(horizontal = 18.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            message,
+                            color = c.red,
+                            fontSize = DesktopType.label,
+                            lineHeight = 20.sp,
+                            modifier = Modifier
+                                .weight(1f)
+                                .semantics { contentDescription = message }
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        DesktopActionPill("OK") { menuNotice = null }
+                    }
+                }
                 DesktopStorageBanner(store)
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                     Sidebar(screen, store) { screen = it }
@@ -410,7 +586,8 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                             canGoBack = canGoBack,
                             canGoForward = canGoForward,
                             onBack = { passageHistory.back()?.let { applyHistoryEntry(it) } },
-                            onForward = { passageHistory.forward()?.let { applyHistoryEntry(it) } }
+                            onForward = { passageHistory.forward()?.let { applyHistoryEntry(it) } },
+                            onToggleReadAloud = { toggleChapterSpeech() }
                         )
                         DesktopScreen.SEARCH -> DesktopSearchScreen(
                             bible = bible,
@@ -513,6 +690,14 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                     onDismiss = { packPrompt = null }
                 )
             }
+            if (showGoTo) {
+                ReferenceJumpDialog(
+                    bible = bible,
+                    subtitle = "${bible.book(bookId)?.name ?: ""} $chapter · ${bible.translation(translationCode)?.short ?: translationCode}",
+                    onDismiss = { showGoTo = false },
+                    onGo = { reference -> openWithPackPrompt(reference.book, reference.chapter, reference.verse) }
+                )
+            }
         }
         }
     }
@@ -552,15 +737,21 @@ private fun Sidebar(current: DesktopScreen, store: DesktopUserStore, onPick: (De
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(if (active) c.accent else Color.Transparent)
+                    .controlFocusRing(RoundedCornerShape(10.dp))
+                    .selectable(
+                        selected = active,
+                        role = Role.Tab,
+                        onClick = { onPick(item) }
+                    )
                     .semantics {
-                        role = Role.Button
-                        contentDescription = if (item == DesktopScreen.NOTES && notebookCount > 0) {
-                            "${item.title}, $notebookCount saved"
-                        } else {
-                            item.title
-                        }
+                        role = Role.Tab
+                        this.selected = active
+                        stateDescription = DesktopA11y.selectedState(active)
+                        contentDescription = DesktopA11y.sidebarItemLabel(
+                            item.title,
+                            if (item == DesktopScreen.NOTES) notebookCount else null
+                        )
                     }
-                    .clickable { onPick(item) }
                     .padding(horizontal = 12.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -617,7 +808,8 @@ private fun Reader(
     canGoBack: Boolean,
     canGoForward: Boolean,
     onBack: () -> Unit,
-    onForward: () -> Unit
+    onForward: () -> Unit,
+    onToggleReadAloud: () -> Unit
 ) {
     val c = Emmaus.colors
     var bookMenu by remember { mutableStateOf(false) }
@@ -629,25 +821,6 @@ private fun Reader(
     val book = bible.book(bookId)
     val translationShort = bible.translation(translationCode)?.short ?: translationCode
     val speaking = speech.state is DesktopSpeechState.Speaking
-
-    fun toggleChapterSpeech() {
-        if (speaking) {
-            speech.stop()
-            return
-        }
-        val chapterData = data ?: return
-        // Join raw verse text here and let the controller clean it once, so
-        // paired markers across verse boundaries (for example GRK Mark
-        // 16:8–20) are not stripped twice or split apart.
-        val rawText = chapterData.verses.joinToString(" ") { it.text }
-        if (rawText.isBlank()) return
-        speech.speak(
-            rawText,
-            bible.translation(translationCode)?.langCode,
-            readingSpeed,
-            "${book?.name ?: "Book $bookId"} $chapter"
-        )
-    }
 
     DisposableEffect(speech) {
         onDispose { speech.stop() }
@@ -749,11 +922,16 @@ private fun Reader(
                 Row(
                     Modifier
                         .clip(RoundedCornerShape(10.dp))
+                        .controlFocusRing(RoundedCornerShape(10.dp))
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Book: ${book?.name ?: "Select book"}. Change book"
+                            contentDescription = DesktopA11y.readerToolbarLabel(
+                                "Book",
+                                "${book?.name ?: "Select book"}. Change book"
+                            )
+                            stateDescription = book?.name ?: "None"
                         }
-                        .clickable { bookMenu = true }
+                        .clickable(role = Role.Button) { bookMenu = true }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -782,11 +960,13 @@ private fun Reader(
                     Modifier
                         .clip(RoundedCornerShape(10.dp))
                         .background(c.surfaceAlt)
+                        .controlFocusRing(RoundedCornerShape(10.dp))
                         .semantics {
                             role = Role.Button
                             contentDescription = "Chapter $chapter. Change chapter"
+                            stateDescription = "Chapter $chapter"
                         }
-                        .clickable { chapterMenu = true }
+                        .clickable(role = Role.Button) { chapterMenu = true }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -841,11 +1021,13 @@ private fun Reader(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
                         .background(c.surfaceAlt)
+                        .controlFocusRing()
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Reading appearance"
+                            contentDescription = "Reading appearance. Change reading size, line spacing or serif type"
+                            stateDescription = "Size ${appearance.fontSize}, line spacing ${appearance.lineSpacing}, serif ${if (appearance.serif) "on" else "off"}"
                         }
-                        .clickable { appearanceMenu = true }
+                        .clickable(role = Role.Button) { appearanceMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
                 )
                 DropdownMenu(expanded = appearanceMenu, onDismissRequest = { appearanceMenu = false }, containerColor = c.surface) {
@@ -861,11 +1043,13 @@ private fun Reader(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
                         .background(c.accent.copy(alpha = 0.10f))
+                        .controlFocusRing()
                         .semantics {
                             role = Role.Button
                             contentDescription = "Translation: $translationShort. Change translation"
+                            stateDescription = translationShort
                         }
-                        .clickable { translationMenu = true }
+                        .clickable(role = Role.Button) { translationMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
                 )
                 DropdownMenu(expanded = translationMenu, onDismissRequest = { translationMenu = false }, containerColor = c.surface) {
@@ -901,7 +1085,7 @@ private fun Reader(
                 label = if (speaking) "Stop reading" else "Read aloud",
                 primary = speaking,
                 enabled = data != null || speaking
-            ) { toggleChapterSpeech() }
+            ) { onToggleReadAloud() }
             ChapterStepButton(
                 glyph = "‹",
                 enabled = chapter > 1 || bookId > 1,
@@ -1085,7 +1269,12 @@ private fun ReaderActionButton(label: String, primary: Boolean, onClick: () -> U
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(if (primary) c.accent else c.surfaceAlt)
-            .clickable(onClick = onClick)
+            .controlFocusRing()
+            .semantics {
+                role = Role.Button
+                contentDescription = label
+            }
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 11.dp)
     )
 }
@@ -1102,9 +1291,11 @@ private fun ChapterStepButton(
         Modifier
             .size(DesktopMetrics.chapterStepSize)
             .clip(RoundedCornerShape(10.dp))
+            .controlFocusRing(RoundedCornerShape(10.dp))
             .semantics {
                 role = Role.Button
                 contentDescription = label
+                stateDescription = if (enabled) "Available" else "Unavailable"
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -1150,14 +1341,24 @@ private fun AppearanceMenu(appearance: ReadingAppearance, onAppearance: (Reading
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Serif type", color = c.ink, fontSize = DesktopType.label, modifier = Modifier.weight(1f))
             Text(
-                if (appearance.serif) "On" else "Off",
+                DesktopA11y.toggleState(appearance.serif),
                 color = if (appearance.serif) c.background else c.muted,
                 fontSize = DesktopType.label,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(99.dp))
                     .background(if (appearance.serif) c.accent else c.surfaceAlt)
-                    .clickable { onAppearance(appearance.withSerif(!appearance.serif)) }
+                    .controlFocusRing()
+                    .toggleable(
+                        value = appearance.serif,
+                        role = Role.Switch,
+                        onValueChange = { onAppearance(appearance.withSerif(it)) }
+                    )
+                    .semantics {
+                        role = Role.Switch
+                        contentDescription = "Serif type"
+                        stateDescription = DesktopA11y.toggleState(appearance.serif)
+                    }
                     .padding(horizontal = 16.dp, vertical = 9.dp)
             )
         }
@@ -1177,29 +1378,52 @@ internal fun AppearanceStepper(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, color = c.ink, fontSize = DesktopType.label)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            AppearanceStep("−", enabled = minusEnabled, onClick = onMinus)
+            AppearanceStep(
+                label = "−",
+                description = "Decrease $label",
+                enabled = minusEnabled,
+                onClick = onMinus
+            )
             Text(
                 value,
                 color = c.ink,
                 fontSize = DesktopType.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = "$label: $value" }
             )
-            AppearanceStep("+", enabled = plusEnabled, onClick = onPlus)
+            AppearanceStep(
+                label = "+",
+                description = "Increase $label",
+                enabled = plusEnabled,
+                onClick = onPlus
+            )
         }
     }
 }
 
 @Composable
-internal fun AppearanceStep(label: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun AppearanceStep(
+    label: String,
+    enabled: Boolean,
+    description: String = label,
+    onClick: () -> Unit
+) {
     val c = Emmaus.colors
     Box(
         Modifier
             .size(width = 48.dp, height = 38.dp)
             .clip(RoundedCornerShape(9.dp))
             .background(c.surfaceAlt)
-            .clickable(enabled = enabled, onClick = onClick),
+            .controlFocusRing(RoundedCornerShape(9.dp))
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+                stateDescription = if (enabled) "Available" else "Unavailable"
+            }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -1312,7 +1536,12 @@ private fun VerseBlock(
                     else -> Color.Transparent
                 }
             )
-            .clickable(onClick = onClick)
+            .semantics {
+                role = Role.Button
+                this.selected = selected
+                stateDescription = DesktopA11y.selectedState(selected)
+            }
+            .clickable(role = Role.Button, onClick = onClick)
             .height(IntrinsicSize.Min)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp)) {
@@ -1470,12 +1699,18 @@ private fun StudyPanel(
                 SectionLabel("Mentioned in your notes")
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     mentions.forEach { note ->
+                        val mentionRef = refLabel(bible.book(note.book), note.chapter, note.verse)
                         Column(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(c.surfaceAlt.copy(alpha = 0.55f))
-                                .clickable { onOpen(note.book, note.chapter, note.verse) }
+                                .controlFocusRing(RoundedCornerShape(10.dp))
+                                .semantics {
+                                    role = Role.Button
+                                    contentDescription = "Open note on $mentionRef"
+                                }
+                                .clickable(role = Role.Button) { onOpen(note.book, note.chapter, note.verse) }
                                 .padding(12.dp)
                         ) {
                             Text(
@@ -1502,19 +1737,25 @@ private fun StudyPanel(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PanelAction("A−", accent = false) { onPanelScale(-0.1f) }
-                PanelAction("A+", accent = true) { onPanelScale(0.1f) }
+                PanelAction("A−", accent = false, description = "Decrease study panel text size") { onPanelScale(-0.1f) }
+                PanelAction("A+", accent = true, description = "Increase study panel text size") { onPanelScale(0.1f) }
                 Spacer(Modifier.weight(1f))
-                PanelAction("Close", accent = false, onClick = onClose)
+                PanelAction("Close", accent = false, description = "Close study panel", onClick = onClose)
             }
             if (crossRefs.isNotEmpty()) {
                 SectionLabel("Cross references")
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     crossRefs.forEach { ref ->
+                        val refTitle = "${bible.book(ref.toBook)?.name ?: ""} ${ref.toChapter}:${ref.toVerseStart}"
                         Column(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                                 .background(c.surfaceAlt.copy(alpha = 0.55f))
-                                .clickable {
+                                .controlFocusRing(RoundedCornerShape(10.dp))
+                                .semantics {
+                                    role = Role.Button
+                                    contentDescription = "Open reference $refTitle"
+                                }
+                                .clickable(role = Role.Button) {
                                     onFollow(ref.toBook, ref.toChapter, ref.toVerseStart)
                                     onOpen(ref.toBook, ref.toChapter, ref.toVerseStart)
                                 }
@@ -1605,7 +1846,7 @@ private fun StudyPanel(
 }
 
 @Composable
-private fun PanelAction(label: String, accent: Boolean, onClick: () -> Unit) {
+private fun PanelAction(label: String, accent: Boolean, description: String = label, onClick: () -> Unit) {
     val c = Emmaus.colors
     Text(
         label,
@@ -1615,7 +1856,12 @@ private fun PanelAction(label: String, accent: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(if (accent) c.accent else c.surfaceAlt)
-            .clickable(onClick = onClick)
+            .controlFocusRing()
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+            }
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp)
     )
 }
@@ -1642,7 +1888,8 @@ private fun DictionaryScreen(bible: DesktopBible) {
         Text("Easton, Smith and Hitchcock", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(
-            value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+            value = query, onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Dictionary search" },
             placeholder = { Text("Word or subject…", fontSize = 15.5.sp) }, singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
             colors = TextFieldDefaults.colors(
@@ -1664,7 +1911,12 @@ private fun DictionaryScreen(bible: DesktopBible) {
             items(entries, key = { it.id }) { entry ->
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
-                        .clickable { selected = entry }.padding(14.dp)
+                        .controlFocusRing(RoundedCornerShape(12.dp))
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Open dictionary entry ${entry.headword}"
+                        }
+                        .clickable(role = Role.Button) { selected = entry }.padding(14.dp)
                 ) {
                     Row {
                         Text(entry.headword, color = c.ink, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold)
@@ -1679,13 +1931,35 @@ private fun DictionaryScreen(bible: DesktopBible) {
     }
     selected?.let { entry ->
         Dialog(onDismissRequest = { selected = null }) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).padding(24.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .semantics { paneTitle = DesktopA11y.dialogTitle("Dictionary: ${entry.headword}") }
+                    .background(c.surface)
+                    .padding(24.dp)
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(entry.headword, color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(
+                        entry.headword,
+                        color = c.ink,
+                        fontFamily = ReadingFont,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f).semantics { heading() }
+                    )
                     Text(
                         "Close",
                         color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { selected = null }.padding(horizontal = 12.dp, vertical = 8.dp)
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(99.dp))
+                            .controlFocusRing()
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = "Close dictionary entry"
+                            }
+                            .clickable(role = Role.Button) { selected = null }
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -1727,7 +2001,8 @@ private fun TopicsScreen(bible: DesktopBible) {
         Text("Nave's Topical Bible", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(
-            value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
+            value = query, onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Topics search" },
             placeholder = { Text("Subject or word…", fontSize = 15.5.sp) }, singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
             colors = TextFieldDefaults.colors(
@@ -1750,7 +2025,12 @@ private fun TopicsScreen(bible: DesktopBible) {
             items(entries, key = { it.id }) { entry ->
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
-                        .clickable { selected = entry }.padding(14.dp)
+                        .controlFocusRing(RoundedCornerShape(12.dp))
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = "Open topic ${entry.subject}"
+                        }
+                        .clickable(role = Role.Button) { selected = entry }.padding(14.dp)
                 ) {
                     Text(entry.subject, color = c.ink, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
@@ -1761,13 +2041,35 @@ private fun TopicsScreen(bible: DesktopBible) {
     }
     selected?.let { entry ->
         Dialog(onDismissRequest = { selected = null }) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).padding(24.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .semantics { paneTitle = DesktopA11y.dialogTitle("Topic: ${entry.subject}") }
+                    .background(c.surface)
+                    .padding(24.dp)
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(entry.subject, color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(
+                        entry.subject,
+                        color = c.ink,
+                        fontFamily = ReadingFont,
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f).semantics { heading() }
+                    )
                     Text(
                         "Close",
                         color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { selected = null }.padding(horizontal = 12.dp, vertical = 8.dp)
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(99.dp))
+                            .controlFocusRing()
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = "Close topic"
+                            }
+                            .clickable(role = Role.Button) { selected = null }
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -1791,7 +2093,17 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
         color = if (active) c.background else c.muted,
         fontSize = DesktopType.label,
         fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-        modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(if (active) c.accent else c.surface)
-            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp)
+        modifier = Modifier
+            .clip(RoundedCornerShape(99.dp))
+            .background(if (active) c.accent else c.surface)
+            .controlFocusRing()
+            .selectable(selected = active, role = Role.Tab, onClick = onClick)
+            .semantics {
+                role = Role.Tab
+                this.selected = active
+                stateDescription = DesktopA11y.selectedState(active)
+                contentDescription = if (active) "$label filter selected" else "$label filter"
+            }
+            .padding(horizontal = 16.dp, vertical = 9.dp)
     )
 }

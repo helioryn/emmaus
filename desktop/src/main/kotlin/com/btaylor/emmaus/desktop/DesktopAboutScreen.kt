@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -85,6 +86,7 @@ fun DesktopAboutScreen(
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
+                        .controlFocusRing(RoundedCornerShape(8.dp))
                         .semantics { role = Role.Button; contentDescription = "Back to Settings" }
                         .clickable(role = Role.Button, onClick = onBack)
                         .padding(vertical = 6.dp)
@@ -95,7 +97,8 @@ fun DesktopAboutScreen(
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = DesktopType.title,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     "${DesktopAbout.versionLine} · a personal study Bible for Linux. Free, offline, no account.",
@@ -171,6 +174,7 @@ fun DesktopAboutScreen(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(99.dp))
                                 .background(c.accent)
+                                .controlFocusRing()
                                 .semantics { role = Role.Button; contentDescription = "Donate to Emmaus" }
                                 .clickable(role = Role.Button) {
                                     if (!DesktopLinks.openUrl(Support.DONATION_URL)) {
@@ -217,6 +221,16 @@ fun DesktopAboutScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     DesktopActionPill("Show welcome tour", onClick = onShowTour)
                 }
+            }
+
+            AboutCard("Keyboard shortcuts") {
+                Text(
+                    "The menu bar shows the same shortcuts. Linux keys use Ctrl, Alt or F1.",
+                    color = c.ink.copy(alpha = 0.9f),
+                    fontSize = DesktopType.body,
+                    lineHeight = 23.sp
+                )
+                DesktopShortcutsList()
             }
 
             DesktopUpdateCard(

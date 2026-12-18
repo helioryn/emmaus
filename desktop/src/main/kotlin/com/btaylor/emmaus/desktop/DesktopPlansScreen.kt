@@ -3,6 +3,7 @@ package com.btaylor.emmaus.desktop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,8 +43,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -116,7 +121,9 @@ fun DesktopPlansScreen(
         val noun = if (completed == 1) "day" else "days"
         Dialog(onDismissRequest = { restartTarget = null }) {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface)
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .semantics { paneTitle = DesktopA11y.dialogTitle("Restart ${plan.name}?") }
+                    .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(18.dp)).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -125,7 +132,8 @@ fun DesktopPlansScreen(
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     "This clears $completed completed $noun for this plan and starts again at day 1 on this device.",
@@ -148,7 +156,9 @@ fun DesktopPlansScreen(
     if (deleteConfirm) {
         Dialog(onDismissRequest = { deleteConfirm = false }) {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface)
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .semantics { paneTitle = DesktopA11y.dialogTitle("Delete your custom plan?") }
+                    .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(18.dp)).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -157,7 +167,8 @@ fun DesktopPlansScreen(
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     "Its readings and saved progress will be removed. The built-in plans and their progress are not affected.",
@@ -257,6 +268,7 @@ private fun PlanListCard(
                 if (active) c.accent.copy(alpha = 0.35f) else c.border,
                 RoundedCornerShape(DesktopMetrics.cardRadius)
             )
+            .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
             .semantics {
                 role = Role.Button
                 contentDescription = "Open ${plan.name}"
@@ -551,16 +563,16 @@ private fun PlanDayRow(
             Modifier
                 .size(44.dp)
                 .clip(CircleShape)
+                .controlFocusRing(CircleShape)
+                .toggleable(
+                    value = done,
+                    role = Role.Checkbox,
+                    onValueChange = { next -> store.setPlanDay(plan.id, day.day, next) }
+                )
                 .semantics {
                     role = Role.Checkbox
-                    contentDescription = if (done) {
-                        "Mark day ${day.day} not complete"
-                    } else {
-                        "Mark day ${day.day} complete"
-                    }
-                }
-                .clickable(role = Role.Checkbox) {
-                    store.setPlanDay(plan.id, day.day, !done)
+                    contentDescription = DesktopA11y.planDayLabel(day.day, done)
+                    stateDescription = if (done) "Completed" else "Not completed"
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -866,6 +878,7 @@ private fun PlansLink(
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
+            .controlFocusRing(RoundedCornerShape(8.dp))
             .semantics {
                 role = Role.Button
                 contentDescription = description ?: label
@@ -887,6 +900,7 @@ private fun PlanPassageChip(reading: PlanReading, books: List<Book>, onClick: ()
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(c.accent.copy(alpha = 0.09f))
+            .controlFocusRing()
             .semantics {
                 role = Role.Button
                 contentDescription = "Open $label"
@@ -925,6 +939,7 @@ fun TodayReadingCard(
                     .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
+                    .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
                     .semantics {
                         role = Role.Button
                         contentDescription = "Choose a reading plan"
@@ -1003,6 +1018,7 @@ fun TodayReadingCard(
                             modifier = if (day.readings.isNotEmpty()) {
                                 Modifier
                                     .clip(RoundedCornerShape(6.dp))
+                                    .controlFocusRing(RoundedCornerShape(8.dp))
                                     .semantics {
                                         role = Role.Button
                                         contentDescription = "Open ${day.label}"
