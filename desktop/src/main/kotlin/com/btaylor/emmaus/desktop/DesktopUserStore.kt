@@ -15,6 +15,8 @@ import com.btaylor.emmaus.data.Milestones
 import com.btaylor.emmaus.data.NoteSearch
 import com.btaylor.emmaus.data.ReadingLocation
 import com.btaylor.emmaus.data.SavedThread
+import com.btaylor.emmaus.data.Sermon
+import com.btaylor.emmaus.data.SermonBuilder
 import com.btaylor.emmaus.data.Threads
 import com.btaylor.emmaus.data.Trail
 import com.btaylor.emmaus.data.TrailLocation
@@ -62,6 +64,8 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     val settings = mutableStateMapOf<String, String>()
     val celebrationQueue = mutableStateListOf<Milestone>()
     val searchHistory = mutableStateListOf<String>()
+    /** Sermons, newest edit first, using Android's `sermons` JSON array shape. */
+    val sermons = mutableStateListOf<Sermon>()
 
     // Personal study data, using the same JSON object shapes and verse keys
     // ("book-chapter-verse") as Android's `user.json`.
@@ -74,8 +78,8 @@ class DesktopUserStore(private val file: File = defaultFile()) {
 
     /**
      * Top-level keys written by other apps/versions (for example Android's
-     * `planDays`, `sermons` or `events`) that this build doesn't use yet. Kept
-     * verbatim so saving desktop data never drops them from a shared backup.
+     * `events` key) that this build doesn't use yet. Kept verbatim so saving
+     * desktop data never drops them from a shared backup.
      */
     private val preservedKeys = linkedMapOf<String, Any>()
 
@@ -90,7 +94,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             "notes", "noteTimes", "highlights", "bookmarks", "noteTags",
             "history", "activityDays", "translationsUsed", "planDays",
             "threads", "activeThreadId", "milestones", "milestoneSeen",
-            "pathProgress", "settings", "searchHistory"
+            "pathProgress", "settings", "searchHistory", "sermons"
         )
 
         fun defaultFile(): File =
@@ -160,6 +164,25 @@ class DesktopUserStore(private val file: File = defaultFile()) {
                     ?.let { searchHistory += it }
             }
         }
+        readSermons(root.optJSONArray("sermons"))
+    }
+
+    /** Reads Android/macOS `sermons` entries, skipping malformed items safely. */
+    private fun readSermons(array: JSONArray?) {
+        if (array == null) return
+        val byId = linkedMapOf<String, Sermon>()
+        for (i in 0 until array.length()) {
+            val obj = array.optJSONObject(i) ?: continue
+            val parsed = runCatching { SermonBuilder.fromJson(obj) }.getOrNull() ?: continue
+            val sermon = if (!parsed.updated.isFinite() || parsed.updated < 0.0) {
+                parsed.copy(updated = 0.0)
+            } else {
+                parsed
+            }
+            byId[sermon.id] = sermon
+        }
+        sermons.clear()
+        sermons.addAll(byId.values.sortedByDescending { it.updated })
     }
 
     private fun readNoteTags(objects: JSONObject?) {
@@ -226,6 +249,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             root.put("pathProgress", JSONObject(pathProgress.toMap() as Map<*, *>))
             root.put("settings", JSONObject(settings.toMap() as Map<*, *>))
             root.put("searchHistory", JSONArray().apply { searchHistory.forEach { put(it) } })
+            root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
             writeAtomically(root.toString())
             saveError = null
             true
@@ -743,6 +767,35 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         refreshMilestonesIfPossible()
     }
 
+    // Sermons, using Android's `sermons` JSON array shape and `updated` seconds
+
+    /** Saves a sermon, stamping its edit time. Returns the stored copy. */
+    fun saveSermon(sermon: Sermon): Sermon {
+        val saved = sermon.copy(updated = System.currentTimeMillis() / 1000.0)
+        val next = (sermons.filter { it.id != saved.id } + saved)
+            .sortedByDescending { it.updated }
+        sermons.clear()
+        sermons.addAll(next)
+        save()
+        refreshMilestonesIfPossible()
+        return saved
+    }
+
+    fun deleteSermon(id: String) {
+        if (sermons.removeAll { it.id == id }) {
+            save()
+            refreshMilestonesIfPossible()
+        }
+    }
+
+    fun sermon(id: String): Sermon? = sermons.firstOrNull { it.id == id }
+
+    /** Saves a separate copy of [id] with fresh ids and returns it, or null if missing. */
+    fun duplicateSermon(id: String): Sermon? {
+        val original = sermon(id) ?: return null
+        return saveSermon(DesktopSermons.duplicate(original))
+    }
+
     // Milestones
 
     private var cachedBooks: List<Book> = emptyList()
@@ -774,7 +827,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         wordStudies = 0,
         parsingSearches = 0,
         threads = threads.count { it.stops.isNotEmpty() },
-        sermons = 0,
+        sermons = sermons.size,
         plansStarted = planDays.keys.map { it.substringBefore(":") }.filter { it.isNotEmpty() }.distinct().size,
         pathsCompleted = completedPathCount()
     )

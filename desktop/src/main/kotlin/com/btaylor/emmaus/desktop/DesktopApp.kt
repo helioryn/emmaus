@@ -311,7 +311,8 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                             onOpenNotes = { screen = DesktopScreen.NOTES },
                             onOpenPacks = { screen = DesktopScreen.PACKS },
                             onOpenSettings = { screen = DesktopScreen.SETTINGS },
-                            onOpenPlans = { screen = DesktopScreen.PLANS }
+                            onOpenPlans = { screen = DesktopScreen.PLANS },
+                            onOpenSermons = { screen = DesktopScreen.SERMONS }
                         )
                         DesktopScreen.NOTES -> DesktopNotebookScreen(
                             bible = bible,
@@ -400,7 +401,11 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                             bible = bible,
                             onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) }
                         )
-                        else -> ComingSoon(screen.title)
+                        DesktopScreen.SERMONS -> DesktopSermonsScreen(
+                            store = store,
+                            bible = bible,
+                            translationCode = translationCode
+                        )
                         }
                     }
                 }
@@ -1548,11 +1553,4 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
     )
 }
 
-@Composable
-private fun ComingSoon(title: String) {
-    val c = Emmaus.colors
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(title, color = c.ink, fontFamily = ReadingFont, fontSize = 28.sp)
-        Text("Coming to the Linux build next.", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 6.dp))
-    }
-}
+

@@ -96,7 +96,8 @@ fun DesktopHomeScreen(
     onOpenNotes: () -> Unit,
     onOpenPacks: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenPlans: () -> Unit
+    onOpenPlans: () -> Unit,
+    onOpenSermons: () -> Unit
 ) {
     val c = Emmaus.colors
     val books = remember { bible.books }
@@ -458,6 +459,7 @@ fun DesktopHomeScreen(
                 DesktopActionPill("Go to reference") { showGoTo = true }
                 DesktopActionPill("Search", onClick = onOpenSearch)
                 DesktopActionPill("Plans", onClick = onOpenPlans)
+                DesktopActionPill("Sermons", onClick = onOpenSermons)
                 DesktopActionPill("Notes", onClick = onOpenNotes)
                 DesktopActionPill("Packs", onClick = onOpenPacks)
                 DesktopActionPill("Settings", onClick = onOpenSettings)
