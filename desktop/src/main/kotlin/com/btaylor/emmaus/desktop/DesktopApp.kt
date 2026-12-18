@@ -255,11 +255,13 @@ private fun DesktopMainContent(bible: DesktopBible) {
     DesktopTheme {
         val c = Emmaus.colors
         Box(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxSize().background(c.background)) {
-                Sidebar(screen, store) { screen = it }
-                Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
-                Box(Modifier.weight(1f).fillMaxHeight()) {
-                    when (screen) {
+            Column(Modifier.fillMaxSize().background(c.background)) {
+                DesktopStorageBanner(store)
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    Sidebar(screen, store) { screen = it }
+                    Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                        when (screen) {
                         DesktopScreen.HOME -> DesktopHomeScreen(
                             store = store,
                             bible = bible,
@@ -331,6 +333,7 @@ private fun DesktopMainContent(bible: DesktopBible) {
                         DesktopScreen.TOPICS -> TopicsScreen(bible)
                         DesktopScreen.PACKS -> DesktopPacksScreen(bible) { packsVersion++ }
                         else -> ComingSoon(screen.title)
+                        }
                     }
                 }
             }
@@ -1146,7 +1149,7 @@ private fun StudyPanel(
                 }
             }
             val reference = refLabel(bible.book(bookId), chapter, verse)
-            val mentions = store.notesMentioning(reference, bookId, chapter, verse)
+            val mentions = store.notesMentioning(reference, bookId, chapter, verse, limit = Int.MAX_VALUE)
             if (mentions.isNotEmpty()) {
                 SectionLabel("Mentioned in your notes")
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

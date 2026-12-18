@@ -6,6 +6,7 @@ import com.btaylor.emmaus.data.refLabel
 import org.json.JSONObject
 import java.io.File
 import java.nio.file.Files
+import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -225,6 +226,142 @@ class DesktopNotesTest {
         for (i in 1..6) store.saveNote(43, 3, 20 + i, "Another mention of John 3:16")
         assertEquals(5, store.notesMentioning("John 3:16", 43, 3, 16, limit = 5).size)
         assertEquals(7, store.notesMentioning("John 3:16", 43, 3, 16, limit = 20).size)
+        assertEquals(7, store.mentionCount("John 3:16", 43, 3, 16))
+        assertEquals(7, store.notesMentioning("John 3:16", 43, 3, 16, limit = Int.MAX_VALUE).size)
+    }
+
+    @Test
+    fun saveNoteWithTagsIncludesPendingTagAndNormalizesUnicode() {
+        assertEquals(listOf("grace", "étude"), DesktopVerseActions.mergePendingTag(listOf("grace"), "  ÉTUDE "))
+        assertEquals(listOf("grace"), DesktopVerseActions.mergePendingTag(listOf("grace"), "  GRACE "))
+        assertEquals(listOf("grace"), DesktopVerseActions.mergePendingTag(listOf("grace"), "   "))
+
+        val file = tempFile()
+        val store = DesktopUserStore(file)
+        val tags = DesktopVerseActions.mergePendingTag(emptyList(), "  ÉTUDE ")
+        store.saveNoteWithTags(43, 3, 16, "Body", tags)
+        val reopened = DesktopUserStore(file)
+        assertEquals("Body", reopened.note(43, 3, 16))
+        assertEquals(listOf("étude"), reopened.tags(43, 3, 16))
+        assertFalse(reopened.addTag(43, 3, 16, "ÉTUDE"))
+        assertTrue(reopened.addTag(43, 3, 16, "ΑΓΑΠΗ"))
+        assertEquals(listOf("étude", "αγαπη"), reopened.tags(43, 3, 16))
+
+        val previous = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"))
+            assertEquals(listOf("iman"), DesktopVerseActions.mergePendingTag(emptyList(), "  IMAN "))
+            val turkishFile = tempFile()
+            val turkish = DesktopUserStore(turkishFile)
+            turkish.setTags(43, 3, 16, listOf("IMAN"))
+            assertEquals(listOf("iman"), turkish.tags(43, 3, 16))
+        } finally {
+            Locale.setDefault(previous)
+        }
+    }
+
+    @Test
+    fun invalidHighlightIndicesIgnoredOnLoadAndSet() {
+        val file = tempFile()
+        file.writeText(
+            """
+            {"highlights": {"43-3-16": 99, "43-3-17": 2, "43-3-18": -1}}
+            """.trimIndent()
+        )
+        val store = DesktopUserStore(file)
+        assertNull(store.highlight(43, 3, 16))
+        assertEquals(2, store.highlight(43, 3, 17))
+        assertNull(store.highlight(43, 3, 18))
+
+        store.setHighlight(43, 3, 17, 99)
+        assertEquals(2, store.highlight(43, 3, 17))
+        store.setHighlight(43, 3, 16, -1)
+        assertNull(store.highlight(43, 3, 16))
+        store.setHighlight(43, 3, 16, 4)
+        assertEquals(4, store.highlight(43, 3, 16))
+
+        val saved = JSONObject(file.readText()).getJSONObject("highlights")
+        assertEquals(4, saved.getInt("43-3-16"))
+        assertEquals(2, saved.getInt("43-3-17"))
+        assertFalse(saved.has("43-3-18"))
+    }
+
+    @Test
+    fun preservesUnknownTopLevelKeysWhenSaving() {
+        val file = tempFile()
+        file.writeText(
+            """
+            {
+              "notes": {},
+              "planDays": {"psalms90:0": 123},
+              "sermons": [{"id": "s1", "title": "x"}],
+              "events": {"wordStudies": 2},
+              "custom": {"nested": [1, 2, 3]}
+            }
+            """.trimIndent()
+        )
+        val store = DesktopUserStore(file)
+        store.saveNote(43, 3, 16, "New")
+        store.addTag(43, 3, 16, "grace")
+        store.setHighlight(43, 3, 16, 2)
+        store.setBookmark(43, 3, 16, true)
+
+        val json = JSONObject(file.readText())
+        assertEquals(123L, json.getJSONObject("planDays").getLong("psalms90:0"))
+        assertEquals("s1", json.getJSONArray("sermons").getJSONObject(0).getString("id"))
+        assertEquals(2, json.getJSONObject("events").getInt("wordStudies"))
+        assertEquals(3, json.getJSONObject("custom").getJSONArray("nested").length())
+        assertEquals("New", json.getJSONObject("notes").getString("43-3-16"))
+
+        val reopened = DesktopUserStore(file)
+        reopened.setSetting("theme", "night")
+        val again = JSONObject(file.readText())
+        assertEquals(123L, again.getJSONObject("planDays").getLong("psalms90:0"))
+        assertEquals(2, again.getJSONObject("events").getInt("wordStudies"))
+    }
+
+    @Test
+    fun storageNoticePriorityAndDismissSemantics() {
+        assertNull(DesktopStorageNotice.from(null, null))
+        val read = DesktopStorageNotice.from("read failed", null)
+        assertEquals(StorageNoticeAction.DISMISS_READ_ERROR, read?.action)
+        val save = DesktopStorageNotice.from("read failed", "save failed")
+        assertEquals("save failed", save?.message)
+        assertEquals(StorageNoticeAction.RETRY, save?.action)
+
+        val file = tempFile()
+        file.writeText("{bad")
+        val store = DesktopUserStore(file)
+        assertNotNull(store.readError)
+        assertEquals(
+            StorageNoticeAction.DISMISS_READ_ERROR,
+            DesktopStorageNotice.from(store.readError, store.saveError)?.action
+        )
+        store.dismissReadError()
+        assertNull(store.readError)
+        assertNull(DesktopStorageNotice.from(store.readError, store.saveError))
+    }
+
+    @Test
+    fun saveErrorSetThenRetrySucceeds() {
+        val dir = Files.createTempDirectory("emmaus-desktop-save-error").toFile().also { tempDirs += it }
+        val blocker = File(dir, "blocker")
+        blocker.writeText("not a folder")
+        val file = File(blocker, "user.json")
+        val store = DesktopUserStore(file)
+        store.saveNote(43, 3, 16, "Keep me")
+        assertNotNull(store.saveError)
+        assertEquals("Keep me", store.note(43, 3, 16))
+        assertEquals(
+            StorageNoticeAction.RETRY,
+            DesktopStorageNotice.from(store.readError, store.saveError)?.action
+        )
+
+        blocker.delete()
+        assertTrue(blocker.mkdirs())
+        assertTrue(store.retrySave())
+        assertNull(store.saveError)
+        assertEquals("Keep me", DesktopUserStore(file).note(43, 3, 16))
     }
 
     @Test
@@ -302,10 +439,14 @@ class DesktopNotesTest {
             "John 3:16 · Berean Standard Bible\nFor God so loved the world",
             DesktopVerseActions.copyText("John 3:16", "Berean Standard Bible", "For God so loved the world")
         )
-        assertEquals(5, DesktopHighlights.colors(false).size)
-        assertEquals(5, DesktopHighlights.colors(true).size)
+        assertEquals(DesktopHighlights.COUNT, DesktopHighlights.colors(false).size)
+        assertEquals(DesktopHighlights.COUNT, DesktopHighlights.colors(true).size)
+        assertEquals(listOf("amber", "rose", "sage", "sky", "lilac"), DesktopHighlights.names)
         assertNull(DesktopHighlights.color(false, null))
+        assertNull(DesktopHighlights.color(false, 99))
+        assertNull(DesktopHighlights.color(true, -1))
         assertEquals(DesktopHighlights.light[2], DesktopHighlights.color(false, 2))
-        assertEquals(DesktopHighlights.dark.last(), DesktopHighlights.color(true, 99))
+        assertEquals(DesktopHighlights.dark.last(), DesktopHighlights.color(true, 4))
+        assertEquals("sage", DesktopHighlights.name(2))
     }
 }

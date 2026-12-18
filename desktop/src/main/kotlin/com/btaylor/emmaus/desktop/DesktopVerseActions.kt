@@ -33,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -42,6 +44,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +61,8 @@ import java.awt.datatransfer.StringSelection
  * themes. Stored values are palette indices (0–4), as in Android's user.json.
  */
 object DesktopHighlights {
+    const val COUNT = 5
+    val names: List<String> = listOf("amber", "rose", "sage", "sky", "lilac")
     val light: List<Color> = listOf(
         Color(0xFFF5DF9B), Color(0xFFF4C9C9), Color(0xFFCFE6C9),
         Color(0xFFC9E1F2), Color(0xFFDED0F2)
@@ -67,18 +72,15 @@ object DesktopHighlights {
         Color(0xFF26465C), Color(0xFF463A60)
     )
 
-    val count: Int get() = light.size
-
     fun colors(isDark: Boolean): List<Color> = if (isDark) dark else light
 
+    /** Out-of-range or missing indices are not a colour; callers fall back to accent/transparent. */
     fun color(isDark: Boolean, index: Int?): Color? {
         val palette = colors(isDark)
-        return when {
-            index == null -> null
-            index in palette.indices -> palette[index]
-            else -> palette.lastOrNull()
-        }
+        return if (index != null && index in palette.indices) palette[index] else null
     }
+
+    fun name(index: Int): String = names.getOrElse(index) { "${index + 1}" }
 }
 
 /** Small pure helpers for the verse action bar, kept apart so they can be tested. */
@@ -90,6 +92,13 @@ object DesktopVerseActions {
     /** Same text Android copies: reference · translation, then the verse. */
     fun copyText(reference: String, translationName: String, text: String): String =
         "$reference · $translationName\n$text"
+
+    /** Trims/lower-cases a typed tag the same way as store.addTag. */
+    fun mergePendingTag(tags: List<String>, raw: String): List<String> {
+        val clean = raw.trim().lowercase()
+        if (clean.isEmpty() || clean in tags) return tags
+        return (tags + clean).sorted()
+    }
 
     fun copyToClipboard(text: String): Boolean = runCatching {
         val clipboard = Toolkit.getDefaultToolkit().systemClipboard
@@ -187,8 +196,9 @@ fun DesktopVerseActionBar(
                             )
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Highlight colour ${index + 1}" +
+                                contentDescription = "Highlight colour ${DesktopHighlights.name(index)}" +
                                     if (selected) ", selected" else ""
+                                this.selected = selected
                             }
                             .clickable(role = Role.Button) {
                                 store.setHighlight(bookId, chapter, verse, index)
@@ -283,11 +293,19 @@ fun DesktopNoteEditorDialog(
         mutableStateOf(store.tags(bookId, chapter, verse))
     }
     var tagInput by remember(bookId, chapter, verse) { mutableStateOf("") }
-    val mentions = store.notesMentioning(reference, bookId, chapter, verse)
+    val mentions = store.notesMentioning(reference, bookId, chapter, verse, limit = Int.MAX_VALUE)
+    val bodyFocus = remember(bookId, chapter, verse) { FocusRequester() }
+
+    LaunchedEffect(bookId, chapter, verse) {
+        try {
+            bodyFocus.requestFocus()
+        } catch (_: Exception) {
+            // The dialog window may not be attached yet; focus is optional.
+        }
+    }
 
     fun addPendingTag() {
-        val clean = tagInput.trim().lowercase()
-        if (clean.isNotEmpty() && clean !in tags) tags = (tags + clean).sorted()
+        tags = DesktopVerseActions.mergePendingTag(tags, tagInput)
         tagInput = ""
     }
 
@@ -333,6 +351,7 @@ fun DesktopNoteEditorDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 132.dp)
+                    .focusRequester(bodyFocus)
                     .semantics { contentDescription = "Note text for $reference" },
                 placeholder = { Text("Write your note…", fontSize = DesktopType.body) },
                 textStyle = androidx.compose.ui.text.TextStyle(
@@ -482,8 +501,8 @@ fun DesktopNoteEditorDialog(
                     description = "Save note on $reference",
                     active = true
                 ) {
-                    store.saveNote(bookId, chapter, verse, body)
-                    store.setTags(bookId, chapter, verse, tags)
+                    val finalTags = DesktopVerseActions.mergePendingTag(tags, tagInput)
+                    store.saveNoteWithTags(bookId, chapter, verse, body, finalTags)
                     onDismiss()
                 }
             }

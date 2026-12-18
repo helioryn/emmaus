@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -201,6 +202,7 @@ fun DesktopNotebookScreen(
                         .semantics {
                             role = Role.Tab
                             contentDescription = "$title tab"
+                            this.selected = active
                         }
                         .clickable(role = Role.Tab) { tab = index }
                         .padding(horizontal = 18.dp, vertical = 9.dp)
@@ -350,7 +352,7 @@ private fun NotesList(
         items(notes, key = { "${it.book}-${it.chapter}-${it.verse}" }) { note ->
             val label = refLabel(books.firstOrNull { it.id == note.book }, note.chapter, note.verse)
             val tags = store.tags(note.book, note.chapter, note.verse)
-            val mentions = store.notesMentioning(label, note.book, note.chapter, note.verse).size
+            val mentions = store.mentionCount(label, note.book, note.chapter, note.verse)
             Column(
                 Modifier
                     .fillMaxWidth()

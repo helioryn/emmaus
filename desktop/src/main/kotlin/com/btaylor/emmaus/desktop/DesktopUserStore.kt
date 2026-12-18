@@ -64,12 +64,25 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     /** Tags on a verse's note, keyed by verse key; independent of the note body. */
     val noteTags = mutableStateMapOf<String, List<String>>()
 
+    /**
+     * Top-level keys written by other apps/versions (for example Android's
+     * `planDays`, `sermons` or `events`) that this build doesn't use yet. Kept
+     * verbatim so saving desktop data never drops them from a shared backup.
+     */
+    private val preservedKeys = linkedMapOf<String, Any>()
+
     init {
         load()
     }
 
     companion object {
         const val MAX_SEARCH_HISTORY = 20
+
+        private val KNOWN_KEYS = setOf(
+            "notes", "noteTimes", "highlights", "bookmarks", "noteTags",
+            "history", "activityDays", "translationsUsed", "threads", "activeThreadId",
+            "milestones", "milestoneSeen", "pathProgress", "settings", "searchHistory"
+        )
 
         fun defaultFile(): File =
             File(System.getProperty("user.home"), ".local/share/Emmaus/user.json")
@@ -83,6 +96,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             readError = unreadableMessage(keepUnreadableCopy())
             return
         }
+        for (key in root.keys()) {
+            if (key !in KNOWN_KEYS) root.opt(key)?.let { preservedKeys[key] = it }
+        }
         root.optJSONObject("notes")?.let { o ->
             o.keys().forEach { k -> notes[k] = o.optString(k) }
         }
@@ -90,7 +106,10 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             o.keys().forEach { k -> noteTimes[k] = o.optLong(k) }
         }
         root.optJSONObject("highlights")?.let { o ->
-            o.keys().forEach { k -> highlights[k] = o.optInt(k) }
+            o.keys().forEach { k ->
+                val index = o.optInt(k, -1)
+                if (index in 0 until DesktopHighlights.COUNT) highlights[k] = index
+            }
         }
         root.optJSONObject("bookmarks")?.let { o ->
             o.keys().forEach { k -> if (o.optBoolean(k)) bookmarks[k] = true }
@@ -174,6 +193,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     private fun save(): Boolean = synchronized(lock) {
         try {
             val root = JSONObject()
+            preservedKeys.forEach { (key, value) -> root.put(key, value) }
             root.put("notes", JSONObject(notes.toMap() as Map<*, *>))
             root.put("noteTimes", JSONObject(noteTimes.toMap() as Map<*, *>))
             root.put("highlights", JSONObject(highlights.toMap() as Map<*, *>))
@@ -273,9 +293,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     fun note(book: Int, chapter: Int, verse: Int): String? =
         notes[verseKey(book, chapter, verse)]
 
-    /** Saves a note body; a blank body removes the note but keeps its tags, as on Android. */
-    fun saveNote(book: Int, chapter: Int, verse: Int, body: String) {
-        val key = verseKey(book, chapter, verse)
+    private fun setNoteBody(key: String, body: String) {
         val trimmed = body.trim()
         if (trimmed.isEmpty()) {
             notes.remove(key)
@@ -284,6 +302,26 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             notes[key] = trimmed
             noteTimes[key] = System.currentTimeMillis()
         }
+    }
+
+    /** Saves a note body; a blank body removes the note but keeps its tags, as on Android. */
+    fun saveNote(book: Int, chapter: Int, verse: Int, body: String) {
+        setNoteBody(verseKey(book, chapter, verse), body)
+        save()
+        refreshMilestonesIfPossible()
+    }
+
+    /** Saves the note body and its tags together with a single write. */
+    fun saveNoteWithTags(
+        book: Int,
+        chapter: Int,
+        verse: Int,
+        body: String,
+        rawTags: Collection<String>
+    ) {
+        val key = verseKey(book, chapter, verse)
+        setNoteBody(key, body)
+        applyTags(key, rawTags)
         save()
         refreshMilestonesIfPossible()
     }
@@ -294,6 +332,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         highlights[verseKey(book, chapter, verse)]
 
     fun setHighlight(book: Int, chapter: Int, verse: Int, color: Int?) {
+        if (color != null && color !in 0 until DesktopHighlights.COUNT) return
         val key = verseKey(book, chapter, verse)
         if (color == null) highlights.remove(key) else highlights[key] = color
         save()
@@ -328,16 +367,22 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     private fun cleanTags(rawTags: Collection<String>): List<String> =
         rawTags.map(::cleanTag).filter { it.isNotEmpty() }.distinct().sorted()
 
+    private fun applyTags(key: String, rawTags: Collection<String>): Boolean {
+        val clean = cleanTags(rawTags)
+        return if (clean.isEmpty()) {
+            noteTags.remove(key) != null
+        } else if (noteTags[key] != clean) {
+            noteTags[key] = clean
+            true
+        } else {
+            false
+        }
+    }
+
     /** Replaces a verse's tags. Blank and duplicate tags are dropped; tags are stored sorted. */
     fun setTags(book: Int, chapter: Int, verse: Int, rawTags: Collection<String>) {
         val key = verseKey(book, chapter, verse)
-        val clean = cleanTags(rawTags)
-        if (clean.isEmpty()) {
-            if (noteTags.remove(key) != null) save()
-        } else if (noteTags[key] != clean) {
-            noteTags[key] = clean
-            save()
-        }
+        if (applyTags(key, rawTags)) save()
     }
 
     /** Adds a trimmed, lower-case tag. Ignores blanks and duplicates. */
@@ -377,6 +422,16 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     fun notesMatching(query: String, limit: Int = 12): List<BookNote> =
         NoteSearch.matching(notesInBookAll(), query, limit)
 
+    private fun mentionsPassage(note: BookNote, label: String, book: Int, chapter: Int, verse: Int): Boolean =
+        !(note.book == book && note.chapter == chapter && note.verse == verse) &&
+            note.body.contains(label, ignoreCase = true)
+
+    /** How many other notes mention this passage by reference, without a cap. */
+    fun mentionCount(label: String, book: Int, chapter: Int, verse: Int): Int {
+        if (label.length <= 3) return 0
+        return notesInBookAll().count { mentionsPassage(it, label, book, chapter, verse) }
+    }
+
     /** Notes elsewhere that mention this passage by reference, e.g. "John 3:16". */
     fun notesMentioning(
         label: String,
@@ -387,9 +442,8 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     ): List<BookNote> {
         if (label.length <= 3) return emptyList()
         return notesInBookAll()
-            .filter { !(it.book == book && it.chapter == chapter && it.verse == verse) }
-            .filter { it.body.contains(label, ignoreCase = true) }
-            .take(limit)
+            .filter { mentionsPassage(it, label, book, chapter, verse) }
+            .take(limit.coerceAtLeast(0))
     }
 
     fun noteKeys(): List<String> = notes.keys.sorted()

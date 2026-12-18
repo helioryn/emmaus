@@ -111,7 +111,11 @@ use the first-run screen for the library.
   notes"), jump-to-verse, edit and delete, and counts. Personal study data is
   stored on this device only in `~/.local/share/Emmaus/user.json`, using the
   same note/highlight/bookmark JSON shapes as Android, with atomic writes and a
-  kept copy if the file is unreadable.
+  kept copy if the file is unreadable. Unknown top-level keys written by other
+  versions (for example Android `planDays`, `sermons` and `events`) are kept
+  verbatim when the file is rewritten, though desktop does not yet use those
+  features; a storage banner reports unreadable files (with OK) and failed saves
+  (with Retry).
 - Translation packs: **Translations & packs** in the sidebar lists the 38 extra
   translations (sizes from the `packs-v2` manifest), downloads them with
   SHA-256 verification and progress/cancel (or **Import file…** for a local
