@@ -74,6 +74,7 @@ import com.btaylor.emmaus.data.PassageHistory
 import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.TrailLocation
 import com.btaylor.emmaus.data.Verse
+import com.btaylor.emmaus.data.refLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -82,8 +83,8 @@ import java.io.File
 
 private enum class DesktopScreen(val title: String) {
     HOME("Home"), READ("Read"), SEARCH("Search"), JOURNEY("Journey"), FOLLOW("Follow"),
-    DICTIONARY("Dictionary"), TOPICS("Topics"), PACKS("Translations & packs"),
-    PLANS("Reading plans"), SERMONS("Sermons"), NOTES("Notes")
+    NOTES("Notebook"), DICTIONARY("Dictionary"), TOPICS("Topics"), PACKS("Translations & packs"),
+    PLANS("Reading plans"), SERMONS("Sermons")
 }
 
 @Composable
@@ -255,7 +256,7 @@ private fun DesktopMainContent(bible: DesktopBible) {
         val c = Emmaus.colors
         Box(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxSize().background(c.background)) {
-                Sidebar(screen) { screen = it }
+                Sidebar(screen, store) { screen = it }
                 Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     when (screen) {
@@ -268,6 +269,13 @@ private fun DesktopMainContent(bible: DesktopBible) {
                             },
                             onOpenJourney = { screen = DesktopScreen.JOURNEY },
                             onOpenFollow = { screen = DesktopScreen.FOLLOW }
+                        )
+                        DesktopScreen.NOTES -> DesktopNotebookScreen(
+                            bible = bible,
+                            store = store,
+                            translationCode = translationCode,
+                            onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) },
+                            onOpenRead = { screen = DesktopScreen.READ }
                         )
                         DesktopScreen.JOURNEY -> DesktopJourneyScreen(store, bible) {
                             screen = DesktopScreen.HOME
@@ -282,6 +290,7 @@ private fun DesktopMainContent(bible: DesktopBible) {
                         )
                         DesktopScreen.READ -> Reader(
                             bible = bible,
+                            store = store,
                             translationCode = translationCode,
                             onTranslation = { translationCode = it },
                             bookId = bookId,
@@ -360,7 +369,7 @@ private fun DesktopMainContent(bible: DesktopBible) {
 }
 
 @Composable
-private fun Sidebar(current: DesktopScreen, onPick: (DesktopScreen) -> Unit) {
+private fun Sidebar(current: DesktopScreen, store: DesktopUserStore, onPick: (DesktopScreen) -> Unit) {
     val c = Emmaus.colors
     Column(
         Modifier
@@ -387,18 +396,40 @@ private fun Sidebar(current: DesktopScreen, onPick: (DesktopScreen) -> Unit) {
         Spacer(Modifier.height(16.dp))
         DesktopScreen.entries.forEach { item ->
             val active = item == current
-            Text(
-                item.title,
-                color = if (active) c.background else c.ink.copy(alpha = 0.88f),
-                fontSize = DesktopType.body,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                modifier = Modifier
+            val notebookCount = store.notes.size + store.highlights.size + store.bookmarks.size
+            Row(
+                Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(if (active) c.accent else Color.Transparent)
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = if (item == DesktopScreen.NOTES && notebookCount > 0) {
+                            "${item.title}, $notebookCount saved"
+                        } else {
+                            item.title
+                        }
+                    }
                     .clickable { onPick(item) }
-                    .padding(horizontal = 12.dp, vertical = 11.dp)
-            )
+                    .padding(horizontal = 12.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    item.title,
+                    color = if (active) c.background else c.ink.copy(alpha = 0.88f),
+                    fontSize = DesktopType.body,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                    modifier = Modifier.weight(1f)
+                )
+                if (item == DesktopScreen.NOTES && notebookCount > 0) {
+                    Text(
+                        notebookCount.toString(),
+                        color = if (active) c.background else c.muted,
+                        fontSize = DesktopType.caption,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         }
         Spacer(Modifier.weight(1f))
         Text(
@@ -413,6 +444,7 @@ private fun Sidebar(current: DesktopScreen, onPick: (DesktopScreen) -> Unit) {
 @Composable
 private fun Reader(
     bible: DesktopBible,
+    store: DesktopUserStore,
     translationCode: String,
     onTranslation: (String) -> Unit,
     bookId: Int,
@@ -690,6 +722,10 @@ private fun Reader(
                                 verse = verse,
                                 selected = selectedVerse == verse.number,
                                 appearance = appearance,
+                                highlightColor = DesktopHighlights.color(
+                                    c.isDark,
+                                    store.highlight(bookId, chapter, verse.number)
+                                ),
                                 onClick = { onSelectVerse(if (selectedVerse == verse.number) null else verse.number) }
                             )
                         }
@@ -700,6 +736,7 @@ private fun Reader(
                     Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
                     StudyPanel(
                         bible = bible,
+                        store = store,
                         translationCode = translationCode,
                         bookId = bookId,
                         chapter = chapter,
@@ -919,7 +956,7 @@ private fun ChapterHeading(book: Book?, chapter: Int, translationShort: String) 
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Tap a verse to open the study panel.",
+            "Select a verse to add a note, highlight, bookmark or copy it.",
             color = c.muted,
             fontSize = DesktopType.caption
         )
@@ -931,6 +968,7 @@ private fun VerseBlock(
     verse: Verse,
     selected: Boolean,
     appearance: ReadingAppearance,
+    highlightColor: Color?,
     onClick: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -954,7 +992,13 @@ private fun VerseBlock(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) c.selection else Color.Transparent)
+            .background(
+                when {
+                    selected -> c.selection
+                    highlightColor != null -> highlightColor
+                    else -> Color.Transparent
+                }
+            )
             .clickable(onClick = onClick)
             .height(IntrinsicSize.Min)
     ) {
@@ -993,6 +1037,7 @@ private data class StudyData(
 @Composable
 private fun StudyPanel(
     bible: DesktopBible,
+    store: DesktopUserStore,
     translationCode: String,
     bookId: Int,
     chapter: Int,
@@ -1059,6 +1104,78 @@ private fun StudyPanel(
                         fontSize = 14.5.sp,
                         lineHeight = 21.sp
                     )
+                }
+            }
+            DesktopVerseActionBar(
+                store = store,
+                bible = bible,
+                translationCode = translationCode,
+                bookId = bookId,
+                chapter = chapter,
+                verse = verse,
+                verseText = verseText,
+                onOpen = onOpen
+            )
+            val noteBody = store.note(bookId, chapter, verse)
+            if (!noteBody.isNullOrBlank()) {
+                SectionLabel("Your note")
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(c.surfaceAlt.copy(alpha = 0.65f))
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        noteBody,
+                        color = c.ink.copy(alpha = 0.92f),
+                        fontFamily = ReadingFont,
+                        fontSize = DesktopType.body,
+                        lineHeight = 23.sp
+                    )
+                    val tags = store.tags(bookId, chapter, verse)
+                    if (tags.isNotEmpty()) {
+                        Text(
+                            tags.joinToString("  ") { "#$it" },
+                            color = c.accent,
+                            fontSize = DesktopType.caption,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            }
+            val reference = refLabel(bible.book(bookId), chapter, verse)
+            val mentions = store.notesMentioning(reference, bookId, chapter, verse)
+            if (mentions.isNotEmpty()) {
+                SectionLabel("Mentioned in your notes")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    mentions.forEach { note ->
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(c.surfaceAlt.copy(alpha = 0.55f))
+                                .clickable { onOpen(note.book, note.chapter, note.verse) }
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                refLabel(bible.book(note.book), note.chapter, note.verse),
+                                color = c.accent,
+                                fontSize = DesktopType.label,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                note.body,
+                                color = c.ink.copy(alpha = 0.9f),
+                                fontFamily = ReadingFont,
+                                fontSize = DesktopType.body,
+                                lineHeight = 22.sp,
+                                maxLines = 3
+                            )
+                        }
+                    }
                 }
             }
             Row(
