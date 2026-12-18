@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -83,7 +84,10 @@ fun DesktopOnboardingScreen(
                 Text(
                     "${step + 1} / ${steps.size}",
                     color = c.muted,
-                    fontSize = DesktopType.caption
+                    fontSize = DesktopType.caption,
+                    modifier = Modifier.semantics {
+                        contentDescription = "Step ${step + 1} of ${steps.size}"
+                    }
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
@@ -93,6 +97,7 @@ fun DesktopOnboardingScreen(
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
+                        .controlFocusRing(RoundedCornerShape(8.dp))
                         .semantics {
                             role = Role.Button
                             contentDescription = "Skip the welcome tour"
@@ -114,7 +119,8 @@ fun DesktopOnboardingScreen(
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 34.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     current.body,

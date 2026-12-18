@@ -287,8 +287,47 @@ use the first-run screen for the library.
   the tour), and **Show welcome tour** in Settings or About replays it at any
   time.
 
-Share cards are a later Linux slice; the verse action bar shows only the
-actions available now. The macOS app remains SwiftUI; this build is for Linux.
+- Menu bar, keyboard shortcuts and accessibility: the main window has a native
+  menu bar (`File`, `Navigate`, `Go`, `Reading`, `Help`) wired only to actions
+  that exist on Linux, with shortcuts shown beside the items and enabled once
+  the library is ready. `File` has Settings, About Emmaus and Quit; `Navigate`
+  opens the other sidebar screens (Settings is in File); `Go` has Go to
+  reference and Back/Forward history; `Reading` toggles Read aloud / Stop
+  reading; `Help` has the welcome tour, Check for updates (which opens
+  Settings from another screen so the result is visible), Source repository
+  and Licence. The window title includes the current screen, app name and
+  generated version (`Emmaus — Home — 1.1.3`, or `Emmaus — Library error —
+  1.1.3` if the library fails to open). Shortcuts use Ctrl, Alt or F1 and
+  never plain letters, so typing in text fields keeps working (Ctrl+C/V/X/A/Z
+  are never intercepted): `Ctrl+1` Home, `Ctrl+2` Read, `Ctrl+F` Search,
+  `Ctrl+3` Notebook, `Ctrl+4` Journey, `Ctrl+5` Follow, `Ctrl+6` Reading
+  plans, `Ctrl+7` Sermons, `Ctrl+8` Translations & packs, `Ctrl+,` Settings,
+  `F1` About, `Ctrl+G` Go to reference, `Alt+Left` / `Alt+Right` Back/Forward
+  history, `Ctrl+R` Read aloud / Stop reading, `Ctrl+Q` Quit. Shortcuts are
+  handled at the window level via `onPreviewKeyEvent` with a pure,
+  unit-tested mapping table (mapping, conflict and parsing rules); the same
+  list is shown in **Settings → Keyboard shortcuts** and **About → Keyboard
+  shortcuts**. Accessibility semantics were added across the app: sidebar
+  items, search scopes, Notebook tabs/tags, theme choices and sermon status
+  chips expose selected state; switches and day/stop checkboxes use toggleable
+  semantics; reader toolbar and verse action bar controls have roles and
+  labels; the speed pill/slider, packs download/remove/status, Settings/About
+  controls, the updates card and onboarding steps are labelled; rich clickable
+  rows and cards (Home cards, Notebook notes/highlights/bookmarks, study
+  mentions and cross-references, dictionary/topic rows, milestone cards) keep
+  their visible text as the accessible name and use click labels instead of
+  short contentDescriptions; dialogs have visible titles and labelled
+  close/cancel controls. Custom pill/chip controls show a visible keyboard
+  focus ring; Material3 fields and buttons keep their defaults, and
+  Tab/Shift+Tab order follows the logical layout. **Known limits:** Compose
+  Multiplatform 1.13 desktop maps text/contentDescription, roles, selected and
+  toggleable state and progress, but not `stateDescription`, `paneTitle`,
+  `heading` or `liveRegion` hints yet, so those hints are best-effort only;
+  selected/completed state is exposed through `selected`/toggleable rather
+  than repeated in labels. Headless CI cannot run a screen reader or real Tab
+  traversal, so a manual Orca/screen-reader and keyboard walkthrough on a real
+  Linux desktop is still pending. Focus trapping/restoration in dialogs has
+  not been manually verified beyond Compose Desktop's dialog behaviour.
 
 ## Third-party libraries
 

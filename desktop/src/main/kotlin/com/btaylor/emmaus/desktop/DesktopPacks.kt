@@ -30,6 +30,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -217,7 +222,10 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
             }
             Spacer(Modifier.width(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PackPill("Import file…") { importPack() }
+                PackPill(
+                    "Import file…",
+                    description = "Import a translation pack file"
+                ) { importPack() }
                 PackPill(if (loading) "Refreshing…" else "Refresh catalog", enabled = !loading) { refreshCatalog() }
             }
         }
@@ -377,7 +385,12 @@ private fun InstalledPackRow(pack: DesktopPackStore.Pack, name: String, onRemove
             )
         }
         Spacer(Modifier.width(12.dp))
-        PackPill("Remove", destructive = true, onClick = onRemove)
+        PackPill(
+            "Remove",
+            destructive = true,
+            description = "Remove ${pack.code} from installed packs",
+            onClick = onRemove
+        )
     }
 }
 
@@ -428,22 +441,39 @@ private fun CatalogPackRow(
             }
             Spacer(Modifier.width(12.dp))
             when {
-                downloading -> PackPill("Cancel", onClick = onCancel)
+                downloading -> PackPill(
+                    "Cancel",
+                    description = "Cancel download of ${pack.code}",
+                    onClick = onCancel
+                )
                 installed -> Text(
-                    "Installed ✓",
+                    "✓",
                     color = c.accent,
                     fontSize = DesktopType.caption,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clearAndSetSemantics { }
                 )
-                bundled -> Text("Bundled", color = c.muted, fontSize = DesktopType.caption)
-                else -> PackPill("Download", primary = true, onClick = onDownload)
+                bundled -> Unit
+                else -> PackPill(
+                    "Download",
+                    primary = true,
+                    description = "Download ${pack.code} pack",
+                    onClick = onDownload
+                )
             }
         }
         if (downloading) {
             Spacer(Modifier.height(8.dp))
+            val fraction = (progress ?: 0f).coerceIn(0f, 1f)
             LinearProgressIndicator(
-                progress = { (progress ?: 0f).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
+                progress = { fraction },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .semantics {
+                        contentDescription = "Downloading ${pack.code}"
+                    },
                 color = c.accent,
                 trackColor = c.border.copy(alpha = 0.6f)
             )
@@ -461,6 +491,7 @@ private fun PackPill(
     primary: Boolean = false,
     destructive: Boolean = false,
     enabled: Boolean = true,
+    description: String = label,
     onClick: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -477,7 +508,12 @@ private fun PackPill(
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(if (primary) c.accent else c.surfaceAlt)
-            .clickable(enabled = enabled, onClick = onClick)
+            .controlFocusRing()
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+            }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp)
     )
 }

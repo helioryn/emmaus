@@ -43,9 +43,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -160,12 +163,18 @@ fun DesktopVerseActionBar(
                 label = if (highlightIndex != null) "Highlight ✓" else "Highlight",
                 active = choosingColor || highlightIndex != null,
                 description = if (highlightIndex != null) "Change or remove highlight on $reference"
-                else "Highlight $reference"
+                else "Highlight $reference",
+                stateDescription = when {
+                    highlightIndex != null -> "Highlighted"
+                    choosingColor -> "Choosing a colour"
+                    else -> "Not highlighted"
+                }
             ) { choosingColor = !choosingColor }
             VerseActionChip(
                 label = if (bookmarked) "Bookmarked ✓" else "Bookmark",
                 active = bookmarked,
-                description = if (bookmarked) "Remove bookmark from $reference" else "Bookmark $reference"
+                description = if (bookmarked) "Remove bookmark from $reference" else "Bookmark $reference",
+                stateDescription = if (bookmarked) "Bookmarked" else "Not bookmarked"
             ) {
                 val marked = store.toggleBookmark(bookId, chapter, verse)
                 feedback = if (marked) "Bookmark added" else "Bookmark removed"
@@ -182,7 +191,8 @@ fun DesktopVerseActionBar(
             VerseActionChip(
                 label = if (speaking) "Stop reading" else "Read aloud",
                 active = speaking,
-                description = if (speaking) "Stop reading aloud" else "Read $reference aloud"
+                description = if (speaking) "Stop reading aloud" else "Read $reference aloud",
+                stateDescription = if (speaking) "Reading aloud" else "Not reading aloud"
             ) {
                 if (speaking) {
                     speech.stop()
@@ -211,8 +221,7 @@ fun DesktopVerseActionBar(
                             )
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Highlight colour ${DesktopHighlights.name(index)}" +
-                                    if (selected) ", selected" else ""
+                                contentDescription = "Highlight colour ${DesktopHighlights.name(index)}"
                                 this.selected = selected
                             }
                             .clickable(role = Role.Button) {
@@ -268,6 +277,7 @@ internal fun VerseActionChip(
     label: String,
     description: String,
     active: Boolean = false,
+    stateDescription: String? = null,
     onClick: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -279,9 +289,11 @@ internal fun VerseActionChip(
         modifier = Modifier
             .clip(RoundedCornerShape(99.dp))
             .background(if (active) c.accent else c.surfaceAlt)
+            .controlFocusRing()
             .semantics {
                 role = Role.Button
                 contentDescription = description
+                if (stateDescription != null) this.stateDescription = stateDescription
             }
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -329,6 +341,7 @@ fun DesktopNoteEditorDialog(
             Modifier
                 .widthIn(min = 340.dp, max = 580.dp)
                 .clip(RoundedCornerShape(18.dp))
+                .semantics { paneTitle = DesktopA11y.dialogTitle("Note on $reference") }
                 .background(c.surface)
                 .border(1.dp, c.border, RoundedCornerShape(18.dp))
                 .verticalScroll(rememberScrollState())
@@ -342,7 +355,8 @@ fun DesktopNoteEditorDialog(
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 23.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.semantics { heading() }
                     )
                     if (verseText.isNotBlank()) {
                         Spacer(Modifier.height(4.dp))
@@ -407,6 +421,7 @@ fun DesktopNoteEditorDialog(
                                 fontSize = DesktopType.label,
                                 modifier = Modifier
                                     .clip(CircleShape)
+                                    .controlFocusRing(CircleShape)
                                     .semantics {
                                         role = Role.Button
                                         contentDescription = "Remove tag $tag"
@@ -467,7 +482,11 @@ fun DesktopNoteEditorDialog(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(c.surfaceAlt.copy(alpha = 0.65f))
-                                .clickable { onOpen(note.book, note.chapter, note.verse) }
+                                .controlFocusRing(RoundedCornerShape(10.dp))
+                                .semantics { role = Role.Button }
+                                .clickable(onClickLabel = "Open note on $noteLabel", role = Role.Button) {
+                                    onOpen(note.book, note.chapter, note.verse)
+                                }
                                 .padding(10.dp)
                         ) {
                             Text(noteLabel, color = c.accent, fontSize = DesktopType.caption, fontWeight = FontWeight.SemiBold)
@@ -497,6 +516,7 @@ fun DesktopNoteEditorDialog(
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
+                            .controlFocusRing(RoundedCornerShape(8.dp))
                             .semantics {
                                 role = Role.Button
                                 contentDescription = "Delete note on $reference"

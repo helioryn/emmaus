@@ -56,10 +56,10 @@ fun ReadingSpeedMenuPill(
             modifier = Modifier
                 .clip(RoundedCornerShape(99.dp))
                 .background(c.surfaceAlt)
+                .controlFocusRing()
                 .semantics {
                     role = Role.Button
-                    contentDescription = "Reading speed"
-                    stateDescription = ReadingSpeed.label(readingSpeed)
+                    contentDescription = "Reading speed: ${ReadingSpeed.label(readingSpeed)}. Change reading speed"
                 }
                 .clickable(role = Role.Button) { menu = true }
                 .padding(horizontal = 12.dp, vertical = 9.dp)
@@ -241,6 +241,7 @@ private fun SpeechNoticeAction(
         fontWeight = FontWeight.Medium,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
+            .controlFocusRing(RoundedCornerShape(8.dp))
             .semantics {
                 role = Role.Button
                 contentDescription = description
