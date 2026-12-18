@@ -52,6 +52,8 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     val history = mutableStateMapOf<String, Long>()
     val activityDays = mutableStateMapOf<String, Long>()
     val translationsUsed = mutableStateMapOf<String, Boolean>()
+    /** Completed reading-plan days, keyed "planId:day" like Android's `planDays`. */
+    val planDays = mutableStateMapOf<String, Long>()
     val threads = mutableStateListOf<SavedThread>()
     var activeThreadId by mutableStateOf<String?>(null)
     val milestones = mutableStateMapOf<String, Long>()
@@ -86,8 +88,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
 
         private val KNOWN_KEYS = setOf(
             "notes", "noteTimes", "highlights", "bookmarks", "noteTags",
-            "history", "activityDays", "translationsUsed", "threads", "activeThreadId",
-            "milestones", "milestoneSeen", "pathProgress", "settings", "searchHistory"
+            "history", "activityDays", "translationsUsed", "planDays",
+            "threads", "activeThreadId", "milestones", "milestoneSeen",
+            "pathProgress", "settings", "searchHistory"
         )
 
         fun defaultFile(): File =
@@ -131,6 +134,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         }
         root.optJSONObject("translationsUsed")?.let { o ->
             o.keys().forEach { k -> if (o.optBoolean(k)) translationsUsed[k] = true }
+        }
+        root.optJSONObject("planDays")?.let { o ->
+            o.keys().forEach { k -> planDays[k] = o.optLong(k) }
         }
         threads.clear()
         threads.addAll(Threads.fromJsonArray(root.optJSONArray("threads")))
@@ -212,6 +218,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             root.put("history", JSONObject(history.toMap() as Map<*, *>))
             root.put("activityDays", JSONObject(activityDays.toMap() as Map<*, *>))
             root.put("translationsUsed", JSONObject(translationsUsed.toMap() as Map<*, *>))
+            root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
             root.put("threads", Threads.toJsonArray(threads))
             activeThreadId?.let { root.put("activeThreadId", it) }
             root.put("milestones", JSONObject(milestones.toMap() as Map<*, *>))
@@ -310,6 +317,20 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         if (values.isEmpty()) return
         values.forEach { (key, value) -> settings[key] = value }
         save()
+    }
+
+    /** Removes one setting and saves. Missing keys are left untouched. */
+    fun removeSetting(key: String) {
+        if (settings.remove(key) != null) save()
+    }
+
+    /** Removes several settings in one save. Missing keys are left untouched. */
+    fun removeSettings(keys: Collection<String>) {
+        var changed = false
+        for (key in keys) {
+            if (settings.remove(key) != null) changed = true
+        }
+        if (changed) save()
     }
 
     // Search history (most recent first, matching macOS `recentSearches`)
@@ -688,6 +709,40 @@ class DesktopUserStore(private val file: File = defaultFile()) {
 
     fun completedPathCount(): Int = GuidedPaths.all.count { isPathComplete(it) }
 
+    // Reading plans, matching Android's `planDays` keys ("planId:day")
+
+    fun planDayKey(planId: String, day: Int): String = "$planId:$day"
+
+    fun isPlanDayDone(planId: String, day: Int): Boolean =
+        planDays[planDayKey(planId, day)] != null
+
+    fun setPlanDay(planId: String, day: Int, done: Boolean) {
+        val key = planDayKey(planId, day)
+        if (done) {
+            if (planDays[key] == null) planDays[key] = System.currentTimeMillis()
+            else return
+        } else {
+            if (planDays.remove(key) == null) return
+        }
+        save()
+        refreshMilestonesIfPossible()
+    }
+
+    fun togglePlanDay(planId: String, day: Int) =
+        setPlanDay(planId, day, !isPlanDayDone(planId, day))
+
+    fun completedPlanDays(planId: String): Int =
+        planDays.keys.count { it.startsWith("$planId:") }
+
+    /** Clears every completed day for one plan, e.g. when it is restarted or edited. */
+    fun clearPlanDays(planId: String) {
+        val keys = planDays.keys.filter { it.startsWith("$planId:") }
+        if (keys.isEmpty()) return
+        keys.forEach { planDays.remove(it) }
+        save()
+        refreshMilestonesIfPossible()
+    }
+
     // Milestones
 
     private var cachedBooks: List<Book> = emptyList()
@@ -720,7 +775,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         parsingSearches = 0,
         threads = threads.count { it.stops.isNotEmpty() },
         sermons = 0,
-        plansStarted = 0,
+        plansStarted = planDays.keys.map { it.substringBefore(":") }.filter { it.isNotEmpty() }.distinct().size,
         pathsCompleted = completedPathCount()
     )
 

@@ -42,6 +42,8 @@ class DesktopReadingTest {
         assertEquals(ReadingAppearance(lineSpacing = 16), ReadingAppearance.parse(null, "40", null))
         assertTrue(ReadingAppearance.parse(null, null, "1").serif)
         assertFalse(ReadingAppearance.parse(null, null, "0").serif)
+        assertFalse(ReadingAppearance.parse(null, null, "false").serif)
+        assertTrue(ReadingAppearance.parse(null, null, "true").serif)
     }
 
     @Test
@@ -67,7 +69,13 @@ class DesktopReadingTest {
         assertEquals(custom, ReadingAppearance.load(reopened))
         assertEquals("23", reopened.setting(ReadingAppearance.KEY_FONT_SIZE))
         assertEquals("12", reopened.setting(ReadingAppearance.KEY_LINE_SPACING))
-        assertEquals("false", reopened.setting(ReadingAppearance.KEY_SERIF))
+        assertEquals("0", reopened.setting(ReadingAppearance.KEY_SERIF))
+
+        val onFile = tempFile()
+        val onStore = DesktopUserStore(onFile)
+        ReadingAppearance(serif = true).save(onStore)
+        assertEquals("1", DesktopUserStore(onFile).setting(ReadingAppearance.KEY_SERIF))
+        assertTrue(ReadingAppearance.load(DesktopUserStore(onFile)).serif)
     }
 
     @Test

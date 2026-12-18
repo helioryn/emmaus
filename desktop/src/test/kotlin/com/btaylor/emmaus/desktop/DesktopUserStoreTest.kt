@@ -3,8 +3,12 @@ package com.btaylor.emmaus.desktop
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.GuidedPaths
 import com.btaylor.emmaus.data.TrailLocation
+import org.json.JSONObject
 import java.io.File
 import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -99,5 +103,51 @@ class DesktopUserStoreTest {
 
         store.togglePathStop(path.id, 0)
         assertFalse(store.isPathComplete(path))
+    }
+
+    @Test
+    fun concurrentStoresWriteWithoutCorruptingTheFile() {
+        val file = tempFile()
+        val workers = 4
+        val iterations = 12
+        val ready = CountDownLatch(workers)
+        val start = CountDownLatch(1)
+        val errors = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+        val pool = Executors.newFixedThreadPool(workers)
+        try {
+            val futures = (0 until workers).map { worker ->
+                pool.submit {
+                    try {
+                        val store = DesktopUserStore(file)
+                        ready.countDown()
+                        start.await(10, TimeUnit.SECONDS)
+                        repeat(iterations) { step ->
+                            store.setSetting("worker$worker", step.toString())
+                            store.setPlanDay("bible-year", step + 1, step % 2 == 0)
+                            store.recordRead(43, (step % 21) + 1)
+                        }
+                    } catch (error: Throwable) {
+                        errors += error
+                    }
+                }
+            }
+            assertTrue(ready.await(10, TimeUnit.SECONDS), "workers did not start")
+            start.countDown()
+            futures.forEach { it.get(20, TimeUnit.SECONDS) }
+        } finally {
+            pool.shutdown()
+            pool.awaitTermination(20, TimeUnit.SECONDS)
+        }
+        assertTrue(errors.isEmpty(), "concurrent saves threw: $errors")
+        val reopened = DesktopUserStore(file)
+        assertNull(reopened.readError)
+        assertNull(reopened.saveError)
+        // The file always parses as one complete JSON snapshot.
+        val json = JSONObject(file.readText())
+        assertTrue(json.has("settings"))
+        assertTrue(json.has("planDays"))
+        val leftovers = file.parentFile.listFiles().orEmpty()
+            .filter { it.name.startsWith("user.json.tmp-") }
+        assertTrue(leftovers.isEmpty(), "temporary save files should be removed: $leftovers")
     }
 }

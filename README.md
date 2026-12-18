@@ -104,7 +104,7 @@ and attribution.
 |---|---|---|
 | **macOS 14+** | Beta 1.1.3 | [Download `Emmaus-1.1.3.dmg`](../../releases/download/v1.1.3/Emmaus-1.1.3.dmg) (75 MB DMG; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
 | **Android 8+** | Beta 1.1.3 | [Download `Emmaus-1.1.3.apk`](../../releases/download/v1.1.3/Emmaus-1.1.3.apk) (71 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v2). Play closed testing pending. |
-| **Linux (preview)** | Preview 1.1.3 | Debian/Ubuntu [`.deb`](../../releases/download/v1.1.3/emmaus_1.1.3_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.1.3/emmaus_1.1.3_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.1.3/Emmaus-1.1.3-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.1.3/emmaus_1.1.3_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.1.3/bible.db) (204 MB). Place the library beside the app or pass `--db=`. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook today; plans, sermons, exports/PDF/Markdown, read-aloud/TTS, Settings/About and updates are next. |
+| **Linux (preview)** | Preview 1.1.3 | Debian/Ubuntu [`.deb`](../../releases/download/v1.1.3/emmaus_1.1.3_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.1.3/emmaus_1.1.3_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.1.3/Emmaus-1.1.3-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.1.3/emmaus_1.1.3_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.1.3/bible.db) (204 MB). Place the library beside the app or pass `--db=`. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook today; Settings, About/Support, persistent settings, extra Home cards and reading plans with Today's Reading are on `main` for the next release; sermons, exports/PDF/Markdown, read-aloud/TTS and updates are next. |
 
 All three share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android, and Compose Multiplatform for the Linux preview. No Electron,
@@ -168,7 +168,7 @@ have it yet.
 |---|---|
 | **macOS** | Beta 1.1.3. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
 | **Android** | Beta 1.1.3. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
-| **Linux** | Preview 1.1.3. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook from the same library; plans, sermons, exports/PDF/Markdown, read-aloud/TTS, Settings/About and updates are next. |
+| **Linux** | Preview 1.1.3. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook from the same library. On `main` for the next release: Settings, About/Support, persistent settings, Home cards (Verse for today, Jump Back In, quick actions) and reading plans with Today's Reading. Sermons, exports/PDF/Markdown, read-aloud/TTS and updates are next. |
 | **iOS** | Preview scaffold (not released): reader with word study, Journey and Follow, sharing the Mac core. Simulator build; see `ios/README.md`. |
 | **Sync** | Not built. Personal data is local-only, exportable as JSON and Markdown. |
 
@@ -180,7 +180,7 @@ useful, not ceremonial.
 
 - [x] Linux desktop preview: reader, study panel, search, dictionary, topics, translation packs, notes, highlights, bookmarks and Notebook
 - [x] Linux packages: `.deb`, `.rpm`, AppImage and tarball
-- [ ] Linux parity: plans, sermons, exports/PDF/Markdown, read-aloud/TTS, Settings/About and updates
+- [ ] Linux parity: sermons, exports/PDF/Markdown, read-aloud/TTS and updates (Settings/About, Home cards and reading plans are on `main` for the next release)
 - [ ] Notarized macOS `.dmg`
 - [x] Signed Android sideload with in-app updates
 - [ ] iOS app (preview scaffold in `ios/`; Simulator build works, not released)

@@ -108,14 +108,29 @@ use the first-run screen for the library.
   editor with tags, five-colour highlight or remove, bookmark toggle, copy
   verse). The **Notebook** in the sidebar lists notes, highlights and bookmarks
   with search by text or reference, tag filters, backlinks ("Mentioned in your
-  notes"), jump-to-verse, edit and delete, and counts. Personal study data is
-  stored on this device only in `~/.local/share/Emmaus/user.json`, using the
-  same note/highlight/bookmark JSON shapes as Android, with atomic writes and a
-  kept copy if the file is unreadable. Unknown top-level keys written by other
-  versions (for example Android `planDays`, `sermons` and `events`) are kept
-  verbatim when the file is rewritten, though desktop does not yet use those
-  features; a storage banner reports unreadable files (with OK) and failed saves
-  (with Retry).
+  notes"), jump-to-verse, edit and delete, and counts. Personal study data and
+  reading-plan progress are stored on this device only in
+  `~/.local/share/Emmaus/user.json`, using the same note/highlight/bookmark and
+  `planDays` (`planId:day`) JSON shapes as Android, with atomic writes and a
+  kept copy if the file is unreadable. Unknown top-level keys and unknown keys
+  inside `planDays` written by other versions (for example `sermons` and
+  `events`) are kept verbatim when the file is rewritten; a storage banner
+  reports unreadable files (with OK) and failed saves (with Retry).
+- Reading plans: six built-in plans from the shared `Plans.kt` model (The Bible
+  in a Year, New Testament in 90 Days, Gospels in 60 Days, Psalms & Proverbs in
+  31 Days, Paul in 30 Days, Wisdom Literature in 30 Days) plus a custom plan
+  builder with a name and one or more days of passages or reference ranges
+  (such as `Genesis 1-3` or `John 3:16-18`), validation, edit and delete. Start,
+  stop, resume, switch and restart (restart clears that plan's progress), mark a
+  day complete or undo it, and see progress and a completed state. Home's
+  **Today's Reading** card shows the active plan's current day and passages,
+  with Continue reading, Mark complete and passage links that open the reader;
+  it invites you to choose a plan when none is active and shows a completed
+  state when the plan is finished. Progress uses Android's `planDays` keys and
+  `settings.activePlan`; custom plans write `customPlan.scope` /
+  `customPlan.days` (Android/macOS compatible) plus `customPlan.name` /
+  `customPlan.entries` for named daily passages. OS reminders are not built yet,
+  so no reminder controls are shown.
 - Translation packs: **Translations & packs** in the sidebar lists the 38 extra
   translations (sizes from the `packs-v2` manifest), downloads them with
   SHA-256 verification and progress/cancel (or **Import file…** for a local
@@ -126,12 +141,12 @@ use the first-run screen for the library.
 - Settings, About & Support and Home cards: theme (Parchment, Daylight, Sepia,
   Night), reader defaults, default translation, data/library/packs locations,
   generated app version, licence/data attribution, Support links, Verse for
-  today, Jump Back In and quick actions. Theme, reading appearance, translation,
-  reading position, panel scale, search scope and journey view persist in
-  `~/.local/share/Emmaus/user.json`.
+  today, Jump Back In, Today's Reading and quick actions. Theme, reading
+  appearance, translation, reading position, panel scale, search scope, journey
+  view and reading-plan progress persist in `~/.local/share/Emmaus/user.json`.
 
-Share cards, exports/backups, read-aloud (TTS), plans, sermons and updates are
-later Linux slices; the verse action bar shows only the actions available now.
+Share cards, exports/backups, read-aloud (TTS), sermons and updates are later
+Linux slices; the verse action bar shows only the actions available now.
 The macOS app remains SwiftUI; this build is for Linux.
 
 ## Tests

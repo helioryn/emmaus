@@ -95,7 +95,8 @@ fun DesktopHomeScreen(
     onOpenSearch: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenPacks: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenPlans: () -> Unit
 ) {
     val c = Emmaus.colors
     val books = remember { bible.books }
@@ -151,6 +152,15 @@ fun DesktopHomeScreen(
             Spacer(Modifier.height(4.dp))
             Text("Open where you left off →", color = c.muted, fontSize = 14.5.sp)
         }
+        Spacer(Modifier.height(16.dp))
+
+        // Today's Reading for the active plan (or an invitation to choose one)
+        TodayReadingCard(
+            store = store,
+            bible = bible,
+            onOpenPlans = onOpenPlans,
+            onOpenReference = onOpenReference
+        )
         Spacer(Modifier.height(16.dp))
 
         // Verse for today (deterministic daily reference, same list as Android/macOS)
@@ -447,6 +457,7 @@ fun DesktopHomeScreen(
             ) {
                 DesktopActionPill("Go to reference") { showGoTo = true }
                 DesktopActionPill("Search", onClick = onOpenSearch)
+                DesktopActionPill("Plans", onClick = onOpenPlans)
                 DesktopActionPill("Notes", onClick = onOpenNotes)
                 DesktopActionPill("Packs", onClick = onOpenPacks)
                 DesktopActionPill("Settings", onClick = onOpenSettings)
