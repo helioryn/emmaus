@@ -109,8 +109,8 @@ object DesktopVerseActions {
 
 /**
  * Actions for the selected verse: note (with tags), highlight colour/remove,
- * bookmark toggle and copy. Read-aloud, share cards and export intentionally
- * live in later slices, so they are not shown here.
+ * bookmark toggle, copy and local read-aloud. Share cards and export
+ * intentionally live in later slices, so they are not shown here.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -122,6 +122,9 @@ fun DesktopVerseActionBar(
     chapter: Int,
     verse: Int,
     verseText: String,
+    speech: DesktopSpeechController,
+    languageCode: String,
+    readingSpeed: Float,
     onOpen: (Int, Int, Int?) -> Unit
 ) {
     val c = Emmaus.colors
@@ -134,6 +137,7 @@ fun DesktopVerseActionBar(
     val book = bible.book(bookId)
     val reference = refLabel(book, chapter, verse)
     val translationName = bible.translation(translationCode)?.name ?: translationCode
+    val speaking = speech.state is DesktopSpeechState.Speaking
 
     LaunchedEffect(feedback) {
         if (feedback != null) {
@@ -174,6 +178,17 @@ fun DesktopVerseActionBar(
                     DesktopVerseActions.copyText(reference, translationName, verseText)
                 )
                 feedback = if (copied) "Verse copied" else "Could not copy"
+            }
+            VerseActionChip(
+                label = if (speaking) "Stop reading" else "Read aloud",
+                active = speaking,
+                description = if (speaking) "Stop reading aloud" else "Read $reference aloud"
+            ) {
+                if (speaking) {
+                    speech.stop()
+                } else {
+                    speech.speak(verseText, languageCode, readingSpeed, reference)
+                }
             }
         }
         if (choosingColor) {

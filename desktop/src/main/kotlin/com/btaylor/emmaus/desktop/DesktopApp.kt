@@ -157,6 +157,10 @@ private fun DesktopMain(dbPath: String) {
 @Composable
 private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
     val store = remember { DesktopUserStore() }
+    val speech = remember { DesktopSpeechController() }
+    DisposableEffect(speech) {
+        onDispose { speech.shutdown() }
+    }
     val books = remember { bible.books }
     val installedCodes = remember {
         bible.translations.map { it.code }.filter { bible.isInstalled(it) }
@@ -174,6 +178,7 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
     var panelScale by remember { mutableStateOf(DesktopSettings.loadPanelScale(store)) }
     var packsVersion by remember { mutableStateOf(0) }
     var appearance by remember(store) { mutableStateOf(ReadingAppearance.load(store)) }
+    var readingSpeed by remember(store) { mutableStateOf(DesktopSettings.loadReadingSpeed(store)) }
     val passageHistory = remember {
         PassageHistory().apply {
             start(PassageHistory.Entry(initialPosition.book, initialPosition.chapter, initialPosition.verse))
@@ -186,6 +191,10 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
 
     fun persistPosition() {
         DesktopSettings.savePosition(store, translationCode, bookId, chapter, selectedVerse)
+    }
+
+    fun applyReadingSpeed(multiplier: Float) {
+        readingSpeed = DesktopSettings.saveReadingSpeed(store, multiplier)
     }
 
     fun selectTranslation(code: String) {
@@ -350,6 +359,9 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                             onPanelScale = { delta ->
                                 panelScale = DesktopSettings.adjustPanelScale(store, panelScale, delta)
                             },
+                            speech = speech,
+                            readingSpeed = readingSpeed,
+                            onReadingSpeed = { applyReadingSpeed(it) },
                             onSelectVerse = { selectVerse(it) },
                             onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) },
                             onFollow = { b, ch, v ->
@@ -390,12 +402,16 @@ private fun DesktopMainContent(bible: DesktopBible, dbPath: String) {
                             onPanelScale = { delta ->
                                 panelScale = DesktopSettings.adjustPanelScale(store, panelScale, delta)
                             },
+                            speech = speech,
+                            readingSpeed = readingSpeed,
+                            onReadingSpeed = { applyReadingSpeed(it) },
                             libraryPath = dbPath,
                             onOpenPacks = { screen = DesktopScreen.PACKS },
                             onOpenAbout = { screen = DesktopScreen.ABOUT },
                             onImported = {
                                 appearance = ReadingAppearance.load(store)
                                 panelScale = DesktopSettings.loadPanelScale(store)
+                                readingSpeed = DesktopSettings.loadReadingSpeed(store)
                                 val restored = DesktopSettings.loadPosition(store, books, installedCodes)
                                 translationCode = restored.translationCode
                                 bookId = restored.book
@@ -543,6 +559,9 @@ private fun Reader(
     onAppearance: (ReadingAppearance) -> Unit,
     panelScale: Float,
     onPanelScale: (Float) -> Unit,
+    speech: DesktopSpeechController,
+    readingSpeed: Float,
+    onReadingSpeed: (Float) -> Unit,
     onSelectVerse: (Int?) -> Unit,
     onOpen: (Int, Int, Int?) -> Unit,
     onFollow: (Int, Int, Int?) -> Unit,
@@ -563,6 +582,30 @@ private fun Reader(
     val listState = rememberLazyListState()
     val book = bible.book(bookId)
     val translationShort = bible.translation(translationCode)?.short ?: translationCode
+    val speaking = speech.state is DesktopSpeechState.Speaking
+
+    fun toggleChapterSpeech() {
+        if (speaking) {
+            speech.stop()
+            return
+        }
+        val chapterData = data ?: return
+        val text = DesktopSpeech.plainText(chapterData.verses.map { it.text })
+        if (text.isBlank()) return
+        speech.speak(
+            text,
+            bible.translation(translationCode)?.langCode,
+            readingSpeed,
+            "${book?.name ?: "Book $bookId"} $chapter"
+        )
+    }
+
+    DisposableEffect(speech) {
+        onDispose { speech.stop() }
+    }
+    LaunchedEffect(bookId, chapter, translationCode) {
+        speech.stop()
+    }
     var exportMenu by remember { mutableStateOf(false) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
     var exportFailed by remember { mutableStateOf(false) }
@@ -804,6 +847,12 @@ private fun Reader(
                     }
                 }
             }
+            ReadingSpeedMenuPill(readingSpeed, onReadingSpeed)
+            DesktopActionPill(
+                label = if (speaking) "Stop reading" else "Read aloud",
+                primary = speaking,
+                enabled = data != null || speaking
+            ) { toggleChapterSpeech() }
             ChapterStepButton(
                 glyph = "‹",
                 enabled = chapter > 1 || bookId > 1,
@@ -821,6 +870,12 @@ private fun Reader(
                 else if (bookId < 66) onOpen(bookId + 1, 1, null)
             }
         }
+        SpeechStatusNotice(
+            state = speech.state,
+            readingSpeed = readingSpeed,
+            onRetry = { speech.retry() },
+            onStop = { speech.stop() }
+        )
         exportMessage?.let { message ->
             Row(
                 Modifier
@@ -949,6 +1004,9 @@ private fun Reader(
                         verse = selectedVerse,
                         panelScale = panelScale,
                         onPanelScale = onPanelScale,
+                        speech = speech,
+                        languageCode = bible.translation(translationCode)?.langCode ?: "en",
+                        readingSpeed = readingSpeed,
                         onOpen = onOpen,
                         onFollow = onFollow,
                         onClose = { onSelectVerse(null) }
@@ -1250,6 +1308,9 @@ private fun StudyPanel(
     verse: Int,
     panelScale: Float,
     onPanelScale: (Float) -> Unit,
+    speech: DesktopSpeechController,
+    languageCode: String,
+    readingSpeed: Float,
     onOpen: (Int, Int, Int?) -> Unit,
     onFollow: (Int, Int, Int?) -> Unit,
     onClose: () -> Unit
@@ -1320,6 +1381,9 @@ private fun StudyPanel(
                 chapter = chapter,
                 verse = verse,
                 verseText = verseText,
+                speech = speech,
+                languageCode = languageCode,
+                readingSpeed = readingSpeed,
                 onOpen = onOpen
             )
             val noteBody = store.note(bookId, chapter, verse)

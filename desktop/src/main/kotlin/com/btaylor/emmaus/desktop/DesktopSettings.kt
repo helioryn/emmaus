@@ -1,5 +1,6 @@
 package com.btaylor.emmaus.desktop
 
+import com.btaylor.emmaus.audio.ReadingSpeed
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.SearchScope
 import com.btaylor.emmaus.data.SearchScopeKind
@@ -15,11 +16,12 @@ data class DesktopPosition(
 /**
  * Settings keys and parsing shared by the desktop reader, Home and Settings.
  * Keys use the same names as Android and macOS (`translation`, `book`,
- * `chapter`, `selectedVerse`, `panelScale`, `searchTranslation`, `theme`) so a
- * `user.json` moved between platforms keeps its choices.
+ * `chapter`, `selectedVerse`, `panelScale`, `searchTranslation`, `theme`,
+ * `readingSpeed`) so a `user.json` moved between platforms keeps its choices.
  */
 object DesktopSettings {
     const val KEY_TRANSLATION = "translation"
+    const val KEY_READING_SPEED = "readingSpeed"
     const val KEY_BOOK = "book"
     const val KEY_CHAPTER = "chapter"
     const val KEY_VERSE = "selectedVerse"
@@ -35,6 +37,22 @@ object DesktopSettings {
     const val DEFAULT_PANEL_SCALE = 1f
     const val MIN_PANEL_SCALE = 0.85f
     const val MAX_PANEL_SCALE = 1.5f
+
+    /** Reads Android/macOS `readingSpeed` (`0.75` style) and snaps it to the slider step. */
+    fun parseReadingSpeed(raw: String?): Float = ReadingSpeed.fromSetting(raw?.trim())
+
+    fun loadReadingSpeed(store: DesktopUserStore): Float =
+        parseReadingSpeed(store.setting(KEY_READING_SPEED))
+
+    /** Clamps, stores in the shared `0.75` format and returns the value applied. */
+    fun saveReadingSpeed(store: DesktopUserStore, multiplier: Float): Float {
+        val next = ReadingSpeed.clamp(multiplier)
+        val stored = ReadingSpeed.storageValue(next)
+        if (store.setting(KEY_READING_SPEED) != stored) {
+            store.setSetting(KEY_READING_SPEED, stored)
+        }
+        return next
+    }
 
     fun parsePanelScale(raw: String?): Float =
         (raw?.trim()?.toFloatOrNull() ?: DEFAULT_PANEL_SCALE)

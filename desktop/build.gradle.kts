@@ -32,6 +32,7 @@ val sharedDataDir = layout.buildDirectory.dir("generated/shared-data")
 val syncSharedData = tasks.register<Sync>("syncSharedData") {
     from("../android/app/src/main/java") {
         include(
+            "com/btaylor/emmaus/audio/ReadingSpeed.kt",
             "com/btaylor/emmaus/data/Models.kt",
             "com/btaylor/emmaus/data/Morphology.kt",
             "com/btaylor/emmaus/data/Plans.kt",

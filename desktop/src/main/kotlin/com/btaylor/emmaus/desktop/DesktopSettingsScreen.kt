@@ -62,6 +62,9 @@ fun DesktopSettingsScreen(
     onAppearance: (ReadingAppearance) -> Unit,
     panelScale: Float,
     onPanelScale: (Float) -> Unit,
+    speech: DesktopSpeechController,
+    readingSpeed: Float,
+    onReadingSpeed: (Float) -> Unit,
     libraryPath: String,
     onOpenPacks: () -> Unit,
     onOpenAbout: () -> Unit,
@@ -311,6 +314,45 @@ fun DesktopSettingsScreen(
                     lineHeight = 19.sp
                 )
                 DesktopActionPill("Open translations & packs", onClick = onOpenPacks)
+            }
+
+            SettingsCard(
+                "Read aloud",
+                subtitle = "Offline local speech on this computer. Nothing is sent to a cloud voice."
+            ) {
+                ReadingSpeedControl(readingSpeed, onReadingSpeed)
+                val engineSummary = remember(speech.state) { speech.engineSummary() }
+                val engineMissing = engineSummary == "No speech engine found"
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Speech engine", color = c.muted, fontSize = DesktopType.caption)
+                        Text(
+                            engineSummary,
+                            color = if (engineMissing) c.red else c.ink,
+                            fontSize = DesktopType.label,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    DesktopActionPill("Retry") { speech.retry() }
+                }
+                if (engineMissing) {
+                    Text(
+                        DesktopSpeech.NO_ENGINE_MESSAGE,
+                        color = c.muted,
+                        fontSize = DesktopType.caption,
+                        lineHeight = 19.sp
+                    )
+                }
+                Text(
+                    "Uses Speech Dispatcher (spd-say) when installed, otherwise espeak-ng or espeak. " +
+                        "On espeak-ng the default 0.75× is about 125 words per minute; 1.0× matches the earlier pace.",
+                    color = c.muted,
+                    fontSize = DesktopType.caption,
+                    lineHeight = 19.sp
+                )
             }
 
             SettingsCard("Data & storage", subtitle = "Everything stays on this computer. Nothing is uploaded.") {
