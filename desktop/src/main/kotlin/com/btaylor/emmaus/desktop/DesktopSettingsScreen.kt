@@ -267,6 +267,9 @@ fun DesktopSettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 9.dp)
                     )
                 }
+                AppearanceToggle("Red letters", DesktopSettings.loadRedLetter(store)) {
+                    DesktopSettings.saveRedLetter(store, it)
+                }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Study panel text size", color = c.ink, fontSize = DesktopType.label)

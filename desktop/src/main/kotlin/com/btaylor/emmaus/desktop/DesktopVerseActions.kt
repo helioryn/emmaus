@@ -112,8 +112,8 @@ object DesktopVerseActions {
 
 /**
  * Actions for the selected verse: note (with tags), highlight colour/remove,
- * bookmark toggle, copy and local read-aloud. Share cards and export
- * intentionally live in later slices, so they are not shown here.
+ * bookmark toggle, copy, share-card preview/save and local read-aloud.
+ * Chapter handouts live in the reader's Export menu.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -133,6 +133,7 @@ fun DesktopVerseActionBar(
     val c = Emmaus.colors
     var choosingColor by remember(bookId, chapter, verse) { mutableStateOf(false) }
     var editingNote by remember(bookId, chapter, verse) { mutableStateOf(false) }
+    var showingCard by remember(bookId, chapter, verse) { mutableStateOf(false) }
     var feedback by remember(bookId, chapter, verse) { mutableStateOf<String?>(null) }
     val highlightIndex = store.highlight(bookId, chapter, verse)
     val bookmarked = store.isBookmarked(bookId, chapter, verse)
@@ -187,6 +188,16 @@ fun DesktopVerseActionBar(
                     DesktopVerseActions.copyText(reference, translationName, verseText)
                 )
                 feedback = if (copied) "Verse copied" else "Could not copy"
+            }
+            VerseActionChip(
+                label = "Share card",
+                description = "Preview and save a share card for $reference"
+            ) {
+                if (verseText.isBlank()) {
+                    feedback = "Verse text is not available"
+                } else {
+                    showingCard = true
+                }
             }
             VerseActionChip(
                 label = if (speaking) "Stop reading" else "Read aloud",
@@ -268,6 +279,16 @@ fun DesktopVerseActionBar(
                 onOpen(b, ch, v)
             },
             onDismiss = { editingNote = false }
+        )
+    }
+    if (showingCard && verseText.isNotBlank()) {
+        VerseCardDialog(
+            bible = bible,
+            translationCode = translationCode,
+            reference = reference,
+            verseText = verseText,
+            translationName = translationName,
+            onDismiss = { showingCard = false }
         )
     }
 }

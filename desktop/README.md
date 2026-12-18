@@ -118,6 +118,23 @@ use the first-run screen for the library.
   file is rewritten; malformed sermon entries are skipped safely rather than
   failing the load, and a storage banner reports unreadable files (with OK) and
   failed saves (with Retry).
+- Red letters and verse share cards: the reader colours the words of Christ in
+  the theme red from each verse's parsed tokens (`DesktopRedLetter`), only when
+  the stored text matches the tokens exactly and without changing the verse
+  text. **Settings → Appearance** and the reader's appearance menu have a
+  **Red letters** switch (on by default, stored as the shared `redLetter`
+  setting). **Share card** in the verse action bar previews a 1200×1500 card
+  rendered headlessly with Java2D from the shared `VerseCardSpec` (four
+  backgrounds matching Android, verse text that shrinks to fit without
+  truncating, reference, translation name, credit and wordmark), with
+  **Background** to cycle palettes and **Save card…** to write the PNG locally;
+  after saving, **Open folder** shows the file. Working titles are sanitised
+  like the other exports (`Emmaus Verse - John 3 16.png` by default).
+- Journey marks: the Journey screen lists earned and in-progress milestones;
+  an earned mark's detail dialog offers **Share card** to preview and save a
+  1200×1500 PNG in Android's `MarkCard` style (palette 0, title that shrinks
+  to fit, wrapped detail, formatted date and wordmark) with the same preview,
+  save and **Open folder** flow.
 - Reading plans: six built-in plans from the shared `Plans.kt` model (The Bible
   in a Year, New Testament in 90 Days, Gospels in 60 Days, Psalms & Proverbs in
   31 Days, Paul in 30 Days, Wisdom Literature in 30 Days) plus a custom plan
@@ -206,7 +223,7 @@ use the first-run screen for the library.
   generated app version, licence/data attribution, Support links, Verse for
   today, Jump Back In, Today's Reading and quick actions. Theme, reading
   appearance, translation, reading position, panel scale, search scope, journey
-  view, reading speed and reading-plan progress persist in
+  view, red letters, reading speed and reading-plan progress persist in
   `~/.local/share/Emmaus/user.json`.
 - Read-aloud (TTS) and reading speed: the reader toolbar and the verse action
   bar offer **Read aloud** / **Stop reading**. Read-aloud is offline and only
