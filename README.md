@@ -262,6 +262,18 @@ And to the translators, mostly unnamed, who did the work centuries before any of
 us were born.
 
 ---
+<p align="center">
+  <a href="[https://paypal.me/nordicnomad73]">
+    <img src="Resources/paypal-qr-smaller.png"
+         alt="Donate to Emmaus through PayPal"
+         width="200">
+  </a>
+  <br>
+  <strong>Support Emmaus Development</strong>
+  <br>
+  <a href="https://paypal.me/nordicnomad73">Donate via PayPal</a>
+</p>
+
 
 <div align="center">
 
