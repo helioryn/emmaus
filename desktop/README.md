@@ -49,15 +49,15 @@ or `libfuse2t64`) installed:
 
 ```bash
 cd desktop
-bash package_linux.sh 1.1.1
+bash package_linux.sh 1.1.3
 ```
 
 It writes these to `../dist` (or `EMMAUS_DIST`):
 
-- `emmaus_1.1.1_amd64.deb` — Debian, Ubuntu, Mint, Pop!_OS
-- `emmaus_1.1.1_x86_64.rpm` — Fedora, RHEL, openSUSE
-- `Emmaus-1.1.1-x86_64.AppImage` — portable, no install
-- `emmaus_1.1.1_amd64.tar.gz` — the unpacked app image, for any other distro
+- `emmaus_1.1.3_amd64.deb` — Debian, Ubuntu, Mint, Pop!_OS
+- `emmaus_1.1.3_x86_64.rpm` — Fedora, RHEL, openSUSE
+- `Emmaus-1.1.3-x86_64.AppImage` — portable, no install
+- `emmaus_1.1.3_amd64.tar.gz` — the unpacked app image, for any other distro
 
 The underlying Gradle tasks are `packageDeb`, `packageRpm` and
 `createDistributable`. The script repacks the `.deb` and `.rpm` so they install
@@ -123,8 +123,14 @@ use the first-run screen for the library.
   search and credits to the pack database. Uninstalled translations are marked
   "not installed" in the reader's translation menu; packs are stored in
   `~/.local/share/Emmaus/packs`.
+- Settings, About & Support and Home cards: theme (Parchment, Daylight, Sepia,
+  Night), reader defaults, default translation, data/library/packs locations,
+  generated app version, licence/data attribution, Support links, Verse for
+  today, Jump Back In and quick actions. Theme, reading appearance, translation,
+  reading position, panel scale, search scope and journey view persist in
+  `~/.local/share/Emmaus/user.json`.
 
-Share cards, exports/backups, read-aloud (TTS), plans, sermons and settings are
+Share cards, exports/backups, read-aloud (TTS), plans, sermons and updates are
 later Linux slices; the verse action bar shows only the actions available now.
 The macOS app remains SwiftUI; this build is for Linux.
 

@@ -1,8 +1,8 @@
 package com.btaylor.emmaus.desktop
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,6 +40,32 @@ private val Parchment = DesktopColors(
     isDark = false
 )
 
+private val Daylight = DesktopColors(
+    background = Color(0xFFFBFBFD),
+    surface = Color(0xFFFFFFFF),
+    surfaceAlt = Color(0xFFF3F3F7),
+    ink = Color(0xFF1C1C1E),
+    muted = Color(0xFF6E6E73),
+    accent = Color(0xFF3E5F8A),
+    red = Color(0xFFB3261E),
+    border = Color(0xFFE3E3E9),
+    selection = Color(0xFFEAF0F9),
+    isDark = false
+)
+
+private val Sepia = DesktopColors(
+    background = Color(0xFFF0E5CC),
+    surface = Color(0xFFFAF2E1),
+    surfaceAlt = Color(0xFFE8DABB),
+    ink = Color(0xFF3B2E1B),
+    muted = Color(0xFF7B6848),
+    accent = Color(0xFF8A5A24),
+    red = Color(0xFF9C2B20),
+    border = Color(0xFFD9C6A3),
+    selection = Color(0xFFEBD9B8),
+    isDark = false
+)
+
 private val Night = DesktopColors(
     background = Color(0xFF14161A),
     surface = Color(0xFF22262E),
@@ -52,6 +78,39 @@ private val Night = DesktopColors(
     selection = Color(0xFF2B313B),
     isDark = true
 )
+
+/** Theme choices shared with Android and macOS (`settings.theme`). */
+data class DesktopThemeOption(val id: String, val label: String)
+
+object DesktopThemes {
+    const val KEY = "theme"
+    const val DEFAULT = "parchment"
+
+    val all: List<DesktopThemeOption> = listOf(
+        DesktopThemeOption("parchment", "Parchment"),
+        DesktopThemeOption("light", "Daylight"),
+        DesktopThemeOption("sepia", "Sepia"),
+        DesktopThemeOption("night", "Night")
+    )
+
+    /** Accepts the stored Android/macOS ids and falls back to Parchment for blanks/unknown values. */
+    fun parse(name: String?): String = when (name?.trim()?.lowercase()) {
+        "light", "daylight" -> "light"
+        "sepia" -> "sepia"
+        "night", "dark" -> "night"
+        "parchment", "" -> DEFAULT
+        else -> DEFAULT
+    }
+
+    fun label(id: String): String = all.firstOrNull { it.id == parse(id) }?.label ?: "Parchment"
+
+    fun colors(name: String?): DesktopColors = when (parse(name)) {
+        "light" -> Daylight
+        "sepia" -> Sepia
+        "night" -> Night
+        else -> Parchment
+    }
+}
 
 val LocalDesktopColors = staticCompositionLocalOf { Parchment }
 val ReadingFont = FontFamily.Serif
@@ -97,18 +156,30 @@ object Emmaus {
 }
 
 @Composable
-fun DesktopTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colors = if (dark) Night else Parchment
+fun DesktopTheme(themeName: String = DesktopThemes.DEFAULT, content: @Composable () -> Unit) {
+    val colors = DesktopThemes.colors(themeName)
     MaterialTheme(
-        colorScheme = lightColorScheme(
-            background = colors.background,
-            surface = colors.surface,
-            onSurface = colors.ink,
-            primary = colors.accent,
-            onPrimary = colors.background,
-            outline = colors.border,
-            error = colors.red
-        ),
+        colorScheme = if (colors.isDark) {
+            darkColorScheme(
+                background = colors.background,
+                surface = colors.surface,
+                onSurface = colors.ink,
+                primary = colors.accent,
+                onPrimary = colors.background,
+                outline = colors.border,
+                error = colors.red
+            )
+        } else {
+            lightColorScheme(
+                background = colors.background,
+                surface = colors.surface,
+                onSurface = colors.ink,
+                primary = colors.accent,
+                onPrimary = colors.background,
+                outline = colors.border,
+                error = colors.red
+            )
+        },
         typography = Typography(
             bodyLarge = TextStyle(fontFamily = UiFont, fontSize = 15.sp, lineHeight = 21.sp),
             bodyMedium = TextStyle(fontFamily = UiFont, fontSize = 14.sp, lineHeight = 20.sp),
