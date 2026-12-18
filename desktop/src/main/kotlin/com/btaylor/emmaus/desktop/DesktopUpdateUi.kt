@@ -23,7 +23,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -181,7 +180,6 @@ internal fun DesktopUpdateCard(
                     .semantics {
                         role = Role.Switch
                         contentDescription = "Check for updates automatically once a day"
-                        stateDescription = DesktopA11y.toggleState(autoCheck)
                     }
                     .padding(horizontal = 16.dp, vertical = 9.dp)
             )

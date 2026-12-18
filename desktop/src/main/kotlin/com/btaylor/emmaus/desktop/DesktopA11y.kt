@@ -37,16 +37,11 @@ object DesktopA11y {
     fun sidebarItemLabel(title: String, savedCount: Int? = null): String =
         if (savedCount != null && savedCount > 0) "$title, $savedCount saved" else title
 
-    fun searchScopeLabel(label: String, selected: Boolean): String =
-        if (selected) "$label scope selected" else "Search scope $label"
+    /** Selected state is exposed by `selected` semantics, so the name does not repeat it. */
+    fun searchScopeLabel(label: String): String = "Search scope $label"
 
-    fun planDayLabel(day: Int, done: Boolean): String = if (done) {
-        "Day $day, completed. Activate to mark not complete"
-    } else {
-        "Day $day, not completed. Activate to mark complete"
-    }
-
-    fun packStatusLabel(name: String, status: String): String = "$name: $status"
+    /** Completion is exposed by the toggleable checkbox state, so the name stays stable. */
+    fun planDayLabel(day: Int): String = "Day $day"
 
     fun readerToolbarLabel(kind: String, value: String): String = "$kind: $value"
 
@@ -81,7 +76,7 @@ fun DesktopShortcutsList() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    DesktopMenuModel.labelFor(shortcut.action, speaking = false),
+                    DesktopMenuModel.shortcutListLabelFor(shortcut.action),
                     color = c.ink,
                     fontSize = DesktopType.label,
                     modifier = Modifier.weight(1f)
@@ -103,8 +98,11 @@ fun DesktopShortcutsList() {
             "Shortcuts use Ctrl, Alt or F1, so typing in note, search and sermon fields keeps " +
                 "working; Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A and Ctrl+Z are never intercepted. " +
                 "Tab and Shift+Tab move focus, Enter or Space activates the focused control, " +
-                "and Escape closes dialogs. A manual screen-reader (Orca) and full keyboard " +
-                "traversal check is still pending.",
+                "and Escape closes dialogs. Compose Desktop 1.13 exposes text/labels, roles, " +
+                "selected and toggleable state and progress; stateDescription, paneTitle, " +
+                "heading and liveRegion hints are present in code but are not mapped by the " +
+                "desktop accessibility bridge yet. A manual screen-reader (Orca) and full " +
+                "keyboard traversal check is still pending.",
             color = c.muted,
             fontSize = DesktopType.caption,
             lineHeight = 19.sp,

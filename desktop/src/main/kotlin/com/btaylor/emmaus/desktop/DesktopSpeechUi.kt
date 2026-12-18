@@ -59,8 +59,7 @@ fun ReadingSpeedMenuPill(
                 .controlFocusRing()
                 .semantics {
                     role = Role.Button
-                    contentDescription = "Reading speed"
-                    stateDescription = ReadingSpeed.label(readingSpeed)
+                    contentDescription = "Reading speed: ${ReadingSpeed.label(readingSpeed)}. Change reading speed"
                 }
                 .clickable(role = Role.Button) { menu = true }
                 .padding(horizontal = 12.dp, vertical = 9.dp)

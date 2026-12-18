@@ -221,8 +221,7 @@ fun DesktopVerseActionBar(
                             )
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Highlight colour ${DesktopHighlights.name(index)}" +
-                                    if (selected) ", selected" else ""
+                                contentDescription = "Highlight colour ${DesktopHighlights.name(index)}"
                                 this.selected = selected
                             }
                             .clickable(role = Role.Button) {
@@ -484,11 +483,10 @@ fun DesktopNoteEditorDialog(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(c.surfaceAlt.copy(alpha = 0.65f))
                                 .controlFocusRing(RoundedCornerShape(10.dp))
-                                .semantics {
-                                    role = Role.Button
-                                    contentDescription = "Open note on $noteLabel"
+                                .semantics { role = Role.Button }
+                                .clickable(onClickLabel = "Open note on $noteLabel", role = Role.Button) {
+                                    onOpen(note.book, note.chapter, note.verse)
                                 }
-                                .clickable(role = Role.Button) { onOpen(note.book, note.chapter, note.verse) }
                                 .padding(10.dp)
                         ) {
                             Text(noteLabel, color = c.accent, fontSize = DesktopType.caption, fontWeight = FontWeight.SemiBold)

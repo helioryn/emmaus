@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
@@ -37,7 +38,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -268,7 +268,9 @@ fun DesktopNotebookScreen(
         Spacer(Modifier.height(14.dp))
 
         Row(
-            Modifier.clip(RoundedCornerShape(99.dp)).background(c.surfaceAlt).padding(4.dp),
+            Modifier.clip(RoundedCornerShape(99.dp)).background(c.surfaceAlt)
+                .selectableGroup()
+                .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, title ->
@@ -292,7 +294,6 @@ fun DesktopNotebookScreen(
                             role = Role.Tab
                             contentDescription = "$title tab, $count items"
                             this.selected = active
-                            stateDescription = DesktopA11y.selectedState(active)
                         }
                         .padding(horizontal = 18.dp, vertical = 9.dp)
                 )
@@ -455,11 +456,10 @@ private fun NotesList(
                     .background(c.surface)
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
                     .controlFocusRing(RoundedCornerShape(12.dp))
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "Open note on $label"
+                    .semantics { role = Role.Button }
+                    .clickable(onClickLabel = "Open note on $label", role = Role.Button) {
+                        onOpen(note.book, note.chapter, note.verse)
                     }
-                    .clickable(role = Role.Button) { onOpen(note.book, note.chapter, note.verse) }
                     .padding(14.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -555,11 +555,10 @@ private fun HighlightsList(
                     .background(c.surface)
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
                     .controlFocusRing(RoundedCornerShape(12.dp))
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "Open highlight on $label"
+                    .semantics { role = Role.Button }
+                    .clickable(onClickLabel = "Open highlight on $label", role = Role.Button) {
+                        onOpen(book, chapter, verse)
                     }
-                    .clickable(role = Role.Button) { onOpen(book, chapter, verse) }
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -627,11 +626,10 @@ private fun BookmarksList(
                     .background(c.surface)
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
                     .controlFocusRing(RoundedCornerShape(12.dp))
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "Open bookmark on $label"
+                    .semantics { role = Role.Button }
+                    .clickable(onClickLabel = "Open bookmark on $label", role = Role.Button) {
+                        onOpen(book, chapter, verse)
                     }
-                    .clickable(role = Role.Button) { onOpen(book, chapter, verse) }
                     .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -675,7 +673,6 @@ private fun NotebookTagChip(label: String, active: Boolean, onClick: () -> Unit)
                 role = Role.RadioButton
                 this.selected = active
                 contentDescription = "Tag filter $label"
-                stateDescription = DesktopA11y.selectedState(active)
             }
             .padding(horizontal = 14.dp, vertical = 7.dp)
     )

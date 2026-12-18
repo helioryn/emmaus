@@ -226,8 +226,7 @@ data class DesktopMenuState(
     val canGoForward: Boolean = false,
     val chapterLoaded: Boolean = false,
     val speaking: Boolean = false,
-    val checkingUpdates: Boolean = false,
-    val tourVisible: Boolean = false
+    val checkingUpdates: Boolean = false
 )
 
 object DesktopMenuModel {
@@ -311,6 +310,14 @@ object DesktopMenuModel {
             action.label
         }
 
+    /** Static label used in shortcut references; the menu itself says Read aloud/Stop reading. */
+    fun shortcutListLabelFor(action: DesktopMenuAction): String =
+        if (action == DesktopMenuAction.TOGGLE_READ_ALOUD) {
+            "Read aloud / Stop reading"
+        } else {
+            action.label
+        }
+
     fun isEnabled(action: DesktopMenuAction, state: DesktopMenuState): Boolean {
         if (!state.libraryReady) return false
         return when (action) {
@@ -331,4 +338,6 @@ object DesktopWindowTitle {
     fun welcomeTour(version: String): String = title("Welcome tour", version)
 
     fun opening(version: String): String = title("Opening library", version)
+
+    fun libraryError(version: String): String = title("Library error", version)
 }

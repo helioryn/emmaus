@@ -31,10 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -433,38 +433,10 @@ private fun CatalogPackRow(
                 )
                 Spacer(Modifier.height(2.dp))
                 when {
-                    downloading -> Text(
-                        progressLabel(progress),
-                        color = c.muted,
-                        fontSize = DesktopType.caption,
-                        modifier = Modifier.semantics {
-                            contentDescription = DesktopA11y.packStatusLabel(pack.name, progressLabel(progress))
-                        }
-                    )
-                    installed -> Text(
-                        "Installed · ${pack.sizeLabel}",
-                        color = c.muted,
-                        fontSize = DesktopType.caption,
-                        modifier = Modifier.semantics {
-                            contentDescription = DesktopA11y.packStatusLabel(pack.name, "installed")
-                        }
-                    )
-                    bundled -> Text(
-                        "Bundled with this build",
-                        color = c.muted,
-                        fontSize = DesktopType.caption,
-                        modifier = Modifier.semantics {
-                            contentDescription = DesktopA11y.packStatusLabel(pack.name, "bundled")
-                        }
-                    )
-                    else -> Text(
-                        pack.sizeLabel,
-                        color = c.muted,
-                        fontSize = DesktopType.caption,
-                        modifier = Modifier.semantics {
-                            contentDescription = DesktopA11y.packStatusLabel(pack.name, "not installed")
-                        }
-                    )
+                    downloading -> Text(progressLabel(progress), color = c.muted, fontSize = DesktopType.caption)
+                    installed -> Text("Installed · ${pack.sizeLabel}", color = c.muted, fontSize = DesktopType.caption)
+                    bundled -> Text("Bundled with this build", color = c.muted, fontSize = DesktopType.caption)
+                    else -> Text(pack.sizeLabel, color = c.muted, fontSize = DesktopType.caption)
                 }
             }
             Spacer(Modifier.width(12.dp))
@@ -475,22 +447,13 @@ private fun CatalogPackRow(
                     onClick = onCancel
                 )
                 installed -> Text(
-                    "Installed ✓",
+                    "✓",
                     color = c.accent,
                     fontSize = DesktopType.caption,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.semantics {
-                        contentDescription = DesktopA11y.packStatusLabel(pack.name, "installed")
-                    }
+                    modifier = Modifier.clearAndSetSemantics { }
                 )
-                bundled -> Text(
-                    "Bundled",
-                    color = c.muted,
-                    fontSize = DesktopType.caption,
-                    modifier = Modifier.semantics {
-                        contentDescription = DesktopA11y.packStatusLabel(pack.name, "bundled")
-                    }
-                )
+                bundled -> Unit
                 else -> PackPill(
                     "Download",
                     primary = true,
@@ -510,7 +473,6 @@ private fun CatalogPackRow(
                     .clip(RoundedCornerShape(3.dp))
                     .semantics {
                         contentDescription = "Downloading ${pack.code}"
-                        stateDescription = "${(fraction * 100).toInt()}%"
                     },
                 color = c.accent,
                 trackColor = c.border.copy(alpha = 0.6f)
@@ -550,7 +512,6 @@ private fun PackPill(
             .semantics {
                 role = Role.Button
                 contentDescription = description
-                stateDescription = if (enabled) "Available" else "Unavailable"
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp)

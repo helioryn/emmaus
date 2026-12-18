@@ -21,25 +21,22 @@ class DesktopA11yTest {
     }
 
     @Test
-    fun searchScopeLabelDescribesSelectedFilter() {
-        assertEquals("Old Testament scope selected", DesktopA11y.searchScopeLabel("Old Testament", true))
-        assertEquals("Search scope New Testament", DesktopA11y.searchScopeLabel("New Testament", false))
+    fun searchScopeLabelDoesNotRepeatSelectedState() {
+        val label = DesktopA11y.searchScopeLabel("Old Testament")
+        assertEquals("Search scope Old Testament", label)
+        assertTrue(!label.contains("selected", ignoreCase = true))
     }
 
     @Test
-    fun planDayLabelStatesCompletionAndAction() {
-        val done = DesktopA11y.planDayLabel(4, done = true)
-        val pending = DesktopA11y.planDayLabel(4, done = false)
-        assertTrue(done.contains("Day 4"))
-        assertTrue(done.contains("completed"))
-        assertTrue(done.contains("not complete"))
-        assertTrue(pending.contains("not completed"))
-        assertTrue(pending.contains("mark complete"))
+    fun planDayLabelDoesNotRepeatCompletionState() {
+        val label = DesktopA11y.planDayLabel(4)
+        assertEquals("Day 4", label)
+        assertTrue(!label.contains("complete", ignoreCase = true))
+        assertTrue(!label.contains("selected", ignoreCase = true))
     }
 
     @Test
     fun packStatusAndDialogLabelsAreReadable() {
-        assertEquals("BSB: installed", DesktopA11y.packStatusLabel("BSB", "installed"))
         assertEquals("Note on John 3:16", DesktopA11y.dialogTitle("Note on John 3:16"))
         assertEquals("Book: John", DesktopA11y.readerToolbarLabel("Book", "John"))
     }

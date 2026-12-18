@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -343,11 +342,10 @@ private fun TemplateChooser(onPick: (SermonTemplate) -> Unit) {
                     .background(c.surfaceAlt.copy(alpha = 0.55f))
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
                     .controlFocusRing(RoundedCornerShape(12.dp))
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "New ${template.title} sermon"
+                    .semantics { role = Role.Button }
+                    .clickable(onClickLabel = "New ${template.title} sermon", role = Role.Button) {
+                        onPick(template)
                     }
-                    .clickable(role = Role.Button) { onPick(template) }
                     .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
@@ -389,11 +387,12 @@ private fun SermonListCard(sermon: Sermon, onOpen: () -> Unit) {
             .background(c.surface)
             .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
             .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
-            .semantics {
-                role = Role.Button
-                contentDescription = "Open ${sermon.displayTitle}"
-            }
-            .clickable(role = Role.Button, onClick = onOpen)
+            .semantics { role = Role.Button }
+            .clickable(
+                onClickLabel = "Open ${sermon.displayTitle}",
+                role = Role.Button,
+                onClick = onOpen
+            )
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -874,7 +873,6 @@ private fun TemplateMenu(selected: SermonTemplate, onPick: (SermonTemplate) -> U
                 .semantics {
                     role = Role.Button
                     contentDescription = "Template: ${selected.title}. Change template"
-                    stateDescription = selected.title
                 }
                 .clickable(role = Role.Button) { open = true }
                 .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -919,7 +917,6 @@ private fun StatusChip(label: String, active: Boolean, onClick: () -> Unit) {
                 role = Role.RadioButton
                 this.selected = active
                 contentDescription = "$label status"
-                stateDescription = DesktopA11y.selectedState(active)
             }
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -965,7 +962,6 @@ private fun SermonLink(
             .semantics {
                 role = Role.Button
                 contentDescription = description
-                stateDescription = if (enabled) "Available" else "Unavailable"
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 7.dp)

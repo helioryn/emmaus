@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,7 +54,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -100,7 +100,6 @@ fun DesktopActionPill(
             .semantics {
                 role = Role.Button
                 contentDescription = label
-                stateDescription = if (enabled) "Available" else "Unavailable"
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp)
@@ -123,8 +122,7 @@ private fun SearchChip(label: String, active: Boolean, onClick: () -> Unit) {
             .semantics {
                 role = Role.RadioButton
                 this.selected = active
-                contentDescription = DesktopA11y.searchScopeLabel(label, active)
-                stateDescription = DesktopA11y.selectedState(active)
+                contentDescription = DesktopA11y.searchScopeLabel(label)
             }
             .padding(horizontal = 16.dp, vertical = 9.dp)
     )
@@ -359,7 +357,7 @@ fun DesktopSearchScreen(
         }
         Spacer(Modifier.height(10.dp))
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -403,7 +401,6 @@ fun DesktopSearchScreen(
                         .semantics {
                             role = Role.Button
                             contentDescription = "Search translation: $modeLabel. Change search translation"
-                            stateDescription = modeLabel
                         }
                         .clickable(role = Role.Button) { translationMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -649,11 +646,8 @@ private fun ReferenceCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
             .background(c.accent.copy(alpha = 0.09f))
-            .semantics {
-                role = Role.Button
-                contentDescription = "Go to $label"
-            }
-            .clickable(role = Role.Button, onClick = onGo)
+            .semantics { role = Role.Button }
+            .clickable(onClickLabel = "Go to $label", role = Role.Button, onClick = onGo)
             .padding(20.dp)
     ) {
         Text(
@@ -736,11 +730,11 @@ private fun SearchResultsList(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(c.surface)
-                        .semantics {
+                        .semantics { role = Role.Button }
+                        .clickable(
+                            onClickLabel = "Open $reference, $translationShort",
                             role = Role.Button
-                            contentDescription = "$reference, $translationShort"
-                        }
-                        .clickable(role = Role.Button) {
+                        ) {
                             onOpenHit(item.translation, hit.book, hit.chapter, hit.verse)
                         }
                         .padding(14.dp)
@@ -868,11 +862,8 @@ private fun InlineHitRow(title: String, detail: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(c.surface)
-            .semantics {
-                role = Role.Button
-                contentDescription = title
-            }
-            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { role = Role.Button }
+            .clickable(onClickLabel = "Open $title", role = Role.Button, onClick = onClick)
             .padding(14.dp)
     ) {
         Text(

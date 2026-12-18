@@ -210,6 +210,7 @@ class DesktopShortcutsTest {
     fun menuLabelsAndEnabledStateFollowLibraryAndHistory() {
         assertEquals("Read aloud", DesktopMenuModel.labelFor(DesktopMenuAction.TOGGLE_READ_ALOUD, speaking = false))
         assertEquals("Stop reading", DesktopMenuModel.labelFor(DesktopMenuAction.TOGGLE_READ_ALOUD, speaking = true))
+        assertEquals("Read aloud / Stop reading", DesktopMenuModel.shortcutListLabelFor(DesktopMenuAction.TOGGLE_READ_ALOUD))
         assertEquals("Settings…", DesktopMenuModel.labelFor(DesktopMenuAction.NAV_SETTINGS, speaking = false))
 
         assertFalse(DesktopMenuModel.isEnabled(DesktopMenuAction.NAV_HOME, DesktopMenuState(libraryReady = false)))
@@ -239,5 +240,6 @@ class DesktopShortcutsTest {
         assertEquals("Emmaus — Home — 1.1.3", DesktopWindowTitle.title("Home", "1.1.3"))
         assertEquals("Emmaus — Welcome — 1.1.3", DesktopWindowTitle.firstRun("1.1.3"))
         assertEquals("Emmaus — Welcome tour — 1.1.3", DesktopWindowTitle.welcomeTour("1.1.3"))
+        assertEquals("Emmaus — Library error — 1.1.3", DesktopWindowTitle.libraryError("1.1.3"))
     }
 }

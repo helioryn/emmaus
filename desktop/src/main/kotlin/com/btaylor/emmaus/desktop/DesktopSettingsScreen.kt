@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +42,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -178,7 +178,7 @@ fun DesktopSettingsScreen(
 
             SettingsCard("Appearance") {
                 Text("Theme", color = c.muted, fontSize = DesktopType.caption)
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     DesktopThemes.all.forEach { option ->
                         val active = theme == option.id
                         val preview = DesktopThemes.colors(option.id)
@@ -196,7 +196,6 @@ fun DesktopSettingsScreen(
                                     role = Role.RadioButton
                                     this.selected = active
                                     contentDescription = "${option.label} theme"
-                                    stateDescription = DesktopA11y.selectedState(active)
                                 }
                                 .padding(horizontal = 4.dp, vertical = 2.dp)
                         ) {
@@ -264,7 +263,6 @@ fun DesktopSettingsScreen(
                             .semantics {
                                 role = Role.Switch
                                 contentDescription = "Serif type"
-                                stateDescription = DesktopA11y.toggleState(appearance.serif)
                             }
                             .padding(horizontal = 16.dp, vertical = 9.dp)
                     )
@@ -317,7 +315,6 @@ fun DesktopSettingsScreen(
                                 .semantics {
                                     role = Role.Button
                                     contentDescription = "Default translation: ${currentTranslation?.name ?: translationCode}"
-                                    stateDescription = currentTranslation?.short ?: translationCode
                                 }
                                 .clickable(role = Role.Button) { menu = true }
                                 .padding(horizontal = 14.dp, vertical = 9.dp)

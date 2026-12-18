@@ -57,7 +57,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -135,7 +134,11 @@ private fun DesktopMain(
     var startupError by remember(dbPath) { mutableStateOf<String?>(null) }
     SideEffect {
         if (bible == null) {
-            window?.window?.title = DesktopWindowTitle.opening(AppVersion.VERSION)
+            window?.window?.title = if (startupError != null) {
+                DesktopWindowTitle.libraryError(AppVersion.VERSION)
+            } else {
+                DesktopWindowTitle.opening(AppVersion.VERSION)
+            }
         }
     }
 
@@ -395,8 +398,7 @@ private fun DesktopMainContent(
         canGoForward = canGoForward,
         chapterLoaded = data != null,
         speaking = speaking,
-        checkingUpdates = updateChecking,
-        tourVisible = showTour
+        checkingUpdates = updateChecking
     )
 
     fun performMenuAction(action: DesktopMenuAction) {
@@ -425,7 +427,13 @@ private fun DesktopMainContent(
             }
             DesktopMenuAction.TOGGLE_READ_ALOUD -> { closeTour(); toggleChapterSpeech() }
             DesktopMenuAction.WELCOME_TOUR -> { showTour = true }
-            DesktopMenuAction.CHECK_UPDATES -> checkForUpdates()
+            DesktopMenuAction.CHECK_UPDATES -> {
+                closeTour()
+                if (screen != DesktopScreen.SETTINGS && screen != DesktopScreen.ABOUT) {
+                    screen = DesktopScreen.SETTINGS
+                }
+                checkForUpdates()
+            }
             DesktopMenuAction.OPEN_REPOSITORY -> openMenuUrl(DesktopAbout.REPOSITORY_URL)
             DesktopMenuAction.OPEN_LICENCE -> openMenuUrl(DesktopAbout.LICENSING_URL)
             DesktopMenuAction.QUIT -> onQuit()
@@ -746,7 +754,6 @@ private fun Sidebar(current: DesktopScreen, store: DesktopUserStore, onPick: (De
                     .semantics {
                         role = Role.Tab
                         this.selected = active
-                        stateDescription = DesktopA11y.selectedState(active)
                         contentDescription = DesktopA11y.sidebarItemLabel(
                             item.title,
                             if (item == DesktopScreen.NOTES) notebookCount else null
@@ -929,7 +936,6 @@ private fun Reader(
                                 "Book",
                                 "${book?.name ?: "Select book"}. Change book"
                             )
-                            stateDescription = book?.name ?: "None"
                         }
                         .clickable(role = Role.Button) { bookMenu = true }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -964,7 +970,6 @@ private fun Reader(
                         .semantics {
                             role = Role.Button
                             contentDescription = "Chapter $chapter. Change chapter"
-                            stateDescription = "Chapter $chapter"
                         }
                         .clickable(role = Role.Button) { chapterMenu = true }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -1024,8 +1029,9 @@ private fun Reader(
                         .controlFocusRing()
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Reading appearance. Change reading size, line spacing or serif type"
-                            stateDescription = "Size ${appearance.fontSize}, line spacing ${appearance.lineSpacing}, serif ${if (appearance.serif) "on" else "off"}"
+                            contentDescription = "Reading appearance: size ${appearance.fontSize}, " +
+                                "line spacing ${appearance.lineSpacing}, serif ${if (appearance.serif) "on" else "off"}. " +
+                                "Change appearance"
                         }
                         .clickable(role = Role.Button) { appearanceMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -1047,7 +1053,6 @@ private fun Reader(
                         .semantics {
                             role = Role.Button
                             contentDescription = "Translation: $translationShort. Change translation"
-                            stateDescription = translationShort
                         }
                         .clickable(role = Role.Button) { translationMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -1295,7 +1300,6 @@ private fun ChapterStepButton(
             .semantics {
                 role = Role.Button
                 contentDescription = label
-                stateDescription = if (enabled) "Available" else "Unavailable"
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -1357,7 +1361,6 @@ private fun AppearanceMenu(appearance: ReadingAppearance, onAppearance: (Reading
                     .semantics {
                         role = Role.Switch
                         contentDescription = "Serif type"
-                        stateDescription = DesktopA11y.toggleState(appearance.serif)
                     }
                     .padding(horizontal = 16.dp, vertical = 9.dp)
             )
@@ -1421,7 +1424,6 @@ internal fun AppearanceStep(
             .semantics {
                 role = Role.Button
                 contentDescription = description
-                stateDescription = if (enabled) "Available" else "Unavailable"
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -1539,7 +1541,6 @@ private fun VerseBlock(
             .semantics {
                 role = Role.Button
                 this.selected = selected
-                stateDescription = DesktopA11y.selectedState(selected)
             }
             .clickable(role = Role.Button, onClick = onClick)
             .height(IntrinsicSize.Min)
@@ -1706,11 +1707,10 @@ private fun StudyPanel(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(c.surfaceAlt.copy(alpha = 0.55f))
                                 .controlFocusRing(RoundedCornerShape(10.dp))
-                                .semantics {
-                                    role = Role.Button
-                                    contentDescription = "Open note on $mentionRef"
+                                .semantics { role = Role.Button }
+                                .clickable(onClickLabel = "Open note on $mentionRef", role = Role.Button) {
+                                    onOpen(note.book, note.chapter, note.verse)
                                 }
-                                .clickable(role = Role.Button) { onOpen(note.book, note.chapter, note.verse) }
                                 .padding(12.dp)
                         ) {
                             Text(
@@ -1751,11 +1751,8 @@ private fun StudyPanel(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                                 .background(c.surfaceAlt.copy(alpha = 0.55f))
                                 .controlFocusRing(RoundedCornerShape(10.dp))
-                                .semantics {
-                                    role = Role.Button
-                                    contentDescription = "Open reference $refTitle"
-                                }
-                                .clickable(role = Role.Button) {
+                                .semantics { role = Role.Button }
+                                .clickable(onClickLabel = "Open reference $refTitle", role = Role.Button) {
                                     onFollow(ref.toBook, ref.toChapter, ref.toVerseStart)
                                     onOpen(ref.toBook, ref.toChapter, ref.toVerseStart)
                                 }
@@ -1912,11 +1909,11 @@ private fun DictionaryScreen(bible: DesktopBible) {
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
                         .controlFocusRing(RoundedCornerShape(12.dp))
-                        .semantics {
+                        .semantics { role = Role.Button }
+                        .clickable(
+                            onClickLabel = "Open dictionary entry ${entry.headword}",
                             role = Role.Button
-                            contentDescription = "Open dictionary entry ${entry.headword}"
-                        }
-                        .clickable(role = Role.Button) { selected = entry }.padding(14.dp)
+                        ) { selected = entry }.padding(14.dp)
                 ) {
                     Row {
                         Text(entry.headword, color = c.ink, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold)
@@ -2026,11 +2023,11 @@ private fun TopicsScreen(bible: DesktopBible) {
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface)
                         .controlFocusRing(RoundedCornerShape(12.dp))
-                        .semantics {
+                        .semantics { role = Role.Button }
+                        .clickable(
+                            onClickLabel = "Open topic ${entry.subject}",
                             role = Role.Button
-                            contentDescription = "Open topic ${entry.subject}"
-                        }
-                        .clickable(role = Role.Button) { selected = entry }.padding(14.dp)
+                        ) { selected = entry }.padding(14.dp)
                 ) {
                     Text(entry.subject, color = c.ink, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
@@ -2101,8 +2098,7 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
             .semantics {
                 role = Role.Tab
                 this.selected = active
-                stateDescription = DesktopA11y.selectedState(active)
-                contentDescription = if (active) "$label filter selected" else "$label filter"
+                contentDescription = "$label filter"
             }
             .padding(horizontal = 16.dp, vertical = 9.dp)
     )

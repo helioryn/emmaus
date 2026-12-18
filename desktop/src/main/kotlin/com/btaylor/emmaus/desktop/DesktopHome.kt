@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,7 +66,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -148,11 +148,11 @@ fun DesktopHomeScreen(
                 .background(Brush.linearGradient(listOf(c.surface, c.accent.copy(alpha = 0.10f))))
                 .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                 .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
-                .semantics {
+                .semantics { role = Role.Button }
+                .clickable(
+                    onClickLabel = "Continue reading $continueBookName $continueChapter",
                     role = Role.Button
-                    contentDescription = "Continue reading $continueBookName $continueChapter"
-                }
-                .clickable(role = Role.Button) {
+                ) {
                     val loc = last
                     if (loc != null) onContinue(loc.book, loc.chapter) else onContinue(43, 1)
                 }
@@ -187,11 +187,8 @@ fun DesktopHomeScreen(
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                     .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "Open verse for today: $dailyReference. ${daily.text}"
-                    }
-                    .clickable(role = Role.Button) {
+                    .semantics { role = Role.Button }
+                    .clickable(onClickLabel = "Open verse for today: $dailyReference", role = Role.Button) {
                         onOpenReference(SearchReference(daily.book, daily.chapter, daily.verse))
                     }
                     .padding(20.dp)
@@ -337,11 +334,8 @@ fun DesktopHomeScreen(
                 .background(Brush.linearGradient(listOf(c.surface, c.accent.copy(alpha = 0.09f))))
                 .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(DesktopMetrics.cardRadius))
                 .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
-                .semantics {
-                    role = Role.Button
-                    contentDescription = "Open Journey: reading rhythm"
-                }
-                .clickable(role = Role.Button, onClick = onOpenJourney)
+                .semantics { role = Role.Button }
+                .clickable(onClickLabel = "Open Journey: reading rhythm", role = Role.Button, onClick = onOpenJourney)
                 .padding(22.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -418,11 +412,8 @@ fun DesktopHomeScreen(
                 .background(c.surface)
                 .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                 .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
-                .semantics {
-                    role = Role.Button
-                    contentDescription = "Open Follow: threads and guided paths"
-                }
-                .clickable(role = Role.Button, onClick = onOpenFollow)
+                .semantics { role = Role.Button }
+                .clickable(onClickLabel = "Open Follow: threads and guided paths", role = Role.Button, onClick = onOpenFollow)
                 .padding(22.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -548,7 +539,9 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
         }
         item {
             Row(
-                Modifier.clip(RoundedCornerShape(99.dp)).background(c.surfaceAlt).padding(4.dp),
+                Modifier.clip(RoundedCornerShape(99.dp)).background(c.surfaceAlt)
+                    .selectableGroup()
+                    .padding(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf("road" to "Road", "garden" to "Garden").forEach { (id, label) ->
@@ -574,7 +567,6 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                                 role = Role.Tab
                                 this.selected = active
                                 contentDescription = "$label view"
-                                stateDescription = DesktopA11y.selectedState(active)
                             }
                             .padding(horizontal = 22.dp, vertical = 9.dp)
                     )
@@ -722,15 +714,11 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                                     .background(if (earned) c.surface else c.surface.copy(alpha = 0.55f))
                                     .border(0.6.dp, if (earned) c.accent.copy(alpha = 0.35f) else c.border, RoundedCornerShape(14.dp))
                                     .controlFocusRing(RoundedCornerShape(14.dp))
-                                    .semantics {
+                                    .semantics { role = Role.Button }
+                                    .clickable(
+                                        onClickLabel = "Open ${item.milestone.title}",
                                         role = Role.Button
-                                        contentDescription = if (earned) {
-                                            "${item.milestone.title}, earned"
-                                        } else {
-                                            "${item.milestone.title}, ${item.current} of ${item.target}"
-                                        }
-                                    }
-                                    .clickable(role = Role.Button) { selected = item }
+                                    ) { selected = item }
                                     .padding(horizontal = 10.dp, vertical = 12.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
@@ -925,7 +913,6 @@ fun DesktopFollowScreen(
                                 .semantics {
                                     role = Role.Checkbox
                                     contentDescription = "Stop ${index + 1}, ${refLabel(bible.book(stop.book), stop.chapter, stop.verse ?: 1)}"
-                                    stateDescription = if (checked) "Completed" else "Not completed"
                                 },
                             contentAlignment = Alignment.Center
                         ) {
@@ -1013,11 +1000,11 @@ fun DesktopFollowScreen(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface)
                             .border(0.6.dp, if (complete) c.accent.copy(alpha = 0.4f) else c.border, RoundedCornerShape(14.dp))
                             .controlFocusRing(RoundedCornerShape(14.dp))
-                            .semantics {
+                            .semantics { role = Role.Button }
+                            .clickable(
+                                onClickLabel = "Open guided path ${item.title}",
                                 role = Role.Button
-                                contentDescription = "Open guided path ${item.title}, $done of $total stops"
-                            }
-                            .clickable(role = Role.Button) { selectedPath = item }.padding(horizontal = 16.dp, vertical = 14.dp)
+                            ) { selectedPath = item }.padding(horizontal = 16.dp, vertical = 14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(item.title, color = c.ink, fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -1105,10 +1092,12 @@ private fun DesktopThreadCard(
             .semantics {
                 role = Role.Button
                 this.selected = active
-                stateDescription = if (active) "Following" else "Not following"
-                contentDescription = if (active) "Thread ${thread.title}, following" else "Activate thread ${thread.title}"
             }
-            .clickable(enabled = !active, role = Role.Button) { store.activateThread(thread.id) }
+            .clickable(
+                enabled = !active,
+                onClickLabel = if (active) "Following thread" else "Activate thread ${thread.title}",
+                role = Role.Button
+            ) { store.activateThread(thread.id) }
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1177,11 +1166,12 @@ fun DesktopMilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.32f))
-            .semantics {
-                role = Role.Button
-                contentDescription = "Dismiss milestone celebration"
-            }
-            .clickable(role = Role.Button, onClick = onDismiss),
+            .semantics { role = Role.Button }
+            .clickable(
+                onClickLabel = "Dismiss milestone celebration",
+                role = Role.Button,
+                onClick = onDismiss
+            ),
         contentAlignment = Alignment.Center
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -1210,11 +1200,6 @@ fun DesktopMilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
         Column(
             Modifier.width(400.dp).clip(RoundedCornerShape(24.dp)).background(c.surface)
                 .border(0.8.dp, c.accent.copy(alpha = 0.35f), RoundedCornerShape(24.dp))
-                .semantics {
-                    role = Role.Button
-                    contentDescription = "Dismiss milestone celebration"
-                }
-                .clickable(role = Role.Button, onClick = onDismiss)
                 .padding(horizontal = 28.dp, vertical = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

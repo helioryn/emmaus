@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -269,11 +268,8 @@ private fun PlanListCard(
                 RoundedCornerShape(DesktopMetrics.cardRadius)
             )
             .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
-            .semantics {
-                role = Role.Button
-                contentDescription = "Open ${plan.name}"
-            }
-            .clickable(role = Role.Button, onClick = onOpen)
+            .semantics { role = Role.Button }
+            .clickable(onClickLabel = "Open ${plan.name}", role = Role.Button, onClick = onOpen)
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
@@ -571,8 +567,7 @@ private fun PlanDayRow(
                 )
                 .semantics {
                     role = Role.Checkbox
-                    contentDescription = DesktopA11y.planDayLabel(day.day, done)
-                    stateDescription = if (done) "Completed" else "Not completed"
+                    contentDescription = DesktopA11y.planDayLabel(day.day)
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -940,11 +935,12 @@ fun TodayReadingCard(
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                     .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
-                    .semantics {
-                        role = Role.Button
-                        contentDescription = "Choose a reading plan"
-                    }
-                    .clickable(role = Role.Button, onClick = onOpenPlans)
+                    .semantics { role = Role.Button }
+                    .clickable(
+                        onClickLabel = "Choose a reading plan",
+                        role = Role.Button,
+                        onClick = onOpenPlans
+                    )
                     .padding(20.dp)
             ) {
                 SectionLabel("Today's Reading")
