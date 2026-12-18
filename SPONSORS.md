@@ -30,7 +30,7 @@ are appreciated but never expected.
 
 <p align="center">
   <a href="[https://paypal.me/nordicnomad73]">
-    <img src="assets/paypal-donation-qr.png"
+    <img src="Resources/paypal-qr-smaller.png"
          alt="Donate to Emmaus through PayPal"
          width="200">
   </a>
