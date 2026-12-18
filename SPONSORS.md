@@ -37,7 +37,7 @@ are appreciated but never expected.
   <br>
   <strong>Support Emmaus Development</strong>
   <br>
-  <a href="YOUR_PAYPAL_DONATION_LINK">Donate via PayPal</a>
+  <a href="https://paypal.me/nordicnomad73">Donate via PayPal</a>
 </p>
 
 - **Email about supporting the project** — GitHub Sponsors is not available yet.
