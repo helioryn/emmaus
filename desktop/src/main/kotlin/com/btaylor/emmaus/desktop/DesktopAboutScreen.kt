@@ -46,6 +46,11 @@ import kotlinx.coroutines.withContext
 fun DesktopAboutScreen(
     bible: DesktopBible,
     translationCode: String,
+    store: DesktopUserStore,
+    updateChecking: Boolean,
+    updateResult: UpdateCheckResult?,
+    onCheckForUpdates: () -> Unit,
+    onShowTour: () -> Unit,
     onBack: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -201,6 +206,25 @@ fun DesktopAboutScreen(
                     lineHeight = 19.sp
                 )
             }
+
+            AboutCard("Welcome tour") {
+                Text(
+                    "See a short tour of what Emmaus does on Linux, or replay it any time.",
+                    color = c.ink.copy(alpha = 0.9f),
+                    fontSize = DesktopType.body,
+                    lineHeight = 23.sp
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    DesktopActionPill("Show welcome tour", onClick = onShowTour)
+                }
+            }
+
+            DesktopUpdateCard(
+                store = store,
+                checking = updateChecking,
+                result = updateResult,
+                onCheckForUpdates = onCheckForUpdates
+            )
 
             linkError?.let { message ->
                 Text(message, color = c.red, fontSize = DesktopType.label, lineHeight = 20.sp)

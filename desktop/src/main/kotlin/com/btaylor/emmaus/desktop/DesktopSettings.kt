@@ -30,6 +30,10 @@ object DesktopSettings {
     const val KEY_SEARCH_BOOK = "searchBook"
     const val KEY_SEARCH_TRANSLATION = "searchTranslation"
     const val KEY_JOURNEY_VIEW = "journeyView"
+    const val KEY_ONBOARDED = "onboarded"
+    const val KEY_AUTO_UPDATE_CHECK = "autoUpdateCheck"
+    const val KEY_LAST_UPDATE_CHECK = "lastUpdateCheck"
+    const val UPDATE_CHECK_INTERVAL_SECONDS = 24L * 60L * 60L
 
     const val DEFAULT_TRANSLATION = "BSB"
     const val DEFAULT_BOOK = 43
@@ -154,5 +158,49 @@ object DesktopSettings {
 
     fun saveSearchScope(store: DesktopUserStore, scope: SearchScope) {
         store.setSettings(searchScopeSettings(scope))
+    }
+
+    /** Android/macOS boolean settings are stored as `"1"`/`"0"` in `user.json`. */
+    fun parseFlag(raw: String?): Boolean = when (raw?.trim()?.lowercase()) {
+        "1", "true" -> true
+        else -> false
+    }
+
+    private fun saveFlag(store: DesktopUserStore, key: String, enabled: Boolean) {
+        val stored = if (enabled) "1" else "0"
+        if (store.setting(key) != stored) store.setSetting(key, stored)
+    }
+
+    /** Welcome tour completion; shares Android/macOS `settings.onboarded`. */
+    fun loadOnboarded(store: DesktopUserStore): Boolean = parseFlag(store.setting(KEY_ONBOARDED))
+
+    fun saveOnboarded(store: DesktopUserStore, done: Boolean) =
+        saveFlag(store, KEY_ONBOARDED, done)
+
+    /** Optional daily update check; off by default so nothing runs unasked. */
+    fun loadAutoUpdateCheck(store: DesktopUserStore): Boolean =
+        parseFlag(store.setting(KEY_AUTO_UPDATE_CHECK))
+
+    fun saveAutoUpdateCheck(store: DesktopUserStore, enabled: Boolean) =
+        saveFlag(store, KEY_AUTO_UPDATE_CHECK, enabled)
+
+    /**
+     * True only when the reader opted into the daily check and at least 24
+     * hours have passed since the last check (or the clock moved backwards).
+     */
+    fun shouldAutoCheckForUpdates(store: DesktopUserStore, nowSeconds: Long): Boolean {
+        if (!loadAutoUpdateCheck(store)) return false
+        val last = store.setting(KEY_LAST_UPDATE_CHECK).trim().toLongOrNull() ?: 0L
+        if (last <= 0L) return true
+        if (nowSeconds < last) return true
+        return nowSeconds - last >= UPDATE_CHECK_INTERVAL_SECONDS
+    }
+
+    /** Records the check time in Android/macOS-compatible epoch seconds. */
+    fun recordUpdateCheck(store: DesktopUserStore, nowSeconds: Long) {
+        val stored = nowSeconds.coerceAtLeast(0L).toString()
+        if (store.setting(KEY_LAST_UPDATE_CHECK) != stored) {
+            store.setSetting(KEY_LAST_UPDATE_CHECK, stored)
+        }
     }
 }
