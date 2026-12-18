@@ -306,6 +306,115 @@ class DesktopExportsTest {
     }
 
     @Test
+    fun handoutPdfPreservesCurlyQuotesInRtlRuns() {
+        val hebrewQuotes = "“שלום”"
+        val mixed = "ראה “John 3:16” כאן"
+        val pesGuillemets = "و خدا گفت: «روشنایی بشود.» و روشنایی شد."
+        val pesQuotes = "گویند: “این زوجه اوست.”"
+        val inputs = sampleHandout(
+            verses = listOf(
+                1 to hebrewQuotes,
+                2 to mixed,
+                3 to pesGuillemets,
+                4 to pesQuotes
+            )
+        )
+        val file = File(tempDir(), "rtl-quotes.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            val normalized = text.replace(Regex("\\s+"), " ")
+            assertTrue(normalized.contains(hebrewQuotes), text)
+            assertTrue(normalized.contains(mixed), text)
+            assertTrue(normalized.contains(pesGuillemets), text)
+            assertTrue(normalized.contains(pesQuotes), text)
+            assertFalse(normalized.contains("”שלום“"), text)
+            assertFalse(normalized.contains("”John 3:16“"), text)
+        }
+    }
+
+    @Test
+    fun handoutPdfDropsUnsupportedHebrewCantillationMarks() {
+        val verse = "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃"
+        val expected = verse.filterNot {
+            it in '\u0591'..'\u05AE' || it == '\u05C4' || it == '\u05C5'
+        }
+        val inputs = sampleHandout(verses = listOf(1 to verse))
+        val file = File(tempDir(), "hebrew-genesis.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            val normalized = text.replace(Regex("\\s+"), " ")
+            assertTrue(normalized.contains(expected), text)
+            assertTrue(normalized.contains("בְּרֵאשִׁית"), text)
+            assertFalse(normalized.contains("?"), text)
+            assertFalse(normalized.contains("could not be rendered"), text)
+        }
+    }
+
+    @Test
+    fun handoutPdfFoldsAlifWaslaAndPersianHehInRealArabicText() {
+        val arabic = "فِي ٱلْبَدْءِ خَلَقَ ٱللهُ ٱلسَّمَاوَاتِ وَٱلْأَرْضَ."
+        val arabicExpected = arabic.replace('\u0671', '\u0627')
+        val persian = "دیوها از وی استدعا نموده، گفتند: “هرگاه ما را بیرون کنی، در گلۀ گرازان ما را بفرست.”"
+        val persianExpected = persian.replace('\u06C0', '\u0647')
+        val inputs = sampleHandout(
+            verses = listOf(
+                1 to arabic,
+                2 to persian
+            )
+        )
+        val file = File(tempDir(), "arabic-genesis.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            val normalized = text.replace(Regex("\\s+"), " ")
+            assertTrue(normalized.contains(arabicExpected), text)
+            assertTrue(normalized.contains(persianExpected), text)
+            assertTrue(normalized.contains("گله"), text)
+            assertFalse(normalized.contains("?"), text)
+            assertFalse(normalized.contains("could not be rendered"), text)
+        }
+    }
+
+    @Test
+    fun handoutPdfMirrorsCommonMathSymbolsInRtlText() {
+        val lessOrEqual = "ראה ≤ כאן"
+        val greaterOrEqual = "ראה ≥ כאן"
+        val elementOf = "ראה ∈ כאן"
+        val inputs = sampleHandout(
+            verses = listOf(
+                1 to lessOrEqual,
+                2 to greaterOrEqual,
+                3 to elementOf
+            )
+        )
+        val file = File(tempDir(), "rtl-math.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            assertTrue(text.contains(lessOrEqual), text)
+            assertTrue(text.contains(greaterOrEqual), text)
+            assertTrue(text.contains(elementOf), text)
+        }
+    }
+
+    @Test
+    fun handoutPdfNamesArabicScriptForUnsupportedCharacters() {
+        val unsupported = "\u08A0"
+        val inputs = sampleHandout(verses = listOf(1 to "Probe $unsupported"))
+        val file = File(tempDir(), "arabic-unsupported.pdf")
+        assertNull(DesktopExports.writeHandoutPdf(inputs, file))
+        PDDocument.load(file).use { document ->
+            val text = PDFTextStripper().getText(document)
+            val normalized = text.replace(Regex("\\s+"), " ")
+            assertTrue(normalized.contains("unsupported scripts (Arabic/Persian)"), text)
+            assertTrue(normalized.contains("U+08A0"), text)
+            assertTrue(normalized.contains("replaced with \"?\""), text)
+        }
+    }
+
+    @Test
     fun handoutPdfUnsupportedNoticeCountsDistinctCodePoints() {
         val inputs = sampleHandout(verses = listOf(1 to "中中"))
         val file = File(tempDir(), "distinct-codepoints.pdf")

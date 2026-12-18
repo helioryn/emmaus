@@ -21,10 +21,11 @@ import java.text.Bidi
  * an embedded subset of DejaVu Sans (Bitstream Vera and Arev Fonts licences,
  * 759,720-byte font file, about 382 KB compressed in the app jar), covering
  * Greek, Hebrew, Cyrillic, Arabic/Persian and Turkish letters, with RTL bidi
- * reordering and bracket mirroring.
- * If that font is missing the export still succeeds with "?" replacements.
- * Scripts it does not cover (for example CJK, Thai or Indic) are detected and
- * named in a printed notice instead of silently becoming "?".
+ * reordering and genuine Bidi_Mirrored symbol mirroring. Unsupported combining
+ * marks are dropped; Arabic alif wasla and Persian heh with yeh above fold to
+ * their base letters. If that font is missing the export still succeeds with
+ * "?" replacements. Scripts it does not cover (for example CJK, Thai or Indic)
+ * are detected and named in a printed notice instead of silently becoming "?".
  */
 object DesktopHandoutPdf {
     private const val MARGIN = 56f
@@ -107,8 +108,9 @@ object DesktopHandoutPdf {
 
         /**
          * Resolves one code point to its font and text, or null for control
-         * characters that should not be drawn. Unsupported code points become
-         * "?" and are recorded for the printed notice.
+         * characters and unsupported combining marks (Mn/Me) that should be
+         * dropped silently. Unsupported base/standalone characters become "?"
+         * and are recorded for the printed notice.
          */
         fun piece(style: FontStyle, codePoint: Int): TextRun? {
             val normalized = normalize(codePoint)
@@ -119,6 +121,7 @@ object DesktopHandoutPdf {
                 canRender(primary, codePoint, normalized) -> TextRun(primary, normalized)
                 unicode != null && canRender(unicode, codePoint, normalized) ->
                     TextRun(unicode, normalized)
+                isDroppedCombiningMark(codePoint) -> null
                 else -> {
                     unsupportedChars += codePoint
                     TextRun(primary, "?")
@@ -134,12 +137,25 @@ object DesktopHandoutPdf {
             total
         }
 
-        private fun normalize(codePoint: Int): String = when {
-            codePoint == '\u00A0'.code || codePoint == '\t'.code ||
-                codePoint == '\r'.code || codePoint == '\n'.code -> " "
-            codePoint < 0x20 || codePoint == 0x7F -> ""
-            Character.isWhitespace(codePoint) || Character.isSpaceChar(codePoint) -> " "
-            else -> String(Character.toChars(codePoint))
+        private fun normalize(codePoint: Int): String = when (codePoint) {
+            // Arabic letter alef wasla has no DejaVu glyph; the plain alif keeps
+            // the word readable in PDF text extraction.
+            0x0671 -> "\u0627"
+            // Arabic letter heh with yeh above (used in Persian) is missing from
+            // DejaVu; fold it to the plain heh.
+            0x06C0 -> "\u0647"
+            '\u00A0'.code, '\t'.code, '\r'.code, '\n'.code -> " "
+            in 0x00..0x1F, 0x7F -> ""
+            else -> when {
+                Character.isWhitespace(codePoint) || Character.isSpaceChar(codePoint) -> " "
+                else -> String(Character.toChars(codePoint))
+            }
+        }
+
+        private fun isDroppedCombiningMark(codePoint: Int): Boolean {
+            val type = Character.getType(codePoint)
+            return type == Character.NON_SPACING_MARK.toInt() ||
+                type == Character.ENCLOSING_MARK.toInt()
         }
 
         private fun canRender(font: PDFont, codePoint: Int, text: String): Boolean {
@@ -232,6 +248,11 @@ object DesktopHandoutPdf {
     }
 
     private fun scriptLabel(codePoint: Int): String? = when (codePoint) {
+        in 0x0370..0x03FF, in 0x1F00..0x1FFF -> "Greek"
+        in 0x0400..0x052F -> "Cyrillic"
+        in 0x0590..0x05FF -> "Hebrew"
+        in 0x0600..0x06FF, in 0x0750..0x077F, in 0x08A0..0x08FF,
+        in 0xFB50..0xFDFF, in 0xFE70..0xFEFF -> "Arabic/Persian"
         in 0x2E80..0x9FFF, in 0xF900..0xFAFF, in 0x20000..0x2FA1F -> "CJK"
         in 0x1100..0x11FF, in 0xAC00..0xD7AF -> "Hangul"
         in 0x3040..0x30FF -> "Japanese kana"
@@ -329,7 +350,7 @@ object DesktopHandoutPdf {
         flushPending()
     }
 
-    /** Mirrors paired brackets and quotes for RTL visual output (Unicode Bidi rule L4). */
+    /** Mirrors genuine Bidi_Mirrored brackets and symbols for RTL output (Unicode Bidi rule L4). */
     private fun mirrorCodePoint(codePoint: Int): Int = when (codePoint) {
         '('.code -> ')'.code
         ')'.code -> '('.code
@@ -341,10 +362,6 @@ object DesktopHandoutPdf {
         '>'.code -> '<'.code
         0x00AB -> 0x00BB
         0x00BB -> 0x00AB
-        0x2018 -> 0x2019
-        0x2019 -> 0x2018
-        0x201C -> 0x201D
-        0x201D -> 0x201C
         0x2039 -> 0x203A
         0x203A -> 0x2039
         0x27E8 -> 0x27E9
@@ -367,6 +384,48 @@ object DesktopHandoutPdf {
         0x3019 -> 0x3018
         0x301A -> 0x301B
         0x301B -> 0x301A
+        0x2208 -> 0x220B
+        0x2209 -> 0x220C
+        0x220A -> 0x220D
+        0x220B -> 0x2208
+        0x220C -> 0x2209
+        0x220D -> 0x220A
+        0x2264 -> 0x2265
+        0x2265 -> 0x2264
+        0x2266 -> 0x2267
+        0x2267 -> 0x2266
+        0x226A -> 0x226B
+        0x226B -> 0x226A
+        0x226E -> 0x226F
+        0x226F -> 0x226E
+        0x2270 -> 0x2271
+        0x2271 -> 0x2270
+        0x2272 -> 0x2273
+        0x2273 -> 0x2272
+        0x2274 -> 0x2275
+        0x2275 -> 0x2274
+        0x2276 -> 0x2277
+        0x2277 -> 0x2276
+        0x2278 -> 0x2279
+        0x2279 -> 0x2278
+        0x227A -> 0x227B
+        0x227B -> 0x227A
+        0x227C -> 0x227D
+        0x227D -> 0x227C
+        0x227E -> 0x227F
+        0x227F -> 0x227E
+        0x2280 -> 0x2281
+        0x2281 -> 0x2280
+        0x2282 -> 0x2283
+        0x2283 -> 0x2282
+        0x2284 -> 0x2285
+        0x2285 -> 0x2284
+        0x2286 -> 0x2287
+        0x2287 -> 0x2286
+        0x2288 -> 0x2289
+        0x2289 -> 0x2288
+        0x228A -> 0x228B
+        0x228B -> 0x228A
         else -> codePoint
     }
 

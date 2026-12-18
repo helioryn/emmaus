@@ -164,17 +164,26 @@ use the first-run screen for the library.
   an embedded subset of the bundled DejaVu Sans font (759,720-byte font file,
   about 382 KB compressed in the app jar; Bitstream Vera and Arev Fonts
   licences, including Tavmjong Bah's 2006 Arev copyright); RTL runs are
-  visually reordered and paired brackets mirrored with Java Bidi so common RTL
-  text renders and extracts in logical order. If the bundled font is missing,
-  export still succeeds with `?` replacements. Scripts DejaVu Sans does not
-  cover (such as CJK, Thai, Myanmar, Indic and emoji) are detected and named in
-  a printed note in the PDF instead of silently becoming `?`; the notice counts
-  distinct unsupported code points. Arabic/Persian letters embed and extract
-  correctly but PDFBox does not apply complex joining/shaping. Combining marks
-  are embedded as separate glyphs, and PDFBox's extractor can reorder marks on
-  an isolated Hebrew letter with niqqud inside an otherwise LTR line (for
-  example `A בְּ B`); full Hebrew words in RTL runs or LTR-embedded Hebrew
-  without that isolated-mark edge case extract in logical order.
+  visually reordered and genuine Bidi_Mirrored brackets/symbols (including
+  common math relations) are mirrored with Java Bidi, while curly quotes are not
+  Bidi_Mirrored and are left as-is, so common RTL text renders and extracts in
+  logical order. If the bundled font is missing, export still succeeds with `?`
+  replacements. Unsupported combining marks (Mn/Me) are dropped instead of
+  becoming `?`: this covers Hebrew cantillation marks (U+0591–U+05AE) and the
+  upper/lower dots (U+05C4/U+05C5), while niqqud (U+05B0–U+05BD) and marks
+  DejaVu Sans contains stay. Unsupported base/standalone characters become `?`
+  and are named in a printed note with distinct code-point counts; scripts
+  DejaVu Sans does not cover (such as CJK, Thai, Myanmar, Indic and emoji) are
+  detected and named there too. In Arabic/Persian text, alif wasla (U+0671)
+  folds to alif (U+0627) and Persian heh with yeh above (U+06C0) folds to heh
+  (U+0647); with those mappings the shipped HEB, ARB and PES text has no
+  remaining uncovered base characters, and extraction returns the folded forms.
+  Arabic/Persian letters embed and extract correctly but PDFBox does not apply
+  complex joining/shaping. Combining marks are embedded as separate glyphs, and
+  PDFBox's extractor can reorder marks on an isolated Hebrew letter with niqqud
+  inside an otherwise LTR line (for example `A בְּ B`); full Hebrew words in RTL
+  runs or LTR-embedded Hebrew without that isolated-mark edge case extract in
+  logical order.
   **Settings → Data & storage** has
   **Export backup…** and **Import backup…** for one JSON file containing notes,
   highlights, bookmarks, reading plans, sermons, settings and history with the
