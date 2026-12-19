@@ -30,6 +30,7 @@ object DesktopSettings {
     const val KEY_SEARCH_BOOK = "searchBook"
     const val KEY_SEARCH_TRANSLATION = "searchTranslation"
     const val KEY_JOURNEY_VIEW = "journeyView"
+    const val KEY_RED_LETTER = "redLetter"
     const val KEY_ONBOARDED = "onboarded"
     const val KEY_AUTO_UPDATE_CHECK = "autoUpdateCheck"
     const val KEY_LAST_UPDATE_CHECK = "lastUpdateCheck"
@@ -176,6 +177,16 @@ object DesktopSettings {
 
     fun saveOnboarded(store: DesktopUserStore, done: Boolean) =
         saveFlag(store, KEY_ONBOARDED, done)
+
+    /**
+     * Words of Christ in red letters. Matches Android/macOS `settings.redLetter`:
+     * missing defaults on (true) and `"1"`/`"true"` enables it.
+     */
+    fun loadRedLetter(store: DesktopUserStore): Boolean =
+        parseFlag(store.setting(KEY_RED_LETTER, "1"))
+
+    fun saveRedLetter(store: DesktopUserStore, enabled: Boolean) =
+        saveFlag(store, KEY_RED_LETTER, enabled)
 
     /** Optional daily update check; off by default so nothing runs unasked. */
     fun loadAutoUpdateCheck(store: DesktopUserStore): Boolean =
