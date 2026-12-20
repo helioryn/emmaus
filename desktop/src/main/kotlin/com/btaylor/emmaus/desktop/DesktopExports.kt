@@ -176,7 +176,7 @@ object DesktopExports {
      * export never truncates or corrupts an existing file. The temp file is
      * removed on any failure.
      */
-    private fun writeBytesAtomically(bytes: ByteArray, target: File): String? {
+    internal fun writeBytesAtomically(bytes: ByteArray, target: File): String? {
         val destination = target.absoluteFile
         val parent = destination.parentFile
         val temp = File(

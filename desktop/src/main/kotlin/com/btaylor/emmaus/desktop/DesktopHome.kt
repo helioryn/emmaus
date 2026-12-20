@@ -511,6 +511,7 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
     val c = Emmaus.colors
     var view by remember { mutableStateOf(store.setting("journeyView", "road").let { if (it == "garden") "garden" else "road" }) }
     var selected by remember { mutableStateOf<MilestoneProgress?>(null) }
+    var sharingCard by remember { mutableStateOf<Milestone?>(null) }
     val showBackfill = remember { store.backfillCount > 0 && store.setting("milestonesBackfillSeen") != "1" }
     LaunchedEffect(Unit) {
         if (showBackfill) store.setSetting("milestonesBackfillSeen", "1")
@@ -789,18 +790,32 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
                     Text("${item.current} of ${item.target} · ${item.remaining} to go", color = c.muted, fontSize = DesktopType.label)
                 }
                 Spacer(Modifier.height(14.dp))
-                Text("Close", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(99.dp))
-                        .controlFocusRing()
-                        .semantics {
-                            role = Role.Button
-                            contentDescription = "Close milestone details"
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (item.earned) {
+                        DesktopActionPill("Share card", primary = true) {
+                            selected = null
+                            sharingCard = item.milestone
                         }
-                        .clickable(role = Role.Button) { selected = null }
-                        .padding(horizontal = 16.dp, vertical = 8.dp))
+                    }
+                    Text("Close", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(99.dp))
+                            .controlFocusRing()
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = "Close milestone details"
+                            }
+                            .clickable(role = Role.Button) { selected = null }
+                            .padding(horizontal = 16.dp, vertical = 8.dp))
+                }
             }
         }
+    }
+    sharingCard?.let { milestone ->
+        MilestoneCardDialog(milestone = milestone, onDismiss = { sharingCard = null })
     }
 }
 

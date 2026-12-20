@@ -828,6 +828,7 @@ private fun Reader(
     val book = bible.book(bookId)
     val translationShort = bible.translation(translationCode)?.short ?: translationCode
     val speaking = speech.state is DesktopSpeechState.Speaking
+    val redLetter = DesktopSettings.loadRedLetter(store)
 
     DisposableEffect(speech) {
         onDispose { speech.stop() }
@@ -1037,7 +1038,12 @@ private fun Reader(
                         .padding(horizontal = 14.dp, vertical = 9.dp)
                 )
                 DropdownMenu(expanded = appearanceMenu, onDismissRequest = { appearanceMenu = false }, containerColor = c.surface) {
-                    AppearanceMenu(appearance, onAppearance)
+                    AppearanceMenu(
+                        appearance = appearance,
+                        onAppearance = onAppearance,
+                        redLetter = redLetter,
+                        onRedLetter = { DesktopSettings.saveRedLetter(store, it) }
+                    )
                 }
             }
             Box {
@@ -1221,6 +1227,7 @@ private fun Reader(
                                 verse = verse,
                                 selected = selectedVerse == verse.number,
                                 appearance = appearance,
+                                redLetter = redLetter,
                                 highlightColor = DesktopHighlights.color(
                                     c.isDark,
                                     store.highlight(bookId, chapter, verse.number)
@@ -1313,7 +1320,12 @@ private fun ChapterStepButton(
 }
 
 @Composable
-private fun AppearanceMenu(appearance: ReadingAppearance, onAppearance: (ReadingAppearance) -> Unit) {
+private fun AppearanceMenu(
+    appearance: ReadingAppearance,
+    onAppearance: (ReadingAppearance) -> Unit,
+    redLetter: Boolean,
+    onRedLetter: (Boolean) -> Unit
+) {
     val c = Emmaus.colors
     Column(
         Modifier.width(290.dp).padding(horizontal = 18.dp, vertical = 12.dp),
@@ -1342,29 +1354,36 @@ private fun AppearanceMenu(appearance: ReadingAppearance, onAppearance: (Reading
             minusEnabled = appearance.lineSpacing > ReadingAppearance.MIN_LINE_SPACING,
             plusEnabled = appearance.lineSpacing < ReadingAppearance.MAX_LINE_SPACING
         )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Serif type", color = c.ink, fontSize = DesktopType.label, modifier = Modifier.weight(1f))
-            Text(
-                DesktopA11y.toggleState(appearance.serif),
-                color = if (appearance.serif) c.background else c.muted,
-                fontSize = DesktopType.label,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(99.dp))
-                    .background(if (appearance.serif) c.accent else c.surfaceAlt)
-                    .controlFocusRing()
-                    .toggleable(
-                        value = appearance.serif,
-                        role = Role.Switch,
-                        onValueChange = { onAppearance(appearance.withSerif(it)) }
-                    )
-                    .semantics {
-                        role = Role.Switch
-                        contentDescription = "Serif type"
-                    }
-                    .padding(horizontal = 16.dp, vertical = 9.dp)
-            )
-        }
+        AppearanceToggle("Serif type", appearance.serif) { onAppearance(appearance.withSerif(it)) }
+        AppearanceToggle("Red letters", redLetter, onRedLetter)
+    }
+}
+
+@Composable
+internal fun AppearanceToggle(label: String, value: Boolean, onChange: (Boolean) -> Unit) {
+    val c = Emmaus.colors
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = c.ink, fontSize = DesktopType.label, modifier = Modifier.weight(1f))
+        Text(
+            DesktopA11y.toggleState(value),
+            color = if (value) c.background else c.muted,
+            fontSize = DesktopType.label,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .clip(RoundedCornerShape(99.dp))
+                .background(if (value) c.accent else c.surfaceAlt)
+                .controlFocusRing()
+                .toggleable(
+                    value = value,
+                    role = Role.Switch,
+                    onValueChange = onChange
+                )
+                .semantics {
+                    role = Role.Switch
+                    contentDescription = label
+                }
+                .padding(horizontal = 16.dp, vertical = 9.dp)
+        )
     }
 }
 
@@ -1507,6 +1526,7 @@ private fun VerseBlock(
     verse: Verse,
     selected: Boolean,
     appearance: ReadingAppearance,
+    redLetter: Boolean,
     highlightColor: Color?,
     onClick: () -> Unit
 ) {
@@ -1525,7 +1545,13 @@ private fun VerseBlock(
             append("${verse.number}")
         }
         append("  ")
+        val verseStart = length
         append(verse.text)
+        if (redLetter) {
+            DesktopRedLetter.spans(verse.text, verse.tokens).forEach { span ->
+                addStyle(SpanStyle(color = c.red), verseStart + span.start, verseStart + span.end)
+            }
+        }
     }
     Box(
         Modifier
