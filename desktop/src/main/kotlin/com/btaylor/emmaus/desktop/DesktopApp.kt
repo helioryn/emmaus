@@ -1,5 +1,8 @@
 package com.btaylor.emmaus.desktop
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.ScrollbarStyle
+import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,7 +97,7 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 
-private enum class DesktopScreen(val title: String, val inSidebar: Boolean = true) {
+internal enum class DesktopScreen(val title: String, val inSidebar: Boolean = true) {
     HOME("Home"), READ("Read"), SEARCH("Search"), JOURNEY("Journey"), FOLLOW("Follow"),
     NOTES("Notebook"), DICTIONARY("Dictionary"), TOPICS("Topics"), PACKS("Translations & packs"),
     PLANS("Reading plans"), SERMONS("Sermons"), SETTINGS("Settings"),
@@ -713,79 +717,151 @@ private fun DesktopMainContent(
 
 @Composable
 private fun Sidebar(current: DesktopScreen, store: DesktopUserStore, onPick: (DesktopScreen) -> Unit) {
+    DesktopSidebarPane(
+        current = current,
+        notebookCount = store.notes.size + store.highlights.size + store.bookmarks.size,
+        versionLine = "${AppVersion.VERSION} · ${DesktopAbout.PLATFORM_LINE}",
+        onPick = onPick
+    )
+}
+
+/**
+ * The desktop sidebar: pinned brand header, scrollable navigation, and a pinned
+ * footer holding the Settings gear row and version line. Rendered with the
+ * shared Compose code on Linux and Windows.
+ */
+@Composable
+internal fun DesktopSidebarPane(
+    current: DesktopScreen,
+    notebookCount: Int,
+    versionLine: String,
+    onPick: (DesktopScreen) -> Unit,
+    navScroll: ScrollState = rememberScrollState()
+) {
     val c = Emmaus.colors
+    val density = LocalDensity.current
+    val scrollable = DesktopSidebar.scrollableItems(DesktopScreen.entries)
+    val pinned = DesktopSidebar.pinnedItems(DesktopScreen.entries)
+    // When the window is too short to show every destination (small size or a
+    // high display scale), the active destination is scrolled fully into view.
+    val navViewport = navScroll.viewportSize
+    LaunchedEffect(current, navViewport) {
+        val index = scrollable.indexOf(current)
+        if (index < 0) return@LaunchedEffect
+        val rowPx = with(density) { DesktopSidebar.itemMinHeightDp.dp.roundToPx() }
+        val spacingPx = with(density) { DesktopSidebar.itemSpacingDp.dp.roundToPx() }
+        DesktopSidebar.scrollTarget(
+            index = index,
+            currentScroll = navScroll.value,
+            viewport = navViewport,
+            rowHeight = rowPx,
+            spacing = spacingPx,
+            maxScroll = navScroll.maxValue
+        )?.let { target -> navScroll.scrollTo(target) }
+    }
     Column(
         Modifier
             .width(DesktopMetrics.sidebarWidth)
             .fillMaxHeight()
             .background(c.surfaceAlt)
-            .padding(horizontal = 12.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(
-            "Emmaus",
-            color = c.ink,
-            fontFamily = ReadingFont,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 10.dp)
-        )
-        Text(
-            "Scripture, opened.",
-            color = c.muted,
-            fontSize = DesktopType.caption,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
-        )
-        Spacer(Modifier.height(16.dp))
-        DesktopScreen.entries.filter { it.inSidebar }.forEach { item ->
-            val active = item == current || (current == DesktopScreen.ABOUT && item == DesktopScreen.SETTINGS)
-            val notebookCount = store.notes.size + store.highlights.size + store.bookmarks.size
-            Row(
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 22.dp, end = 12.dp, top = 20.dp, bottom = 12.dp)
+        ) {
+            Text(
+                "Emmaus",
+                color = c.ink,
+                fontFamily = ReadingFont,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 10.dp)
+            )
+            Text(
+                "Scripture, opened.",
+                color = c.muted,
+                fontSize = DesktopType.caption,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+            )
+        }
+        // Navigation scrolls when the window is short (small size or high display
+        // scale) so every destination, including the last one, stays reachable.
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            Column(
                 Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (active) c.accent else Color.Transparent)
-                    .controlFocusRing(RoundedCornerShape(10.dp))
-                    .selectable(
-                        selected = active,
-                        role = Role.Tab,
-                        onClick = { onPick(item) }
-                    )
-                    .semantics {
-                        role = Role.Tab
-                        this.selected = active
-                        contentDescription = DesktopA11y.sidebarItemLabel(
-                            item.title,
-                            if (item == DesktopScreen.NOTES) notebookCount else null
-                        )
-                    }
-                    .padding(horizontal = 12.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxSize()
+                    .verticalScroll(navScroll)
+                    .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    item.title,
-                    color = if (active) c.background else c.ink.copy(alpha = 0.88f),
-                    fontSize = DesktopType.body,
-                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                    modifier = Modifier.weight(1f)
-                )
-                if (item == DesktopScreen.NOTES && notebookCount > 0) {
-                    Text(
-                        notebookCount.toString(),
-                        color = if (active) c.background else c.muted,
-                        fontSize = DesktopType.caption,
-                        fontWeight = FontWeight.SemiBold
+                scrollable.forEach { item ->
+                    val active = DesktopSidebar.isSelected(item, current)
+                    DesktopSidebarRow(
+                        label = item.title,
+                        selected = active,
+                        notebookCount = if (item == DesktopScreen.NOTES) notebookCount else null,
+                        contentDescription = DesktopSidebar.itemLabel(
+                            item,
+                            if (item == DesktopScreen.NOTES) notebookCount else null
+                        ),
+                        onClick = { onPick(item) }
                     )
                 }
             }
+            VerticalScrollbar(
+                adapter = rememberScrollbarAdapter(navScroll),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .padding(vertical = 2.dp)
+                    .width(10.dp),
+                style = ScrollbarStyle(
+                    minimalHeight = 24.dp,
+                    thickness = 6.dp,
+                    shape = RoundedCornerShape(3.dp),
+                    hoverDurationMillis = 300,
+                    unhoverColor = c.ink.copy(alpha = 0.22f),
+                    hoverColor = c.ink.copy(alpha = 0.45f)
+                )
+            )
         }
-        Spacer(Modifier.weight(1f))
-        Text(
-            "${AppVersion.VERSION} · ${DesktopAbout.PLATFORM_LINE}",
-            color = c.muted,
-            fontSize = DesktopType.caption,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
-        )
+        // Pinned footer: Settings gear and the version line never scroll and never
+        // draw past the bottom edge under the window frame.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 12.dp, bottom = 16.dp)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
+                    .height(1.dp)
+                    .background(c.border.copy(alpha = 0.6f))
+            )
+            Spacer(Modifier.height(8.dp))
+            pinned.forEach { item ->
+                val active = DesktopSidebar.isSelected(item, current)
+                DesktopSidebarRow(
+                    label = item.title,
+                    selected = active,
+                    contentDescription = DesktopSidebar.itemLabel(item),
+                    onClick = { onPick(item) },
+                    leading = {
+                        DesktopSettingsGear(
+                            color = if (active) c.background else c.ink.copy(alpha = 0.88f)
+                        )
+                    }
+                )
+            }
+            Text(
+                versionLine,
+                color = c.muted,
+                fontSize = DesktopType.caption,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+            )
+        }
     }
 }
 
