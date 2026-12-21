@@ -1,7 +1,10 @@
-# Emmaus for Linux (preview)
+# Emmaus desktop (Linux and Windows preview)
 
 A Compose Multiplatform desktop build that shares the Android models, morphology,
-plans, sermons, search parser and the same SQLite library.
+plans, sermons, search parser and the same SQLite library. Linux packages have
+shipped as a preview since 1.1.x; Windows is an early preview scaffold that
+builds an MSI (see [Build Windows packages (preview)](#build-windows-packages-preview))
+and is not in the release assets yet.
 
 ## Run from the repository
 
@@ -15,9 +18,12 @@ It looks for the library in this order:
 1. `--db=/path/to/bible.db` (or `EMMAUS_DB`)
 2. A file remembered from **Choose file…** on the first-run screen
 3. `bible.db` in the app resources directory (packaged builds)
-4. `~/.local/share/Emmaus/bible.db` (where the first-run Download saves)
-5. `~/.local/share/emmaus/bible.db` (older lowercase workaround path)
-6. `/usr/share/emmaus/bible.db`
+4. The app-data directory: `~/.local/share/Emmaus/bible.db` on Linux,
+   `%LOCALAPPDATA%\Emmaus\bible.db` on Windows, or
+   `~/Library/Application Support/Emmaus/bible.db` on macOS (where the first-run
+   Download saves)
+5. `~/.local/share/emmaus/bible.db` (Linux only: older lowercase workaround path)
+6. `/usr/share/emmaus/bible.db` (Linux only)
 7. `Resources/bible.db`, `../Resources/bible.db`, or the Android asset
 
 The rebuilt `Resources/bible.db` is the 204 MB compact core (the published
@@ -37,8 +43,9 @@ library (`bible.db`, about 204–227 MB depending on the release; v1.1.2 is
 227 MB), offers **Download** from the official release
 (`https://github.com/helioryn/emmaus/releases/latest/download/bible.db`) with
 progress and error states, and offers **Choose file…** for an existing
-`bible.db`. A downloaded library is saved to `~/.local/share/Emmaus/bible.db`;
-a chosen file is remembered in `~/.local/share/Emmaus/library-path`. If the
+`bible.db`. A downloaded library is saved to the app-data directory
+(`~/.local/share/Emmaus/bible.db` on Linux, `%LOCALAPPDATA%\Emmaus\bible.db` on
+Windows); a chosen file is remembered in `library-path` beside it. If the
 download fails, the screen shows the URL and the save path so it can be fetched
 in a browser. The desktop launcher uses the same flow.
 
@@ -83,7 +90,57 @@ FUSE; without it, run it with `--appimage-extract-and-run`. The tarball and
 AppImage have no installer, so launch them with `bin/Emmaus` or `./AppRun` and
 use the first-run screen for the library.
 
+## Build Windows packages (preview)
+
+On Windows 10/11 x64 with JDK 21 (Temurin) and WiX Toolset 3.14 on `PATH`
+(`candle.exe` and `light.exe`; the `WIX` environment variable is used by
+jpackage if set), from `desktop`:
+
+```powershell
+.\package_windows.ps1            # version from build.gradle.kts
+.\package_windows.ps1 1.1.3      # explicit version
+```
+
+The script runs `gradlew.bat test packageMsi --no-daemon --stacktrace`, copies
+`build\compose\binaries\main\msi\Emmaus-<version>.msi` to
+`..\dist\Emmaus-<version>.msi` (or `$env:EMMAUS_DIST`) and prints the path,
+size and SHA-256. The underlying Gradle tasks are `packageMsi` (and `test`);
+`createDistributable` builds the unpacked app image. Do not run `packageMsi` on
+Linux or macOS.
+
+The MSI is a per-machine install (UAC) that installs to `C:\Program Files\Emmaus`
+with an **Emmaus** Start menu group, a desktop shortcut and a stable upgrade
+UUID, so a newer MSI upgrades the previous install. It is deliberately not
+jpackage's per-user install, which would target `%LOCALAPPDATA%\Emmaus` — the
+same folder the app uses for user data.
+
+What the Windows preview is:
+
+- The same Compose Desktop app and shared models/library as Linux, with Windows
+  paths: app data (settings, notes, `user.json`, packs, downloaded library) is
+  stored in `%LOCALAPPDATA%\Emmaus` (falling back to
+  `%USERPROFILE%\AppData\Local\Emmaus` if `LOCALAPPDATA` is unset); the Linux
+  `~/.local/share/Emmaus` path and lowercase fallback are unchanged on Linux.
+- Links, folders, exports, share cards and file dialogs use Java AWT/Java2D
+  (with `rundll32`/`explorer.exe` fallbacks if AWT desktop integration is
+  unavailable).
+- No `bible.db` is bundled: the first-run screen offers **Download** (saved to
+  `%LOCALAPPDATA%\Emmaus\bible.db`) or **Choose file…** for an existing
+  library; `--db=` and `EMMAUS_DB` work as on Linux.
+- **Read aloud / TTS is not available in the Windows preview yet.** There are no
+  Linux speech-engine install hints on Windows; Settings shows that read-aloud
+  is not available yet (the reading-speed setting is kept). No cloud voice is
+  used.
+- The update check still looks at the latest GitHub release, whose download
+  links are Linux packages only; no Windows package is published yet.
+- The MSI is unsigned; Windows SmartScreen may warn on install. Manual GUI
+  install/launch verification is still pending, and no Windows download is
+  offered on the website or in releases yet.
+
 ## What works in this preview
+
+The feature notes below describe the Linux preview; the Windows preview runs
+the same app with the Windows paths and the TTS difference noted above.
 
 - Reader with book/chapter/translation navigation and back/forward passage
   history
@@ -110,7 +167,8 @@ use the first-run screen for the library.
   with search by text or reference, tag filters, backlinks ("Mentioned in your
   notes"), jump-to-verse, edit and delete, and counts. Personal study data,
   reading-plan progress and sermons are stored on this device only in
-  `~/.local/share/Emmaus/user.json`, using the same note/highlight/bookmark,
+  `user.json` in the app-data directory (`~/.local/share/Emmaus` on Linux,
+  `%LOCALAPPDATA%\Emmaus` on Windows), using the same note/highlight/bookmark,
   `planDays` (`planId:day`) and `sermons` JSON shapes as Android (including
   Android's full sermon field names), with atomic writes and a kept copy if the
   file is unreadable. Unknown top-level keys and unknown keys inside `planDays`
@@ -217,7 +275,8 @@ use the first-run screen for the library.
   `<CODE>.db`), lists installed packs with **Remove**, and routes reading,
   search and credits to the pack database. Uninstalled translations are marked
   "not installed" in the reader's translation menu; packs are stored in
-  `~/.local/share/Emmaus/packs`.
+  `packs/` inside the app-data directory (`~/.local/share/Emmaus/packs` on
+  Linux, `%LOCALAPPDATA%\Emmaus\packs` on Windows).
 - Settings, About & Support and Home cards: theme (Parchment, Daylight, Sepia,
   Night), reader defaults, default translation, data/library/packs locations,
   generated app version, licence/data attribution, Support links, Verse for

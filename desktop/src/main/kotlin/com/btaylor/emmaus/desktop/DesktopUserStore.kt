@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * A small local store for the desktop preview: reading activity, history,
  * saved threads, path progress and milestones. Same file shape ideas as the
- * phone and Mac apps, kept simple for Linux.
+ * phone and Mac apps, kept simple for the shared desktop app.
  */
 class DesktopUserStore(private val file: File = defaultFile()) {
     private val lock = Any()
@@ -97,8 +97,11 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             "pathProgress", "settings", "searchHistory", "sermons"
         )
 
-        fun defaultFile(): File =
-            File(System.getProperty("user.home"), ".local/share/Emmaus/user.json")
+        fun defaultFile(
+            osName: String = DesktopPlatform.currentOsName(),
+            env: Map<String, String> = System.getenv(),
+            home: File = File(System.getProperty("user.home"))
+        ): File = File(DesktopPlatform.appDataDirectory(osName, env, home), "user.json")
 
         /** One JVM-side monitor per user.json so two store objects in one process
          *  do not race for the same OS file lock. */

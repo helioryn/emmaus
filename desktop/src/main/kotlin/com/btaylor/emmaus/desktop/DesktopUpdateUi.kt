@@ -125,8 +125,7 @@ internal fun DesktopUpdateCard(
                         }
                     }
                     Text(
-                        "Emmaus does not replace itself. Download the package for your Linux " +
-                            "distribution from GitHub Releases and install it normally.",
+                        DesktopUpdates.installHint(DesktopPlatform.isWindows()),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         lineHeight = 19.sp

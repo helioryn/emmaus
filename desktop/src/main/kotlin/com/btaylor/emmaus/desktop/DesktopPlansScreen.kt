@@ -214,7 +214,7 @@ private fun PlanListView(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "Pick a pace and keep the step. Progress stays on this device only; OS reminders are not available in the Linux preview yet.",
+                    "Pick a pace and keep the step. Progress stays on this device only; OS reminders are not available in the ${DesktopPlatform.previewLabel()} yet.",
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp,

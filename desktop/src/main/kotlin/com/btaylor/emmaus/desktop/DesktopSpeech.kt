@@ -31,12 +31,13 @@ data class SpeechEngineChoice(
 
 /** Structured availability result for UI and tests (no brittle string matching). */
 data class SpeechEngineStatus(
-    val engine: SpeechEngineChoice?
+    val engine: SpeechEngineChoice?,
+    val unavailableSummary: String = DesktopSpeech.NO_ENGINE_SUMMARY
 ) {
     val available: Boolean get() = engine != null
     val summary: String
         get() = engine?.let { "${it.engine.label} (${it.engine.command})" }
-            ?: DesktopSpeech.NO_ENGINE_SUMMARY
+            ?: unavailableSummary
 }
 
 /** A running engine process; abstract so tests can use a fake process. */
@@ -145,6 +146,30 @@ object DesktopSpeech {
         "No speech engine found. Install Speech Dispatcher " +
             "(sudo apt install speech-dispatcher) or espeak-ng " +
             "(sudo apt install espeak-ng), then choose Retry."
+
+    const val WINDOWS_UNAVAILABLE_SUMMARY = "Not available in the Windows preview yet"
+
+    const val WINDOWS_UNAVAILABLE_MESSAGE =
+        "Read aloud uses Speech Dispatcher or espeak-ng on Linux; " +
+            "it is not available in the Windows preview yet."
+
+    /** Platform-aware engine summary shown in Settings and inline notices. */
+    fun noEngineSummary(isWindows: Boolean): String =
+        if (isWindows) WINDOWS_UNAVAILABLE_SUMMARY else NO_ENGINE_SUMMARY
+
+    /** Platform-aware no-engine message. Windows gets no Linux apt instructions. */
+    fun noEngineMessage(isWindows: Boolean): String =
+        if (isWindows) WINDOWS_UNAVAILABLE_MESSAGE else NO_ENGINE_MESSAGE
+
+    /** Platform-aware Settings explanation for how read-aloud works. */
+    fun engineDescription(isWindows: Boolean): String =
+        if (isWindows) {
+            "Read aloud uses Speech Dispatcher (spd-say) or espeak-ng on Linux; it is not " +
+                "available in the Windows preview yet. The reading speed is saved for when it is added."
+        } else {
+            "Uses Speech Dispatcher (spd-say) when installed, otherwise espeak-ng or espeak. " +
+                "On espeak-ng the default 0.75× is about 125 words per minute; 1.0× matches the earlier pace."
+        }
 
     private val REMOVED_ELEMENTS = Regex(
         "(?is)<(note|footnote|fn|sup|s)\\b[^>]*>.*?</\\1\\s*>"
@@ -303,7 +328,8 @@ class DesktopSpeechController(
     private val runtime: SpeechRuntime = SystemSpeechRuntime,
     private val async: (() -> Unit) -> Unit = { task ->
         Thread(task, "emmaus-speech").apply { isDaemon = true }.start()
-    }
+    },
+    private val isWindows: Boolean = DesktopPlatform.isWindows()
 ) {
     var state: DesktopSpeechState by mutableStateOf(DesktopSpeechState.Idle)
         private set
@@ -313,8 +339,13 @@ class DesktopSpeechController(
     private var currentHandle: SpeechProcessHandle? = null
     private var currentEngine: SpeechEngineChoice? = null
 
-    /** Detects the first installed engine in preference order. */
+    /**
+     * Detects the first installed engine in preference order. Read-aloud is
+     * Linux-only for now, so Windows cleanly reports no engine instead of
+     * probing for Linux commands.
+     */
     fun detectEngine(): SpeechEngineChoice? {
+        if (isWindows) return null
         for (engine in DesktopSpeechEngine.preference) {
             val executable = runCatching { runtime.findExecutable(engine.command) }.getOrNull()
             if (!executable.isNullOrBlank()) return SpeechEngineChoice(engine, executable)
@@ -323,7 +354,8 @@ class DesktopSpeechController(
     }
 
     /** Structured engine availability for Settings; detection is cheap `PATH` probing. */
-    fun engineStatus(): SpeechEngineStatus = SpeechEngineStatus(detectEngine())
+    fun engineStatus(): SpeechEngineStatus =
+        SpeechEngineStatus(detectEngine(), DesktopSpeech.noEngineSummary(isWindows))
 
     /** Plain human status for Settings/back-compat helpers. */
     fun engineSummary(): String = engineStatus().summary
@@ -340,7 +372,9 @@ class DesktopSpeechController(
         cancelCurrent(announceStop = true)
         val detected = detectEngine()
         if (detected == null) {
-            synchronized(lock) { state = DesktopSpeechState.NoEngine(DesktopSpeech.NO_ENGINE_MESSAGE) }
+            synchronized(lock) {
+                state = DesktopSpeechState.NoEngine(DesktopSpeech.noEngineMessage(isWindows))
+            }
             return
         }
         val command = DesktopSpeech.speakCommand(
@@ -382,7 +416,7 @@ class DesktopSpeechController(
         val found = detectEngine()
         synchronized(lock) {
             state = if (found == null) {
-                DesktopSpeechState.NoEngine(DesktopSpeech.NO_ENGINE_MESSAGE)
+                DesktopSpeechState.NoEngine(DesktopSpeech.noEngineMessage(isWindows))
             } else {
                 DesktopSpeechState.Idle
             }

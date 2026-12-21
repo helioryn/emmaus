@@ -12,9 +12,11 @@ class DesktopAboutTest {
     fun versionLineUsesGeneratedGradleVersion() {
         val version = AppVersion.VERSION
         assertTrue(Regex("""\d+\.\d+\.\d+""").matches(version), "unexpected version: $version")
-        assertEquals("Emmaus $version · Linux preview", DesktopAbout.versionLine)
+        assertEquals("Emmaus $version · ${DesktopPlatform.previewLabel()}", DesktopAbout.versionLine)
         assertEquals(DesktopAbout.versionLine, DesktopAbout.versionLineFor(version))
-        assertEquals("Emmaus 9.9.9 · Linux preview", DesktopAbout.versionLineFor("9.9.9"))
+        assertEquals("Emmaus 9.9.9 · Linux preview", DesktopAbout.versionLineFor("9.9.9", "Linux"))
+        assertEquals("Emmaus 9.9.9 · Windows preview", DesktopAbout.versionLineFor("9.9.9", "Windows 11"))
+        assertEquals("Emmaus 9.9.9 · macOS preview", DesktopAbout.versionLineFor("9.9.9", "Mac OS X"))
         assertFalse(DesktopAbout.versionLine.contains("1.0.2"))
         assertFalse(DesktopAbout.versionLine.contains("1.1.1"))
     }

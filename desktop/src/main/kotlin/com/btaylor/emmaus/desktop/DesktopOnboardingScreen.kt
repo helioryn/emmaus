@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.sp
 
 /**
  * First-run welcome tour, also re-openable from Settings and About. Short,
- * honest steps about the Linux preview with Skip / Back / Next / Finish.
+ * honest steps about the desktop preview with Skip / Back / Next / Finish.
  */
 @Composable
 fun DesktopOnboardingScreen(
@@ -46,7 +46,7 @@ fun DesktopOnboardingScreen(
     onFinish: () -> Unit
 ) {
     val c = Emmaus.colors
-    val steps = DesktopOnboarding.steps
+    val steps = DesktopOnboarding.steps()
     var step by remember { mutableStateOf(0) }
     val last = steps.lastIndex
     val current = steps[step.coerceIn(0, last)]

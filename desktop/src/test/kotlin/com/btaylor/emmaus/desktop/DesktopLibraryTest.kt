@@ -40,7 +40,7 @@ class DesktopLibraryTest {
         val home = tempHome()
         val resources = tempDir()
         val work = tempDir()
-        val list = DesktopLibrary.candidates(home, resources.path, work)
+        val list = DesktopLibrary.candidates(home, resources.path, work, osName = "Linux")
         assertEquals(File(resources, "bible.db"), list[0])
         assertEquals(File(home, ".local/share/Emmaus/bible.db"), list[1])
         assertEquals(File(home, ".local/share/emmaus/bible.db"), list[2])
@@ -57,17 +57,17 @@ class DesktopLibraryTest {
         val valid = sqliteFile(File(tempDir(), "picked.db"))
         sqliteFile(File(home, ".local/share/Emmaus/bible.db"))
 
-        val ok = DesktopLibrary.resolve(valid.path, null, home, null, work)
+        val ok = DesktopLibrary.resolve(valid.path, null, home, null, work, osName = "Linux")
         assertEquals(valid, ok.explicit)
         assertEquals(valid, ok.existing)
 
         val missing = File(tempDir(), "nope.db")
-        val bad = DesktopLibrary.resolve(missing.path, valid.path, home, null, work)
+        val bad = DesktopLibrary.resolve(missing.path, valid.path, home, null, work, osName = "Linux")
         assertEquals(missing, bad.explicit)
         assertNull(bad.existing)
 
         val notLibrary = File(tempDir(), "notes.txt").also { it.writeText("hello") }
-        val rejected = DesktopLibrary.resolve(notLibrary.path, null, home, null, work)
+        val rejected = DesktopLibrary.resolve(notLibrary.path, null, home, null, work, osName = "Linux")
         assertEquals(notLibrary, rejected.explicit)
         assertNull(rejected.existing)
     }
@@ -77,7 +77,7 @@ class DesktopLibraryTest {
         val home = tempHome()
         val work = tempDir()
         val env = sqliteFile(File(tempDir(), "env.db"))
-        val resolved = DesktopLibrary.resolve(null, env.path, home, null, work)
+        val resolved = DesktopLibrary.resolve(null, env.path, home, null, work, osName = "Linux")
         assertEquals(env, resolved.explicit)
         assertEquals(env, resolved.existing)
     }
@@ -87,7 +87,7 @@ class DesktopLibraryTest {
         val home = tempHome()
         val work = tempDir()
         val lower = sqliteFile(File(home, ".local/share/emmaus/bible.db"))
-        val resolved = DesktopLibrary.resolve(null, null, home, null, work)
+        val resolved = DesktopLibrary.resolve(null, null, home, null, work, osName = "Linux")
         assertNull(resolved.explicit)
         assertEquals(lower, resolved.existing)
     }
@@ -98,7 +98,7 @@ class DesktopLibraryTest {
         val work = tempDir()
         sqliteFile(File(home, ".local/share/emmaus/bible.db"))
         val standard = sqliteFile(File(home, ".local/share/Emmaus/bible.db"))
-        assertEquals(standard, DesktopLibrary.resolve(null, null, home, null, work).existing)
+        assertEquals(standard, DesktopLibrary.resolve(null, null, home, null, work, osName = "Linux").existing)
     }
 
     @Test
@@ -109,10 +109,79 @@ class DesktopLibraryTest {
         val chosen = sqliteFile(File(tempDir(), "elsewhere/bible.db"))
 
         DesktopLibrary.saveChoice(target, chosen)
-        assertEquals(chosen, DesktopLibrary.resolve(null, null, home, null, work).existing)
+        assertEquals(chosen, DesktopLibrary.resolve(null, null, home, null, work, osName = "Linux").existing)
 
         assertTrue(chosen.delete())
-        assertNull(DesktopLibrary.resolve(null, null, home, null, work).existing)
+        assertNull(DesktopLibrary.resolve(null, null, home, null, work, osName = "Linux").existing)
+    }
+
+    @Test
+    fun windowsCandidatesUseLocalAppDataAndSkipLinuxOnlyPaths() {
+        val home = tempHome()
+        val resources = tempDir()
+        val work = tempDir()
+        val localAppData = tempDir()
+        val env = mapOf("LOCALAPPDATA" to localAppData.path)
+        val list = DesktopLibrary.candidates(
+            home,
+            resources.path,
+            work,
+            osName = "Windows 11",
+            env = env
+        )
+        val standard = File(File(localAppData, "Emmaus"), "bible.db")
+        assertEquals(File(resources, "bible.db"), list[0])
+        assertEquals(standard, list[1])
+        assertFalse(list.contains(File(home, ".local/share/emmaus/bible.db")))
+        assertFalse(list.any { it.path == "/usr/share/emmaus/bible.db" })
+        assertEquals(File(work, "Resources/bible.db"), list[2])
+        assertEquals(File(work, "../Resources/bible.db"), list[3])
+        assertEquals(File(work, "android/app/src/main/assets/bible.db"), list[4])
+        assertEquals(standard, DesktopLibrary.standardTarget(home, "Windows 11", env))
+    }
+
+    @Test
+    fun windowsFallsBackToAppDataLocalWhenLocalAppDataIsMissing() {
+        val home = tempHome()
+        val expected = File(File(File(home, "AppData"), "Local"), "Emmaus/bible.db")
+        assertEquals(expected, DesktopLibrary.standardTarget(home, "Windows 10", emptyMap()))
+        val list = DesktopLibrary.candidates(home, null, tempDir(), osName = "Windows 10", env = emptyMap())
+        assertEquals(expected, list[0])
+    }
+
+    @Test
+    fun windowsResolvesLibraryAndRemembersChoiceInLocalAppData() {
+        val home = tempHome()
+        val work = tempDir()
+        val localAppData = tempDir()
+        val env = mapOf("LOCALAPPDATA" to localAppData.path)
+        val target = DesktopLibrary.standardTarget(home, "Windows 11", env)
+        sqliteFile(target)
+        assertEquals(
+            target,
+            DesktopLibrary.resolve(null, null, home, null, work, osName = "Windows 11", env = env).existing
+        )
+
+        val chosen = sqliteFile(File(tempDir(), "elsewhere/bible.db"))
+        assertTrue(target.delete())
+        DesktopLibrary.saveChoice(target, chosen)
+        assertEquals(
+            chosen,
+            DesktopLibrary.resolve(null, null, home, null, work, osName = "Windows 11", env = env).existing
+        )
+        assertTrue(File(File(localAppData, "Emmaus"), "library-path").isFile)
+    }
+
+    @Test
+    fun macCandidatesUseApplicationSupport() {
+        val home = tempHome()
+        val work = tempDir()
+        val expected = File(home, "Library/Application Support/Emmaus/bible.db")
+        assertEquals(expected, DesktopLibrary.standardTarget(home, "Mac OS X", emptyMap()))
+        val list = DesktopLibrary.candidates(home, null, work, osName = "Mac OS X", env = emptyMap())
+        assertEquals(expected, list[0])
+        assertFalse(list.any { it.path.contains(".local/share") })
+        assertFalse(list.any { it.path == "/usr/share/emmaus/bible.db" })
     }
 
     @Test

@@ -781,7 +781,7 @@ private fun Sidebar(current: DesktopScreen, store: DesktopUserStore, onPick: (De
         }
         Spacer(Modifier.weight(1f))
         Text(
-            "${AppVersion.VERSION} · Linux preview",
+            "${AppVersion.VERSION} · ${DesktopAbout.PLATFORM_LINE}",
             color = c.muted,
             fontSize = DesktopType.caption,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)

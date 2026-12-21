@@ -34,8 +34,16 @@ object DesktopLibrary {
             get() = if (total > 0L) (bytes.toDouble() / total.toDouble()).coerceIn(0.0, 1.0).toFloat() else null
     }
 
-    /** Standard destination for a downloaded library: `~/.local/share/Emmaus/bible.db`. */
-    fun standardTarget(home: File): File = File(home, ".local/share/Emmaus/$FILE_NAME")
+    /**
+     * Standard destination for a downloaded library: `bible.db` inside the
+     * per-user app-data directory (`~/.local/share/Emmaus` on Linux,
+     * `%LOCALAPPDATA%\Emmaus` on Windows).
+     */
+    fun standardTarget(
+        home: File,
+        osName: String = DesktopPlatform.currentOsName(),
+        env: Map<String, String> = System.getenv()
+    ): File = File(DesktopPlatform.appDataDirectory(osName, env, home), FILE_NAME)
 
     /** Records a file picked with "Choose file…" so later launches find it too. */
     fun saveChoice(target: File, chosen: File) {
@@ -48,31 +56,42 @@ object DesktopLibrary {
         }
     }
 
-    private fun savedChoice(home: File, workingDir: File): File? {
-        val raw = runCatching { File(home, ".local/share/Emmaus/$CHOICE_FILE_NAME").readText().trim() }
+    private fun savedChoice(appData: File, workingDir: File): File? {
+        val raw = runCatching { File(appData, CHOICE_FILE_NAME).readText().trim() }
             .getOrNull()?.takeIf { it.isNotBlank() } ?: return null
         return File(raw).let { if (it.isAbsolute) it else File(workingDir, raw) }
     }
 
     /**
-     * Candidate library locations in lookup order. The lowercase
-     * `~/.local/share/emmaus/bible.db` is accepted as well, so the workaround
-     * used before the first-run flow existed keeps working.
+     * Candidate library locations in lookup order. On Linux the lowercase
+     * `~/.local/share/emmaus/bible.db` and `/usr/share/emmaus/bible.db` are
+     * accepted as well, so the workaround used before the first-run flow
+     * existed keeps working; Windows and macOS use their app-data directory.
      */
     fun candidates(
         home: File,
         resourcesDir: String? = System.getProperty("compose.application.resources.dir"),
-        workingDir: File = File(".")
-    ): List<File> = listOfNotNull(
-        resourcesDir?.takeIf { it.isNotBlank() }?.let { File(it, FILE_NAME) },
-        savedChoice(home, workingDir),
-        File(home, ".local/share/Emmaus/$FILE_NAME"),
-        File(home, ".local/share/emmaus/$FILE_NAME"),
-        File("/usr/share/emmaus/$FILE_NAME"),
-        File(workingDir, "Resources/$FILE_NAME"),
-        File(workingDir, "../Resources/$FILE_NAME"),
-        File(workingDir, "android/app/src/main/assets/$FILE_NAME")
-    )
+        workingDir: File = File("."),
+        osName: String = DesktopPlatform.currentOsName(),
+        env: Map<String, String> = System.getenv()
+    ): List<File> {
+        val platform = DesktopPlatform.os(osName)
+        val appData = DesktopPlatform.appDataDirectory(osName, env, home)
+        return listOfNotNull(
+            resourcesDir?.takeIf { it.isNotBlank() }?.let { File(it, FILE_NAME) },
+            savedChoice(appData, workingDir),
+            File(appData, FILE_NAME),
+            if (platform == DesktopPlatform.Os.LINUX) {
+                File(DesktopPlatform.linuxLegacyAppDataDirectory(home), FILE_NAME)
+            } else {
+                null
+            },
+            if (platform == DesktopPlatform.Os.LINUX) File("/usr/share/emmaus/$FILE_NAME") else null,
+            File(workingDir, "Resources/$FILE_NAME"),
+            File(workingDir, "../Resources/$FILE_NAME"),
+            File(workingDir, "android/app/src/main/assets/$FILE_NAME")
+        )
+    }
 
     /**
      * Resolution order: `--db=` argument, then `EMMAUS_DB`, then [candidates].
@@ -84,14 +103,17 @@ object DesktopLibrary {
         envPath: String?,
         home: File = File(System.getProperty("user.home")),
         resourcesDir: String? = System.getProperty("compose.application.resources.dir"),
-        workingDir: File = File(".")
+        workingDir: File = File("."),
+        osName: String = DesktopPlatform.currentOsName(),
+        env: Map<String, String> = System.getenv()
     ): Resolution {
         val raw = explicitPath?.takeIf { it.isNotBlank() } ?: envPath?.takeIf { it.isNotBlank() }
         if (raw != null) {
             val file = File(raw).let { if (it.isAbsolute) it else File(workingDir, raw) }
             return Resolution(file, file.takeIf { isSqliteDatabase(it) })
         }
-        val existing = candidates(home, resourcesDir, workingDir).firstOrNull { isSqliteDatabase(it) }
+        val existing = candidates(home, resourcesDir, workingDir, osName, env)
+            .firstOrNull { isSqliteDatabase(it) }
         return Resolution(null, existing)
     }
 
