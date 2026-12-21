@@ -92,7 +92,7 @@ compose.desktop {
     application {
         mainClass = "com.btaylor.emmaus.desktop.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Msi)
             packageName = "Emmaus"
             packageVersion = appVersion
             description = "A free, offline study Bible"
@@ -100,6 +100,18 @@ compose.desktop {
             // java.sql backs JDBC (sqlite-jdbc) and java.net.http fetches the
             // Bible library on first run; neither is in jpackage's defaults.
             modules("java.sql", "java.net.http")
+            windows {
+                // Stable MSI UpgradeCode (do not change): newer builds upgrade
+                // an existing install instead of sitting beside it.
+                upgradeUuid = "b66fa6bf-64c5-547e-95c4-536eed580c2c"
+                menuGroup = "Emmaus"
+                shortcut = true
+                // Per-machine install (C:\Program Files\Emmaus, the jpackage
+                // MSI default). jpackage's per-user MSI would install into
+                // %LOCALAPPDATA%\Emmaus, the same folder the app uses for user
+                // data (bible.db, packs, user.json) via DesktopPlatform.
+                perUserInstall = false
+            }
         }
     }
 }

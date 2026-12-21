@@ -8,13 +8,17 @@ data class OnboardingStep(
 )
 
 /**
- * Short first-run tour describing only what the Linux preview actually does.
+ * Short first-run tour describing only what the desktop preview actually does.
  * Completion uses the Android/macOS-compatible `settings.onboarded` flag.
  */
 object DesktopOnboarding {
     const val KEY = DesktopSettings.KEY_ONBOARDED
 
-    val steps: List<OnboardingStep> = listOf(
+    /**
+     * Tour pages. [isWindows] swaps the Linux speech-engine sentence for an
+     * honest "not in the Windows preview yet" note.
+     */
+    fun steps(isWindows: Boolean = DesktopPlatform.isWindows()): List<OnboardingStep> = listOf(
         OnboardingStep(
             title = "Scripture, opened.",
             body = "A study Bible that lives on this computer: four bundled translations " +
@@ -27,14 +31,28 @@ object DesktopOnboarding {
         ),
         OnboardingStep(
             title = "Read and study.",
-            body = "Open any book or jump to a reference like John 3:16. Select a verse for " +
-                "cross-references, commentary and the interlinear, search across your installed " +
-                "translations, or read aloud offline with a local speech engine.",
-            points = listOf(
-                "Back and forward passage history",
-                "Search scopes, commentary, dictionary and topics",
-                "Read aloud with Speech Dispatcher or espeak-ng when installed"
-            )
+            body = if (isWindows) {
+                "Open any book or jump to a reference like John 3:16. Select a verse for " +
+                    "cross-references, commentary and the interlinear, or search across your " +
+                    "installed translations."
+            } else {
+                "Open any book or jump to a reference like John 3:16. Select a verse for " +
+                    "cross-references, commentary and the interlinear, search across your installed " +
+                    "translations, or read aloud offline with a local speech engine."
+            },
+            points = if (isWindows) {
+                listOf(
+                    "Back and forward passage history",
+                    "Search scopes, commentary, dictionary and topics",
+                    "Read aloud is not available in the Windows preview yet"
+                )
+            } else {
+                listOf(
+                    "Back and forward passage history",
+                    "Search scopes, commentary, dictionary and topics",
+                    "Read aloud with Speech Dispatcher or espeak-ng when installed"
+                )
+            }
         ),
         OnboardingStep(
             title = "Your notes and marks.",

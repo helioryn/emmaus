@@ -326,14 +326,17 @@ class DesktopPackStoreTest {
         store.install(fakePack(File(dir, "WEB-src.db"), code = "WEB"))
         val file = File(packsDir, "WEB.db")
         assertTrue(file.isFile)
-        assertTrue(packsDir.setWritable(false))
-        try {
-            assertFalse(store.remove("WEB"))
-            assertTrue(store.isInstalled("WEB"))
-            assertTrue(file.isFile)
-            assertNotNull(store.database("WEB"))
-        } finally {
-            packsDir.setWritable(true)
+        // Windows has no read-only directory attribute (setWritable on a folder
+        // returns false), so the failed-delete branch runs on POSIX only.
+        if (packsDir.setWritable(false)) {
+            try {
+                assertFalse(store.remove("WEB"))
+                assertTrue(store.isInstalled("WEB"))
+                assertTrue(file.isFile)
+                assertNotNull(store.database("WEB"))
+            } finally {
+                packsDir.setWritable(true)
+            }
         }
         assertTrue(store.remove("WEB"))
         assertFalse(store.isInstalled("WEB"))

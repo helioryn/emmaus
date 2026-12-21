@@ -53,7 +53,7 @@ class DesktopOnboardingTest {
 
     @Test
     fun onboardingStepsAreShortAndDescribeOnlyLinuxPreviewFeatures() {
-        val steps = DesktopOnboarding.steps
+        val steps = DesktopOnboarding.steps(isWindows = false)
         assertTrue(steps.size in 3..8, "expected a short tour, got ${steps.size} steps")
         assertTrue(steps.map { it.title }.distinct().size == steps.size)
         for (step in steps) {
@@ -70,5 +70,18 @@ class DesktopOnboardingTest {
         )) {
             assertTrue(all.contains(feature, ignoreCase = true), "tour does not mention $feature")
         }
+    }
+
+    @Test
+    fun windowsOnboardingDoesNotPromiseLinuxSpeechEngines() {
+        val steps = DesktopOnboarding.steps(isWindows = true)
+        assertTrue(steps.size in 3..8)
+        val all = steps.joinToString("\n") { step ->
+            step.title + " " + step.body + " " + step.points.joinToString(" ")
+        }
+        assertTrue(all.contains("read aloud", ignoreCase = true))
+        assertTrue(all.contains("not available in the Windows preview yet"))
+        assertFalse(all.contains("Speech Dispatcher"))
+        assertFalse(all.contains("espeak"))
     }
 }

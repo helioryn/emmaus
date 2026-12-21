@@ -233,6 +233,19 @@ object DesktopUpdates {
         }.firstOrNull()
     }
 
+    /**
+     * Plain hint under an available update. Release assets carry Linux packages
+     * only for now; the Windows preview build is not published in releases yet.
+     */
+    fun installHint(isWindows: Boolean): String =
+        if (isWindows) {
+            "Emmaus does not replace itself. The download links above are for the Linux preview; " +
+                "Windows preview builds are not published in releases yet."
+        } else {
+            "Emmaus does not replace itself. Download the package for your Linux " +
+                "distribution from GitHub Releases and install it normally."
+        }
+
     /** True when [candidate] is a newer semver than [current]; invalid tags are never newer. */
     fun isNewer(candidate: String, current: String): Boolean {
         val next = parseVersion(candidate) ?: return false

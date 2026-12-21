@@ -369,15 +369,14 @@ fun DesktopSettingsScreen(
                 }
                 if (engineMissing) {
                     Text(
-                        DesktopSpeech.NO_ENGINE_MESSAGE,
+                        DesktopSpeech.noEngineMessage(DesktopPlatform.isWindows()),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         lineHeight = 19.sp
                     )
                 }
                 Text(
-                    "Uses Speech Dispatcher (spd-say) when installed, otherwise espeak-ng or espeak. " +
-                        "On espeak-ng the default 0.75× is about 125 words per minute; 1.0× matches the earlier pace.",
+                    DesktopSpeech.engineDescription(DesktopPlatform.isWindows()),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 19.sp
@@ -479,7 +478,7 @@ fun DesktopSettingsScreen(
 
             SettingsCard(
                 "Keyboard shortcuts",
-                subtitle = "Linux keys for navigation, reading and help. Shortcuts never intercept typing or Ctrl+C/V/X/A/Z."
+                subtitle = "${DesktopPlatform.platformName()} keys for navigation, reading and help. Shortcuts never intercept typing or Ctrl+C/V/X/A/Z."
             ) {
                 DesktopShortcutsList()
             }

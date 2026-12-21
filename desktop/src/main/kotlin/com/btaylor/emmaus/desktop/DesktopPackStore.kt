@@ -11,7 +11,9 @@ import java.security.MessageDigest
 import java.sql.Connection
 
 /**
- * Translation packs stored in `~/.local/share/Emmaus/packs`.
+ * Translation packs stored in the desktop app-data directory's `packs` folder
+ * (`~/.local/share/Emmaus/packs` on Linux, `%LOCALAPPDATA%\Emmaus\packs` on
+ * Windows).
  *
  * A pack is a read-only SQLite file with the same `verses` and `search` tables
  * as the core library, plus a `meta` table declaring `schema=1` and its
@@ -337,7 +339,10 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
         private fun packDownloadUrl(pack: RemotePack, baseUrl: String): String =
             baseUrl.trimEnd('/') + "/" + pack.file
 
-        fun defaultDirectory(home: File = File(System.getProperty("user.home"))): File =
-            File(home, ".local/share/Emmaus/packs")
+        fun defaultDirectory(
+            home: File = File(System.getProperty("user.home")),
+            osName: String = DesktopPlatform.currentOsName(),
+            env: Map<String, String> = System.getenv()
+        ): File = File(DesktopPlatform.appDataDirectory(osName, env, home), "packs")
     }
 }

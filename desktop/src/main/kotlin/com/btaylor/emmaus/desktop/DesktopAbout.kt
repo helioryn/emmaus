@@ -9,7 +9,7 @@ import com.btaylor.emmaus.data.Support
  */
 object DesktopAbout {
     const val APP_NAME = "Emmaus"
-    const val PLATFORM_LINE = "Linux preview"
+    val PLATFORM_LINE: String get() = DesktopPlatform.previewLabel()
     const val REPOSITORY_URL = Support.PROJECT_URL
     const val LICENSING_URL = Support.LICENSING_URL
     const val SPONSORS_URL = Support.SPONSORS_URL
@@ -57,5 +57,6 @@ object DesktopAbout {
     fun supportPrimaryUrl(): String =
         if (Support.hasDonationPage) Support.PROJECT_URL else Support.SPONSORS_URL
 
-    fun versionLineFor(version: String): String = "$APP_NAME $version · $PLATFORM_LINE"
+    fun versionLineFor(version: String, osName: String = DesktopPlatform.currentOsName()): String =
+        "$APP_NAME $version · ${DesktopPlatform.previewLabel(osName)}"
 }

@@ -79,9 +79,12 @@ class DesktopSpeechTest {
         }
     }
 
-    private class Harness(val runtime: FakeRuntime = FakeRuntime()) {
+    private class Harness(
+        val runtime: FakeRuntime = FakeRuntime(),
+        isWindows: Boolean = false
+    ) {
         private val pending = ArrayDeque<() -> Unit>()
-        val controller = DesktopSpeechController(runtime) { task -> pending += task }
+        val controller = DesktopSpeechController(runtime, { task -> pending += task }, isWindows)
 
         fun runNextPending() {
             val task = pending.removeFirstOrNull()
@@ -357,17 +360,17 @@ class DesktopSpeechTest {
 
     @Test
     fun detectionPrefersSpeechDispatcherThenEspeakAndFallsBackToNoEngine() {
-        val spdController = DesktopSpeechController(runtimeWith("spd-say", "espeak-ng", "espeak"))
+        val spdController = DesktopSpeechController(runtimeWith("spd-say", "espeak-ng", "espeak"), { it() }, isWindows = false)
         assertEquals(DesktopSpeechEngine.SPEECH_DISPATCHER, spdController.detectEngine()?.engine)
         assertEquals("/usr/bin/spd-say", spdController.detectEngine()?.executable)
 
-        val espeakNgController = DesktopSpeechController(runtimeWith("espeak-ng", "espeak"))
+        val espeakNgController = DesktopSpeechController(runtimeWith("espeak-ng", "espeak"), { it() }, isWindows = false)
         assertEquals(DesktopSpeechEngine.ESPEAK_NG, espeakNgController.detectEngine()?.engine)
 
-        val espeakController = DesktopSpeechController(runtimeWith("espeak"))
+        val espeakController = DesktopSpeechController(runtimeWith("espeak"), { it() }, isWindows = false)
         assertEquals(DesktopSpeechEngine.ESPEAK, espeakController.detectEngine()?.engine)
 
-        val noneController = DesktopSpeechController(runtimeWith())
+        val noneController = DesktopSpeechController(runtimeWith(), { it() }, isWindows = false)
         assertNull(noneController.detectEngine())
         assertEquals(DesktopSpeechState.Idle, noneController.state)
         assertFalse(noneController.engineStatus().available)
@@ -376,7 +379,7 @@ class DesktopSpeechTest {
     }
 
     private fun engineStatusFor(vararg installed: String): SpeechEngineStatus =
-        DesktopSpeechController(runtimeWith(*installed)).engineStatus()
+        DesktopSpeechController(runtimeWith(*installed), { it() }, isWindows = false).engineStatus()
 
     @Test
     fun controllerDoesNotAutoPlayAndSpeaksStrippedText() {
@@ -417,6 +420,45 @@ class DesktopSpeechTest {
         assertTrue(controller.state is DesktopSpeechState.Speaking)
         assertEquals("/usr/bin/espeak-ng", runtime.commands.single().first())
         assertEquals("Genesis 1:1", (controller.state as DesktopSpeechState.Speaking).label)
+    }
+
+    @Test
+    fun noEngineMessagesArePlatformAware() {
+        assertTrue(DesktopSpeech.noEngineMessage(false).contains("sudo apt install speech-dispatcher"))
+        assertTrue(DesktopSpeech.noEngineMessage(false).contains("sudo apt install espeak-ng"))
+        val winMsg = DesktopSpeech.noEngineMessage(true)
+        assertTrue(winMsg.contains("not available in the Windows preview yet"))
+        assertFalse(winMsg.contains("apt"))
+        assertFalse(winMsg.contains("sudo"))
+        assertEquals(DesktopSpeech.NO_ENGINE_SUMMARY, DesktopSpeech.noEngineSummary(false))
+        assertEquals(DesktopSpeech.WINDOWS_UNAVAILABLE_SUMMARY, DesktopSpeech.noEngineSummary(true))
+        assertTrue(DesktopSpeech.engineDescription(false).contains("Speech Dispatcher (spd-say)"))
+        val winDesc = DesktopSpeech.engineDescription(true)
+        assertTrue(winDesc.contains("not available in the Windows preview yet"))
+        assertFalse(winDesc.contains("apt"))
+    }
+
+    @Test
+    fun windowsSpeechCleanlyReportsUnavailableWithoutAptInstructions() {
+        // Even if Linux commands appear on PATH, the Windows preview does not probe them.
+        val runtime = runtimeWith("spd-say", "espeak-ng", "espeak")
+        val controller = DesktopSpeechController(runtime, { it() }, isWindows = true)
+        assertNull(controller.detectEngine())
+        assertFalse(controller.engineStatus().available)
+        assertEquals(DesktopSpeech.WINDOWS_UNAVAILABLE_SUMMARY, controller.engineStatus().summary)
+        assertEquals(DesktopSpeech.WINDOWS_UNAVAILABLE_SUMMARY, controller.engineSummary())
+
+        controller.speak("In the beginning", "en", 0.75f, "Genesis 1:1")
+        val state = controller.state
+        assertTrue(state is DesktopSpeechState.NoEngine)
+        assertTrue(state.message.contains("not available in the Windows preview yet"))
+        assertFalse(state.message.contains("apt install"))
+        assertFalse(state.message.contains("sudo"))
+        assertTrue(runtime.commands.isEmpty())
+
+        controller.retry()
+        assertTrue(controller.state is DesktopSpeechState.NoEngine)
+        assertTrue(runtime.commands.isEmpty())
     }
 
     @Test

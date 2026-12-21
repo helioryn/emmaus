@@ -101,7 +101,7 @@ fun DesktopAboutScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "${DesktopAbout.versionLine} · a personal study Bible for Linux. Free, offline, no account.",
+                    "${DesktopAbout.versionLine} · a personal study Bible for ${DesktopPlatform.platformName()}. Free, offline, no account.",
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp,
@@ -213,7 +213,7 @@ fun DesktopAboutScreen(
 
             AboutCard("Welcome tour") {
                 Text(
-                    "See a short tour of what Emmaus does on Linux, or replay it any time.",
+                    "See a short tour of what Emmaus does, or replay it any time.",
                     color = c.ink.copy(alpha = 0.9f),
                     fontSize = DesktopType.body,
                     lineHeight = 23.sp
@@ -225,7 +225,7 @@ fun DesktopAboutScreen(
 
             AboutCard("Keyboard shortcuts") {
                 Text(
-                    "The menu bar shows the same shortcuts. Linux keys use Ctrl, Alt or F1.",
+                    "The menu bar shows the same shortcuts. ${DesktopPlatform.platformName()} keys use Ctrl, Alt or F1.",
                     color = c.ink.copy(alpha = 0.9f),
                     fontSize = DesktopType.body,
                     lineHeight = 23.sp
