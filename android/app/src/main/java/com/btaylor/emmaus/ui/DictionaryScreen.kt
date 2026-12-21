@@ -35,12 +35,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.DictionaryEntry
 import kotlinx.coroutines.Dispatchers
@@ -65,11 +68,11 @@ fun DictionaryScreen(vm: AppViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { vm.screen = Screen.LIBRARY }) {
-                Icon(Icons.Outlined.ArrowBack, contentDescription = "Back", tint = c.muted)
+                Icon(Icons.Outlined.ArrowBack, contentDescription = stringResource(R.string.common_action_back), tint = c.muted)
             }
             Column(Modifier.weight(1f)) {
-                Text("Dictionary", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-                Text("Easton, Smith, Hitchcock and Nave's.", color = c.muted, fontSize = 10.5.sp)
+                Text(stringResource(R.string.dictionary_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.dictionary_subtitle), color = c.muted, fontSize = 10.5.sp)
             }
         }
 
@@ -78,7 +81,7 @@ fun DictionaryScreen(vm: AppViewModel) {
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)),
-                placeholder = { Text("Word or subject…", fontSize = 13.sp) },
+                placeholder = { Text(stringResource(R.string.dictionary_placeholder), fontSize = 13.sp) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.accent) },
                 singleLine = true,
                 textStyle = TextStyle(fontSize = 13.sp, color = c.ink),
@@ -95,13 +98,13 @@ fun DictionaryScreen(vm: AppViewModel) {
                 Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                DictionarySourceChip("All", source == null) { source = null }
+                DictionarySourceChip(stringResource(R.string.common_action_all), source == null) { source = null }
                 sources.forEach { name ->
                     DictionarySourceChip(name, source == name) { source = name }
                 }
             }
             Text(
-                "${entries.size} ${if (entries.size == 1) "entry" else "entries"}",
+                pluralStringResource(R.plurals.dictionary_entries_count, entries.size, entries.size),
                 color = c.muted,
                 fontSize = 9.5.sp,
                 modifier = Modifier.padding(bottom = 4.dp)

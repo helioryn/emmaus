@@ -10,10 +10,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 
 @Composable
 fun UpdateDialog(vm: AppViewModel) {
@@ -25,7 +27,7 @@ fun UpdateDialog(vm: AppViewModel) {
         containerColor = c.surface,
         title = {
             Text(
-                "Update available · v${update.version}",
+                stringResource(R.string.update_available_title, update.version),
                 color = c.ink,
                 fontWeight = FontWeight.SemiBold
             )
@@ -37,7 +39,7 @@ fun UpdateDialog(vm: AppViewModel) {
                     Spacer(Modifier.height(10.dp))
                 }
                 Text(
-                    "The download is checked against this app's signing certificate before Android installs it.",
+                    stringResource(R.string.update_cert_note),
                     color = c.muted,
                     fontSize = 9.5.sp,
                     lineHeight = 13.sp
@@ -51,7 +53,7 @@ fun UpdateDialog(vm: AppViewModel) {
                         trackColor = c.border
                     )
                     Text(
-                        "${(vm.updateProgress * 100).toInt()}%",
+                        stringResource(R.string.common_percent, (vm.updateProgress * 100).toInt()),
                         color = c.muted,
                         fontSize = 9.5.sp,
                         modifier = Modifier.height(18.dp)
@@ -68,14 +70,14 @@ fun UpdateDialog(vm: AppViewModel) {
                 enabled = !vm.updateDownloading,
                 onClick = { vm.installUpdate() }
             ) {
-                Text(if (vm.updateDownloading) "Downloading…" else "Download & install")
+                Text(stringResource(if (vm.updateDownloading) R.string.common_action_downloading else R.string.update_download_install))
             }
         },
         dismissButton = {
             TextButton(
                 enabled = !vm.updateDownloading,
                 onClick = { vm.dismissUpdate() }
-            ) { Text("Later") }
+            ) { Text(stringResource(R.string.common_action_later)) }
         }
     )
 }

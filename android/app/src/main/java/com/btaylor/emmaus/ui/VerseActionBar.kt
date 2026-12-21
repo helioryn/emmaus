@@ -35,8 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.SheetTab
 
 /**
@@ -51,6 +53,13 @@ fun VerseActionBar(vm: AppViewModel) {
     var choosingColor by remember(verse) { mutableStateOf(false) }
     val text = vm.chapterData?.verses?.firstOrNull { it.number == verse }?.text.orEmpty()
     val reference = "${vm.bible.book(vm.bookId)?.name ?: ""} ${vm.chapter}:$verse"
+    val copyText = stringResource(
+        R.string.common_share_reference_text,
+        reference,
+        vm.activeTranslation.name,
+        text
+    )
+    val copiedLabel = stringResource(R.string.verse_actions_verse_copied)
 
     Row(
         Modifier
@@ -78,30 +87,59 @@ fun VerseActionBar(vm: AppViewModel) {
                 vm.setHighlight(verse, null)
                 choosingColor = false
             }) {
-                Icon(Icons.Outlined.Close, contentDescription = "Remove highlight", tint = c.muted)
+                Icon(
+                    Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.verse_actions_remove_highlight),
+                    tint = c.muted
+                )
             }
         } else {
-            ActionIcon(Icons.Outlined.Info, "Study this verse", c.accent) { vm.selectVerse(verse) }
-            ActionIcon(Icons.Outlined.Create, "Add a note", c.accent) {
+            ActionIcon(
+                Icons.Outlined.Info,
+                stringResource(R.string.verse_actions_study),
+                c.accent
+            ) { vm.selectVerse(verse) }
+            ActionIcon(
+                Icons.Outlined.Create,
+                stringResource(R.string.verse_actions_add_note),
+                c.accent
+            ) {
                 vm.selectVerse(verse)
                 vm.sheetTab = SheetTab.NOTES
             }
             val bookmarked = vm.isBookmarked(verse)
             ActionIcon(
                 if (bookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                if (bookmarked) "Remove bookmark" else "Bookmark",
+                stringResource(
+                    if (bookmarked) R.string.verse_actions_remove_bookmark else R.string.common_action_bookmark
+                ),
                 c.accent
             ) { vm.toggleBookmark(verse) }
-            ActionIcon(Icons.Outlined.FormatColorFill, "Highlight", c.accent) { choosingColor = true }
-            ActionIcon(Icons.Outlined.VolumeUp, "Read aloud", c.accent) {
+            ActionIcon(
+                Icons.Outlined.FormatColorFill,
+                stringResource(R.string.verse_actions_highlight),
+                c.accent
+            ) { choosingColor = true }
+            ActionIcon(
+                Icons.Outlined.VolumeUp,
+                stringResource(R.string.common_action_read_aloud),
+                c.accent
+            ) {
                 vm.tts.speakChapter(listOf(verse to text), vm.activeTranslation.langCode)
             }
-            ActionIcon(Icons.Outlined.Share, "Share verse", c.accent) { VerseCard.share(context, vm, verse) }
-            ActionIcon(Icons.Outlined.ContentCopy, "Copy verse", c.accent) {
+            ActionIcon(
+                Icons.Outlined.Share,
+                stringResource(R.string.common_action_share_verse),
+                c.accent
+            ) { VerseCard.share(context, vm, verse) }
+            ActionIcon(
+                Icons.Outlined.ContentCopy,
+                stringResource(R.string.verse_actions_copy_verse),
+                c.accent
+            ) {
                 val clipboard = context.getSystemService(ClipboardManager::class.java)
-                val body = "$reference · ${vm.activeTranslation.name}\n$text"
-                clipboard?.setPrimaryClip(ClipData.newPlainText(reference, body))
-                vm.toast = "Verse copied"
+                clipboard?.setPrimaryClip(ClipData.newPlainText(reference, copyText))
+                vm.toast = copiedLabel
             }
         }
     }

@@ -34,10 +34,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import android.text.format.DateFormat as AndroidDateFormat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.BookIntros
 import com.btaylor.emmaus.data.BookNote
@@ -65,9 +69,11 @@ fun BookOverviewScreen(vm: AppViewModel) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text("Book unavailable", color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp)
+            Text(stringResource(R.string.book_overview_unavailable), color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp)
             Spacer(Modifier.height(10.dp))
-            TextButton(onClick = { vm.bookPickerOpen = true }) { Text("Choose a book", color = c.accent) }
+            TextButton(onClick = { vm.bookPickerOpen = true }) {
+                Text(stringResource(R.string.book_overview_choose_book), color = c.accent)
+            }
         }
         return
     }
@@ -125,10 +131,14 @@ private fun OverviewTopBar(vm: AppViewModel) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = { vm.closeOverview() }) {
-            Icon(Icons.Outlined.ArrowBack, contentDescription = "Back to reading", tint = c.ink)
+            Icon(
+                Icons.Outlined.ArrowBack,
+                contentDescription = stringResource(R.string.book_overview_back_to_reading),
+                tint = c.ink
+            )
         }
         Text(
-            "Book overview",
+            stringResource(R.string.book_overview_title),
             color = c.muted,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
@@ -138,7 +148,7 @@ private fun OverviewTopBar(vm: AppViewModel) {
         TextButton(onClick = { vm.bookPickerOpen = true }) {
             Icon(Icons.Outlined.MenuBook, contentDescription = null, tint = c.accent, modifier = Modifier.width(16.dp))
             Spacer(Modifier.width(5.dp))
-            Text("All books", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.book_overview_all_books), color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -148,7 +158,11 @@ private fun OverviewHeader(book: Book, readCount: Int, progress: Float) {
     val c = Emmaus.colors
     Column(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp)) {
         Text(
-            listOf(book.genre.uppercase(), if (book.testament == "OT") "OLD TESTAMENT" else "NEW TESTAMENT")
+            listOf(
+                book.genre.uppercase(),
+                stringResource(if (book.testament == "OT") R.string.testament_old else R.string.testament_new)
+                    .uppercase(Locale.getDefault())
+            )
                 .filter { it.isNotBlank() }
                 .joinToString("  ·  "),
             color = c.accent,
@@ -176,7 +190,7 @@ private fun OverviewHeader(book: Book, readCount: Int, progress: Float) {
         Spacer(Modifier.height(13.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "$readCount of ${book.chapters} chapters read",
+                stringResource(R.string.book_chapters_read, readCount, book.chapters),
                 color = c.muted,
                 fontSize = 9.5.sp,
                 fontWeight = FontWeight.Medium
@@ -198,7 +212,11 @@ private fun OverviewHeader(book: Book, readCount: Int, progress: Float) {
                 )
             }
             Spacer(Modifier.width(9.dp))
-            Text("${(progress * 100).toInt()}%", color = c.muted, fontSize = 9.sp)
+            Text(
+                stringResource(R.string.common_percent, (progress * 100).toInt()),
+                color = c.muted,
+                fontSize = 9.sp
+            )
         }
         Spacer(Modifier.height(6.dp))
         Box(
@@ -227,7 +245,8 @@ private fun OverviewActions(vm: AppViewModel, book: Book, last: Int?) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.width(16.dp))
             Spacer(Modifier.width(4.dp))
             Text(
-                if (last != null) "Continue chapter $last" else "Start reading",
+                if (last != null) stringResource(R.string.book_overview_continue_chapter, last)
+                else stringResource(R.string.book_overview_start_reading),
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -237,7 +256,7 @@ private fun OverviewActions(vm: AppViewModel, book: Book, last: Int?) {
                 onClick = { vm.open(book.id, 1) },
                 shape = RoundedCornerShape(9.dp)
             ) {
-                Text("Chapter 1", color = c.ink, fontSize = 12.sp)
+                Text(stringResource(R.string.book_overview_chapter_first), color = c.ink, fontSize = 12.sp)
             }
         }
     }
@@ -250,9 +269,9 @@ private fun ChapterSectionHeader() {
         Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SectionLabel("Chapters")
+        SectionLabel(stringResource(R.string.common_chapters))
         Spacer(Modifier.weight(1f))
-        LegendSwatch(c.accent.copy(alpha = 0.16f), "Read")
+        LegendSwatch(c.accent.copy(alpha = 0.16f), stringResource(R.string.book_overview_legend_read))
         Spacer(Modifier.width(9.dp))
         Box(
             Modifier
@@ -261,10 +280,10 @@ private fun ChapterSectionHeader() {
                 .clip(RoundedCornerShape(2.dp))
                 .border(1.dp, c.accent, RoundedCornerShape(2.dp))
         )
-        Text(" Last", color = c.muted, fontSize = 8.5.sp)
+        Text(" " + stringResource(R.string.book_overview_legend_last), color = c.muted, fontSize = 8.5.sp)
         Spacer(Modifier.width(9.dp))
         Box(Modifier.width(3.5.dp).height(3.5.dp).clip(CircleShape).background(c.accent))
-        Text(" Notes", color = c.muted, fontSize = 8.5.sp)
+        Text(" " + stringResource(R.string.common_notes), color = c.muted, fontSize = 8.5.sp)
     }
 }
 
@@ -289,6 +308,9 @@ private fun ChapterTile(
         isRead -> c.accent.copy(alpha = 0.10f)
         else -> c.surface
     }
+    val description = stringResource(R.string.book_overview_chapter_description, number) +
+        (if (isRead) stringResource(R.string.book_overview_chapter_desc_read) else "") +
+        (if (hasMarks) stringResource(R.string.book_overview_chapter_desc_notes) else "")
     Box(
         Modifier
             .height(44.dp)
@@ -301,9 +323,7 @@ private fun ChapterTile(
             )
             .clickable(onClick = onClick)
             .semantics {
-                contentDescription = "Chapter $number" +
-                    (if (isRead) ", read" else "") +
-                    (if (hasMarks) ", has notes" else "")
+                contentDescription = description
             },
         contentAlignment = Alignment.Center
     ) {
@@ -330,14 +350,15 @@ private fun ChapterTile(
 @Composable
 private fun RecentNotes(vm: AppViewModel, book: Book, notes: List<BookNote>) {
     val c = Emmaus.colors
-    val formatter = SimpleDateFormat("MMM d", Locale.getDefault())
+    val locale = Locale.getDefault()
+    val formatter = SimpleDateFormat(AndroidDateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
     val shown = notes.take(4)
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Recent in ${book.name}")
+            SectionLabel(stringResource(R.string.book_overview_recent_in, book.name))
             Spacer(Modifier.weight(1f))
             Text(
-                if (notes.size == 1) "1 note" else "${notes.size} notes",
+                pluralStringResource(R.plurals.book_overview_notes_count, notes.size, notes.size),
                 color = c.muted,
                 fontSize = 9.sp
             )

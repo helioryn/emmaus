@@ -35,12 +35,14 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.Milestone
 import kotlin.math.PI
 import kotlin.math.cos
@@ -150,7 +152,7 @@ fun MilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
                 }
                 Spacer(Modifier.height(18.dp))
                 Text(
-                    "A NEW MARK",
+                    stringResource(R.string.milestone_celebration_new_mark),
                     color = c.accent,
                     fontSize = 9.5.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -175,7 +177,7 @@ fun MilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(18.dp))
                 Text(
-                    "Tap anywhere to continue",
+                    stringResource(R.string.milestone_celebration_tap_continue),
                     color = c.muted.copy(alpha = 0.7f),
                     fontSize = 10.sp
                 )

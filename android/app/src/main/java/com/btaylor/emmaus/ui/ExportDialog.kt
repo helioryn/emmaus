@@ -22,10 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 
 /** Picks between a JSON backup and a Markdown copy of the notebook. */
 @Composable
@@ -35,51 +37,63 @@ fun ExportDialog(vm: AppViewModel, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        title = { Text("Export", color = c.ink, fontWeight = FontWeight.SemiBold) },
+        title = { Text(stringResource(R.string.export_title), color = c.ink, fontWeight = FontWeight.SemiBold) },
         text = {
             Column {
                 ExportOption(
-                    title = "JSON backup",
-                    detail = "Notes, highlights, bookmarks, history and plan days. Import it on another device."
+                    title = stringResource(R.string.export_json_title),
+                    detail = stringResource(R.string.export_json_detail)
                 ) {
-                    share(context, vm.user.exportJson(), "application/json", "Export Emmaus data")
+                    share(
+                        context,
+                        vm.user.exportJson(),
+                        "application/json",
+                        context.getString(R.string.export_share_json)
+                    )
                     onDismiss()
                 }
                 Spacer(Modifier.height(8.dp))
                 ExportOption(
-                    title = "Chapter handout",
-                    detail = "The chapter on screen, your notes on it, and the translation credit, as Markdown."
+                    title = stringResource(R.string.export_handout_title),
+                    detail = stringResource(R.string.export_handout_detail)
                 ) {
                     vm.handoutInputs()?.let {
-                        share(context, Handout.chapter(it), "text/markdown", "Export handout")
+                        share(
+                            context,
+                            Handout.chapter(it),
+                            "text/markdown",
+                            context.getString(R.string.export_share_handout)
+                        )
                     }
                     onDismiss()
                 }
                 Spacer(Modifier.height(8.dp))
                 ExportOption(
-                    title = "Chapter handout (PDF)",
-                    detail = "The same handout as a page-ready PDF, for printing or sharing."
+                    title = stringResource(R.string.export_handout_pdf_title),
+                    detail = stringResource(R.string.export_handout_pdf_detail)
                 ) {
                     vm.handoutInputs()?.let { sharePdf(context, it) }
                     onDismiss()
                 }
                 Spacer(Modifier.height(8.dp))
                 ExportOption(
-                    title = "Markdown",
-                    detail = "Readable notes and bookmarks, for Obsidian, Bear or a text editor."
+                    title = stringResource(R.string.export_markdown_title),
+                    detail = stringResource(R.string.export_markdown_detail)
                 ) {
                     share(
                         context,
-                        vm.user.exportMarkdown { id -> vm.bible.book(id)?.name ?: "Book $id" },
+                        vm.user.exportMarkdown { id ->
+                            vm.bible.book(id)?.name ?: context.getString(R.string.export_book_fallback, id)
+                        },
                         "text/markdown",
-                        "Export notes as Markdown"
+                        context.getString(R.string.export_share_notes)
                     )
                     onDismiss()
                 }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = c.muted) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel), color = c.muted) } }
     )
 }
 
@@ -109,7 +123,7 @@ private fun sharePdf(context: Context, inputs: HandoutInputs) {
         putExtra(Intent.EXTRA_STREAM, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(intent, "Export handout"))
+    context.startActivity(Intent.createChooser(intent, context.getString(R.string.export_share_handout)))
 }
 
 private fun share(context: Context, text: String, mime: String, title: String) {

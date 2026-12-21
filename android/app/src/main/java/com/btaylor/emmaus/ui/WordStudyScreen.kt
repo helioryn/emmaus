@@ -29,12 +29,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 
 @Composable
@@ -43,14 +45,14 @@ fun WordStudyScreen(vm: AppViewModel) {
     val focus = LocalFocusManager.current
     Column(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.statusBarsPadding().padding(horizontal = 18.dp, vertical = 10.dp)) {
-            Text("Word Study", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-            Text("Strong's, morphology, and every occurrence", color = c.muted, fontSize = 10.5.sp)
+            Text(stringResource(R.string.word_study_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.word_study_subtitle), color = c.muted, fontSize = 10.5.sp)
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = vm.wordQuery,
                 onValueChange = { vm.wordQuery = it },
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)),
-                placeholder = { Text("G26, H430, love, covenant…", fontSize = 13.sp) },
+                placeholder = { Text(stringResource(R.string.word_study_placeholder), fontSize = 13.sp) },
                 singleLine = true,
                 textStyle = TextStyle(fontSize = 14.sp, color = c.ink),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -84,7 +86,7 @@ fun WordStudyScreen(vm: AppViewModel) {
                     )
                 }
                 Text(
-                    "Parsing…",
+                    stringResource(R.string.word_study_parsing),
                     color = c.accent,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -142,9 +144,9 @@ fun WordStudyScreen(vm: AppViewModel) {
                     tint = c.accent.copy(alpha = 0.7f)
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("Study any word", color = c.ink, fontFamily = ReadingFont, fontSize = 21.sp)
+                Text(stringResource(R.string.word_study_empty_title), color = c.ink, fontFamily = ReadingFont, fontSize = 21.sp)
                 Text(
-                    "Enter a Strong's number, a Hebrew or Greek word, or an English gloss.",
+                    stringResource(R.string.word_study_empty_body),
                     color = c.muted,
                     fontSize = 11.sp
                 )

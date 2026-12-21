@@ -27,70 +27,73 @@ import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.annotation.StringRes
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 
 private data class LibraryEntry(
     val screen: Screen,
-    val title: String,
-    val subtitle: String,
+    @StringRes val title: Int,
+    @StringRes val subtitle: Int,
     val icon: ImageVector
 )
 
 private val libraryEntries = listOf(
     LibraryEntry(
         Screen.JOURNEY,
-        "Journey",
-        "Your rhythm, garden and the marks along the way",
+        R.string.library_journey_title,
+        R.string.library_journey_subtitle,
         Icons.Outlined.Timeline
     ),
     LibraryEntry(
         Screen.FOLLOW,
-        "Follow",
-        "Threads through Scripture and guided reading paths",
+        R.string.library_follow_title,
+        R.string.library_follow_subtitle,
         Icons.Outlined.Explore
     ),
     LibraryEntry(
         Screen.SERMONS,
-        "Sermons",
-        "Prepare a sermon from the text, the cross-references and the commentary",
+        R.string.library_sermons_title,
+        R.string.library_sermons_subtitle,
         Icons.Outlined.MenuBook
     ),
     LibraryEntry(
         Screen.WORD,
-        "Word study",
-        "Strong's numbers, original words and every occurrence",
+        R.string.library_word_study_title,
+        R.string.library_word_study_subtitle,
         Icons.Outlined.Translate
     ),
     LibraryEntry(
         Screen.DICTIONARY,
-        "Dictionary",
-        "Easton, Smith, Hitchcock and Nave's, searchable",
+        R.string.dictionary_title,
+        R.string.library_dictionary_subtitle,
         Icons.Outlined.MenuBook
     ),
     LibraryEntry(
         Screen.TOPICS,
-        "Topics",
-        "Nave's Topical Bible, by subject",
+        R.string.topics_title,
+        R.string.library_topics_subtitle,
         Icons.Outlined.FormatListBulleted
     ),
     LibraryEntry(
         Screen.PLANS,
-        "Reading plans",
-        "Structured readings with reminders and streaks",
+        R.string.library_plans_title,
+        R.string.library_plans_subtitle,
         Icons.Outlined.CalendarMonth
     ),
     LibraryEntry(
         Screen.PACKS,
-        "Translations & packs",
-        "Install more Bibles, or remove ones you no longer need",
+        R.string.library_packs_title,
+        R.string.library_packs_subtitle,
         Icons.Outlined.CloudDownload
     )
 )
@@ -100,9 +103,9 @@ fun LibraryScreen(vm: AppViewModel) {
     val c = Emmaus.colors
     Column(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp)) {
-            Text("Library", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.library_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "Tools for studying the text, and the Bibles you keep on this device.",
+                stringResource(R.string.library_subtitle),
                 color = c.muted,
                 fontSize = 10.5.sp,
                 modifier = Modifier.padding(top = 3.dp)
@@ -134,8 +137,8 @@ private fun LibraryRow(entry: LibraryEntry, onClick: () -> Unit) {
         Icon(entry.icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(entry.title, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Text(entry.subtitle, color = c.muted, fontSize = 10.5.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(stringResource(entry.title), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(entry.subtitle), color = c.muted, fontSize = 10.5.sp, modifier = Modifier.padding(top = 2.dp))
         }
         Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = c.muted)
     }

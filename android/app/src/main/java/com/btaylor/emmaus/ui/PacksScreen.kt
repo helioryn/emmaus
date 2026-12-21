@@ -31,11 +31,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.RemotePack
 
 @Composable
@@ -50,21 +52,25 @@ fun PacksScreen(vm: AppViewModel) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Translations",
+                    stringResource(R.string.packs_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 27.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "42 offline Bibles. The core is built in; add the rest as packs.",
+                    stringResource(R.string.packs_subtitle),
                     color = c.muted,
                     fontSize = 10.5.sp,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
             IconButton(onClick = { vm.loadCatalog(force = true) }) {
-                Icon(Icons.Outlined.Refresh, contentDescription = "Refresh catalog", tint = c.muted)
+                Icon(
+                    Icons.Outlined.Refresh,
+                    contentDescription = stringResource(R.string.packs_refresh_catalog),
+                    tint = c.muted
+                )
             }
         }
 
@@ -77,10 +83,12 @@ fun PacksScreen(vm: AppViewModel) {
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Could not load the catalog", color = c.ink, fontFamily = ReadingFont, fontSize = 20.sp)
+                    Text(stringResource(R.string.packs_catalog_error_title), color = c.ink, fontFamily = ReadingFont, fontSize = 20.sp)
                     Text(vm.catalogError ?: "", color = c.muted, fontSize = 11.sp)
                     Spacer(Modifier.height(12.dp))
-                    OutlinedButton(onClick = { vm.loadCatalog(force = true) }) { Text("Try again") }
+                    OutlinedButton(onClick = { vm.loadCatalog(force = true) }) {
+                        Text(stringResource(R.string.common_action_try_again))
+                    }
                 }
             }
             else -> LazyColumn(
@@ -89,7 +97,7 @@ fun PacksScreen(vm: AppViewModel) {
             ) {
                 item {
                     Text(
-                        "Bundled: KJV (Strong's), BSB, Hebrew WLC, Greek NT and the reference library.",
+                        stringResource(R.string.packs_bundled_note),
                         color = c.muted,
                         fontSize = 9.5.sp,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
@@ -133,7 +141,9 @@ private fun PackRow(vm: AppViewModel, pack: RemotePack) {
                     Spacer(Modifier.width(6.dp))
                     Icon(
                         Icons.Filled.CheckCircle,
-                        contentDescription = if (packInstalled) "Installed" else "Bundled",
+                        contentDescription = stringResource(
+                            if (packInstalled) R.string.packs_status_installed else R.string.packs_status_bundled
+                        ),
                         tint = c.accent,
                         modifier = Modifier.width(13.dp)
                     )
@@ -149,14 +159,15 @@ private fun PackRow(vm: AppViewModel, pack: RemotePack) {
                         trackColor = c.border.copy(alpha = 0.6f)
                     )
                     Text(
-                        if (progress <= 0f) "Downloading…" else "${(progress * 100).toInt()}%",
+                        if (progress <= 0f) stringResource(R.string.common_action_downloading)
+                        else stringResource(R.string.common_percent, (progress * 100).toInt()),
                         color = c.muted,
                         fontSize = 9.sp,
                         modifier = Modifier.padding(top = 3.dp)
                     )
                 }
                 else -> Text(
-                    if (bundled) "Bundled with this build" else pack.sizeLabel,
+                    if (bundled) stringResource(R.string.packs_bundled_with_build) else pack.sizeLabel,
                     color = c.muted,
                     fontSize = 9.5.sp
                 )
@@ -165,11 +176,15 @@ private fun PackRow(vm: AppViewModel, pack: RemotePack) {
         Spacer(Modifier.width(10.dp))
         if (packInstalled) {
             IconButton(onClick = { vm.removePack(pack.code) }) {
-                Icon(Icons.Outlined.Delete, contentDescription = "Remove ${pack.name}", tint = c.muted)
+                Icon(
+                    Icons.Outlined.Delete,
+                    contentDescription = stringResource(R.string.packs_remove, pack.name),
+                    tint = c.muted
+                )
             }
         } else if (!bundled && progress == null) {
             OutlinedButton(onClick = { vm.downloadPack(pack) }, shape = RoundedCornerShape(8.dp)) {
-                Text("Download", fontSize = 10.5.sp)
+                Text(stringResource(R.string.common_action_download), fontSize = 10.5.sp)
             }
         }
     }
