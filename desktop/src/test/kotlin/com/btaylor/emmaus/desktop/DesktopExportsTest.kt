@@ -488,8 +488,9 @@ class DesktopExportsTest {
         val lockedDir = tempDir()
         val existingMd = File(lockedDir, "existing.md").also { it.writeText("keep me") }
         val existingPdf = File(lockedDir, "existing.pdf").also { it.writeBytes("old pdf bytes".toByteArray()) }
-        try {
-            assertTrue(lockedDir.setWritable(false))
+        // Windows has no read-only directory attribute (setWritable returns
+        // false), so the failed-write branch below runs on POSIX only.
+        if (lockedDir.setWritable(false)) try {
             val textError = DesktopExports.writeText("replacement", existingMd)
             assertNotNull(textError)
             assertTrue(textError.contains("Could not save existing.md"), textError)

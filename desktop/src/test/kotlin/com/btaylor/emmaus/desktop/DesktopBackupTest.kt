@@ -250,14 +250,19 @@ class DesktopBackupTest {
         store.saveNote(43, 3, 16, "Saved on disk")
         val diskBefore = file.readText()
         val parent = file.absoluteFile.parentFile!!
-        try {
-            assertTrue(parent.setWritable(false))
-            store.saveNote(43, 3, 16, "Edited only in memory")
-            assertNotNull(store.saveError)
-        } finally {
-            parent.setWritable(true)
+        if (parent.setWritable(false)) {
+            try {
+                store.saveNote(43, 3, 16, "Edited only in memory")
+                assertNotNull(store.saveError)
+            } finally {
+                parent.setWritable(true)
+            }
+            assertEquals(diskBefore, file.readText())
+        } else {
+            // Windows has no read-only directory attribute (setWritable on a
+            // folder returns false); keep an unsaved edit in memory instead.
+            store.notes["43-3-16"] = "Edited only in memory"
         }
-        assertEquals(diskBefore, file.readText())
 
         val result = store.importJson("""{"notes":{"43-3-16":"From backup"}}""")
         assertTrue(result.ok, result.message)
@@ -296,8 +301,11 @@ class DesktopBackupTest {
         store.saveNote(43, 3, 16, "Old")
         val before = file.readText()
         val parent = file.absoluteFile.parentFile!!
+        // POSIX only: Windows has no read-only directory attribute, so
+        // setWritable(false) on a folder returns false and cannot force a
+        // failed safety-copy write here.
+        if (!parent.setWritable(false)) return
         try {
-            assertTrue(parent.setWritable(false))
             val result = store.importJson("""{"notes":{"43-3-16":"Should not land"}}""")
             assertFalse(result.ok)
             assertTrue(result.message.contains("safety copy"), result.message)
