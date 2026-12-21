@@ -2,7 +2,8 @@
 """Append public-domain / free-licence Bibles from eBible.org to Resources/bible.db.
 
 Verse text only (no Strong's, no red letters, no FTS entries). Re-runnable:
-translations that already have verses in the DB are skipped. Openly licensed
+a translation is skipped only after a finished import. One that stopped part
+way is deleted and imported again. Openly licensed
 texts are imported verbatim: USFM entries have only markup converted, VPL
 entries use eBible's VPL text directly, and the required attribution and
 licence are stored in the translations table.
@@ -113,7 +114,17 @@ def log(*a):
 def fetch_zip(name, url):
     zpath = CACHE / name
     if zpath.exists() and zpath.stat().st_size > 100_000:
-        return zpath
+        try:
+            with zipfile.ZipFile(zpath) as z:
+                if z.namelist():
+                    return zpath
+        except zipfile.BadZipFile:
+            log("replacing unreadable", zpath.name)
+            zpath.unlink()
+    else:
+        if zpath.exists():
+            log("replacing truncated", zpath.name)
+            zpath.unlink()
     log("downloading", url)
     req = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -249,9 +260,61 @@ def load_vpl(tid):
     return list(parse_vpl(read_vpl(tid)))
 
 
-def already(con, code):
-    n = con.execute("SELECT COUNT(*) FROM verses WHERE translation=?", (code,)).fetchone()[0]
-    return n
+# A full Protestant canon is about 31,000 verses. Anything shorter, without a
+# completion marker, is a load that stopped part way and must be imported again.
+COMPLETE_VERSES = 20_000
+
+
+def verse_count(con, code):
+    return con.execute(
+        "SELECT COUNT(*) FROM verses WHERE translation=?", (code,)
+    ).fetchone()[0]
+
+
+def mark_complete(con, code, count):
+    con.execute(
+        "INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)",
+        (f"free:{code}", str(count)),
+    )
+
+
+def clear_translation(con, code):
+    con.execute("DELETE FROM verses WHERE translation=?", (code,))
+    con.execute("DELETE FROM translations WHERE code=?", (code,))
+    con.execute("DELETE FROM meta WHERE key=?", (f"free:{code}",))
+    con.commit()
+
+
+def _backup_has_verses(path):
+    if not path.exists() or path.stat().st_size < 1_000_000:
+        return False
+    try:
+        con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            count = con.execute("SELECT COUNT(*) FROM verses").fetchone()[0]
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return False
+    return count > 1000
+
+
+def ready(con, code):
+    """True when this translation already finished a previous run."""
+    count = verse_count(con, code)
+    row = con.execute(
+        "SELECT value FROM meta WHERE key=?", (f"free:{code}",)
+    ).fetchone()
+    if row is not None and row[0] == str(count) and count > 0:
+        return True
+    if row is None and count >= COMPLETE_VERSES:
+        mark_complete(con, code, count)
+        con.commit()
+        return True
+    if count:
+        log(f"{code:5} incomplete ({count} verses), importing again")
+        clear_translation(con, code)
+    return False
 
 
 def all_translations():
@@ -273,7 +336,9 @@ def main():
     if not db.exists():
         sys.exit(f"missing {db}")
     backup = db.with_suffix(".db.before-free-bibles")
-    if not backup.exists():
+    # The first failed core build left a backup that is only an empty schema.
+    # Keep a backup that already holds verses; replace the empty one.
+    if not _backup_has_verses(backup):
         log("backing up db ->", backup.name)
         shutil.copy2(db, backup)
 
@@ -285,8 +350,8 @@ def main():
     total = 0
     for (code, tid, name, short, language, lang_code, year, lic, direction, sort,
          attribution, fmt) in all_translations():
-        have = already(con, code)
-        if have:
+        if ready(con, code):
+            have = verse_count(con, code)
             log(f"{code:5} already present ({have} verses), skipping")
             continue
         cache = CACHE / (f"{tid}_vpl.zip" if fmt == "vpl" else f"{tid}.usfm.zip")
@@ -319,17 +384,25 @@ def main():
                 " VALUES(?,?,?,?,?,?,?,?,0,0,0,'local',NULL,?,?)",
                 (code, name, short, language, lang_code, year, lic,
                  attribution, sort, direction))
+            mark_complete(con, code, len(rows))
             con.commit()
             log(f"{code:5} OK {len(rows):>6} verses  ({name})")
             total += len(rows)
         except Exception as e:  # keep going on a single bad download
             log(f"{code:5} ERROR {e}")
             try:
+                clear_translation(con, code)
+            except Exception as cleanup:
+                log(f"{code:5} could not clear the partial rows: {cleanup}")
+            try:
                 cache.unlink()
             except OSError:
                 pass
 
-    con.execute("UPDATE meta SET value=? WHERE key='built'", (time.strftime("%Y-%m-%d"),))
+    con.execute(
+        "INSERT OR REPLACE INTO meta(key,value) VALUES('built',?)",
+        (time.strftime("%Y-%m-%d"),),
+    )
     con.commit()
     con.close()
     log(f"done: {total} verses added; db = {db.stat().st_size // (1024*1024)} MB")
