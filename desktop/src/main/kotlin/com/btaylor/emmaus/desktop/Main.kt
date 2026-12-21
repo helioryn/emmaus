@@ -1,6 +1,7 @@
 package com.btaylor.emmaus.desktop
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -14,6 +15,7 @@ fun main(args: Array<String>) {
         Window(
             onCloseRequest = ::exitApplication,
             title = "Emmaus ${AppVersion.VERSION}",
+            icon = painterResource("icon.png"),
             state = rememberWindowState(size = DpSize(1280.dp, 860.dp)),
             onPreviewKeyEvent = { event -> shortcutHandler.handler?.invoke(event) ?: false }
         ) {
