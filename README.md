@@ -4,14 +4,14 @@
 
 **Scripture, opened.**
 
-A free, offline-first study Bible for macOS and Android, with a Linux preview
-and an early Windows build scaffold. 42 translations, the original languages,
+A free, offline-first study Bible for macOS and Android, with Linux and early
+Windows previews. 42 translations, the original languages,
 344,000 cross-references, and a real study desk — on your own device. No
 account. No ads. No subscription.
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
 [![CI](https://github.com/helioryn/emmaus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/helioryn/emmaus/actions/workflows/ci.yml)
-[![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Android%208%2B%20%7C%20Linux%20preview-lightgrey.svg)](#download)
+[![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Android%208%2B%20%7C%20Linux%20preview%20%7C%20Windows%20preview-lightgrey.svg)](#download)
 [![Bibles](https://img.shields.io/badge/offline%20Bibles-42-8a6d3b.svg)](#the-library)
 [![Status](https://img.shields.io/badge/status-beta-orange.svg)](#project-status)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -106,11 +106,11 @@ and attribution.
 | **macOS 14+** | Beta 1.1.3 | [Download `Emmaus-1.1.3.dmg`](../../releases/download/v1.1.3/Emmaus-1.1.3.dmg) (75 MB DMG; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
 | **Android 8+** | Beta 1.1.3 | [Download `Emmaus-1.1.3.apk`](../../releases/download/v1.1.3/Emmaus-1.1.3.apk) (71 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v2). Play closed testing pending. |
 | **Linux (preview)** | Preview 1.1.3 | Debian/Ubuntu [`.deb`](../../releases/download/v1.1.3/emmaus_1.1.3_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.1.3/emmaus_1.1.3_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.1.3/Emmaus-1.1.3-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.1.3/emmaus_1.1.3_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.1.3/bible.db) (204 MB). Place the library beside the app or pass `--db=`. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook today, plus red-letter words of Christ and verse share-card PNG export; Settings, About/Support, persistent settings, extra Home cards, reading plans with Today's Reading, the sermon desk with Markdown export, notes/handout exports plus JSON backup/import, read-aloud/TTS, a manual opt-in-daily update check (opens GitHub Releases; no auto-install), a welcome tour, Journey mark-card PNG export and a native menu bar with Ctrl-based keyboard shortcuts and accessibility semantics (manual screen-reader check pending) are on `main` for the next release. |
-| **Windows (preview scaffold)** | Not released | Early build scaffold only: the shared Compose desktop app builds an MSI installer (`packageMsi`, JDK 21 + WiX 3.14) and keeps app data in `%LOCALAPPDATA%\Emmaus`. **No Windows download is published yet** — no MSI is attached to releases, and read-aloud/TTS is not available on Windows yet. Build steps: [desktop/README.md](desktop/README.md). |
+| **Windows (preview)** | Preview 1.1.3 | [Download `Emmaus-1.1.3.msi`](../../releases/download/v1.1.3/Emmaus-1.1.3.msi) (77 MB MSI; Windows 10/11 x64). Early, unsigned preview — SmartScreen may warn, so choose **More info → Run anyway**. Runs the shared Compose desktop app with Windows paths and keeps app data in `%LOCALAPPDATA%\Emmaus`; no `bible.db` is bundled (it is fetched or chosen on first run), read-aloud/TTS is not available yet, and there is no in-app update install. The 1.1.3 MSI was built from newer desktop code than the 1.1.3 Linux packages: reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings are included. Build steps: [desktop/README.md](desktop/README.md). |
 
 All of them share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
-Compose on Android, and Compose Multiplatform for the Linux preview and the
-Windows build scaffold. No Electron, no web view, no shared runtime.
+Compose on Android, and Compose Multiplatform for the Linux and Windows previews.
+No Electron, no web view, no shared runtime.
 
 The Android app is a beta sideload. It reads, searches, studies, and takes notes
 with the same library, but it has not shipped to Play yet. Expect rough edges
@@ -171,7 +171,7 @@ have it yet.
 | **macOS** | Beta 1.1.3. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
 | **Android** | Beta 1.1.3. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
 | **Linux** | Preview 1.1.3. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook from the same library, with red-letter words of Christ and verse share-card PNG export. On `main` for the next release: Settings, About/Support, persistent settings, Home cards (Verse for today, Jump Back In, quick actions), reading plans with Today's Reading, the sermon desk (templates, outline, Markdown export), notes Markdown export, chapter handouts (Markdown and PDF), JSON backup/import, read-aloud/TTS, an update check (manual or optional daily; opens GitHub Releases, never auto-installs), a welcome tour, Journey mark-card PNG export, and a menu bar with keyboard shortcuts and accessibility semantics (manual screen-reader check pending). |
-| **Windows** | Preview scaffold (not released): the shared Compose desktop app builds a per-machine MSI with JDK 21 and WiX 3.14; app data lives in `%LOCALAPPDATA%\Emmaus`, the Bible library is downloaded or chosen on first run (not bundled), and read-aloud/TTS is not available yet. No Windows download is published yet; manual install/launch verification is pending. |
+| **Windows** | Preview 1.1.3 (early, unsigned). `Emmaus-1.1.3.msi` is attached to the 1.1.3 release and built from newer desktop code than the 1.1.3 Linux packages: the shared Compose desktop app with reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings. Per-machine MSI install (`C:\Program Files\Emmaus`) with app data in `%LOCALAPPDATA%\Emmaus`; the Bible library is fetched or chosen on first run (not bundled); read-aloud/TTS is not available yet and there is no in-app update install. Unsigned, so SmartScreen warns. Installs and launches on Windows 10/11; expect early rough edges. |
 | **iOS** | Preview scaffold (not released): reader with word study, Journey and Follow, sharing the Mac core. Simulator build; see `ios/README.md`. |
 | **Sync** | Not built. Personal data is local-only, exportable as JSON and Markdown. |
 

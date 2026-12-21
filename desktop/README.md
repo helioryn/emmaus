@@ -2,9 +2,9 @@
 
 A Compose Multiplatform desktop build that shares the Android models, morphology,
 plans, sermons, search parser and the same SQLite library. Linux packages have
-shipped as a preview since 1.1.x; Windows is an early preview scaffold that
-builds an MSI (see [Build Windows packages (preview)](#build-windows-packages-preview))
-and is not in the release assets yet.
+shipped as a preview since 1.1.x; Windows is an early preview whose unsigned MSI
+(`Emmaus-<version>.msi`) is published with releases from v1.1.3 (see
+[Build Windows packages (preview)](#build-windows-packages-preview)).
 
 ## Run from the repository
 
@@ -106,7 +106,9 @@ The script runs `gradlew.bat test packageMsi --no-daemon --stacktrace`, copies
 `..\dist\Emmaus-<version>.msi` (or `$env:EMMAUS_DIST`) and prints the path,
 size and SHA-256. The underlying Gradle tasks are `packageMsi` (and `test`);
 `createDistributable` builds the unpacked app image. Do not run `packageMsi` on
-Linux or macOS.
+Linux or macOS. The release workflow's `windows` job runs this script on
+`windows-latest` (JDK 21 + WiX 3.14.1) and uploads `Emmaus-<version>.msi` as a
+release asset, which is also listed in `SHA256SUMS-<version>.txt`.
 
 The MSI is a per-machine install (UAC) that installs to `C:\Program Files\Emmaus`
 with an **Emmaus** Start menu group, a desktop shortcut and a stable upgrade
@@ -131,11 +133,19 @@ What the Windows preview is:
   Linux speech-engine install hints on Windows; Settings shows that read-aloud
   is not available yet (the reading-speed setting is kept). No cloud voice is
   used.
-- The update check still looks at the latest GitHub release, whose download
-  links are Linux packages only; no Windows package is published yet.
-- The MSI is unsigned; Windows SmartScreen may warn on install. Manual GUI
-  install/launch verification is still pending, and no Windows download is
-  offered on the website or in releases yet.
+- **No in-app update install:** the update check still reads the latest GitHub
+  release and offers only the Linux downloads (AppImage, then `.deb`, `.rpm` or
+  tarball). The release also carries `Emmaus-<version>.msi` from v1.1.3, but
+  Windows has no in-app update install yet; new MSIs are installed by hand.
+- **Published preview:** the early, unsigned `Emmaus-<version>.msi` is attached
+  to releases from v1.1.3 (the website lists it as an unsigned preview). Windows
+  SmartScreen may warn on install; choose **More info → Run anyway**. The MSI
+  installs and launches on Windows 10/11 in an early smoke test; expect early
+  rough edges.
+- **Newer desktop code than the 1.1.3 Linux packages:** the 1.1.3 Windows MSI
+  was built from newer `desktop/` code, so it also includes reading plans (no OS
+  reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON
+  backup/import, share cards and Settings.
 
 ## What works in this preview
 
