@@ -63,6 +63,8 @@ fun MilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
             Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         }.getOrDefault(false)
     }
+    val title = milestoneTitle(context, milestone)
+    val detail = milestoneDetail(context, milestone)
     val scale = remember(milestone.id) { Animatable(if (reduceMotion) 1f else 0.65f) }
     val progress = remember(milestone.id) { Animatable(0f) }
     val sparkles = remember(milestone.id) { createSparkles(milestone.id) }
@@ -143,7 +145,7 @@ fun MilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        milestone.title.take(1).uppercase(),
+                        title.take(1).uppercase(),
                         color = c.accent,
                         fontFamily = ReadingFont,
                         fontSize = 44.sp,
@@ -160,7 +162,7 @@ fun MilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    milestone.title,
+                    title,
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 24.sp,
@@ -169,7 +171,7 @@ fun MilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    milestone.detail,
+                    detail,
                     color = c.muted,
                     fontSize = 12.5.sp,
                     lineHeight = 18.sp,

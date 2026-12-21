@@ -42,11 +42,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.PlanLibrary
 import com.btaylor.emmaus.notifications.Reminders
 
@@ -81,7 +83,7 @@ fun OnboardingScreen(vm: AppViewModel) {
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 22.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Emmaus", color = c.ink, fontFamily = ReadingFont, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.app_name), color = c.ink, fontFamily = ReadingFont, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             Text(
                 "${steps.indexOf(step) + 1} / ${steps.size}",
@@ -91,7 +93,7 @@ fun OnboardingScreen(vm: AppViewModel) {
             // Skip is only offered once the role question is answered.
             if (roleChoice != null) {
                 TextButton(onClick = { vm.finishOnboarding() }) {
-                    Text("Skip", color = c.muted, fontSize = 11.sp)
+                    Text(stringResource(R.string.onboarding_skip), color = c.muted, fontSize = 11.sp)
                 }
             }
         }
@@ -148,7 +150,7 @@ fun OnboardingScreen(vm: AppViewModel) {
                 OutlinedButton(
                     onClick = { step = steps[steps.indexOf(step) - 1] },
                     shape = RoundedCornerShape(9.dp)
-                ) { Text("Back", fontSize = 12.sp) }
+                ) { Text(stringResource(R.string.common_action_back), fontSize = 12.sp) }
             }
             Spacer(Modifier.weight(1f))
             OutlinedButton(
@@ -163,7 +165,11 @@ fun OnboardingScreen(vm: AppViewModel) {
                 },
                 shape = RoundedCornerShape(9.dp)
             ) {
-                Text(if (step == OnboardingStep.DONE) "Start reading" else "Continue", fontSize = 12.sp)
+                Text(
+                    if (step == OnboardingStep.DONE) stringResource(R.string.book_overview_start_reading)
+                    else stringResource(R.string.onboarding_continue),
+                    fontSize = 12.sp
+                )
             }
         }
     }
@@ -192,14 +198,14 @@ private fun StepHeading(title: String, body: String) {
 @Composable
 private fun WelcomeStep() {
     StepHeading(
-        "Scripture, opened.",
-        "A study Bible that lives on your device: 42 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry."
+        stringResource(R.string.app_tagline),
+        stringResource(R.string.onboarding_welcome_body)
     )
     val c = Emmaus.colors
     listOf(
-        "Works offline, always" to "Bundled texts need no connection; packs download once and stay offline.",
-        "The study desk is one tap away" to "Tap a word for Strong's, morphology and every occurrence.",
-        "Your notes stay yours" to "Highlights, notes and history never leave the device."
+        stringResource(R.string.onboarding_feature_offline_title) to stringResource(R.string.onboarding_feature_offline_body),
+        stringResource(R.string.onboarding_feature_study_title) to stringResource(R.string.onboarding_feature_study_body),
+        stringResource(R.string.onboarding_feature_notes_title) to stringResource(R.string.onboarding_feature_notes_body)
     ).forEach { (title, body) ->
         Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
             Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = c.accent, modifier = Modifier.width(16.dp))
@@ -216,13 +222,25 @@ private fun WelcomeStep() {
 private fun RoleStep(selected: String?, onSelect: (String) -> Unit) {
     val c = Emmaus.colors
     StepHeading(
-        "What will you use Emmaus for?",
-        "This sets sensible defaults. You can change anything later in Settings."
+        stringResource(R.string.onboarding_role_title),
+        stringResource(R.string.onboarding_role_body)
     )
     listOf(
-        Triple("reading", "Reading", "Plain text. Tap a verse when you want to look something up."),
-        Triple("study", "Studying", "Word study marks on the text, and the study panel one tap away."),
-        Triple("teach", "Teaching", "Everything in Studying, with teaching tools as they arrive.")
+        Triple(
+            "reading",
+            stringResource(R.string.onboarding_role_reading_title),
+            stringResource(R.string.onboarding_role_reading_body)
+        ),
+        Triple(
+            "study",
+            stringResource(R.string.onboarding_role_study_title),
+            stringResource(R.string.onboarding_role_study_body)
+        ),
+        Triple(
+            "teach",
+            stringResource(R.string.onboarding_role_teach_title),
+            stringResource(R.string.onboarding_role_teach_body)
+        )
     ).forEach { (id, title, body) ->
         val isSelected = selected == id
         Column(
@@ -245,14 +263,14 @@ private fun RoleStep(selected: String?, onSelect: (String) -> Unit) {
 private fun AppearanceStep(vm: AppViewModel) {
     val c = Emmaus.colors
     StepHeading(
-        "Make it yours.",
-        "Pick a reading theme and text size. Both can be changed later in Settings."
+        stringResource(R.string.onboarding_appearance_title),
+        stringResource(R.string.onboarding_appearance_body)
     )
     val themes = listOf(
-        Triple("parchment", "Parchment", Color(0xFFF4EFE5)),
-        Triple("light", "Daylight", Color(0xFFFBFBFD)),
-        Triple("sepia", "Sepia", Color(0xFFF0E5CC)),
-        Triple("night", "Night", Color(0xFF14161A))
+        Triple("parchment", stringResource(R.string.settings_theme_parchment), Color(0xFFF4EFE5)),
+        Triple("light", stringResource(R.string.settings_theme_daylight), Color(0xFFFBFBFD)),
+        Triple("sepia", stringResource(R.string.settings_theme_sepia), Color(0xFFF0E5CC)),
+        Triple("night", stringResource(R.string.settings_theme_night), Color(0xFF14161A))
     )
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         themes.forEach { (id, name, bg) ->
@@ -273,7 +291,7 @@ private fun AppearanceStep(vm: AppViewModel) {
         }
     }
     Spacer(Modifier.height(22.dp))
-    Text("Text size — ${vm.fontSize} pt", color = c.ink, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
+    Text(stringResource(R.string.onboarding_text_size, vm.fontSize), color = c.ink, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
     Slider(
         value = vm.fontSize.toFloat(),
         onValueChange = { vm.updateFontSize(it.toInt()) },
@@ -298,19 +316,19 @@ private fun AppearanceStep(vm: AppViewModel) {
 private fun LibraryStep() {
     val c = Emmaus.colors
     StepHeading(
-        "42 translations, ready.",
-        "The core library ships with the app: KJV with Strong's, the Hebrew Bible, the Greek New Testament, cross-references, commentaries and the lexicons. Add other translations as packs when you want them, from the Packs tab."
+        stringResource(R.string.onboarding_library_title),
+        stringResource(R.string.onboarding_library_body)
     )
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.surface).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         listOf(
-            "KJV" to "Strong's numbers, red letters",
-            "BSB" to "Berean Standard Bible (default)",
-            "HEB" to "Westminster Leningrad Codex",
-            "GRK" to "Greek New Testament",
-            "Reference" to "Lexicons, commentary, cross-references"
+            "KJV" to stringResource(R.string.onboarding_library_kjv),
+            "BSB" to stringResource(R.string.onboarding_library_bsb),
+            "HEB" to stringResource(R.string.onboarding_library_heb),
+            "GRK" to stringResource(R.string.onboarding_library_grk),
+            stringResource(R.string.onboarding_library_reference_code) to stringResource(R.string.onboarding_library_reference_label)
         ).forEach { (code, label) ->
             Row {
                 Text(code, color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(74.dp))
@@ -319,7 +337,7 @@ private fun LibraryStep() {
         }
     }
     Text(
-        "Every bundled translation is public-domain or freely licensed. Install more from Library → Translations & packs.",
+        stringResource(R.string.onboarding_library_note),
         color = c.muted,
         fontSize = 9.5.sp,
         lineHeight = 13.sp,
@@ -340,37 +358,37 @@ private fun RemindersStep(
     val c = Emmaus.colors
     val context = LocalContext.current
     StepHeading(
-        "A daily nudge, if you want one.",
-        "Choose a reminder for your reading plan, a verse for the day, or both. Everything is scheduled on this device; you can turn it off any time."
+        stringResource(R.string.onboarding_reminders_title),
+        stringResource(R.string.onboarding_reminders_body)
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Daily reading reminder", color = c.ink, fontSize = 12.sp)
-            Text("Your next plan day.", color = c.muted, fontSize = 9.5.sp)
+            Text(stringResource(R.string.settings_reminder_daily), color = c.ink, fontSize = 12.sp)
+            Text(stringResource(R.string.onboarding_reminder_daily_body), color = c.muted, fontSize = 9.5.sp)
         }
         Switch(checked = remindersOn, onCheckedChange = onReminders)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Verse of the day", color = c.ink, fontSize = 12.sp)
-            Text("One verse each morning.", color = c.muted, fontSize = 9.5.sp)
+            Text(stringResource(R.string.settings_verse_of_day), color = c.ink, fontSize = 12.sp)
+            Text(stringResource(R.string.onboarding_verse_body), color = c.muted, fontSize = 9.5.sp)
         }
         Switch(checked = verseOn, onCheckedChange = onVerse)
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-        Text("Time", color = c.ink, fontSize = 11.5.sp)
+        Text(stringResource(R.string.settings_time), color = c.ink, fontSize = 11.5.sp)
         Spacer(Modifier.weight(1f))
         TextButton(onClick = {
             TimePickerDialog(context, { _, h, m -> onTime(h, m) }, hour, minute, false).show()
         }) {
-            val suffix = if (hour < 12) "AM" else "PM"
+            val suffix = if (hour < 12) stringResource(R.string.common_time_am) else stringResource(R.string.common_time_pm)
             val h12 = if (hour % 12 == 0) 12 else hour % 12
             Text("%d:%02d %s".format(h12, minute, suffix), color = c.accent, fontSize = 11.5.sp)
         }
     }
     if (remindersOn || verseOn) {
         Text(
-            "Android will ask for notification permission next. Nothing is sent to a server.",
+            stringResource(R.string.onboarding_reminders_note),
             color = c.muted,
             fontSize = 9.5.sp,
             lineHeight = 13.sp,
@@ -382,9 +400,10 @@ private fun RemindersStep(
 @Composable
 private fun PlanStep(selected: String, onSelect: (String) -> Unit) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     StepHeading(
-        "Pick a pace.",
-        "You can change or ignore this later; the Plans tab keeps the progress."
+        stringResource(R.string.onboarding_plan_title),
+        stringResource(R.string.onboarding_plan_body)
     )
     PlanLibrary.definitions.forEach { definition ->
         val active = definition.id == selected
@@ -405,8 +424,12 @@ private fun PlanStep(selected: String, onSelect: (String) -> Unit) {
             )
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(definition.name, color = c.ink, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
-                Text("${definition.days} days · ${definition.subtitle}", color = c.muted, fontSize = 9.sp)
+                Text(planName(context, definition), color = c.ink, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
+                Text(
+                    stringResource(R.string.onboarding_plan_days, definition.days, planSubtitle(context, definition)),
+                    color = c.muted,
+                    fontSize = 9.sp
+                )
             }
         }
     }
@@ -416,16 +439,16 @@ private fun PlanStep(selected: String, onSelect: (String) -> Unit) {
 private fun DoneStep(reminders: Boolean) {
     val c = Emmaus.colors
     StepHeading(
-        "You’re ready.",
-        "Home keeps your place, the Packs tab adds translations, and Journey keeps your rhythm and threads. Everything stays on this device."
+        stringResource(R.string.onboarding_done_title),
+        stringResource(R.string.onboarding_done_body)
     )
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.surface).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Text("Read: tap a word for the original language.", color = c.ink, fontSize = 11.sp)
-        Text("Search: phrases, AND/OR, Strong’s numbers.", color = c.ink, fontSize = 11.sp)
-        Text("Settings: themes, reminders, translations.", color = c.ink, fontSize = 11.sp)
-        if (reminders) Text("Reminders are on; adjust the time in Settings.", color = c.accent, fontSize = 11.sp)
+        Text(stringResource(R.string.onboarding_done_read), color = c.ink, fontSize = 11.sp)
+        Text(stringResource(R.string.onboarding_done_search), color = c.ink, fontSize = 11.sp)
+        Text(stringResource(R.string.onboarding_done_settings), color = c.ink, fontSize = 11.sp)
+        if (reminders) Text(stringResource(R.string.onboarding_done_reminders), color = c.accent, fontSize = 11.sp)
     }
 }

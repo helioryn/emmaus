@@ -33,12 +33,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.GuidedPath
 import com.btaylor.emmaus.data.GuidedPaths
@@ -61,7 +64,7 @@ fun FollowScreen(vm: AppViewModel) {
                 .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp)
         ) {
             Text(
-                "← Home",
+                stringResource(R.string.common_back_home),
                 color = c.accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
@@ -71,9 +74,9 @@ fun FollowScreen(vm: AppViewModel) {
                     .padding(vertical = 5.dp)
             )
             Spacer(Modifier.height(4.dp))
-            Text("Follow", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.library_follow_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "Follow a thread through Scripture, or walk a guided path.",
+                stringResource(R.string.follow_subtitle),
                 color = c.muted,
                 fontSize = 10.5.sp,
                 modifier = Modifier.padding(top = 3.dp)
@@ -94,11 +97,11 @@ fun FollowScreen(vm: AppViewModel) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SectionLabel("Threads")
+                            SectionLabel(stringResource(R.string.follow_threads))
                             Spacer(Modifier.weight(1f))
                             if (user.activeThread != null) {
                                 Text(
-                                    "New thread",
+                                    stringResource(R.string.follow_new_thread),
                                     color = c.accent,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Medium,
@@ -129,7 +132,7 @@ fun FollowScreen(vm: AppViewModel) {
                                     .padding(14.dp)
                             ) {
                                 Text(
-                                    "Open a verse, then tap a cross-reference or choose “Follow from this verse” in Study to begin a thread. Threads are saved as you go.",
+                                    stringResource(R.string.follow_empty_thread),
                                     color = c.muted,
                                     fontSize = 10.5.sp,
                                     lineHeight = 15.sp
@@ -151,7 +154,7 @@ fun FollowScreen(vm: AppViewModel) {
                 }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SectionLabel("Guided paths")
+                        SectionLabel(stringResource(R.string.follow_guided_paths))
                         GuidedPaths.all.forEach { item ->
                             val done = user.completedPathStops(item)
                             val total = item.stops.size
@@ -173,7 +176,7 @@ fun FollowScreen(vm: AppViewModel) {
                     .background(c.surface)
                     .padding(20.dp)
             ) {
-                Text("Rename thread", color = c.ink, fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.follow_rename_thread), color = c.ink, fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
                 TextField(
                     value = title,
@@ -192,7 +195,7 @@ fun FollowScreen(vm: AppViewModel) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Spacer(Modifier.weight(1f))
                     Text(
-                        "Cancel",
+                        stringResource(R.string.common_action_cancel),
                         color = c.muted,
                         fontSize = 11.sp,
                         modifier = Modifier
@@ -201,7 +204,7 @@ fun FollowScreen(vm: AppViewModel) {
                             .padding(horizontal = 8.dp, vertical = 6.dp)
                     )
                     Text(
-                        "Save",
+                        stringResource(R.string.common_action_save),
                         color = c.accent,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -253,11 +256,11 @@ private fun ThreadCard(
                 modifier = Modifier.weight(1f)
             )
             if (active) {
-                Text("Following", color = c.accent, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.follow_following), color = c.accent, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.width(8.dp))
             }
             Text(
-                "Rename",
+                stringResource(R.string.follow_rename),
                 color = c.muted,
                 fontSize = 9.5.sp,
                 modifier = Modifier
@@ -266,7 +269,7 @@ private fun ThreadCard(
                     .padding(horizontal = 4.dp, vertical = 3.dp)
             )
             Text(
-                "Delete",
+                stringResource(R.string.common_action_delete),
                 color = c.muted,
                 fontSize = 9.5.sp,
                 modifier = Modifier
@@ -277,7 +280,7 @@ private fun ThreadCard(
         }
         Spacer(Modifier.height(8.dp))
         if (thread.stops.isEmpty()) {
-            Text("No stops yet", color = c.muted, fontSize = 10.sp)
+            Text(stringResource(R.string.follow_no_stops), color = c.muted, fontSize = 10.sp)
         } else {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -317,6 +320,7 @@ private fun TrailChip(vm: AppViewModel, number: Int, location: TrailLocation, on
 @Composable
 private fun PathRow(item: GuidedPath, done: Int, total: Int, complete: Boolean, onClick: () -> Unit) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     Column(
         Modifier
             .fillMaxWidth()
@@ -332,7 +336,7 @@ private fun PathRow(item: GuidedPath, done: Int, total: Int, complete: Boolean, 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                item.title,
+                pathTitle(context, item),
                 color = c.ink,
                 fontFamily = ReadingFont,
                 fontSize = 15.sp,
@@ -345,7 +349,7 @@ private fun PathRow(item: GuidedPath, done: Int, total: Int, complete: Boolean, 
                 Text("$done / $total", color = c.muted, fontSize = 9.5.sp)
             }
         }
-        Text(item.subtitle, color = c.muted, fontSize = 9.5.sp, modifier = Modifier.padding(top = 3.dp))
+        Text(pathSubtitle(context, item), color = c.muted, fontSize = 9.5.sp, modifier = Modifier.padding(top = 3.dp))
         Spacer(Modifier.height(8.dp))
         LinearProgressIndicator(
             progress = { if (total == 0) 0f else done.toFloat() / total },
@@ -360,6 +364,7 @@ private fun PathRow(item: GuidedPath, done: Int, total: Int, complete: Boolean, 
 @Composable
 private fun PathDetail(vm: AppViewModel, path: GuidedPath, onBack: () -> Unit) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val user = vm.user
     val done = user.completedPathStops(path)
     val total = path.stops.size
@@ -370,7 +375,7 @@ private fun PathDetail(vm: AppViewModel, path: GuidedPath, onBack: () -> Unit) {
     ) {
         item {
             Text(
-                "← All paths",
+                stringResource(R.string.follow_all_paths),
                 color = c.accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
@@ -389,10 +394,10 @@ private fun PathDetail(vm: AppViewModel, path: GuidedPath, onBack: () -> Unit) {
                     .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(18.dp))
                     .padding(18.dp)
             ) {
-                Text(path.title, color = c.ink, fontFamily = ReadingFont, fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
-                Text(path.subtitle, color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 4.dp))
+                Text(pathTitle(context, path), color = c.ink, fontFamily = ReadingFont, fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
+                Text(pathSubtitle(context, path), color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(10.dp))
-                Text(path.intro, color = c.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                Text(pathIntro(context, path), color = c.muted, fontSize = 12.sp, lineHeight = 18.sp)
                 Spacer(Modifier.height(14.dp))
                 LinearProgressIndicator(
                     progress = { if (total == 0) 0f else done.toFloat() / total },
@@ -401,7 +406,7 @@ private fun PathDetail(vm: AppViewModel, path: GuidedPath, onBack: () -> Unit) {
                     trackColor = c.border.copy(alpha = 0.55f)
                 )
                 Spacer(Modifier.height(6.dp))
-                Text("$done of $total stops", color = c.muted, fontSize = 10.sp)
+                Text(stringResource(R.string.follow_stops_progress, done, total), color = c.muted, fontSize = 10.sp)
                 if (complete) {
                     Spacer(Modifier.height(12.dp))
                     Column(
@@ -412,8 +417,8 @@ private fun PathDetail(vm: AppViewModel, path: GuidedPath, onBack: () -> Unit) {
                             .padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(path.completionTitle, color = c.accent, fontFamily = ReadingFont, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                        Text(path.completionLine, color = c.muted, fontSize = 10.5.sp, modifier = Modifier.padding(top = 3.dp))
+                        Text(pathCompletionTitle(context, path), color = c.accent, fontFamily = ReadingFont, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text(pathCompletionLine(context, path), color = c.muted, fontSize = 10.5.sp, modifier = Modifier.padding(top = 3.dp))
                     }
                 }
             }
@@ -458,12 +463,13 @@ private fun PathDetail(vm: AppViewModel, path: GuidedPath, onBack: () -> Unit) {
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.SemiBold
                     )
-                    if (stop.prompt.isNotBlank()) {
-                        Text(stop.prompt, color = c.ink, fontFamily = ReadingFont, fontSize = 13.sp)
+                    val prompt = pathStopPrompt(context, path, index)
+                    if (prompt.isNotBlank()) {
+                        Text(prompt, color = c.ink, fontFamily = ReadingFont, fontSize = 13.sp)
                     }
                 }
                 Text(
-                    "Open →",
+                    stringResource(R.string.follow_open),
                     color = c.accent,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,

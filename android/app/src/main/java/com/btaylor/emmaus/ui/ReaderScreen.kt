@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -67,6 +68,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyListState
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.Token
 import com.btaylor.emmaus.data.Verse
@@ -86,7 +88,7 @@ fun ReaderScreen(vm: AppViewModel, listState: LazyListState) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (vm.needsPack(vm.translationCode)) {
                         Text(
-                            "${vm.activeTranslation.short} is not installed",
+                            stringResource(R.string.reader_not_installed, vm.activeTranslation.short),
                             color = c.ink,
                             fontFamily = ReadingFont,
                             fontSize = 22.sp,
@@ -94,22 +96,22 @@ fun ReaderScreen(vm: AppViewModel, listState: LazyListState) {
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "This translation is a free download, so the app stays small. Install it from Library → Translations & packs.",
+                            stringResource(R.string.reader_not_installed_body),
                             color = c.muted,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center
                         )
                         Spacer(Modifier.height(14.dp))
                         OutlinedButton(onClick = { vm.screen = Screen.PACKS }) {
-                            Text("Translations & packs")
+                            Text(stringResource(R.string.library_packs_title))
                         }
                     } else {
-                        Text("Chapter unavailable", color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp)
+                        Text(stringResource(R.string.reader_chapter_unavailable), color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp)
                         Spacer(Modifier.height(8.dp))
-                        Text(vm.error ?: "This chapter is not in the selected translation.", color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+                        Text(vm.error ?: stringResource(R.string.reader_chapter_unavailable_body), color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(14.dp))
                     }
-                    OutlinedButton(onClick = { vm.changeTranslation("KJV") }) { Text("Open KJV") }
+                    OutlinedButton(onClick = { vm.changeTranslation("KJV") }) { Text(stringResource(R.string.reader_open_kjv)) }
                 }
             }
             else -> {
@@ -164,7 +166,7 @@ private fun ReaderTopBar(vm: AppViewModel) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        vm.activeBook?.name ?: "Emmaus",
+                        vm.activeBook?.name ?: stringResource(R.string.app_name),
                         color = c.ink,
                         fontSize = 19.sp,
                         fontFamily = ReadingFont,
@@ -172,13 +174,13 @@ private fun ReaderTopBar(vm: AppViewModel) {
                     )
                     Icon(
                         Icons.Filled.KeyboardArrowDown,
-                        contentDescription = "Go to book or chapter",
+                        contentDescription = stringResource(R.string.reader_go_to_book),
                         tint = c.muted,
                         modifier = Modifier.width(18.dp)
                     )
                 }
                 Text(
-                    "Chapter ${vm.chapter} · ${vm.activeTranslation.short}  ›",
+                    stringResource(R.string.reader_chapter_summary, vm.chapter, vm.activeTranslation.short),
                     color = c.muted,
                     fontSize = 10.sp,
                     modifier = Modifier.clickable { vm.bookPickerOpen = true }
@@ -201,8 +203,15 @@ private fun ReaderTopBar(vm: AppViewModel) {
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "${tr.short} — ${tr.name}" +
-                                        if (vm.needsPack(tr.code)) "  · not installed" else "",
+                                    stringResource(
+                                        if (vm.needsPack(tr.code)) {
+                                            R.string.reader_translation_entry_not_installed
+                                        } else {
+                                            R.string.reader_translation_entry
+                                        },
+                                        tr.short,
+                                        tr.name
+                                    ),
                                     fontSize = 12.sp
                                 )
                             },
@@ -215,17 +224,17 @@ private fun ReaderTopBar(vm: AppViewModel) {
                 }
             }
             IconButton(onClick = { vm.screen = Screen.SEARCH }) {
-                Icon(Icons.Filled.Search, contentDescription = "Search", tint = c.muted)
+                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.app_tab_search), tint = c.muted)
             }
             IconButton(onClick = { vm.toggleSpeech() }) {
                 Icon(
                     if (vm.tts.speaking) Icons.Outlined.StopCircle else Icons.Outlined.Headphones,
-                    contentDescription = "Read aloud",
+                    contentDescription = stringResource(R.string.common_action_read_aloud),
                     tint = if (vm.tts.speaking) c.accent else c.muted
                 )
             }
             IconButton(onClick = { vm.settingsOpen = true }) {
-                Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = c.muted)
+                Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_title), tint = c.muted)
             }
         }
         Row(
@@ -239,7 +248,7 @@ private fun ReaderTopBar(vm: AppViewModel) {
             ) {
                 Icon(
                     Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.common_action_back),
                     tint = if (vm.canGoBackInHistory) c.muted else c.muted.copy(alpha = 0.3f)
                 )
             }
@@ -250,16 +259,15 @@ private fun ReaderTopBar(vm: AppViewModel) {
             ) {
                 Icon(
                     Icons.AutoMirrored.Outlined.ArrowForward,
-                    contentDescription = "Forward",
+                    contentDescription = stringResource(R.string.reader_forward),
                     tint = if (vm.canGoForwardInHistory) c.muted else c.muted.copy(alpha = 0.3f)
                 )
             }
             Text(
-                if (vm.activeTranslation.hasStrongs) {
-                    "Tap a word for Strong's  ·  tap a verse for actions"
-                } else {
-                    "Tap a verse for actions"
-                },
+                stringResource(
+                    if (vm.activeTranslation.hasStrongs) R.string.reader_tap_hint_strongs
+                    else R.string.reader_tap_hint
+                ),
                 color = c.muted.copy(alpha = 0.85f),
                 fontSize = 9.5.sp,
                 maxLines = 1,
@@ -268,10 +276,10 @@ private fun ReaderTopBar(vm: AppViewModel) {
             )
             Spacer(Modifier.width(4.dp))
             IconButton(onClick = { vm.previousChapter() }, modifier = Modifier.width(34.dp)) {
-                Icon(Icons.Outlined.ChevronLeft, contentDescription = "Previous", tint = c.muted)
+                Icon(Icons.Outlined.ChevronLeft, contentDescription = stringResource(R.string.reader_previous), tint = c.muted)
             }
             IconButton(onClick = { vm.nextChapter() }, modifier = Modifier.width(34.dp)) {
-                Icon(Icons.Outlined.ChevronRight, contentDescription = "Next", tint = c.muted)
+                Icon(Icons.Outlined.ChevronRight, contentDescription = stringResource(R.string.reader_next), tint = c.muted)
             }
         }
     }
@@ -281,10 +289,13 @@ private fun ReaderTopBar(vm: AppViewModel) {
 private fun ChapterHeading(vm: AppViewModel) {
     val c = Emmaus.colors
     Column(Modifier.padding(bottom = 12.dp)) {
+        val testament = stringResource(
+            if (vm.activeBook?.testament == "OT") R.string.testament_old else R.string.testament_new
+        ).uppercase()
         Text(
             listOfNotNull(
                 vm.activeBook?.genre?.takeIf { it.isNotBlank() }?.uppercase(),
-                if (vm.activeBook?.testament == "OT") "OLD TESTAMENT" else "NEW TESTAMENT"
+                testament
             ).joinToString("  ·  "),
             color = c.accent,
             fontSize = 9.5.sp,
@@ -367,6 +378,12 @@ private fun VerseRow(
         fontSize = (vm.fontSize - 3).sp,
         lineHeight = (vm.fontSize + 1).sp
     )
+    val verseDescription = if (showParallel) {
+        stringResource(R.string.reader_verse_desc_parallel, verse.number, verse.text, vm.parallelCode, parallel.orEmpty())
+    } else {
+        stringResource(R.string.reader_verse_desc, verse.number, verse.text)
+    }
+    val selectLabel = stringResource(R.string.reader_select_verse)
 
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
         val container = Modifier
@@ -376,13 +393,9 @@ private fun VerseRow(
             .clickable(onClick = onSelect)
             // One TalkBack stop per verse; word study stays in the study sheet.
             .clearAndSetSemantics {
-                contentDescription = if (showParallel) {
-                    "Verse ${verse.number}, ${verse.text}. ${vm.parallelCode}: $parallel"
-                } else {
-                    "Verse ${verse.number}, ${verse.text}"
-                }
+                contentDescription = verseDescription
                 this.selected = selected
-                onClick(label = "Select verse") {
+                onClick(label = selectLabel) {
                     onSelect()
                     true
                 }
@@ -484,10 +497,10 @@ private fun ChapterFooter(vm: AppViewModel) {
     Column(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 26.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = { vm.previousChapter() }, modifier = Modifier.weight(1f)) {
-                Text("← ${vm.chapter - 1}", color = c.ink)
+                Text(stringResource(R.string.reader_previous_chapter, vm.chapter - 1), color = c.ink)
             }
             OutlinedButton(onClick = { vm.nextChapter() }, modifier = Modifier.weight(1f)) {
-                Text("${vm.chapter + 1} →", color = c.ink)
+                Text(stringResource(R.string.reader_next_chapter, vm.chapter + 1), color = c.ink)
             }
         }
     }

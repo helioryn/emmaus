@@ -20,6 +20,7 @@ import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.PlanDefinition
 import com.btaylor.emmaus.data.PlanLibrary
 import com.btaylor.emmaus.data.UserStore
+import com.btaylor.emmaus.ui.planName
 import org.json.JSONObject
 import java.io.File
 import java.time.Duration
@@ -88,12 +89,16 @@ object Reminders {
         val definition = reminderPlan(snapshot) ?: PlanLibrary.definitions.first()
         val day = minOf(snapshot.completed + 1, definition.days)
         val verse = DailyVerses.today()
-        val title = if (snapshot.planOn) "Day $day of ${definition.name}" else "Verse for today"
+        val title = if (snapshot.planOn) {
+            context.getString(R.string.reminder_plan_day_title, day, planName(context, definition))
+        } else {
+            context.getString(R.string.home_verse_for_today)
+        }
         val text = when {
-            snapshot.verseOn -> "${verse.reference} — ${verse.text}"
+            snapshot.verseOn -> context.getString(R.string.reminder_verse_text, verse.reference, verse.text)
             snapshot.completed >= definition.days ->
-                "Plan complete. Pick the next one in Plans whenever you are ready."
-            else -> "${snapshot.completed} of ${definition.days} days done. Continue where you left off."
+                context.getString(R.string.reminder_plan_complete)
+            else -> context.getString(R.string.reminder_plan_progress, snapshot.completed, definition.days)
         }
         post(context, title, text)
     }
@@ -170,8 +175,12 @@ object Reminders {
 
     private fun createChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        val channel = NotificationChannel(CHANNEL, "Daily reading", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "A reading-plan reminder and a verse for the day."
+        val channel = NotificationChannel(
+            CHANNEL,
+            context.getString(R.string.reminder_channel_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = context.getString(R.string.reminder_channel_description)
         }
         manager.createNotificationChannel(channel)
     }

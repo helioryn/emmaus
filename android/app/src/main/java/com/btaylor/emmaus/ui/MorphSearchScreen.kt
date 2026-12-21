@@ -32,12 +32,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.Morphology
 import com.btaylor.emmaus.data.Occurrence
@@ -89,20 +92,20 @@ fun MorphSearchScreen(vm: AppViewModel) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Parsing search",
+                    stringResource(R.string.morph_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "Find every word with a given Greek tense, voice or mood.",
+                    stringResource(R.string.morph_subtitle),
                     color = c.muted,
                     fontSize = 11.sp
                 )
             }
             Text(
-                "Close",
+                stringResource(R.string.common_action_close),
                 color = c.muted,
                 fontSize = 11.5.sp,
                 modifier = Modifier
@@ -117,12 +120,15 @@ fun MorphSearchScreen(vm: AppViewModel) {
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            FilterRow("Tense", Morphology.tenses, tense) { tense = it }
-            FilterRow("Voice", Morphology.voices, voice) { voice = it }
-            FilterRow("Mood", Morphology.moods, mood) { mood = it }
+            FilterRow(stringResource(R.string.morph_filter_tense), Morphology.tenses, tense) { tense = it }
+            FilterRow(stringResource(R.string.morph_filter_voice), Morphology.voices, voice) { voice = it }
+            FilterRow(stringResource(R.string.morph_filter_mood), Morphology.moods, mood) { mood = it }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Only ${vm.activeBook?.name ?: "this book"}",
+                    stringResource(
+                        R.string.morph_only_book,
+                        vm.activeBook?.name ?: stringResource(R.string.morph_this_book)
+                    ),
                     color = c.ink,
                     fontSize = 12.sp
                 )
@@ -137,14 +143,18 @@ fun MorphSearchScreen(vm: AppViewModel) {
                 if (vm.morphSearched && !vm.morphSearching) {
                     val count = vm.morphResults.size
                     Text(
-                        if (count >= Morphology.SEARCH_LIMIT) "First $count matches" else "$count matches",
+                        if (count >= Morphology.SEARCH_LIMIT) {
+                            pluralStringResource(R.plurals.morph_first_matches, count, count)
+                        } else {
+                            pluralStringResource(R.plurals.morph_matches_count, count, count)
+                        },
                         color = c.muted,
                         fontSize = 10.sp
                     )
                 }
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "Search",
+                    stringResource(R.string.app_tab_search),
                     color = c.background,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -167,14 +177,14 @@ fun MorphSearchScreen(vm: AppViewModel) {
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "Nothing matched",
+                        stringResource(R.string.morph_empty_title),
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 20.sp
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Try widening the tense or voice, or search the whole Bible.",
+                        stringResource(R.string.morph_empty_body),
                         color = c.muted,
                         fontSize = 11.sp,
                         textAlign = TextAlign.Center

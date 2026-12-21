@@ -30,7 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.MenuBook
@@ -54,6 +54,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.Sermon
 import com.btaylor.emmaus.data.SermonBuilder
@@ -176,18 +179,18 @@ fun SermonsScreen(vm: AppViewModel) {
     if (confirmDelete && draft != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this sermon?", fontFamily = ReadingFont, color = c.ink) },
-            text = { Text("This cannot be undone.", color = c.muted, fontSize = 12.sp) },
+            title = { Text(stringResource(R.string.sermons_delete_title), fontFamily = ReadingFont, color = c.ink) },
+            text = { Text(stringResource(R.string.sermons_delete_body), color = c.muted, fontSize = 12.sp) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     draft?.let { vm.deleteSermon(it.id) }
                     draft = null
                     passage = null
-                }) { Text("Delete", color = c.red) }
+                }) { Text(stringResource(R.string.common_action_delete), color = c.red) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text("Cancel", color = c.muted) }
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.common_action_cancel), color = c.muted) }
             }
         )
     }
@@ -200,20 +203,21 @@ private fun SermonList(
     onOpen: (Sermon) -> Unit
 ) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     Column(Modifier.fillMaxSize().background(c.background)) {
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { vm.screen = Screen.LIBRARY }) {
-                Icon(Icons.Outlined.ArrowBack, contentDescription = "Back", tint = c.muted)
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.common_action_back), tint = c.muted)
             }
             Column(Modifier.weight(1f)) {
-                Text("Sermons", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-                Text("A local desk for preparing and preaching.", color = c.muted, fontSize = 10.5.sp)
+                Text(stringResource(R.string.library_sermons_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.sermons_subtitle), color = c.muted, fontSize = 10.5.sp)
             }
             IconButton(onClick = onNew) {
-                Icon(Icons.Filled.Add, contentDescription = "New sermon", tint = c.accent)
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.sermons_new), tint = c.accent)
             }
         }
 
@@ -225,16 +229,16 @@ private fun SermonList(
             ) {
                 Icon(Icons.Outlined.MenuBook, contentDescription = null, tint = c.accent.copy(alpha = 0.7f))
                 Spacer(Modifier.height(8.dp))
-                Text("No sermons yet", color = c.ink, fontFamily = ReadingFont, fontSize = 21.sp)
+                Text(stringResource(R.string.sermons_empty_title), color = c.ink, fontFamily = ReadingFont, fontSize = 21.sp)
                 Text(
-                    "Start from a template; the text and study tools are already here.",
+                    stringResource(R.string.sermons_empty_body),
                     color = c.muted,
                     fontSize = 11.sp,
                     modifier = Modifier.padding(top = 4.dp)
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "New sermon",
+                    stringResource(R.string.sermons_new),
                     color = c.background,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -270,7 +274,11 @@ private fun SermonList(
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        "${sermon.reference.ifBlank { "No text" }} · ${sermon.status.replaceFirstChar { it.uppercase() }}",
+                        stringResource(
+                            R.string.sermons_list_summary,
+                            sermon.reference.ifBlank { stringResource(R.string.sermons_no_text) },
+                            sermonStatusLabel(context, sermon.status)
+                        ),
                         color = c.muted,
                         fontSize = 10.sp
                     )
@@ -296,6 +304,7 @@ private fun SermonEditor(
 ) {
     val c = Emmaus.colors
     val context = LocalContext.current
+    val fallbackFilename = stringResource(R.string.sermons_default_filename)
     val (words, minutes) = SermonBuilder.wordStats(sermon)
     val template = SermonTemplate.from(sermon.template)
     val export = rememberLauncherForActivityResult(
@@ -316,18 +325,18 @@ private fun SermonEditor(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Outlined.ArrowBack, contentDescription = "Back", tint = c.muted)
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.common_action_back), tint = c.muted)
             }
             StatusMenu(sermon.status) { onChange(sermon.copy(status = it)) }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onPreview) {
-                Icon(Icons.Outlined.Visibility, contentDescription = "Preview", tint = c.muted)
+                Icon(Icons.Outlined.Visibility, contentDescription = stringResource(R.string.sermons_preview), tint = c.muted)
             }
-            IconButton(onClick = { export.launch("${sermon.title.ifBlank { "Sermon" }}.md") }) {
-                Icon(Icons.Outlined.IosShare, contentDescription = "Export Markdown", tint = c.accent)
+            IconButton(onClick = { export.launch("${sermon.title.ifBlank { fallbackFilename }}.md") }) {
+                Icon(Icons.Outlined.IosShare, contentDescription = stringResource(R.string.sermons_export_markdown), tint = c.accent)
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete", tint = c.muted)
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.common_action_delete), tint = c.muted)
             }
         }
 
@@ -338,7 +347,7 @@ private fun SermonEditor(
                 value = sermon.title,
                 onValueChange = { onChange(sermon.copy(title = it)) },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Sermon title", fontFamily = ReadingFont, fontSize = 24.sp) },
+                placeholder = { Text(stringResource(R.string.sermons_title_placeholder), fontFamily = ReadingFont, fontSize = 24.sp) },
                 textStyle = TextStyle(fontFamily = ReadingFont, fontSize = 24.sp, color = c.ink),
                 colors = sermonFieldColors(c)
             )
@@ -347,7 +356,7 @@ private fun SermonEditor(
                     value = sermon.series,
                     onValueChange = { onChange(sermon.copy(series = it)) },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Series (optional)", fontSize = 10.5.sp) },
+                    placeholder = { Text(stringResource(R.string.sermons_series_placeholder), fontSize = 10.5.sp) },
                     singleLine = true,
                     textStyle = TextStyle(fontSize = 11.sp, color = c.muted),
                     colors = sermonFieldColors(c)
@@ -364,7 +373,7 @@ private fun SermonEditor(
                 )
             }
             Text(
-                "$words words · about $minutes min",
+                pluralStringResource(R.plurals.sermons_word_stats, words, words, minutes),
                 color = c.muted,
                 fontSize = 9.5.sp,
                 modifier = Modifier.padding(vertical = 4.dp)
@@ -381,23 +390,29 @@ private fun SermonEditor(
                 onInsertCommentary = onInsertCommentary
             )
 
-            SectionHeader("Study", "The text in its world, then ours.")
-            SermonField("Context (them/then)", sermon.context,
-                "Who wrote this, to whom, and why? What would the first hearers have understood?",
+            SectionHeader(
+                stringResource(R.string.sermons_section_study_title),
+                stringResource(R.string.sermons_section_study_subtitle)
+            )
+            SermonField(stringResource(R.string.sermons_field_context), sermon.context,
+                stringResource(R.string.sermons_prompt_context),
                 { onChange(sermon.copy(context = it)) })
-            SermonField("Observe", sermon.observation,
-                "What does the text say? Repeated words, commands, contrasts, the flow.",
+            SermonField(stringResource(R.string.sermons_field_observe), sermon.observation,
+                stringResource(R.string.sermons_prompt_observe),
                 { onChange(sermon.copy(observation = it)) })
-            SermonField("Interpret", sermon.interpretation,
-                "What did the author mean? How does the rest of Scripture agree?",
+            SermonField(stringResource(R.string.sermons_field_interpret), sermon.interpretation,
+                stringResource(R.string.sermons_prompt_interpret),
                 { onChange(sermon.copy(interpretation = it)) })
 
-            SectionHeader("Shape", "The one point, and the road to it.")
-            SermonField("Big idea", sermon.bigIdea, template.bigIdeaPrompt,
+            SectionHeader(
+                stringResource(R.string.sermons_section_shape_title),
+                stringResource(R.string.sermons_section_shape_subtitle)
+            )
+            SermonField(stringResource(R.string.sermons_field_big_idea), sermon.bigIdea, template.bigIdeaPrompt,
                 { onChange(sermon.copy(bigIdea = it)) }, minLines = 2)
-            SermonField("Fallen condition", sermon.fallenCondition, template.fallenPrompt,
+            SermonField(stringResource(R.string.sermons_field_fallen_condition), sermon.fallenCondition, template.fallenPrompt,
                 { onChange(sermon.copy(fallenCondition = it)) }, minLines = 2)
-            SermonField("Christ connection", sermon.christConnection, template.christPrompt,
+            SermonField(stringResource(R.string.sermons_field_christ_connection), sermon.christConnection, template.christPrompt,
                 { onChange(sermon.copy(christConnection = it)) }, minLines = 2)
             Outline(
                 sermon = sermon,
@@ -405,28 +420,37 @@ private fun SermonEditor(
                 onChange = onChange
             )
 
-            SectionHeader("Proclamation", "What the congregation hears.")
-            SermonField("Introduction", sermon.introduction, "Where do we begin? Hook, need, or question.",
+            SectionHeader(
+                stringResource(R.string.sermons_section_proclamation_title),
+                stringResource(R.string.sermons_section_proclamation_subtitle)
+            )
+            SermonField(stringResource(R.string.sermons_field_introduction), sermon.introduction,
+                stringResource(R.string.sermons_prompt_introduction),
                 { onChange(sermon.copy(introduction = it)) })
-            SermonField("Illustration", sermon.illustration, "An image, story or example that carries the point.",
+            SermonField(stringResource(R.string.sermons_field_illustration), sermon.illustration,
+                stringResource(R.string.sermons_prompt_illustration),
                 { onChange(sermon.copy(illustration = it)) })
-            SermonField("Application", sermon.application, "What does this ask of us this week?",
+            SermonField(stringResource(R.string.sermons_field_application), sermon.application,
+                stringResource(R.string.sermons_prompt_application),
                 { onChange(sermon.copy(application = it)) })
-            SermonField("For this hearer", sermon.audience,
-                "Who specifically is this for? Write with one person in mind.",
+            SermonField(stringResource(R.string.sermons_field_audience), sermon.audience,
+                stringResource(R.string.sermons_prompt_audience),
                 { onChange(sermon.copy(audience = it)) }, minLines = 2)
-            SermonField("Response", sermon.response, "What do we ask them to do, believe or receive?",
+            SermonField(stringResource(R.string.sermons_field_response), sermon.response,
+                stringResource(R.string.sermons_prompt_response),
                 { onChange(sermon.copy(response = it)) }, minLines = 2)
-            SermonField("Conclusion", sermon.conclusion, "Where do we land?",
+            SermonField(stringResource(R.string.sermons_field_conclusion), sermon.conclusion,
+                stringResource(R.string.sermons_prompt_conclusion),
                 { onChange(sermon.copy(conclusion = it)) })
-            SermonField("Prayer", sermon.prayer, "How do we respond to God together?",
+            SermonField(stringResource(R.string.sermons_field_prayer), sermon.prayer,
+                stringResource(R.string.sermons_prompt_prayer),
                 { onChange(sermon.copy(prayer = it)) })
-            SermonField("Study notes", sermon.notes,
-                "Cross-references, commentary, word study, quotes.",
+            SermonField(stringResource(R.string.sermons_field_notes), sermon.notes,
+                stringResource(R.string.sermons_prompt_notes),
                 { onChange(sermon.copy(notes = it)) }, minLines = 4)
 
             Text(
-                "Saved automatically on this device.",
+                stringResource(R.string.study_saved_automatically),
                 color = c.muted,
                 fontSize = 9.sp,
                 modifier = Modifier.padding(top = 8.dp, bottom = 40.dp)
@@ -449,7 +473,7 @@ private fun PassageCard(
     val c = Emmaus.colors
     val isLoaded = passage != null && loadedReference == sermon.reference
     Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SectionLabel("Text")
+        SectionLabel(stringResource(R.string.sermons_text_label))
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = sermon.reference,
@@ -461,7 +485,7 @@ private fun PassageCard(
                 colors = sermonFieldColors(c)
             )
             TextButton(onClick = onLoad, enabled = sermon.reference.isNotBlank()) {
-                Text("Load", color = if (sermon.reference.isNotBlank()) c.accent else c.muted, fontSize = 11.sp)
+                Text(stringResource(R.string.sermons_load), color = if (sermon.reference.isNotBlank()) c.accent else c.muted, fontSize = 11.sp)
             }
         }
         if (isLoaded) {
@@ -485,16 +509,25 @@ private fun PassageCard(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onInsertCrossRefs, enabled = passage!!.crossRefs.isNotEmpty()) {
-                    Text("Add cross-references", color = c.accent, fontSize = 10.5.sp)
+                    Text(stringResource(R.string.sermons_add_cross_refs), color = c.accent, fontSize = 10.5.sp)
                 }
                 TextButton(onClick = onInsertCommentary, enabled = passage!!.commentary.isNotEmpty()) {
-                    Text("Add commentary", color = c.accent, fontSize = 10.5.sp)
+                    Text(stringResource(R.string.sermons_add_commentary), color = c.accent, fontSize = 10.5.sp)
                 }
                 Spacer(Modifier.weight(1f))
-                Text("${passage.verses.size} verses · ${vm.activeTranslation.short}", color = c.muted, fontSize = 9.sp)
+                Text(
+                    pluralStringResource(
+                        R.plurals.sermons_verses_count,
+                        passage.verses.size,
+                        passage.verses.size,
+                        vm.activeTranslation.short
+                    ),
+                    color = c.muted,
+                    fontSize = 9.sp
+                )
             }
         } else if (loadedReference.isNotBlank() && loadedReference != sermon.reference) {
-            Text("Load the passage to use it here.", color = c.muted, fontSize = 9.5.sp)
+            Text(stringResource(R.string.sermons_load_hint), color = c.muted, fontSize = 9.5.sp)
         }
     }
 }
@@ -509,10 +542,10 @@ private fun Outline(
     val prompts = template.points
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Outline")
+            SectionLabel(stringResource(R.string.sermons_outline))
             Spacer(Modifier.weight(1f))
             Text(
-                "Add point",
+                stringResource(R.string.sermons_add_point),
                 color = c.accent,
                 fontSize = 10.5.sp,
                 fontWeight = FontWeight.Medium,
@@ -539,7 +572,7 @@ private fun Outline(
                             onChange(sermon.copy(points = sermon.points.replaceAt(index, point.copy(heading = value))))
                         },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text(prompts.getOrNull(index)?.first ?: "Point heading", fontSize = 12.sp) },
+                        placeholder = { Text(prompts.getOrNull(index)?.first ?: stringResource(R.string.sermons_point_heading), fontSize = 12.sp) },
                         singleLine = true,
                         textStyle = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = c.ink),
                         colors = sermonFieldColors(c)
@@ -547,7 +580,7 @@ private fun Outline(
                     IconButton(onClick = {
                         onChange(sermon.copy(points = sermon.points.filterIndexed { i, _ -> i != index }))
                     }) {
-                        Icon(Icons.Outlined.DeleteOutline, contentDescription = "Remove point", tint = c.muted, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.sermons_remove_point), tint = c.muted, modifier = Modifier.size(18.dp))
                     }
                 }
                 OutlinedTextField(
@@ -556,7 +589,7 @@ private fun Outline(
                         onChange(sermon.copy(points = sermon.points.replaceAt(index, point.copy(reference = value))))
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Reference (optional)", fontSize = 10.sp) },
+                    placeholder = { Text(stringResource(R.string.sermons_point_reference), fontSize = 10.sp) },
                     singleLine = true,
                     textStyle = TextStyle(fontSize = 10.5.sp, color = c.muted),
                     colors = sermonFieldColors(c)
@@ -567,7 +600,7 @@ private fun Outline(
                         onChange(sermon.copy(points = sermon.points.replaceAt(index, point.copy(notes = value))))
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(prompts.getOrNull(index)?.second ?: "Notes", fontSize = 11.sp) },
+                    placeholder = { Text(prompts.getOrNull(index)?.second ?: stringResource(R.string.common_notes), fontSize = 11.sp) },
                     minLines = 2,
                     textStyle = TextStyle(fontSize = 12.sp, fontFamily = ReadingFont, color = c.ink),
                     colors = sermonFieldColors(c)
@@ -578,7 +611,7 @@ private fun Outline(
                         onChange(sermon.copy(points = sermon.points.replaceAt(index, point.copy(transition = value))))
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Transition to the next point", fontSize = 10.5.sp) },
+                    placeholder = { Text(stringResource(R.string.sermons_point_transition), fontSize = 10.5.sp) },
                     singleLine = true,
                     textStyle = TextStyle(fontSize = 10.5.sp, fontFamily = ReadingFont, fontStyle = FontStyle.Italic, color = c.muted),
                     colors = sermonFieldColors(c)
@@ -634,10 +667,11 @@ private fun sermonFieldColors(c: com.btaylor.emmaus.ui.EmmausColors) = TextField
 @Composable
 private fun StatusMenu(status: String, onPick: (String) -> Unit) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
     Box {
         Text(
-            status.replaceFirstChar { it.uppercase() },
+            sermonStatusLabel(context, status),
             color = c.accent,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
@@ -650,7 +684,7 @@ private fun StatusMenu(status: String, onPick: (String) -> Unit) {
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             listOf("draft", "ready", "preached").forEach { value ->
                 DropdownMenuItem(
-                    text = { Text(value.replaceFirstChar { it.uppercase() }, fontSize = 12.sp) },
+                    text = { Text(sermonStatusLabel(context, value), fontSize = 12.sp) },
                     onClick = { open = false; onPick(value) }
                 )
             }
@@ -670,8 +704,8 @@ private fun TemplatePicker(onDismiss: () -> Unit, onPick: (SermonTemplate) -> Un
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text("New sermon", color = c.ink, fontFamily = ReadingFont, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
-            Text("Pick a shape; prompts stay as placeholders.", color = c.muted, fontSize = 10.5.sp)
+            Text(stringResource(R.string.sermons_new), color = c.ink, fontFamily = ReadingFont, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.sermons_template_hint), color = c.muted, fontSize = 10.5.sp)
             Spacer(Modifier.height(4.dp))
             SermonTemplate.entries.forEach { template ->
                 Column(
@@ -693,6 +727,7 @@ private fun TemplatePicker(onDismiss: () -> Unit, onPick: (SermonTemplate) -> Un
 @Composable
 private fun SermonPreviewDialog(sermon: Sermon, translation: String, onClose: () -> Unit) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     Dialog(onDismissRequest = onClose) {
         Column(
             Modifier
@@ -703,8 +738,8 @@ private fun SermonPreviewDialog(sermon: Sermon, translation: String, onClose: ()
                 .padding(18.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(sermon.displayTitle, color = c.ink, fontFamily = ReadingFont, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                Text("Close", color = c.muted, fontSize = 11.sp, modifier = Modifier.clickable(onClick = onClose).padding(6.dp))
+                Text(sermonDisplayTitle(context, sermon.title), color = c.ink, fontFamily = ReadingFont, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.common_action_close), color = c.muted, fontSize = 11.sp, modifier = Modifier.clickable(onClick = onClose).padding(6.dp))
             }
             if (sermon.reference.isNotBlank()) {
                 Text("${sermon.reference} · $translation", color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
@@ -725,12 +760,12 @@ private fun SermonPreviewDialog(sermon: Sermon, translation: String, onClose: ()
                     }
                 }
                 listOf(
-                    "Introduction" to sermon.introduction,
-                    "Illustration" to sermon.illustration,
-                    "Application" to sermon.application,
-                    "Response" to sermon.response,
-                    "Conclusion" to sermon.conclusion,
-                    "Prayer" to sermon.prayer
+                    stringResource(R.string.sermons_field_introduction) to sermon.introduction,
+                    stringResource(R.string.sermons_field_illustration) to sermon.illustration,
+                    stringResource(R.string.sermons_field_application) to sermon.application,
+                    stringResource(R.string.sermons_field_response) to sermon.response,
+                    stringResource(R.string.sermons_field_conclusion) to sermon.conclusion,
+                    stringResource(R.string.sermons_field_prayer) to sermon.prayer
                 ).forEach { (heading, body) ->
                     if (body.isNotBlank()) {
                         Column {

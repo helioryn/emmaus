@@ -5,10 +5,26 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// A values-<qualifier> folder is a UI locale when it starts with a language
-// code (optionally a BCP 47 "b+lang+..." tag or a region suffix such as -rBR).
+// A values-<qualifier> folder is a UI locale when it is either a two-letter
+// language code with an optional two-letter region (values-es,
+// values-es-rMX) or a BCP 47 tag (values-b+zh+Hans, values-b+es+419).
+// Three-letter language codes need the b+ form in Android resources, and
+// UI-mode qualifiers such as values-car or values-day are not locales.
 fun isUiLocaleQualifier(qualifier: String): Boolean =
-    Regex("^(?:b\\+[a-z]{2,3}|[a-z]{2,3})(?:[-+][A-Za-z0-9]+)*$").matches(qualifier)
+    Regex("^(?:b\\+[a-z]{2,3}(?:\\+(?:[A-Za-z]{4}|[A-Z]{2}|[0-9]{3}|[A-Za-z0-9]{4,8}))*|[a-z]{2}(?:-r[A-Z]{2})?)$").matches(qualifier)
+
+// Package English plus any UI locale resource folder under res
+// (values-<locale>/strings.xml), while still stripping unused AndroidX
+// library locales.
+val uiLocaleFilters: List<String> = buildList {
+    add("en")
+    file("src/main/res").listFiles()?.forEach { dir ->
+        val qualifier = dir.name.removePrefix("values-")
+        if (dir.isDirectory && dir.name.startsWith("values-") && isUiLocaleQualifier(qualifier)) {
+            add(qualifier)
+        }
+    }
+}.distinct()
 
 // Play upload key. Kept out of the repository; see tools/make-upload-key.sh.
 val uploadPropsFile = rootProject.file("keystore.properties")
@@ -28,18 +44,11 @@ android {
         targetSdk = 37
         versionCode = 11
         versionName = "1.1.3"
-        // Package English plus any locale resource folder added under res
-        // (values-<locale>/strings.xml), while still stripping unused
-        // AndroidX library locales.
-        val appLocales = mutableListOf("en")
-        file("src/main/res").listFiles()?.forEach { dir ->
-            val qualifier = dir.name.removePrefix("values-")
-            if (dir.isDirectory && dir.name.startsWith("values-") && isUiLocaleQualifier(qualifier)) {
-                appLocales += qualifier
-            }
-        }
-        resourceConfigurations += appLocales.distinct()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    androidResources {
+        localeFilters += uiLocaleFilters
     }
 
     // The sideload key lives outside the repository. When it is present, debug

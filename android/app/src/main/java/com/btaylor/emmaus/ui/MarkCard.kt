@@ -23,7 +23,13 @@ object MarkCard {
     private const val HEIGHT = 1500
     private const val MARGIN = 110f
 
-    fun render(milestone: Milestone, label: String, date: Date = Date()): Bitmap {
+    fun render(
+        milestone: Milestone,
+        label: String,
+        date: Date = Date(),
+        title: String = milestone.title,
+        detail: String = milestone.detail
+    ): Bitmap {
         val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val top = 0xFFF4EFE5.toInt()
@@ -46,23 +52,23 @@ object MarkCard {
         }
         canvas.drawText(label, MARGIN, 320f, labelPaint)
 
-        val title = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = ink
             textSize = 86f
             typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         }
         // Keep long titles on one line by shrinking a little.
-        while (title.measureText(milestone.title) > WIDTH - 2 * MARGIN && title.textSize > 52f) {
-            title.textSize -= 4f
+        while (titlePaint.measureText(title) > WIDTH - 2 * MARGIN && titlePaint.textSize > 52f) {
+            titlePaint.textSize -= 4f
         }
-        canvas.drawText(milestone.title, MARGIN, 460f, title)
+        canvas.drawText(title, MARGIN, 460f, titlePaint)
 
-        val detail = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val detailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = muted
             textSize = 50f
             typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
         }
-        drawWrapped(canvas, milestone.detail, detail, MARGIN, 570f, WIDTH - 2 * MARGIN, 68f)
+        drawWrapped(canvas, detail, detailPaint, MARGIN, 570f, WIDTH - 2 * MARGIN, 68f)
 
         val locale = Locale.getDefault()
         val dateText = SimpleDateFormat(
@@ -111,17 +117,19 @@ object MarkCard {
     }
 
     fun share(context: Context, milestone: Milestone): Boolean = runCatching {
+        val title = milestoneTitle(context, milestone)
+        val detail = milestoneDetail(context, milestone)
         val dir = File(context.cacheDir, "marks").apply { mkdirs() }
-        val file = File(dir, "Emmaus Mark ${milestone.title.replace(Regex("[^A-Za-z0-9 ]"), "")}.png")
+        val file = File(dir, "Emmaus Mark ${title.replace(Regex("[^A-Za-z0-9 ]"), "")}.png")
         file.outputStream().use { out ->
-            render(milestone, context.getString(R.string.mark_card_label))
+            render(milestone, context.getString(R.string.mark_card_label), title = title, detail = detail)
                 .compress(Bitmap.CompressFormat.PNG, 100, out)
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_TEXT, "${milestone.title} · ${milestone.detail}")
+            putExtra(Intent.EXTRA_TEXT, "$title · $detail")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(Intent.createChooser(intent, context.getString(R.string.mark_card_share)))

@@ -5,13 +5,20 @@ Source of truth: localization/<locale>.json
 Default output:   android/app/src/main/res/values/strings.xml  (from en.json)
 
 Other locales live beside en.json (for example localization/es.json) and are
-exported to values-<locale>/strings.xml. Locale files may omit keys; missing
-keys fall back to English at runtime through Android resource resolution.
+exported to values-<qualifier>/strings.xml. The qualifier follows Android's
+resource rules: a two-letter language code with an optional two-letter region
+becomes values-es or values-es-rMX; anything with a script, a three-digit region
+or another BCP 47 subtag uses the BCP 47 form (values-b+zh+Hans, values-b+es+419).
+
+Locale files may omit keys; missing keys fall back to English at runtime through
+Android resource resolution. `--check --locale <x>` cross-checks a locale against
+en.json and requires full coverage unless --allow-missing is given.
 
 Usage:
   python3 tools/localization/export_strings.py            # export English
   python3 tools/localization/export_strings.py --check    # verify committed XML
   python3 tools/localization/export_strings.py --locale es
+  python3 tools/localization/export_strings.py --check --locale es
   python3 tools/localization/export_strings.py --pseudo en-XA  # QA pseudo-locale
 
 The table uses "{name}" placeholders with declared argument types so the
@@ -37,6 +44,11 @@ KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z][a-zA-Z0-9_]*)\}")
 QUANTITIES = ("zero", "one", "two", "few", "many", "other")
 
+LANGUAGE_RE = re.compile(r"^[a-z]{2,3}$")
+SCRIPT_RE = re.compile(r"^[A-Z][a-z]{3}$")
+REGION_RE = re.compile(r"^(?:[A-Z]{2}|[0-9]{3})$")
+VARIANT_RE = re.compile(r"^(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})$")
+
 PSEUDO_MAP = str.maketrans(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
     "ÅƁÇÐÉƑĜĤÎĴĶĿḾÑÖÞǪŔŠŢÛṼŴẊÝŽåƀçðéƒĝĥîĵķŀḿñöþǫŕšţûṽŵẋýž",
@@ -47,7 +59,59 @@ class StringTableError(Exception):
     pass
 
 
+def parse_locale(locale: str) -> tuple[str, str | None, str | None, list[str]]:
+    """Split a locale name into (language, script, region, variants).
+
+    Accepts `en`, `es_MX`, `es-MX`, `zh_Hans`, `zh_Hans_CN`, `es_419` and
+    variant forms such as `en_XA`. Rejects anything that cannot become a safe
+    Android resource qualifier, so names are validated before paths are built.
+    """
+    if not isinstance(locale, str) or not locale or "/" in locale or "\\" in locale:
+        raise StringTableError(f"invalid locale name {locale!r}")
+    parts = re.split(r"[_-]", locale)
+    if not parts or not LANGUAGE_RE.match(parts[0]):
+        raise StringTableError(
+            f"invalid locale name {locale!r}: language must be a lowercase 2-3 letter code"
+        )
+    language = parts[0]
+    rest = parts[1:]
+    script = None
+    region = None
+    variants: list[str] = []
+    if rest and SCRIPT_RE.match(rest[0]):
+        script = rest.pop(0)
+    if rest and REGION_RE.match(rest[0]):
+        region = rest.pop(0)
+    for subtag in rest:
+        if not VARIANT_RE.match(subtag):
+            raise StringTableError(
+                f"invalid locale name {locale!r}: unsupported subtag {subtag!r}"
+            )
+        variants.append(subtag)
+    return language, script, region, variants
+
+
+def android_qualifier(locale: str) -> str:
+    language, script, region, variants = parse_locale(locale)
+    # Simple qualifiers only cover two-letter languages (optionally with a
+    # two-letter region); three-letter languages and 3-digit regions need b+.
+    if len(language) == 2 and script is None and not variants and (region is None or len(region) == 2):
+        qualifier = language
+        if region:
+            qualifier += "-r" + region
+        return qualifier
+    qualifier = "b+" + language
+    if script:
+        qualifier += "+" + script
+    if region:
+        qualifier += "+" + region
+    for variant in variants:
+        qualifier += "+" + variant
+    return qualifier
+
+
 def load_table(locale: str, path: Path | None = None) -> dict:
+    parse_locale(locale)
     path = path or (SOURCE_DIR / f"{locale}.json")
     if not path.exists():
         raise StringTableError(f"missing string table: {path}")
@@ -125,7 +189,54 @@ def check_placeholders(where: str, text: str, names: list[str]) -> None:
         raise StringTableError(f"{where}: unused args {sorted(unused)}")
 
 
-def to_android_format(text: str, args: list[dict], where: str) -> str:
+def arg_signature(entry: dict) -> list[tuple[str, str]]:
+    return [(arg["name"], arg["type"]) for arg in entry.get("args", [])]
+
+
+def compare_tables(table: dict, english: dict, allow_missing: bool) -> None:
+    """Cross-check a locale table against en.json before it is exported."""
+    locale_keys = set(table["strings"])
+    english_keys = set(english["strings"])
+    problems: list[str] = []
+
+    unknown = sorted(locale_keys - english_keys)
+    if unknown:
+        problems.append(f"unknown keys not in en.json: {', '.join(unknown)}")
+
+    missing = sorted(english_keys - locale_keys)
+    if missing and not allow_missing:
+        problems.append(
+            f"missing keys ({len(missing)}): {', '.join(missing)} "
+            "(pass --allow-missing for a partial locale; runtime falls back to English)"
+        )
+    elif missing:
+        print(f"note: {len(missing)} keys missing; falling back to English at runtime")
+
+    for key in sorted(locale_keys & english_keys):
+        loc = table["strings"][key]
+        eng = english["strings"][key]
+        if ("text" in loc) != ("text" in eng):
+            eng_kind = "text" if "text" in eng else "plural"
+            loc_kind = "text" if "text" in loc else "plural"
+            problems.append(f"{key}: kind mismatch (en is {eng_kind}, locale is {loc_kind})")
+            continue
+        if arg_signature(loc) != arg_signature(eng):
+            problems.append(
+                f"{key}: args mismatch (en {arg_signature(eng)}, locale {arg_signature(loc)})"
+            )
+        if "plural" in loc:
+            missing_other = "other" not in loc["plural"]
+            extra = sorted(set(loc["plural"]) - set(QUANTITIES))
+            if missing_other or extra:
+                problems.append(f"{key}: invalid plural quantities {sorted(loc['plural'])}")
+
+    if problems:
+        raise StringTableError(
+            f"{table['locale']}: does not match en.json:\n  - " + "\n  - ".join(problems)
+        )
+
+
+def to_android_format(text: str, args: list[dict]) -> str:
     """Convert {name} placeholders to positional Android format specifiers."""
     if not args:
         return text
@@ -182,7 +293,7 @@ def render_android(table: dict, pseudo: bool = False) -> str:
         args = entry.get("args", [])
         if "text" in entry:
             text = pseudo_text(entry["text"]) if pseudo else entry["text"]
-            value = to_android_format(text, args, key)
+            value = to_android_format(text, args)
             lines.append(f'    <string name="{key}">{xml_escape_text(android_string_value(value))}</string>')
         else:
             lines.append(f'    <plurals name="{key}">')
@@ -192,7 +303,7 @@ def render_android(table: dict, pseudo: bool = False) -> str:
                 text = entry["plural"][quantity]
                 if pseudo:
                     text = pseudo_text(text)
-                value = to_android_format(text, args, key)
+                value = to_android_format(text, args)
                 lines.append(
                     f'        <item quantity="{quantity}">{xml_escape_text(android_string_value(value))}</item>'
                 )
@@ -201,24 +312,14 @@ def render_android(table: dict, pseudo: bool = False) -> str:
     return "\n".join(lines) + "\n"
 
 
-def android_qualifier(locale: str) -> str:
-    parts = locale.replace("_", "-").split("-")
-    qualifier = parts[0]
-    for part in parts[1:]:
-        if re.fullmatch(r"[A-Z]{2}", part):
-            qualifier += "-r" + part
-        else:
-            qualifier += "-" + part
-    return qualifier
-
-
 def output_path(locale: str) -> Path:
+    qualifier = android_qualifier(locale)
     if locale == "en":
         return RES_DIR / "values" / "strings.xml"
-    return RES_DIR / f"values-{android_qualifier(locale)}" / "strings.xml"
+    return RES_DIR / f"values-{qualifier}" / "strings.xml"
 
 
-def check_references(table: dict) -> None:
+def check_references(table: dict, require_all_keys: bool = True) -> None:
     keys = set(table["strings"])
     pattern = re.compile(r"R\.(?:string|plurals)\.([a-z0-9_]+)")
     used = set()
@@ -227,19 +328,18 @@ def check_references(table: dict) -> None:
         for key in pattern.findall(text):
             used.add(key)
             if key not in keys:
-                raise StringTableError(f"{path.relative_to(ROOT)}: unknown resource R.string.{key}")
-    unused = sorted(keys - used)
-    if unused:
-        raise StringTableError(f"unused string keys in table: {', '.join(unused)}")
+                raise StringTableError(f"{path.relative_to(ROOT)}: unknown string key {key}")
+    if require_all_keys:
+        unused = sorted(keys - used)
+        if unused:
+            raise StringTableError(f"unused string keys in table: {', '.join(unused)}")
 
 
-def write_if_changed(path: Path, content: str, check: bool) -> bool:
+def write_if_changed(path: Path, content: str) -> bool:
     existing = path.read_text(encoding="utf-8") if path.exists() else None
     if existing == content:
         print(f"up to date: {path.relative_to(ROOT)}")
         return False
-    if check:
-        raise StringTableError(f"drift: {path.relative_to(ROOT)} does not match localization source")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
     print(f"wrote: {path.relative_to(ROOT)}")
@@ -251,34 +351,54 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="verify outputs and R.string references")
     parser.add_argument("--locale", default="en", help="locale to export from localization/<locale>.json")
     parser.add_argument("--pseudo", metavar="LOCALE", help="write a QA pseudo-locale (e.g. en-XA)")
+    parser.add_argument(
+        "--allow-missing",
+        action="store_true",
+        help="allow a partial locale table when checking/validating (missing keys fall back to English)",
+    )
     args = parser.parse_args()
 
     try:
+        english = load_table("en")
         if args.pseudo:
-            table = load_table("en")
-            out = output_path(args.pseudo)
-            content = render_android(table, pseudo=True)
+            if args.locale != "en":
+                raise StringTableError("--pseudo renders en.json; do not combine it with --locale")
+            parse_locale(args.pseudo)
+            if args.pseudo == "en":
+                raise StringTableError("the pseudo-locale name must differ from en")
             if args.check:
-                print(f"pseudo locale is QA-only; not checked: {out.relative_to(ROOT)}")
-                return 0
-            write_if_changed(out, content, False)
+                raise StringTableError(
+                    "--check does not apply to a QA pseudo-locale; run --pseudo without --check"
+                )
+            content = render_android(english, pseudo=True)
+            out = output_path(args.pseudo)
+            write_if_changed(out, content)
             print(f"pseudo-locale written to {out.relative_to(ROOT)}; delete before committing")
             return 0
 
         table = load_table(args.locale)
+        if args.locale != "en":
+            # Exporting a partial locale is allowed (runtime falls back to English);
+            # --check requires full coverage unless --allow-missing is passed.
+            compare_tables(table, english, allow_missing=True if not args.check else args.allow_missing)
         content = render_android(table)
         out = output_path(args.locale)
+
         if args.check:
-            if args.locale == "en":
+            check_references(english)
+            if args.locale != "en" and not args.allow_missing:
+                # Full locales carry every key, so they must cover every reference too.
                 check_references(table)
             existing = out.read_text(encoding="utf-8") if out.exists() else None
             if existing != content:
                 raise StringTableError(f"drift: {out.relative_to(ROOT)} does not match localization source")
             print(f"ok: {out.relative_to(ROOT)} matches localization/{args.locale}.json and references resolve")
             return 0
-        write_if_changed(out, content, False)
+
         if args.locale == "en":
-            check_references(table)
+            # Validate references before writing so a failing export leaves no drifted file.
+            check_references(english)
+        write_if_changed(out, content)
         return 0
     except StringTableError as error:
         print(f"error: {error}", file=sys.stderr)
