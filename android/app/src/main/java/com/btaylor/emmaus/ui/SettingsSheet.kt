@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -70,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.audio.ReadingSpeed
 import com.btaylor.emmaus.notifications.Reminders
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.Support
 import com.btaylor.emmaus.data.UpdateInstaller
 import com.btaylor.emmaus.Screen
@@ -86,7 +88,7 @@ fun SettingsSheet(vm: AppViewModel) {
     }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) {
-            vm.toast = "Notifications are off for Emmaus in system settings."
+            vm.toast = context.getString(R.string.app_notifications_off)
         } else if (pendingTest) {
             pendingTest = false
             Reminders.notifyNow(context)
@@ -103,10 +105,10 @@ fun SettingsSheet(vm: AppViewModel) {
     var supportOpen by remember { mutableStateOf(false) }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val themes = listOf(
-        Triple("parchment", "Parchment", Color(0xFFF4EFE5)),
-        Triple("light", "Daylight", Color(0xFFFBFBFD)),
-        Triple("sepia", "Sepia", Color(0xFFF0E5CC)),
-        Triple("night", "Night", Color(0xFF14161A))
+        Triple("parchment", stringResource(R.string.settings_theme_parchment), Color(0xFFF4EFE5)),
+        Triple("light", stringResource(R.string.settings_theme_daylight), Color(0xFFFBFBFD)),
+        Triple("sepia", stringResource(R.string.settings_theme_sepia), Color(0xFFF0E5CC)),
+        Triple("night", stringResource(R.string.settings_theme_night), Color(0xFF14161A))
     )
 
     ModalBottomSheet(
@@ -121,11 +123,11 @@ fun SettingsSheet(vm: AppViewModel) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp, vertical = 6.dp)
         ) {
-            Text("Settings", color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-            Text("Scripture, opened.", color = c.muted, fontSize = 10.5.sp)
+            Text(stringResource(R.string.settings_title), color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.app_tagline), color = c.muted, fontSize = 10.5.sp)
             Spacer(Modifier.height(18.dp))
 
-            SectionLabel("Appearance")
+            SectionLabel(stringResource(R.string.settings_section_appearance))
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 themes.forEach { (id, name, bg) ->
@@ -154,18 +156,18 @@ fun SettingsSheet(vm: AppViewModel) {
             }
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Reading size", color = c.ink, fontSize = 13.sp)
+                Text(stringResource(R.string.settings_reading_size), color = c.ink, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { vm.updateFontSize(vm.fontSize - 1) }) {
-                    Icon(Icons.Outlined.Remove, contentDescription = "Smaller", tint = c.accent)
+                    Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.settings_smaller), tint = c.accent)
                 }
                 Text("${vm.fontSize}", color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 IconButton(onClick = { vm.updateFontSize(vm.fontSize + 1) }) {
-                    Icon(Icons.Outlined.Add, contentDescription = "Larger", tint = c.accent)
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.settings_larger), tint = c.accent)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Strong's underlines", color = c.ink, fontSize = 13.sp)
+                Text(stringResource(R.string.settings_strongs_underlines), color = c.ink, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
                 Switch(
                     checked = vm.showStrongs,
@@ -174,7 +176,7 @@ fun SettingsSheet(vm: AppViewModel) {
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Red letters", color = c.ink, fontSize = 13.sp)
+                Text(stringResource(R.string.settings_red_letters), color = c.ink, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
                 Switch(
                     checked = vm.redLetter,
@@ -183,7 +185,7 @@ fun SettingsSheet(vm: AppViewModel) {
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Serif type", color = c.ink, fontSize = 13.sp)
+                Text(stringResource(R.string.settings_serif_type), color = c.ink, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
                 Switch(
                     checked = vm.serif,
@@ -192,7 +194,7 @@ fun SettingsSheet(vm: AppViewModel) {
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Verse numbers", color = c.ink, fontSize = 13.sp)
+                Text(stringResource(R.string.settings_verse_numbers), color = c.ink, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
                 Switch(
                     checked = vm.verseNumbers,
@@ -202,33 +204,33 @@ fun SettingsSheet(vm: AppViewModel) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Study text size", color = c.ink, fontSize = 13.sp)
-                    Text("Panels, commentary and notes", color = c.muted, fontSize = 9.sp)
+                    Text(stringResource(R.string.settings_study_text_size), color = c.ink, fontSize = 13.sp)
+                    Text(stringResource(R.string.settings_study_text_size_hint), color = c.muted, fontSize = 9.sp)
                 }
                 IconButton(onClick = { vm.adjustPanelScale(-0.1f) }) {
-                    Icon(Icons.Outlined.Remove, contentDescription = "Smaller panels", tint = c.accent)
+                    Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.settings_smaller_panels), tint = c.accent)
                 }
-                Text("${(vm.panelScale * 100).toInt()}%", color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.common_percent, (vm.panelScale * 100).toInt()), color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 IconButton(onClick = { vm.adjustPanelScale(0.1f) }) {
-                    Icon(Icons.Outlined.Add, contentDescription = "Larger panels", tint = c.accent)
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.settings_larger_panels), tint = c.accent)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Line spacing", color = c.ink, fontSize = 13.sp)
+                Text(stringResource(R.string.settings_line_spacing), color = c.ink, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { vm.updateLineSpacing(vm.lineSpacing - 1) }) {
-                    Icon(Icons.Outlined.Remove, contentDescription = "Tighter", tint = c.accent)
+                    Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.settings_tighter), tint = c.accent)
                 }
                 Text("${vm.lineSpacing}", color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 IconButton(onClick = { vm.updateLineSpacing(vm.lineSpacing + 1) }) {
-                    Icon(Icons.Outlined.Add, contentDescription = "Looser", tint = c.accent)
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.settings_looser), tint = c.accent)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Interlinear glosses", color = c.ink, fontSize = 13.sp)
+                    Text(stringResource(R.string.settings_glosses), color = c.ink, fontSize = 13.sp)
                     Text(
-                        "A word-by-word gloss under each verse",
+                        stringResource(R.string.settings_glosses_hint),
                         color = c.muted,
                         fontSize = 9.5.sp
                     )
@@ -240,20 +242,21 @@ fun SettingsSheet(vm: AppViewModel) {
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Parallel translation", color = c.ink, fontSize = 13.sp)
+                Text(stringResource(R.string.settings_parallel_translation), color = c.ink, fontSize = 13.sp)
                 Spacer(Modifier.weight(1f))
                 var pickerOpen by remember { mutableStateOf(false) }
+                val offLabel = stringResource(R.string.settings_off)
                 Box {
                     OutlinedButton(onClick = { pickerOpen = true }, shape = RoundedCornerShape(9.dp)) {
                         Text(
-                            vm.parallelCode.ifBlank { "Off" }.let { code -> vm.bible.translation(code)?.short ?: "Off" },
+                            vm.parallelCode.ifBlank { offLabel }.let { code -> vm.bible.translation(code)?.short ?: offLabel },
                             color = c.ink,
                             fontSize = 12.sp
                         )
                     }
                     DropdownMenu(expanded = pickerOpen, onDismissRequest = { pickerOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("Off") },
+                            text = { Text(offLabel) },
                             onClick = {
                                 vm.setParallel("")
                                 pickerOpen = false
@@ -275,33 +278,34 @@ fun SettingsSheet(vm: AppViewModel) {
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionLabel("Pronunciation")
+            SectionLabel(stringResource(R.string.settings_section_pronunciation))
             Spacer(Modifier.height(6.dp))
             val lang = vm.activeTranslation.langCode
             val choices = vm.voiceChoices(lang)
             val chosen = vm.voiceFor(lang)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Reading voice", color = c.ink, fontSize = 13.sp)
+                    Text(stringResource(R.string.settings_reading_voice), color = c.ink, fontSize = 13.sp)
                     Text(
-                        if (choices.isEmpty()) "No offline voice installed for this language."
-                        else "Only on-device voices are listed.",
+                        if (choices.isEmpty()) stringResource(R.string.settings_voice_none)
+                        else stringResource(R.string.settings_voice_on_device_only),
                         color = c.muted,
                         fontSize = 9.5.sp
                     )
                 }
                 var voiceMenu by remember { mutableStateOf(false) }
+                val automaticLabel = stringResource(R.string.settings_voice_automatic)
                 Box {
                     OutlinedButton(onClick = { voiceMenu = true }, shape = RoundedCornerShape(9.dp)) {
                         Text(
-                            choices.firstOrNull { it.first == chosen }?.second ?: "Automatic",
+                            choices.firstOrNull { it.first == chosen }?.second ?: automaticLabel,
                             color = c.ink,
                             fontSize = 12.sp
                         )
                     }
                     DropdownMenu(expanded = voiceMenu, onDismissRequest = { voiceMenu = false }) {
                         DropdownMenuItem(
-                            text = { Text("Automatic") },
+                            text = { Text(automaticLabel) },
                             onClick = {
                                 vm.setVoice(lang, null)
                                 voiceMenu = false
@@ -322,15 +326,16 @@ fun SettingsSheet(vm: AppViewModel) {
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Reading speed", color = c.ink, fontSize = 13.sp)
+                    Text(stringResource(R.string.settings_reading_speed), color = c.ink, fontSize = 13.sp)
                     Text(
-                        "Chapter read-aloud and spoken words · 1.0× is the earlier pace",
+                        stringResource(R.string.settings_reading_speed_hint),
                         color = c.muted,
                         fontSize = 9.5.sp
                     )
                 }
                 Text(ReadingSpeed.label(vm.readingSpeed), color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             }
+            val speedLabel = stringResource(R.string.settings_reading_speed)
             Slider(
                 value = vm.readingSpeed,
                 onValueChange = { vm.updateReadingSpeed(it) },
@@ -342,21 +347,21 @@ fun SettingsSheet(vm: AppViewModel) {
                     inactiveTrackColor = c.border
                 ),
                 modifier = Modifier.semantics {
-                    contentDescription = "Reading speed"
+                    contentDescription = speedLabel
                     stateDescription = ReadingSpeed.label(vm.readingSpeed)
                 }
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Slower", color = c.muted, fontSize = 9.sp)
+                Text(stringResource(R.string.settings_slower), color = c.muted, fontSize = 9.sp)
                 Spacer(Modifier.weight(1f))
-                Text("Faster", color = c.muted, fontSize = 9.sp)
+                Text(stringResource(R.string.settings_faster), color = c.muted, fontSize = 9.sp)
             }
             Spacer(Modifier.height(10.dp))
             listOf(
-                Triple("Hebrew", "he", "בְּרֵאשִׁית"),
-                Triple("Greek", "grc", "ἀγάπη"),
-                Triple("Latin", "la", "In principio"),
-                Triple("Arabic", "ar", "فِي ٱلْبَدْءِ")
+                Triple(stringResource(R.string.settings_lang_hebrew), "he", "בְּרֵאשִׁית"),
+                Triple(stringResource(R.string.settings_lang_greek), "grc", "ἀγάπη"),
+                Triple(stringResource(R.string.settings_lang_latin), "la", "In principio"),
+                Triple(stringResource(R.string.settings_lang_arabic), "ar", "فِي ٱلْبَدْءِ")
             ).forEach { (name, code, sample) ->
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -368,11 +373,11 @@ fun SettingsSheet(vm: AppViewModel) {
                     }
                     Text(sample, color = c.muted, fontSize = 14.sp)
                     Spacer(Modifier.width(5.dp))
-                    OutlinedButton(onClick = { vm.speakWord(sample, code) }) { Text("Play", fontSize = 10.sp) }
+                    OutlinedButton(onClick = { vm.speakWord(sample, code) }) { Text(stringResource(R.string.settings_play), fontSize = 10.sp) }
                 }
             }
             Text(
-                "Greek and Hebrew use the system TTS voices. If a language is missing, install it in Android Settings → System → Languages & input → Text-to-speech.",
+                stringResource(R.string.settings_tts_note),
                 color = c.muted,
                 fontSize = 9.sp,
                 lineHeight = 13.sp,
@@ -380,12 +385,12 @@ fun SettingsSheet(vm: AppViewModel) {
             )
 
             Spacer(Modifier.height(18.dp))
-            SectionLabel("Reminders")
+            SectionLabel(stringResource(R.string.settings_section_reminders))
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Daily reading reminder", color = c.ink, fontSize = 11.5.sp)
-                    Text("A nudge with your next plan day.", color = c.muted, fontSize = 9.sp)
+                    Text(stringResource(R.string.settings_reminder_daily), color = c.ink, fontSize = 11.5.sp)
+                    Text(stringResource(R.string.settings_reminder_daily_hint), color = c.muted, fontSize = 9.sp)
                 }
                 Switch(
                     checked = vm.user.boolSetting("reminders", false),
@@ -398,8 +403,8 @@ fun SettingsSheet(vm: AppViewModel) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Verse of the day", color = c.ink, fontSize = 11.5.sp)
-                    Text("One verse each day, no account.", color = c.muted, fontSize = 9.sp)
+                    Text(stringResource(R.string.settings_verse_of_day), color = c.ink, fontSize = 11.5.sp)
+                    Text(stringResource(R.string.settings_verse_of_day_hint), color = c.muted, fontSize = 9.sp)
                 }
                 Switch(
                     checked = vm.user.boolSetting("verseOfDay", false),
@@ -411,7 +416,7 @@ fun SettingsSheet(vm: AppViewModel) {
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Time", color = c.ink, fontSize = 11.sp)
+                Text(stringResource(R.string.settings_time), color = c.ink, fontSize = 11.sp)
                 Spacer(Modifier.weight(1f))
                 val hour = vm.user.intSetting("reminderHour", 8)
                 val minute = vm.user.intSetting("reminderMinute", 0)
@@ -441,10 +446,10 @@ fun SettingsSheet(vm: AppViewModel) {
                             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
                     }
-                ) { Text("Send a test", fontSize = 10.5.sp) }
+                ) { Text(stringResource(R.string.settings_send_test), fontSize = 10.5.sp) }
             }
             Text(
-                "Reminders are scheduled on this device only. Nothing is sent to a server.",
+                stringResource(R.string.settings_reminders_note),
                 color = c.muted,
                 fontSize = 9.sp,
                 lineHeight = 12.5.sp,
@@ -452,20 +457,26 @@ fun SettingsSheet(vm: AppViewModel) {
             )
 
             Spacer(Modifier.height(18.dp))
-            SectionLabel("Offline translations")
+            SectionLabel(stringResource(R.string.settings_section_translations))
             Spacer(Modifier.height(6.dp))
             val localTranslations = vm.bible.translations
             val missing = localTranslations.filter { vm.needsPack(it.code) }
             Text(
                 when {
                     missing.isEmpty() && vm.installedPacks.isEmpty() ->
-                        "All ${localTranslations.size} translations are bundled in this build."
+                        stringResource(R.string.settings_all_bundled, localTranslations.size)
                     missing.isEmpty() ->
-                        "All ${localTranslations.size} translations installed, including ${vm.installedPacks.size} imported packs."
-                    else ->
-                        "${localTranslations.size - missing.size} of ${localTranslations.size} installed. Not installed: " +
-                            missing.take(8).joinToString(", ") { it.short } +
+                        stringResource(R.string.settings_all_installed, localTranslations.size, vm.installedPacks.size)
+                    else -> {
+                        val notInstalled = missing.take(8).joinToString(", ") { it.short } +
                             if (missing.size > 8) "…" else ""
+                        stringResource(
+                            R.string.settings_translations_installed,
+                            localTranslations.size - missing.size,
+                            localTranslations.size,
+                            notInstalled
+                        )
+                    }
                 },
                 color = c.muted,
                 fontSize = 9.5.sp,
@@ -474,13 +485,13 @@ fun SettingsSheet(vm: AppViewModel) {
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { packPicker.launch(arrayOf("*/*")) }) {
-                    Text("Import packs", fontSize = 10.5.sp)
+                    Text(stringResource(R.string.settings_import_packs), fontSize = 10.5.sp)
                 }
                 OutlinedButton(onClick = {
                     vm.settingsOpen = false
                     vm.screen = Screen.PACKS
                 }) {
-                    Text("Open packs", fontSize = 10.5.sp)
+                    Text(stringResource(R.string.settings_open_packs), fontSize = 10.5.sp)
                 }
             }
             vm.installedPacks.forEach { code ->
@@ -490,12 +501,12 @@ fun SettingsSheet(vm: AppViewModel) {
                     Spacer(Modifier.width(8.dp))
                     Text(tr?.name ?: code, color = c.ink, fontSize = 10.5.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     IconButton(onClick = { vm.removePack(code) }) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Remove $code", tint = c.muted)
+                        Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.packs_remove, code), tint = c.muted)
                     }
                 }
             }
             Text(
-                "Packs are data files: same verses and search tables as the library, no code. Import the translations you read; removing one deletes only that file.",
+                stringResource(R.string.settings_packs_note),
                 color = c.muted,
                 fontSize = 9.sp,
                 lineHeight = 12.5.sp,
@@ -503,24 +514,24 @@ fun SettingsSheet(vm: AppViewModel) {
             )
 
             Spacer(Modifier.height(18.dp))
-            SectionLabel("Data")
+            SectionLabel(stringResource(R.string.settings_section_data))
             Spacer(Modifier.height(6.dp))
             OutlinedButton(
                 onClick = { exportOpen = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Export notes, highlights & bookmarks", fontSize = 11.sp)
+                Text(stringResource(R.string.settings_export_data), fontSize = 11.sp)
             }
             Spacer(Modifier.height(6.dp))
             OutlinedButton(
                 onClick = { vm.restartOnboarding() },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Show the welcome tour again", fontSize = 11.sp)
+                Text(stringResource(R.string.settings_show_tour), fontSize = 11.sp)
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "Everything is stored locally on this device. Export creates a JSON file you can move to your Mac.",
+                stringResource(R.string.settings_data_note),
                 color = c.muted,
                 fontSize = 9.sp,
                 lineHeight = 13.sp
@@ -529,16 +540,16 @@ fun SettingsSheet(vm: AppViewModel) {
             Spacer(Modifier.height(20.dp))
             HorizontalDivider(color = c.border)
             Spacer(Modifier.height(14.dp))
-            SectionLabel("Support Emmaus")
+            SectionLabel(stringResource(R.string.support_title))
             Text(
-                "Emmaus is free, offline, and has no ads or accounts. If it helps you, you can support its work — nothing is locked behind it.",
+                stringResource(R.string.settings_support_note),
                 color = c.muted,
                 fontSize = 10.sp,
                 lineHeight = 15.sp
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Support the project",
+                stringResource(R.string.settings_support_project),
                 color = c.accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
@@ -548,24 +559,22 @@ fun SettingsSheet(vm: AppViewModel) {
                     .padding(horizontal = 2.dp, vertical = 6.dp)
             )
             Spacer(Modifier.height(18.dp))
-            SectionLabel("About Emmaus")
+            SectionLabel(stringResource(R.string.settings_section_about))
             Text(
-                "Emmaus ${UpdateInstaller.currentVersion(context)} · a study Bible for Android.\n\n" +
-                    "42 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. " +
-                    "Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY). Public-domain commentaries and dictionaries.",
+                stringResource(R.string.settings_about_body, UpdateInstaller.currentVersion(context)),
                 color = c.muted,
                 fontSize = 10.sp,
                 lineHeight = 15.sp
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Source-available under the PolyForm Noncommercial License 1.0.0. Free for personal, church, school, charity and government use; commercial use requires a paid licence.",
+                stringResource(R.string.settings_about_licence),
                 color = c.muted,
                 fontSize = 9.5.sp,
                 lineHeight = 13.sp
             )
             Text(
-                "Commercial licensing",
+                stringResource(R.string.settings_commercial_licensing),
                 color = c.accent,
                 fontSize = 10.5.sp,
                 fontWeight = FontWeight.Medium,
@@ -580,7 +589,10 @@ fun SettingsSheet(vm: AppViewModel) {
                 enabled = !vm.updateChecking && !vm.updateDownloading,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (vm.updateChecking) "Checking for updates…" else "Check for updates", fontSize = 11.sp)
+                Text(
+                    stringResource(if (vm.updateChecking) R.string.settings_checking_updates else R.string.settings_check_updates),
+                    fontSize = 11.sp
+                )
             }
             Spacer(Modifier.height(40.dp))
         }
@@ -591,8 +603,9 @@ fun SettingsSheet(vm: AppViewModel) {
 }
 
 
+@Composable
 private fun formatReminderTime(hour: Int, minute: Int): String {
-    val suffix = if (hour < 12) "AM" else "PM"
+    val suffix = if (hour < 12) stringResource(R.string.common_time_am) else stringResource(R.string.common_time_pm)
     val display = when {
         hour == 0 -> 12
         hour > 12 -> hour - 12

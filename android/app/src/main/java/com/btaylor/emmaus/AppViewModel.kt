@@ -2,6 +2,7 @@ package com.btaylor.emmaus
 
 import android.app.Application
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -51,6 +52,7 @@ import com.btaylor.emmaus.data.UserStore
 import com.btaylor.emmaus.data.Verse
 import com.btaylor.emmaus.data.refLabel
 import com.btaylor.emmaus.data.verseKey
+import com.btaylor.emmaus.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -61,14 +63,20 @@ import java.time.LocalDate
 enum class Screen {
     HOME, JOURNEY, FOLLOW, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS, DICTIONARY, TOPICS
 }
-enum class SheetTab(val label: String) {
-    STUDY("Study"), WORD("Word"), ORIGINAL("Original"), COMPARE("Compare"), NOTES("Notes")
+enum class SheetTab {
+    STUDY, WORD, ORIGINAL, COMPARE, NOTES
 }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val bible = BibleDb(app)
     val user = UserStore(app)
     val tts = TtsManager(app)
+
+    private fun str(@StringRes id: Int): String = getApplication<Application>().getString(id)
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        getApplication<Application>().getString(id, *args)
+    private fun qty(@StringRes id: Int, count: Int, vararg args: Any): String =
+        getApplication<Application>().resources.getQuantityString(id, count, *args)
 
     /** False until the bundled library has been unpacked on first launch. */
     var prepared by mutableStateOf(false)
@@ -294,7 +302,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             preparing = false
             if (failure != null) {
                 this@AppViewModel.error = failure.message?.takeIf { it.isNotBlank() }
-                    ?: "Could not open the Bible library."
+                    ?: str(R.string.app_could_not_open_library)
                 loading = false
                 return@launch
             }
@@ -366,7 +374,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (updateChecking || updateDownloading) return
         val context = getApplication<Application>()
         if (UpdateInstaller.isPlayInstall(context)) {
-            if (manual) toast = "Google Play handles updates for this install."
+            if (manual) toast = str(R.string.app_update_play)
             return
         }
         updateChecking = true
@@ -381,9 +389,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val failure = result.exceptionOrNull()
             when {
                 failure != null -> if (manual) {
-                    toast = "Update check failed: ${failure.message ?: "network error"}"
+                    toast = str(R.string.app_update_check_failed, failure.message ?: str(R.string.app_network_error))
                 }
-                update == null -> if (manual) toast = "Emmaus is up to date."
+                update == null -> if (manual) toast = str(R.string.app_update_up_to_date)
                 else -> availableUpdate = update
             }
         }
@@ -411,7 +419,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val file = result.getOrNull()
             if (file == null) {
                 updateDownloading = false
-                updateError = result.exceptionOrNull()?.message ?: "The download failed."
+                updateError = result.exceptionOrNull()?.message ?: str(R.string.app_update_download_failed)
                 return@launch
             }
             val trusted = withContext(Dispatchers.IO) {
@@ -420,7 +428,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             updateDownloading = false
             if (!trusted) {
                 file.delete()
-                updateError = "The downloaded file did not match this app's signature or version."
+                updateError = str(R.string.app_update_untrusted)
                 return@launch
             }
             UpdateInstaller.install(context, file)
@@ -449,9 +457,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val imported = results.count { it.isSuccess }
             val failure = results.firstOrNull { it.isFailure }?.exceptionOrNull()
             toast = if (imported > 0) {
-                "Imported $imported translation${if (imported == 1) "" else "s"}."
+                qty(R.plurals.app_imported_packs, imported, imported)
             } else {
-                "Could not import: ${failure?.message ?: "unknown error"}"
+                str(R.string.app_import_failed, failure?.message ?: str(R.string.app_unknown_error))
             }
             if (bible.isInstalled(translationCode)) loadChapter(record = false)
         }
@@ -489,7 +497,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val downloaded = result.getOrNull()
             if (downloaded == null) {
                 synchronized(downloadLock) { downloadProgress = downloadProgress - pack.code }
-                toast = "Download failed: ${result.exceptionOrNull()?.message ?: "unknown error"}"
+                toast = str(R.string.app_download_failed, result.exceptionOrNull()?.message ?: str(R.string.app_unknown_error))
                 return@launch
             }
             val installed = withContext(Dispatchers.IO) {
@@ -501,10 +509,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 bible.reloadPacks()
                 refreshPacks()
                 refreshMilestones()
-                toast = "Installed ${pack.code}."
+                toast = str(R.string.app_installed_pack, pack.code)
                 if (bible.isInstalled(translationCode)) loadChapter(record = false)
             } else {
-                toast = "Could not install ${pack.code}: ${installed.exceptionOrNull()?.message ?: ""}"
+                toast = str(R.string.app_could_not_install, pack.code, installed.exceptionOrNull()?.message ?: "")
             }
         }
     }
@@ -526,7 +534,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun removePack(code: String) {
         bible.removePack(code)
         refreshPacks()
-        toast = "Removed the $code pack."
+        toast = str(R.string.app_removed_pack, code)
         if (translationCode == code) loadChapter(record = false)
     }
 
@@ -555,7 +563,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             refreshParallel()
             refreshGlosses()
             if (chapterData == null) {
-                error = outcome.exceptionOrNull()?.message ?: "This chapter is not available in ${activeTranslation.short}."
+                error = outcome.exceptionOrNull()?.message ?: str(R.string.app_chapter_unavailable_named, activeTranslation.short)
             }
             user.setSetting("book", bookId)
             user.setSetting("chapter", chapter)
@@ -916,7 +924,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     Quad(refs, comm, inter, words)
                 }
             }.getOrElse {
-                toast = "Study notes could not be loaded."
+                toast = str(R.string.app_study_notes_failed)
                 return@launch
             }
             crossRefs = result.refs
@@ -1022,7 +1030,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 refLabel(bible.book(location.book), location.chapter, location.verse ?: 1)
             }
         )
-        toast = "Thread saved to this verse's note"
+        toast = str(R.string.app_thread_saved_note)
     }
 
     // Guided paths
@@ -1088,7 +1096,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             commentaryHits = found?.commentary ?: emptyList()
             dictionaryHits = found?.dictionary ?: emptyList()
             searchError = outcome.exceptionOrNull()?.let {
-                it.message?.takeIf { m -> m.isNotBlank() } ?: "The library could not be searched."
+                it.message?.takeIf { m -> m.isNotBlank() } ?: str(R.string.app_search_failed)
             }
             searching = false
         }
@@ -1157,7 +1165,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             }.getOrElse {
-                toast = "Word study could not be loaded."
+                toast = str(R.string.app_word_study_failed)
                 return@launch
             }
             wordResults = result
@@ -1174,7 +1182,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun isBookmarked(verse: Int): Boolean = user.isBookmarked(bookId, chapter, verse)
     fun toggleBookmark(verse: Int) {
         user.toggleBookmark(bookId, chapter, verse)
-        toast = if (isBookmarked(verse)) "Bookmarked" else "Bookmark removed"
+        toast = if (isBookmarked(verse)) str(R.string.app_bookmarked) else str(R.string.app_bookmark_removed)
     }
 
     // Dictionary and topics

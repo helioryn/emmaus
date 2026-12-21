@@ -9,10 +9,12 @@ import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.btaylor.emmaus.R
 import java.util.Locale
 
 class TtsManager(context: Context) : TextToSpeech.OnInitListener {
-    private val tts = TextToSpeech(context.applicationContext, this)
+    private val appContext = context.applicationContext
+    private val tts = TextToSpeech(appContext, this)
     private val main = Handler(Looper.getMainLooper())
 
     var ready by mutableStateOf(false)
@@ -95,7 +97,17 @@ class TtsManager(context: Context) : TextToSpeech.OnInitListener {
 
     fun voiceLabels(code: String): List<Pair<Voice, String>> {
         val voices = voicesFor(code)
-        val labels = VoiceNaming.labels(voices.map { it.name })
+        val counts = mutableMapOf<String, Int>()
+        val labels = voices.map { voice ->
+            val base = when (VoiceNaming.gender(voice.name)) {
+                "Female" -> appContext.getString(R.string.tts_voice_female)
+                "Male" -> appContext.getString(R.string.tts_voice_male)
+                else -> voice.name.removeSuffix("-local").replace("#", " · ")
+            }
+            val seen = (counts[base] ?: 0) + 1
+            counts[base] = seen
+            if (seen == 1) base else appContext.getString(R.string.tts_voice_numbered, base, seen)
+        }
         return voices.zip(labels)
     }
 
@@ -163,12 +175,12 @@ class TtsManager(context: Context) : TextToSpeech.OnInitListener {
     }
 
     fun languageStatus(code: String): String {
-        if (!ready) return "TTS starting…"
+        if (!ready) return appContext.getString(R.string.tts_starting)
         val locale = localeFor(code)
         return if (tts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) {
-            "Available (${locale.toLanguageTag()})"
+            appContext.getString(R.string.tts_available, locale.toLanguageTag())
         } else {
-            "Voice not installed (${locale.toLanguageTag()})"
+            appContext.getString(R.string.tts_not_installed, locale.toLanguageTag())
         }
     }
 }

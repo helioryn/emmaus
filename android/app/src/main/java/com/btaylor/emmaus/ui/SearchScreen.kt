@@ -32,6 +32,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -45,6 +47,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.SearchHit
 import com.btaylor.emmaus.data.SearchScope
@@ -56,14 +59,14 @@ fun SearchScreen(vm: AppViewModel) {
     val c = Emmaus.colors
     Column(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.statusBarsPadding().padding(horizontal = 18.dp, vertical = 10.dp)) {
-            Text("Search", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-            Text("Every word of the offline library", color = c.muted, fontSize = 10.5.sp)
+            Text(stringResource(R.string.app_tab_search), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.search_subtitle), color = c.muted, fontSize = 10.5.sp)
             Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = vm.searchQuery,
                 onValueChange = { vm.searchQuery = it },
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)),
-                placeholder = { Text("Word, phrase, or reference…", fontSize = 13.sp) },
+                placeholder = { Text(stringResource(R.string.search_placeholder), fontSize = 13.sp) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.accent) },
                 singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = c.ink),
@@ -78,12 +81,20 @@ fun SearchScreen(vm: AppViewModel) {
             )
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Searching ${vm.activeTranslation.short}", color = c.muted, fontSize = 9.5.sp)
+                Text(
+                    stringResource(R.string.search_scope_translation, vm.activeTranslation.short),
+                    color = c.muted,
+                    fontSize = 9.5.sp
+                )
                 Spacer(Modifier.weight(1f))
                 if (vm.hasSearched) {
                     val total = vm.searchResults.size + vm.noteHits.size +
                         vm.commentaryHits.size + vm.dictionaryHits.size
-                    Text("$total results", color = c.muted, fontSize = 9.5.sp)
+                    Text(
+                        pluralStringResource(R.plurals.search_results_count, total, total),
+                        color = c.muted,
+                        fontSize = 9.5.sp
+                    )
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -95,11 +106,11 @@ fun SearchScreen(vm: AppViewModel) {
                     vm.searchScope = scope
                     if (vm.hasSearched) vm.runSearch()
                 }
-                ScopeChip("All", vm.searchScope.kind == SearchScopeKind.ALL) { apply(SearchScope.All) }
-                ScopeChip("Old Testament", vm.searchScope.kind == SearchScopeKind.OLD) {
+                ScopeChip(stringResource(R.string.common_action_all), vm.searchScope.kind == SearchScopeKind.ALL) { apply(SearchScope.All) }
+                ScopeChip(stringResource(R.string.testament_old), vm.searchScope.kind == SearchScopeKind.OLD) {
                     apply(SearchScope(SearchScopeKind.OLD))
                 }
-                ScopeChip("New Testament", vm.searchScope.kind == SearchScopeKind.NEW) {
+                ScopeChip(stringResource(R.string.testament_new), vm.searchScope.kind == SearchScopeKind.NEW) {
                     apply(SearchScope(SearchScopeKind.NEW))
                 }
                 vm.activeBook?.let { book ->
@@ -120,11 +131,11 @@ fun SearchScreen(vm: AppViewModel) {
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Search could not finish", color = c.ink, fontFamily = ReadingFont, fontSize = 20.sp)
+                    Text(stringResource(R.string.search_error_title), color = c.ink, fontFamily = ReadingFont, fontSize = 20.sp)
                     Text(vm.searchError.orEmpty(), color = c.red, fontSize = 11.sp, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(12.dp))
                     OutlinedButton(onClick = { vm.runSearch() }) {
-                        Text("Try again", color = c.accent, fontSize = 12.sp)
+                        Text(stringResource(R.string.common_action_try_again), color = c.accent, fontSize = 12.sp)
                     }
                 }
             }
@@ -135,8 +146,8 @@ fun SearchScreen(vm: AppViewModel) {
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Nothing found", color = c.ink, fontFamily = ReadingFont, fontSize = 20.sp)
-                    Text("Try fewer words or a different translation.", color = c.muted, fontSize = 11.sp)
+                    Text(stringResource(R.string.search_empty_title), color = c.ink, fontFamily = ReadingFont, fontSize = 20.sp)
+                    Text(stringResource(R.string.search_empty_body), color = c.muted, fontSize = 11.sp)
                 }
             }
             vm.hasSearched -> LazyColumn(
@@ -145,7 +156,7 @@ fun SearchScreen(vm: AppViewModel) {
             ) {
                 if (vm.searchResults.isNotEmpty()) {
                     item(key = "verses-heading") {
-                        SectionHeading("Verses · ${vm.searchResults.size}")
+                        SectionHeading(stringResource(R.string.search_section_verses, vm.searchResults.size))
                     }
                     items(vm.searchResults, key = { "v-${it.book}-${it.chapter}-${it.verse}" }) { hit ->
                         SearchResultRow(vm, hit) {
@@ -155,7 +166,7 @@ fun SearchScreen(vm: AppViewModel) {
                     }
                 }
                 if (vm.noteHits.isNotEmpty()) {
-                    item(key = "notes-heading") { SectionHeading("Your notes · ${vm.noteHits.size}") }
+                    item(key = "notes-heading") { SectionHeading(stringResource(R.string.search_section_notes, vm.noteHits.size)) }
                     items(vm.noteHits, key = { "n-${it.book}-${it.chapter}-${it.verse}" }) { note ->
                         InlineHit(
                             title = refLabel(vm.bible.book(note.book), note.chapter, note.verse),
@@ -169,7 +180,7 @@ fun SearchScreen(vm: AppViewModel) {
                 }
                 if (vm.commentaryHits.isNotEmpty()) {
                     item(key = "commentary-heading") {
-                        SectionHeading("Commentary · ${vm.commentaryHits.size}")
+                        SectionHeading(stringResource(R.string.search_section_commentary, vm.commentaryHits.size))
                     }
                     items(
                         vm.commentaryHits,
@@ -188,7 +199,7 @@ fun SearchScreen(vm: AppViewModel) {
                 }
                 if (vm.dictionaryHits.isNotEmpty()) {
                     item(key = "dictionary-heading") {
-                        SectionHeading("Dictionary · ${vm.dictionaryHits.size}")
+                        SectionHeading(stringResource(R.string.search_section_dictionary, vm.dictionaryHits.size))
                     }
                     items(
                         vm.dictionaryHits,
@@ -211,7 +222,7 @@ fun SearchScreen(vm: AppViewModel) {
 private fun SearchTips(vm: AppViewModel) {
     val c = Emmaus.colors
     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text("Try", color = c.muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.search_tips_title), color = c.muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
         listOf("love", "grace", "shepherd", "\"in the beginning\"", "G26", "H430").forEach { q ->
             Text(
                 q,
@@ -230,7 +241,7 @@ private fun SearchTips(vm: AppViewModel) {
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            "Quotes search an exact phrase. A Strong's number jumps to the lexicon. A reference like John 3:16 jumps straight to the verse. Hebrew points and Greek accents are optional.",
+            stringResource(R.string.search_tips_body),
             color = c.muted,
             fontSize = 10.sp,
             lineHeight = 15.sp

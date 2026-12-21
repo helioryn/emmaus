@@ -52,6 +52,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +67,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.SheetTab
 import com.btaylor.emmaus.data.CommentaryEntry
 import com.btaylor.emmaus.data.CrossRef
@@ -129,7 +132,7 @@ fun StudySheetBody(vm: AppViewModel, modifier: Modifier = Modifier) {
                 IconButton(onClick = { vm.toggleBookmark(verse) }) {
                     Icon(
                         if (vm.isBookmarked(verse)) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = "Bookmark",
+                        contentDescription = stringResource(R.string.common_action_bookmark),
                         tint = if (vm.isBookmarked(verse)) c.accent else c.muted
                     )
                 }
@@ -153,7 +156,7 @@ fun StudySheetBody(vm: AppViewModel, modifier: Modifier = Modifier) {
                         .padding(horizontal = 4.dp, vertical = 8.dp)
                 )
                 IconButton(onClick = { vm.sheetOpen = false }) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Close", tint = c.muted)
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.common_action_close), tint = c.muted)
                 }
             }
 
@@ -167,7 +170,7 @@ fun StudySheetBody(vm: AppViewModel, modifier: Modifier = Modifier) {
                     Tab(
                         selected = vm.sheetTab == tab,
                         onClick = { vm.selectTab(tab) },
-                        text = { Text(tab.label, fontSize = 9.5.sp, fontWeight = if (vm.sheetTab == tab) FontWeight.SemiBold else FontWeight.Normal) }
+                        text = { Text(sheetTabLabel(tab), fontSize = 9.5.sp, fontWeight = if (vm.sheetTab == tab) FontWeight.SemiBold else FontWeight.Normal) }
                     )
                 }
             }
@@ -186,6 +189,15 @@ fun StudySheetBody(vm: AppViewModel, modifier: Modifier = Modifier) {
     }
 
 @Composable
+private fun sheetTabLabel(tab: SheetTab): String = when (tab) {
+    SheetTab.STUDY -> stringResource(R.string.sheet_tab_study)
+    SheetTab.WORD -> stringResource(R.string.sheet_tab_word)
+    SheetTab.ORIGINAL -> stringResource(R.string.sheet_tab_original)
+    SheetTab.COMPARE -> stringResource(R.string.sheet_tab_compare)
+    SheetTab.NOTES -> stringResource(R.string.sheet_tab_notes)
+}
+
+@Composable
 private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Context) {
     val c = Emmaus.colors
     Column(
@@ -197,7 +209,7 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
         if (vm.crossRefs.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("Cross references")
+                    SectionLabel(stringResource(R.string.study_cross_references))
                     Spacer(Modifier.weight(1f))
                     Text("${vm.crossRefs.size}", color = c.muted, fontSize = 9.5.sp)
                 }
@@ -214,7 +226,7 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
         if (vm.commentary.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("Commentary")
+                    SectionLabel(stringResource(R.string.study_commentary))
                     Spacer(Modifier.weight(1f))
                     var menu by remember { mutableStateOf(false) }
                     Box {
@@ -242,11 +254,11 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            SectionLabel("Theologians")
+            SectionLabel(stringResource(R.string.study_theologians))
             listOf(
-                "Desiring God" to "John Piper sermons & articles",
-                "Ligonier" to "R.C. Sproul teaching",
-                "Bible Hub" to "Parallel commentaries & lexicons"
+                "Desiring God" to stringResource(R.string.study_theologian_desiring_god),
+                "Ligonier" to stringResource(R.string.study_theologian_ligonier),
+                "Bible Hub" to stringResource(R.string.study_theologian_bible_hub)
             ).forEach { (name, subtitle) ->
                 Row(
                     Modifier
@@ -267,7 +279,7 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
                 }
             }
             Text(
-                "MacArthur's study notes are copyrighted and are linked, not bundled.",
+                stringResource(R.string.study_macarthur_note),
                 color = c.muted.copy(alpha = 0.8f),
                 fontSize = 9.sp,
                 modifier = Modifier.padding(top = 3.dp)
@@ -291,11 +303,11 @@ private fun TrailSection(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Thread")
+            SectionLabel(stringResource(R.string.study_thread))
             Spacer(Modifier.weight(1f))
             if (vm.trail.isNotEmpty()) {
                 Text(
-                    "Save to note",
+                    stringResource(R.string.study_save_to_note),
                     color = c.accent,
                     fontSize = 10.sp,
                     modifier = Modifier
@@ -304,7 +316,7 @@ private fun TrailSection(vm: AppViewModel) {
                         .padding(horizontal = 5.dp, vertical = 5.dp)
                 )
                 Text(
-                    "Clear",
+                    stringResource(R.string.common_action_clear),
                     color = c.muted,
                     fontSize = 10.sp,
                     modifier = Modifier
@@ -316,7 +328,7 @@ private fun TrailSection(vm: AppViewModel) {
         }
         if (vm.trail.isEmpty()) {
             Text(
-                "Follow from this verse",
+                stringResource(R.string.study_follow_from_verse),
                 color = c.accent,
                 fontSize = 10.5.sp,
                 modifier = Modifier
@@ -446,7 +458,7 @@ private fun WordTab(vm: AppViewModel) {
             }
             if (vm.studyWords.size > 1) {
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SectionLabel("Words in this verse")
+                    SectionLabel(stringResource(R.string.study_words_in_verse))
                     vm.studyWords.forEach { w ->
                         Row(
                             Modifier
@@ -479,16 +491,21 @@ private fun WordTextLookup(vm: AppViewModel, query: String) {
         Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
-        Text("Look up “$query”", color = c.ink, fontSize = 21.sp, fontFamily = ReadingFont, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.study_lookup_query, query), color = c.ink, fontSize = 21.sp, fontFamily = ReadingFont, fontWeight = FontWeight.SemiBold)
         Text(
-            "${vm.wordTextHits.size} verses in ${vm.activeTranslation.short}",
+            pluralStringResource(
+                R.plurals.study_verses_in_translation,
+                vm.wordTextHits.size,
+                vm.wordTextHits.size,
+                vm.activeTranslation.short
+            ),
             color = c.muted,
             fontSize = 10.sp
         )
         val matching = vm.wordTextDictionary.filter { it.headword.contains(query, ignoreCase = true) }
         val dictionary = if (matching.isEmpty()) vm.wordTextDictionary.take(2) else matching
         if (dictionary.isNotEmpty()) {
-            SectionLabel("Dictionary")
+            SectionLabel(stringResource(R.string.dictionary_title))
             dictionary.take(3).forEach { entry ->
                 Column(
                     Modifier
@@ -504,12 +521,12 @@ private fun WordTextLookup(vm: AppViewModel, query: String) {
                         Text(entry.source, color = c.muted, fontSize = 8.5.sp)
                     }
                     Text(entry.body, color = c.muted, fontSize = 10.5.sp, maxLines = 3, modifier = Modifier.padding(top = 2.dp))
-                    Text("Read the full entry", color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
+                    Text(stringResource(R.string.study_read_full_entry), color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
                 }
             }
         }
         if (vm.wordTextHits.isNotEmpty()) {
-            SectionLabel("Occurrences")
+            SectionLabel(stringResource(R.string.study_occurrences))
             vm.wordTextHits.take(12).forEach { hit ->
                 Column(
                     Modifier
@@ -538,12 +555,12 @@ private fun WordTextLookup(vm: AppViewModel, query: String) {
         }
         if (!vm.activeTranslation.hasStrongs) {
             Text(
-                "This translation is not tagged with Strong's numbers. Open KJV to study the original words.",
+                stringResource(R.string.study_not_tagged),
                 color = c.muted,
                 fontSize = 9.5.sp
             )
             Text(
-                "Open KJV",
+                stringResource(R.string.reader_open_kjv),
                 color = c.accent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -565,9 +582,9 @@ private fun WordHint(vm: AppViewModel) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Tap a word", color = c.ink, fontSize = 20.sp, fontFamily = ReadingFont)
+        Text(stringResource(R.string.study_tap_a_word), color = c.ink, fontSize = 20.sp, fontFamily = ReadingFont)
         Text(
-            "Select any word in the text to look it up in the dictionary and see where else it occurs.",
+            stringResource(R.string.study_tap_a_word_body),
             color = c.muted,
             fontSize = 11.sp,
             textAlign = TextAlign.Center,
@@ -575,7 +592,7 @@ private fun WordHint(vm: AppViewModel) {
         )
         if (!vm.activeTranslation.hasStrongs) {
             Text(
-                "Strong's numbers are available in KJV.",
+                stringResource(R.string.study_strongs_kjv_only),
                 color = c.muted,
                 fontSize = 9.5.sp,
                 modifier = Modifier.padding(top = 10.dp)
@@ -603,7 +620,7 @@ fun DictionaryDetailDialog(vm: AppViewModel) {
                     Text(entry.source, color = c.muted, fontSize = 9.5.sp)
                 }
                 Text(
-                    "Close",
+                    stringResource(R.string.common_action_close),
                     color = c.accent,
                     fontSize = 11.sp,
                     modifier = Modifier
@@ -633,16 +650,16 @@ private fun OriginalTab(vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(if (isHebrew) "Hebrew interlinear" else "Greek interlinear")
+            SectionLabel(stringResource(if (isHebrew) R.string.study_hebrew_interlinear else R.string.study_greek_interlinear))
             Spacer(Modifier.weight(1f))
             IconButton(onClick = {
                 vm.speakWord(vm.interlinear.joinToString(" ") { it.text }, if (isHebrew) "he" else "grc")
             }) {
-                Icon(Icons.Outlined.VolumeUp, contentDescription = "Read", tint = c.accent)
+                Icon(Icons.Outlined.VolumeUp, contentDescription = stringResource(R.string.study_read), tint = c.accent)
             }
         }
         if (vm.interlinear.isEmpty()) {
-            Text("No interlinear data for this verse.", color = c.muted, fontSize = 11.sp)
+            Text(stringResource(R.string.study_no_interlinear), color = c.muted, fontSize = 11.sp)
         } else {
             vm.interlinear.forEach { word ->
                 InterlinearRow(vm, word)
@@ -664,7 +681,7 @@ private fun InterlinearRow(vm: AppViewModel, word: InterlinearWord) {
         verticalAlignment = Alignment.Top
     ) {
         IconButton(onClick = { vm.speakWord(word.text, word.lang) }) {
-            Icon(Icons.Outlined.VolumeUp, contentDescription = "Read word", tint = c.muted)
+            Icon(Icons.Outlined.VolumeUp, contentDescription = stringResource(R.string.study_read_word), tint = c.muted)
         }
         Text(
             word.text,
@@ -699,7 +716,7 @@ private fun CompareTab(vm: AppViewModel, verse: Int) {
         Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        SectionLabel("Compare translations")
+        SectionLabel(stringResource(R.string.study_compare_translations))
         vm.bible.translations.filter { it.langCode == "en" }.forEach { tr ->
             val text = vm.bible.verseText(tr.code, vm.bookId, vm.chapter, verse) ?: return@forEach
             Column(
@@ -719,7 +736,7 @@ private fun CompareTab(vm: AppViewModel, verse: Int) {
             }
         }
         Text(
-            "Install more translations from Library → Translations & packs.",
+            stringResource(R.string.study_compare_note),
             color = c.muted.copy(alpha = 0.8f),
             fontSize = 9.sp,
             lineHeight = 13.sp
@@ -736,11 +753,11 @@ private fun NotesTab(vm: AppViewModel, verse: Int) {    val c = Emmaus.colors
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Your note")
+            SectionLabel(stringResource(R.string.study_your_note))
             Spacer(Modifier.weight(1f))
             if (text.isNotBlank()) {
                 Text(
-                    "Clear",
+                    stringResource(R.string.common_action_clear),
                     color = c.red.copy(alpha = 0.8f),
                     fontSize = 10.sp,
                     modifier = Modifier.clickable {
@@ -757,7 +774,7 @@ private fun NotesTab(vm: AppViewModel, verse: Int) {    val c = Emmaus.colors
                 vm.saveNote(verse, it)
             },
             modifier = Modifier.fillMaxWidth().height(160.dp),
-            placeholder = { Text("What do you see?", fontSize = 12.sp) },
+            placeholder = { Text(stringResource(R.string.study_note_placeholder), fontSize = 12.sp) },
             textStyle = TextStyle(fontFamily = ReadingFont, fontSize = 13.sp, color = c.ink),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = c.surfaceAlt,
@@ -766,17 +783,25 @@ private fun NotesTab(vm: AppViewModel, verse: Int) {    val c = Emmaus.colors
                 unfocusedIndicatorColor = c.border
             )
         )
-        Text("Saved automatically on this device.", color = c.muted, fontSize = 9.sp)
+        Text(stringResource(R.string.study_saved_automatically), color = c.muted, fontSize = 9.sp)
 
         TagSection(vm, verse)
         BacklinksSection(vm, verse)
 
-        SectionLabel("Highlight")
+        SectionLabel(stringResource(R.string.study_highlight))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val names = listOf("amber", "rose", "sage", "sky", "lilac")
+            val names = listOf(
+                stringResource(R.string.study_color_amber),
+                stringResource(R.string.study_color_rose),
+                stringResource(R.string.study_color_sage),
+                stringResource(R.string.study_color_sky),
+                stringResource(R.string.study_color_lilac)
+            )
+            val fallbackColor = stringResource(R.string.study_color_fallback)
             (0..4).forEach { i ->
                 val active = vm.highlight(verse) == i
-                val name = names.getOrElse(i) { "colour" }
+                val name = names.getOrElse(i) { fallbackColor }
+                val highlightDescription = stringResource(R.string.study_highlight_color, name)
                 Box(
                     Modifier
                         .width(28.dp)
@@ -786,13 +811,13 @@ private fun NotesTab(vm: AppViewModel, verse: Int) {    val c = Emmaus.colors
                         .then(if (active) Modifier.background(c.accent.copy(alpha = 0.28f), CircleShape) else Modifier)
                         .clickable { vm.setHighlight(verse, i) }
                         .semantics {
-                            contentDescription = "Highlight $name"
+                            contentDescription = highlightDescription
                             this.selected = active
                         }
                 )
             }
             Text(
-                "Clear",
+                stringResource(R.string.common_action_clear),
                 color = c.muted,
                 fontSize = 10.sp,
                 modifier = Modifier
@@ -803,10 +828,14 @@ private fun NotesTab(vm: AppViewModel, verse: Int) {    val c = Emmaus.colors
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Bookmark", color = c.ink, fontSize = 12.sp)
+            Text(stringResource(R.string.common_action_bookmark), color = c.ink, fontSize = 12.sp)
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { vm.toggleBookmark(verse) }) {
-                Text(if (vm.isBookmarked(verse)) "Bookmarked" else "Add bookmark", color = c.accent, fontSize = 11.sp)
+                Text(
+                    stringResource(if (vm.isBookmarked(verse)) R.string.study_bookmarked else R.string.study_add_bookmark),
+                    color = c.accent,
+                    fontSize = 11.sp
+                )
             }
         }
         Spacer(Modifier.height(30.dp))
@@ -821,7 +850,7 @@ private fun TagSection(vm: AppViewModel, verse: Int) {
     var input by remember(verse, vm.bookId, vm.chapter) { mutableStateOf("") }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SectionLabel("Tags")
+        SectionLabel(stringResource(R.string.study_tags))
         if (tags.isNotEmpty()) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -857,7 +886,7 @@ private fun TagSection(vm: AppViewModel, verse: Int) {
                 value = input,
                 onValueChange = { input = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Add a tag", fontSize = 11.sp) },
+                placeholder = { Text(stringResource(R.string.study_add_tag_placeholder), fontSize = 11.sp) },
                 singleLine = true,
                 textStyle = TextStyle(fontFamily = ReadingFont, fontSize = 12.sp, color = c.ink),
                 colors = TextFieldDefaults.colors(
@@ -874,7 +903,7 @@ private fun TagSection(vm: AppViewModel, verse: Int) {
                     input = ""
                 }
             ) {
-                Text("Add", color = if (input.isNotBlank()) c.accent else c.muted, fontSize = 11.sp)
+                Text(stringResource(R.string.common_action_add), color = if (input.isNotBlank()) c.accent else c.muted, fontSize = 11.sp)
             }
         }
     }
@@ -886,7 +915,7 @@ private fun BacklinksSection(vm: AppViewModel, verse: Int) {
     val mentions = vm.notesMentioning(verse)
     if (mentions.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        SectionLabel("Mentioned in your notes")
+        SectionLabel(stringResource(R.string.study_mentioned_in_notes))
         mentions.forEach { note ->
             Column(
                 Modifier

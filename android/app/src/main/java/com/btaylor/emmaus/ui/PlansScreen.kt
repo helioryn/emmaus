@@ -43,11 +43,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.PlanDefinition
 import com.btaylor.emmaus.data.PlanLibrary
 import com.btaylor.emmaus.data.PlanDay
@@ -68,9 +72,9 @@ private fun PlanList(vm: AppViewModel) {
 
     Column(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp)) {
-            Text("Reading Plans", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.plans_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "Pick a pace, then keep the streak. Progress is stored on this device.",
+                stringResource(R.string.plans_subtitle),
                 color = c.muted,
                 fontSize = 10.5.sp,
                 modifier = Modifier.padding(top = 3.dp)
@@ -83,7 +87,7 @@ private fun PlanList(vm: AppViewModel) {
         ) {
             Icon(Icons.Outlined.Add, contentDescription = null, tint = c.accent, modifier = Modifier.width(16.dp))
             Spacer(Modifier.width(7.dp))
-            Text(if (custom == null) "Build a plan" else "Edit your plan", color = c.ink, fontSize = 11.5.sp)
+            Text(if (custom == null) stringResource(R.string.plans_build) else stringResource(R.string.plans_edit), color = c.ink, fontSize = 11.5.sp)
         }
         Spacer(Modifier.height(8.dp))
         LazyColumn(
@@ -102,6 +106,7 @@ private fun PlanList(vm: AppViewModel) {
 @Composable
 private fun BuildPlanDialog(vm: AppViewModel, onDismiss: () -> Unit) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val existing = vm.customPlanDefinition()
     var scopeIndex by remember {
         mutableStateOf(
@@ -119,9 +124,9 @@ private fun BuildPlanDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                 .background(c.surface)
                 .padding(18.dp)
         ) {
-            Text("Build a plan", color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.plans_build), color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "Choose what to read and how many days you want.",
+                stringResource(R.string.plans_build_subtitle),
                 color = c.muted,
                 fontSize = 10.5.sp,
                 modifier = Modifier.padding(top = 2.dp)
@@ -142,17 +147,22 @@ private fun BuildPlanDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                             .padding(horizontal = 10.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(scope.label, color = c.ink, fontSize = 12.sp)
+                        Text(planScopeLabel(context, scope.bookRange), color = c.ink, fontSize = 12.sp)
                         Spacer(Modifier.weight(1f))
-                        if (active) EmmausPill("Selected", filled = true)
+                        if (active) EmmausPill(stringResource(R.string.plans_selected), filled = true)
                     }
                 }
             }
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionLabel("Days")
+                SectionLabel(stringResource(R.string.plans_days_label))
                 Spacer(Modifier.weight(1f))
-                Text("${days.roundToInt()} days", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    pluralStringResource(R.plurals.plans_days_count, days.roundToInt(), days.roundToInt()),
+                    color = c.accent,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
             Slider(
                 value = days,
@@ -173,13 +183,18 @@ private fun BuildPlanDialog(vm: AppViewModel, onDismiss: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel", color = c.muted, fontSize = 12.sp)
+                    Text(stringResource(R.string.common_action_cancel), color = c.muted, fontSize = 12.sp)
                 }
                 TextButton(onClick = {
                     vm.createCustomPlan(PlanLibrary.scopes[scopeIndex].bookRange, days.roundToInt())
                     onDismiss()
                 }) {
-                    Text(if (existing == null) "Create" else "Save", color = c.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (existing == null) stringResource(R.string.plans_create) else stringResource(R.string.common_action_save),
+                        color = c.accent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
@@ -189,6 +204,7 @@ private fun BuildPlanDialog(vm: AppViewModel, onDismiss: () -> Unit) {
 @Composable
 private fun PlanCard(vm: AppViewModel, definition: PlanDefinition) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val completed = vm.planCompleted(definition)
     val current = vm.currentPlanDay(definition)
     val fraction = if (definition.days == 0) 0f else completed.toFloat() / definition.days
@@ -206,11 +222,11 @@ private fun PlanCard(vm: AppViewModel, definition: PlanDefinition) {
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(definition.name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(planName(context, definition), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
-            if (active) EmmausPill("Active", filled = true)
+            if (active) EmmausPill(stringResource(R.string.plans_active), filled = true)
         }
-        Text(definition.subtitle, color = c.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 2.dp))
+        Text(planSubtitle(context, definition), color = c.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 2.dp))
         Spacer(Modifier.height(10.dp))
         LinearProgressIndicator(
             progress = { fraction },
@@ -220,12 +236,17 @@ private fun PlanCard(vm: AppViewModel, definition: PlanDefinition) {
         )
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$completed of ${definition.days} days", color = c.muted, fontSize = 9.5.sp)
+            Text(stringResource(R.string.plans_progress_days, completed, definition.days), color = c.muted, fontSize = 9.5.sp)
             Spacer(Modifier.weight(1f))
             if (current != null) {
-                Text("Next: Day ${current.day} · ${current.label}", color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.Medium)
+                Text(
+                    stringResource(R.string.plans_next_day, current.day, current.label),
+                    color = c.accent,
+                    fontSize = 9.5.sp,
+                    fontWeight = FontWeight.Medium
+                )
             } else {
-                Text("Finished", color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.plans_finished), color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.Medium)
             }
         }
     }
@@ -234,6 +255,7 @@ private fun PlanCard(vm: AppViewModel, definition: PlanDefinition) {
 @Composable
 private fun PlanDetail(vm: AppViewModel, definition: PlanDefinition) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val plan = vm.readingPlan(definition)
     val completed = vm.planCompleted(definition)
     val current = vm.currentPlanDay(definition)
@@ -245,11 +267,11 @@ private fun PlanDetail(vm: AppViewModel, definition: PlanDefinition) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { vm.openPlanId = null }) {
-                Icon(Icons.Outlined.ChevronLeft, contentDescription = "Back to plans", tint = c.ink)
+                Icon(Icons.Outlined.ChevronLeft, contentDescription = stringResource(R.string.plans_back_to_plans), tint = c.ink)
             }
             Column(Modifier.weight(1f)) {
-                Text(definition.name, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                Text("$completed of ${definition.days} days", color = c.muted, fontSize = 10.sp)
+                Text(planName(context, definition), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.plans_progress_days, completed, definition.days), color = c.muted, fontSize = 10.sp)
             }
         }
         LinearProgressIndicator(
@@ -266,7 +288,7 @@ private fun PlanDetail(vm: AppViewModel, definition: PlanDefinition) {
             ) {
                 Icon(Icons.Outlined.MenuBook, contentDescription = null, tint = c.accent, modifier = Modifier.width(16.dp))
                 Spacer(Modifier.width(7.dp))
-                Text("Day ${current.day} — ${current.label}", color = c.ink, fontSize = 11.5.sp)
+                Text(stringResource(R.string.plans_current_day, current.day, current.label), color = c.ink, fontSize = 11.5.sp)
             }
         }
         LazyColumn(
@@ -296,14 +318,17 @@ private fun DayRow(vm: AppViewModel, definition: PlanDefinition, day: PlanDay, i
         IconButton(onClick = { vm.togglePlanDay(definition, day.day) }, modifier = Modifier.width(30.dp)) {
             Icon(
                 if (done) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                contentDescription = if (done) "Mark day ${day.day} not done" else "Mark day ${day.day} done",
+                contentDescription = stringResource(
+                    if (done) R.string.plans_mark_day_undone else R.string.plans_mark_day_done,
+                    day.day
+                ),
                 tint = if (done) c.accent else c.muted.copy(alpha = 0.55f)
             )
         }
         Column(Modifier.weight(1f).padding(start = 2.dp)) {
-            Text("Day ${day.day}", color = if (done) c.muted else c.ink, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.plans_day, day.day), color = if (done) c.muted else c.ink, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
             Text(day.label, color = c.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 1.dp))
         }
-        if (isNext) EmmausPill("Next")
+        if (isNext) EmmausPill(stringResource(R.string.plans_next))
     }
 }

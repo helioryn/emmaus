@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.ActivityRhythm
 import com.btaylor.emmaus.data.MilestoneCategory
@@ -55,6 +58,7 @@ import kotlin.math.min
 @Composable
 fun JourneyScreen(vm: AppViewModel) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val user = vm.user
     var view by remember { mutableStateOf(user.setting("journeyView", "road").let { if (it == "garden") "garden" else "road" }) }
     var selected by remember { mutableStateOf<MilestoneProgress?>(null) }
@@ -79,7 +83,7 @@ fun JourneyScreen(vm: AppViewModel) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "← Home",
+                    stringResource(R.string.common_back_home),
                     color = c.accent,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
@@ -90,9 +94,9 @@ fun JourneyScreen(vm: AppViewModel) {
                 )
             }
             Spacer(Modifier.height(4.dp))
-            Text("Journey", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.library_journey_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                "Your rhythm, your garden, and the marks along the way.",
+                stringResource(R.string.journey_subtitle),
                 color = c.muted,
                 fontSize = 10.5.sp,
                 modifier = Modifier.padding(top = 3.dp)
@@ -110,7 +114,10 @@ fun JourneyScreen(vm: AppViewModel) {
                         .padding(3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    listOf("road" to "Road", "garden" to "Garden").forEach { (id, label) ->
+                    listOf(
+                        "road" to stringResource(R.string.journey_view_road),
+                        "garden" to stringResource(R.string.journey_view_garden)
+                    ).forEach { (id, label) ->
                         val active = view == id
                         Text(
                             label,
@@ -134,7 +141,6 @@ fun JourneyScreen(vm: AppViewModel) {
             }
             if (showBackfill && backfill > 0) {
                 item {
-                    val noun = if (backfill == 1) "mark" else "marks"
                     Box(
                         Modifier
                             .fillMaxWidth()
@@ -144,7 +150,7 @@ fun JourneyScreen(vm: AppViewModel) {
                             .padding(horizontal = 14.dp, vertical = 10.dp)
                     ) {
                         Text(
-                            "Quietly added: $backfill $noun you had already earned from your earlier reading.",
+                            pluralStringResource(R.plurals.journey_backfill_added, backfill, backfill),
                             color = c.muted,
                             fontSize = 10.5.sp,
                             lineHeight = 15.sp
@@ -159,7 +165,7 @@ fun JourneyScreen(vm: AppViewModel) {
                         val earnedCount = items.count { it.earned }
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                SectionLabel(category.label)
+                                SectionLabel(milestoneCategoryLabel(context, category))
                                 Spacer(Modifier.weight(1f))
                                 Text("$earnedCount of ${items.size}", color = c.muted, fontSize = 9.5.sp)
                             }
@@ -185,6 +191,7 @@ fun JourneyScreen(vm: AppViewModel) {
 @Composable
 private fun RoadCard(vm: AppViewModel, rhythm: ActivityRhythm.Stats, next: MilestoneProgress?) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val user = vm.user
     val recent = user.recentActivityDays(14)
     val elapsed = java.time.LocalDate.now().dayOfYear
@@ -199,9 +206,9 @@ private fun RoadCard(vm: AppViewModel, rhythm: ActivityRhythm.Stats, next: Miles
             .padding(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("The road")
+            SectionLabel(stringResource(R.string.journey_the_road))
             Spacer(Modifier.weight(1f))
-            Text("$daysThisYear of $elapsed days this year", color = c.muted, fontSize = 9.5.sp)
+            Text(stringResource(R.string.journey_days_of_year, daysThisYear, elapsed), color = c.muted, fontSize = 9.5.sp)
         }
         Spacer(Modifier.height(14.dp))
         Canvas(
@@ -242,9 +249,9 @@ private fun RoadCard(vm: AppViewModel, rhythm: ActivityRhythm.Stats, next: Miles
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("14 days", color = c.muted.copy(alpha = 0.7f), fontSize = 9.sp)
+            Text(stringResource(R.string.journey_14_days), color = c.muted.copy(alpha = 0.7f), fontSize = 9.sp)
             Spacer(Modifier.weight(1f))
-            Text("Each lantern is a day you opened the Word.", color = c.muted.copy(alpha = 0.75f), fontSize = 9.sp)
+            Text(stringResource(R.string.journey_lantern_hint), color = c.muted.copy(alpha = 0.75f), fontSize = 9.sp)
         }
         Spacer(Modifier.height(10.dp))
         LinearProgressIndicator(
@@ -255,9 +262,9 @@ private fun RoadCard(vm: AppViewModel, rhythm: ActivityRhythm.Stats, next: Miles
         )
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            JourneyStat("${user.streak}", "day streak", Modifier.weight(1f))
-            JourneyStat("${rhythm.bestStreak}", "best streak", Modifier.weight(1f))
-            JourneyStat("${user.readingDaysTotal}", "days read", Modifier.weight(1f))
+            JourneyStat("${user.streak}", stringResource(R.string.journey_day_streak), Modifier.weight(1f))
+            JourneyStat("${rhythm.bestStreak}", stringResource(R.string.journey_best_streak), Modifier.weight(1f))
+            JourneyStat("${user.readingDaysTotal}", stringResource(R.string.journey_days_read), Modifier.weight(1f))
         }
         Spacer(Modifier.height(12.dp))
         next?.let { item ->
@@ -270,14 +277,14 @@ private fun RoadCard(vm: AppViewModel, rhythm: ActivityRhythm.Stats, next: Miles
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Next mark",
+                    stringResource(R.string.journey_next_mark),
                     color = c.accent,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "${item.milestone.title} · ${item.remaining} to go",
+                    stringResource(R.string.journey_milestone_remaining, milestoneTitle(context, item.milestone), item.remaining),
                     color = c.ink.copy(alpha = 0.85f),
                     fontSize = 10.5.sp
                 )
@@ -301,14 +308,14 @@ private fun GardenCard(vm: AppViewModel) {
             .padding(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("The garden")
+            SectionLabel(stringResource(R.string.journey_the_garden))
             Spacer(Modifier.weight(1f))
-            Text("$daysThisYear days this year", color = c.muted, fontSize = 9.5.sp)
+            Text(stringResource(R.string.journey_days_this_year, daysThisYear), color = c.muted, fontSize = 9.5.sp)
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            if (daysThisYear == 0) "Open a chapter and the first sprout appears."
-            else "Every day you read plants something. Nothing ever wilts.",
+            if (daysThisYear == 0) stringResource(R.string.journey_garden_empty)
+            else stringResource(R.string.journey_garden_growing),
             color = c.muted,
             fontSize = 10.5.sp
         )
@@ -372,16 +379,16 @@ private fun GardenCard(vm: AppViewModel) {
         Spacer(Modifier.height(8.dp))
         if (daysThisYear > shown) {
             Text(
-                "+ ${daysThisYear - shown} more days growing this year",
+                stringResource(R.string.journey_more_days_growing, daysThisYear - shown),
                 color = c.muted,
                 fontSize = 9.5.sp
             )
             Spacer(Modifier.height(4.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            JourneyStat("${user.streak}", "day streak", Modifier.weight(1f))
-            JourneyStat("${user.readingDaysTotal}", "days read", Modifier.weight(1f))
-            JourneyStat("${user.chaptersRead}", "chapters", Modifier.weight(1f))
+            JourneyStat("${user.streak}", stringResource(R.string.journey_day_streak), Modifier.weight(1f))
+            JourneyStat("${user.readingDaysTotal}", stringResource(R.string.journey_days_read), Modifier.weight(1f))
+            JourneyStat("${user.chaptersRead}", stringResource(R.string.journey_chapters), Modifier.weight(1f))
         }
     }
 }
@@ -404,6 +411,8 @@ private fun JourneyStat(value: String, label: String, modifier: Modifier = Modif
 @Composable
 private fun MarkTile(item: MilestoneProgress, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = Emmaus.colors
+    val context = LocalContext.current
+    val markTitle = milestoneTitle(context, item.milestone)
     val earned = item.earned
     Column(
         modifier
@@ -431,7 +440,7 @@ private fun MarkTile(item: MilestoneProgress, modifier: Modifier = Modifier, onC
             contentAlignment = Alignment.Center
         ) {
             Text(
-                item.milestone.title.take(1).uppercase(),
+                markTitle.take(1).uppercase(),
                 color = if (earned) c.accent else c.muted.copy(alpha = 0.6f),
                 fontFamily = ReadingFont,
                 fontSize = 15.sp,
@@ -440,7 +449,7 @@ private fun MarkTile(item: MilestoneProgress, modifier: Modifier = Modifier, onC
         }
         Spacer(Modifier.height(7.dp))
         Text(
-            item.milestone.title,
+            markTitle,
             color = if (earned) c.ink else c.muted,
             fontSize = 9.5.sp,
             fontWeight = FontWeight.Medium,
@@ -451,7 +460,7 @@ private fun MarkTile(item: MilestoneProgress, modifier: Modifier = Modifier, onC
         )
         Spacer(Modifier.height(5.dp))
         if (earned) {
-            Text("Earned", color = c.accent, fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.journey_earned), color = c.accent, fontSize = 8.sp, fontWeight = FontWeight.SemiBold)
         } else {
             Text(
                 "${item.current} / ${item.target}",
@@ -466,6 +475,8 @@ private fun MarkTile(item: MilestoneProgress, modifier: Modifier = Modifier, onC
 private fun MarkDetailDialog(item: MilestoneProgress, onDismiss: () -> Unit) {
     val c = Emmaus.colors
     val context = LocalContext.current
+    val markTitle = milestoneTitle(context, item.milestone)
+    val markDetail = milestoneDetail(context, item.milestone)
     Dialog(onDismissRequest = onDismiss) {
         Column(
             Modifier
@@ -494,7 +505,7 @@ private fun MarkDetailDialog(item: MilestoneProgress, onDismiss: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    item.milestone.title.take(1).uppercase(),
+                    markTitle.take(1).uppercase(),
                     color = if (item.earned) c.accent else c.muted,
                     fontFamily = ReadingFont,
                     fontSize = 28.sp,
@@ -503,7 +514,7 @@ private fun MarkDetailDialog(item: MilestoneProgress, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             Text(
-                item.milestone.title,
+                markTitle,
                 color = c.ink,
                 fontFamily = ReadingFont,
                 fontSize = 21.sp,
@@ -512,7 +523,7 @@ private fun MarkDetailDialog(item: MilestoneProgress, onDismiss: () -> Unit) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                item.milestone.detail,
+                markDetail,
                 color = c.muted,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
@@ -520,10 +531,10 @@ private fun MarkDetailDialog(item: MilestoneProgress, onDismiss: () -> Unit) {
             )
             Spacer(Modifier.height(14.dp))
             if (item.earned) {
-                Text("Earned", color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.journey_earned), color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Share as card",
+                    stringResource(R.string.journey_share_card),
                     color = c.accent,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
@@ -542,7 +553,7 @@ private fun MarkDetailDialog(item: MilestoneProgress, onDismiss: () -> Unit) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "${item.current} of ${item.target} · ${item.remaining} to go",
+                    stringResource(R.string.journey_mark_progress, item.current, item.target, item.remaining),
                     color = c.muted,
                     fontSize = 10.sp
                 )

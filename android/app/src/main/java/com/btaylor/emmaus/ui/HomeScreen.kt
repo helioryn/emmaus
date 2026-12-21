@@ -41,6 +41,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.ActivityRhythm
 import com.btaylor.emmaus.data.Book
@@ -75,9 +79,9 @@ fun HomeScreen(vm: AppViewModel) {
     val recentReads = vm.recentReadings(6).drop(1)
     val recentNotes = vm.recentNotes(3)
     val greeting = when (LocalTime.now().hour) {
-        in 0..11 -> "Good morning"
-        in 12..17 -> "Good afternoon"
-        else -> "Good evening"
+        in 0..11 -> stringResource(R.string.home_greeting_morning)
+        in 12..17 -> stringResource(R.string.home_greeting_afternoon)
+        else -> stringResource(R.string.home_greeting_evening)
     }
     val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault()))
 
@@ -137,7 +141,7 @@ fun HomeScreen(vm: AppViewModel) {
             if (recentReads.isNotEmpty()) {
                 item {
                     Column {
-                        SectionLabel("Jump back in")
+                        SectionLabel(stringResource(R.string.home_jump_back_in))
                         Spacer(Modifier.height(8.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(recentReads, key = { "${it.book}-${it.chapter}" }) { location ->
@@ -151,12 +155,16 @@ fun HomeScreen(vm: AppViewModel) {
                                         .padding(horizontal = 13.dp, vertical = 9.dp)
                                 ) {
                                     Text(
-                                        book?.name ?: "Book",
+                                        book?.name ?: stringResource(R.string.home_book_fallback),
                                         color = c.ink,
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
-                                    Text("Chapter ${location.chapter}", color = c.muted, fontSize = 9.5.sp)
+                                    Text(
+                                        stringResource(R.string.book_overview_chapter_description, location.chapter),
+                                        color = c.muted,
+                                        fontSize = 9.5.sp
+                                    )
                                 }
                             }
                         }
@@ -177,7 +185,7 @@ fun HomeScreen(vm: AppViewModel) {
                     ) {
                         Icon(Icons.Outlined.MenuBook, contentDescription = null, tint = c.accent, modifier = Modifier.width(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Browse books", color = c.ink, fontSize = 11.5.sp)
+                        Text(stringResource(R.string.home_browse_books), color = c.ink, fontSize = 11.5.sp)
                     }
                     OutlinedButton(
                         onClick = { vm.screen = Screen.SEARCH },
@@ -186,7 +194,7 @@ fun HomeScreen(vm: AppViewModel) {
                     ) {
                         Icon(Icons.Outlined.Search, contentDescription = null, tint = c.accent, modifier = Modifier.width(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Search", color = c.ink, fontSize = 11.5.sp)
+                        Text(stringResource(R.string.app_tab_search), color = c.ink, fontSize = 11.5.sp)
                     }
                 }
             }
@@ -232,17 +240,17 @@ private fun HomeTopBar(
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    if (streak == 1) "1 day" else "$streak days",
+                    pluralStringResource(R.plurals.home_streak_days, streak, streak),
                     color = c.ink,
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
             IconButton(onClick = onSearch) {
-                Icon(Icons.Outlined.Search, contentDescription = "Search", tint = c.muted)
+                Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.app_tab_search), tint = c.muted)
             }
             IconButton(onClick = onSettings) {
-                Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = c.muted)
+                Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_title), tint = c.muted)
             }
         }
     }
@@ -273,7 +281,7 @@ private fun ContinueCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "CONTINUE READING",
+                stringResource(R.string.home_continue_reading),
                 color = c.accent,
                 fontSize = 9.5.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -285,7 +293,7 @@ private fun ContinueCard(
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                book?.name ?: "Scripture",
+                book?.name ?: stringResource(R.string.home_scripture_fallback),
                 color = c.ink,
                 fontFamily = ReadingFont,
                 fontSize = 27.sp,
@@ -314,14 +322,15 @@ private fun ContinueCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             EmmausPill(translation)
             Spacer(Modifier.width(8.dp))
+            val chapters = book?.chapters ?: 0
             Text(
-                "${book?.chapters ?: 0} chapters in this book",
+                pluralStringResource(R.plurals.home_chapters_in_book, chapters, chapters),
                 color = c.muted.copy(alpha = 0.75f),
                 fontSize = 9.5.sp
             )
             Spacer(Modifier.weight(1f))
             Text(
-                "Continue →",
+                stringResource(R.string.home_continue),
                 color = c.accent,
                 fontSize = 10.5.sp,
                 fontWeight = FontWeight.Medium
@@ -344,7 +353,7 @@ private fun VerseOfDayCard(reference: String, text: String, onOpen: () -> Unit) 
             .padding(17.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Verse for today")
+            SectionLabel(stringResource(R.string.home_verse_for_today))
             Spacer(Modifier.weight(1f))
             Text(reference, color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.Medium)
         }
@@ -359,7 +368,7 @@ private fun VerseOfDayCard(reference: String, text: String, onOpen: () -> Unit) 
         Spacer(Modifier.height(8.dp))
         Row {
             Spacer(Modifier.weight(1f))
-            Text("Open passage →", color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.home_open_passage), color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -369,15 +378,15 @@ private fun StartHereCard(role: String) {
     val c = Emmaus.colors
     val tips = if (role == "study" || role == "teach") {
         listOf(
-            "Tap a word in the text for its Strong's number, original form and every occurrence.",
-            "Tap a verse number to open cross-references and commentary.",
-            "Open Library, then Word study, to explore a Hebrew or Greek word directly."
+            stringResource(R.string.home_tip_study_strongs),
+            stringResource(R.string.home_tip_study_verse),
+            stringResource(R.string.home_tip_study_word)
         )
     } else {
         listOf(
-            "Tap a verse number to see its cross-references and commentary.",
-            "Search finds any word in the translation you are reading.",
-            "Pick a reading plan in Library when you want a path through Scripture."
+            stringResource(R.string.home_tip_read_verse),
+            stringResource(R.string.home_tip_read_search),
+            stringResource(R.string.home_tip_read_plans)
         )
     }
     Column(
@@ -387,7 +396,7 @@ private fun StartHereCard(role: String) {
             .background(c.surface)
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Text("START HERE", color = c.muted, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.home_start_here), color = c.muted, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
         tips.forEach { tip ->
             Text(
                 tip,
@@ -402,9 +411,9 @@ private fun StartHereCard(role: String) {
 @Composable
 private fun StatsRow(chapters: Int, notes: Int, bookmarks: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatCard(chapters, "Chapters", Modifier.weight(1f))
-        StatCard(notes, "Notes", Modifier.weight(1f))
-        StatCard(bookmarks, "Bookmarks", Modifier.weight(1f))
+        StatCard(chapters, stringResource(R.string.common_chapters), Modifier.weight(1f))
+        StatCard(notes, stringResource(R.string.common_notes), Modifier.weight(1f))
+        StatCard(bookmarks, stringResource(R.string.notebook_tab_bookmarks), Modifier.weight(1f))
     }
 }
 
@@ -415,6 +424,7 @@ private fun StatsRow(chapters: Int, notes: Int, bookmarks: Int) {
 @Composable
 private fun RhythmHeroCard(vm: AppViewModel) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val user = vm.user
     val days = user.readingDaysThisYear
     val elapsed = LocalDate.now().dayOfYear
@@ -436,9 +446,9 @@ private fun RhythmHeroCard(vm: AppViewModel) {
             .padding(17.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Reading rhythm")
+            SectionLabel(stringResource(R.string.home_reading_rhythm))
             Spacer(Modifier.weight(1f))
-            Text("$days of $elapsed days", color = c.muted, fontSize = 9.5.sp)
+            Text(stringResource(R.string.home_days_of_elapsed, days, elapsed), color = c.muted, fontSize = 9.5.sp)
             Spacer(Modifier.width(4.dp))
             Text("→", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
@@ -478,9 +488,9 @@ private fun RhythmHeroCard(vm: AppViewModel) {
         )
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActivityStat(user.streak, "day streak", Modifier.weight(1f))
-            ActivityStat(best, "best streak", Modifier.weight(1f))
-            ActivityStat(user.readingDaysTotal, "days read", Modifier.weight(1f))
+            ActivityStat(user.streak, stringResource(R.string.journey_day_streak), Modifier.weight(1f))
+            ActivityStat(best, stringResource(R.string.journey_best_streak), Modifier.weight(1f))
+            ActivityStat(user.readingDaysTotal, stringResource(R.string.journey_days_read), Modifier.weight(1f))
         }
         next?.let { item ->
             Spacer(Modifier.height(10.dp))
@@ -492,10 +502,10 @@ private fun RhythmHeroCard(vm: AppViewModel) {
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("NEXT MARK", color = c.accent, fontSize = 8.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.home_next_mark), color = c.accent, fontSize = 8.5.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.width(7.dp))
                 Text(
-                    "${item.milestone.title} · ${item.remaining} to go",
+                    stringResource(R.string.journey_milestone_remaining, milestoneTitle(context, item.milestone), item.remaining),
                     color = c.ink.copy(alpha = 0.85f),
                     fontSize = 10.sp
                 )
@@ -508,6 +518,7 @@ private fun RhythmHeroCard(vm: AppViewModel) {
 @Composable
 private fun FollowHomeCard(vm: AppViewModel) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val user = vm.user
     val active = user.activeThread
     val path = GuidedPaths.all.firstOrNull { !user.isPathComplete(it) } ?: GuidedPaths.all.firstOrNull()
@@ -522,15 +533,19 @@ private fun FollowHomeCard(vm: AppViewModel) {
             .padding(17.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Follow")
+            SectionLabel(stringResource(R.string.library_follow_title))
             Spacer(Modifier.weight(1f))
-            Text("${user.threads.size} ${if (user.threads.size == 1) "thread" else "threads"}", color = c.muted, fontSize = 9.5.sp)
+            Text(
+                pluralStringResource(R.plurals.follow_threads_count, user.threads.size, user.threads.size),
+                color = c.muted,
+                fontSize = 9.5.sp
+            )
             Spacer(Modifier.width(4.dp))
             Text("→", color = c.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            active?.title ?: "Follow a thread through Scripture",
+            active?.title ?: stringResource(R.string.home_follow_placeholder),
             color = c.ink,
             fontFamily = ReadingFont,
             fontSize = 18.sp,
@@ -543,7 +558,7 @@ private fun FollowHomeCard(vm: AppViewModel) {
                     refLabel(vm.bible.book(loc.book), loc.chapter, loc.verse ?: 1)
                 }
             } else {
-                "Tap a cross-reference in Study and it is saved as you go."
+                stringResource(R.string.home_follow_hint)
             },
             color = c.muted,
             fontSize = 10.5.sp,
@@ -563,9 +578,9 @@ private fun FollowHomeCard(vm: AppViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("GUIDED PATH", color = c.accent, fontSize = 8.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.0.sp)
+                    Text(stringResource(R.string.home_guided_path), color = c.accent, fontSize = 8.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.0.sp)
                     Text(
-                        item.title,
+                        pathTitle(context, item),
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 13.5.sp,
@@ -574,7 +589,7 @@ private fun FollowHomeCard(vm: AppViewModel) {
                     )
                 }
                 Text(
-                    if (user.isPathComplete(item)) "Complete ✓" else "$done of $total",
+                    if (user.isPathComplete(item)) stringResource(R.string.home_path_complete) else "$done of $total",
                     color = c.muted,
                     fontSize = 9.5.sp
                 )
@@ -634,10 +649,10 @@ private fun RecentNotesCard(vm: AppViewModel, notes: List<BookNote>) {
             Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SectionLabel("Recent notes")
+            SectionLabel(stringResource(R.string.home_recent_notes))
             Spacer(Modifier.weight(1f))
             Text(
-                "All notes",
+                stringResource(R.string.home_all_notes),
                 color = c.accent,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
@@ -687,6 +702,7 @@ private fun RecentNotesCard(vm: AppViewModel, notes: List<BookNote>) {
 @Composable
 private fun HomeSermonsCard(vm: AppViewModel) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val latest = vm.user.sermons.firstOrNull()
     Column(
         Modifier
@@ -697,21 +713,26 @@ private fun HomeSermonsCard(vm: AppViewModel) {
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Sermons")
+            SectionLabel(stringResource(R.string.library_sermons_title))
             Spacer(Modifier.weight(1f))
             Text("${vm.user.sermons.size}", color = c.muted, fontSize = 9.5.sp)
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            latest?.displayTitle ?: "Prepare a sermon",
+            latest?.let { sermonDisplayTitle(context, it.title) } ?: stringResource(R.string.home_prepare_sermon),
             color = c.ink,
             fontFamily = ReadingFont,
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold
         )
         Text(
-            latest?.let { "${it.reference.ifBlank { "No text" }} · ${it.status.replaceFirstChar { c -> c.uppercase() }}" }
-                ?: "Start from a template; the text and study tools are here.",
+            latest?.let {
+                stringResource(
+                    R.string.home_sermon_summary,
+                    it.reference.ifBlank { stringResource(R.string.sermons_no_text) },
+                    sermonStatusLabel(context, it.status)
+                )
+            } ?: stringResource(R.string.home_sermons_hint),
             color = c.muted,
             fontSize = 10.5.sp,
             modifier = Modifier.padding(top = 2.dp)
@@ -722,6 +743,7 @@ private fun HomeSermonsCard(vm: AppViewModel) {
 @Composable
 private fun HomePlanCard(vm: AppViewModel) {
     val c = Emmaus.colors
+    val context = LocalContext.current
     val definition = vm.planDefinition(vm.activePlanId) ?: PlanLibrary.definitions.first()
     val completed = vm.planCompleted(definition)
     val next = vm.currentPlanDay(definition)
@@ -740,12 +762,12 @@ private fun HomePlanCard(vm: AppViewModel) {
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Reading plan")
+            SectionLabel(stringResource(R.string.home_reading_plan))
             Spacer(Modifier.weight(1f))
-            Text("$completed / ${definition.days} days", color = c.muted, fontSize = 9.5.sp)
+            Text(stringResource(R.string.home_plan_progress, completed, definition.days), color = c.muted, fontSize = 9.5.sp)
         }
         Spacer(Modifier.height(6.dp))
-        Text(definition.name, color = c.ink, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(planName(context, definition), color = c.ink, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
         LinearProgressIndicator(
             progress = { fraction },
@@ -756,7 +778,8 @@ private fun HomePlanCard(vm: AppViewModel) {
         Spacer(Modifier.height(9.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (next != null) "Day ${next.day} · ${next.label}" else "Plan complete",
+                if (next != null) stringResource(R.string.home_plan_next_day, next.day, next.label)
+                else stringResource(R.string.home_plan_complete),
                 color = c.muted,
                 fontSize = 10.5.sp,
                 modifier = Modifier.weight(1f),
