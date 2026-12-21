@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.StrongsEntry
 import com.btaylor.emmaus.data.refLabel
 
@@ -84,7 +87,7 @@ fun SectionLabel(text: String) {
 fun AudioButton(onClick: () -> Unit) {
     val c = Emmaus.colors
     IconButton(onClick = onClick) {
-        Icon(Icons.Outlined.VolumeUp, contentDescription = "Read aloud", tint = c.accent)
+        Icon(Icons.Outlined.VolumeUp, contentDescription = stringResource(R.string.common_action_read_aloud), tint = c.accent)
     }
 }
 
@@ -94,7 +97,7 @@ fun BookmarkButton(vm: AppViewModel, verse: Int) {
     IconButton(onClick = { vm.toggleBookmark(verse) }) {
         Icon(
             if (marked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-            contentDescription = "Bookmark",
+            contentDescription = stringResource(R.string.common_action_bookmark),
             tint = if (marked) Emmaus.colors.accent else Emmaus.colors.muted
         )
     }
@@ -146,23 +149,23 @@ fun StrongsDetail(
             Text(entry.definition, color = c.ink.copy(alpha = 0.92f), fontSize = 13.5.sp, fontFamily = FontFamily.Serif, lineHeight = 20.sp)
         }
         if (entry.extended.isNotBlank() && entry.extended != entry.definition) {
-            SectionLabel("Extended lexicon")
+            SectionLabel(stringResource(R.string.components_extended_lexicon))
             Text(entry.extended, color = c.muted, fontSize = 12.sp, fontFamily = FontFamily.Serif, lineHeight = 18.sp)
         }
         if (entry.kjvUsage.isNotBlank()) {
-            SectionLabel("KJV usage")
+            SectionLabel(stringResource(R.string.components_kjv_usage))
             Text(entry.kjvUsage, color = c.muted, fontSize = 12.sp)
         }
         if (entry.morph.isNotBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionLabel("Morphology")
+                SectionLabel(stringResource(R.string.components_morphology))
                 Spacer(Modifier.width(8.dp))
                 EmmausPill(entry.morph)
             }
         }
         if (!parsing.isNullOrBlank()) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                SectionLabel("In this verse")
+                SectionLabel(stringResource(R.string.components_in_this_verse))
                 Text(
                     parsing,
                     color = c.ink.copy(alpha = 0.9f),
@@ -174,7 +177,7 @@ fun StrongsDetail(
         }
         val family = remember(entry.id) { vm.bible.strongsFamily(entry.id).filter { it.id != entry.id } }
         if (family.isNotEmpty()) {
-            SectionLabel("Related senses")
+            SectionLabel(stringResource(R.string.components_related_senses))
             family.forEach { f ->
                 Row(
                     Modifier
@@ -193,9 +196,13 @@ fun StrongsDetail(
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Concordance")
+            SectionLabel(stringResource(R.string.components_concordance))
             Spacer(Modifier.weight(1f))
-            Text("$count occurrences", color = c.muted, fontSize = 10.sp)
+            Text(
+                pluralStringResource(R.plurals.components_occurrences_count, count, count),
+                color = c.muted,
+                fontSize = 10.sp
+            )
         }
         occurrences.forEach { o ->
             Row(
@@ -210,7 +217,7 @@ fun StrongsDetail(
         }
         if (!showAll && count > 50) {
             Text(
-                "Show all $count occurrences",
+                stringResource(R.string.components_show_all_occurrences, count),
                 color = c.accent,
                 fontSize = 11.sp,
                 modifier = Modifier

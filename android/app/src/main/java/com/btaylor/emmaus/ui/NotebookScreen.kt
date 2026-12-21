@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -48,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.refLabel
 
@@ -58,7 +61,11 @@ fun NotebookScreen(vm: AppViewModel) {
     var tab by remember { mutableStateOf(0) }
     var query by remember { mutableStateOf("") }
     var selectedTag by remember { mutableStateOf<String?>(null) }
-    val tabs = listOf("Notes", "Highlights", "Bookmarks")
+    val tabs = listOf(
+        stringResource(R.string.common_notes),
+        stringResource(R.string.notebook_tab_highlights),
+        stringResource(R.string.notebook_tab_bookmarks)
+    )
 
     val tags = vm.user.allTags
     val filtering = query.isNotBlank() || selectedTag != null
@@ -84,15 +91,24 @@ fun NotebookScreen(vm: AppViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Notebook", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.notebook_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "${vm.user.notes.size} notes · ${vm.user.highlights.size} highlights · ${vm.user.bookmarks.size} bookmarks",
+                    stringResource(
+                        R.string.notebook_summary,
+                        vm.user.notes.size,
+                        vm.user.highlights.size,
+                        vm.user.bookmarks.size
+                    ),
                     color = c.muted,
                     fontSize = 10.sp
                 )
             }
             IconButton(onClick = { exportOpen = true }) {
-                Icon(Icons.Outlined.IosShare, contentDescription = "Export", tint = c.accent)
+                Icon(
+                    Icons.Outlined.IosShare,
+                    contentDescription = stringResource(R.string.common_action_export),
+                    tint = c.accent
+                )
             }
         }
 
@@ -111,7 +127,7 @@ fun NotebookScreen(vm: AppViewModel) {
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)),
-                placeholder = { Text("Search notes or a reference…", fontSize = 12.5.sp) },
+                placeholder = { Text(stringResource(R.string.notebook_search_placeholder), fontSize = 12.5.sp) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.accent) },
                 singleLine = true,
                 textStyle = TextStyle(fontSize = 13.sp, color = c.ink),
@@ -127,14 +143,15 @@ fun NotebookScreen(vm: AppViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    if (filtering) "$matchCount ${if (matchCount == 1) "match" else "matches"}" else "Note text or a reference like John 1:1",
+                    if (filtering) pluralStringResource(R.plurals.notebook_match_count, matchCount, matchCount)
+                    else stringResource(R.string.notebook_search_hint),
                     color = c.muted,
                     fontSize = 9.5.sp
                 )
                 Spacer(Modifier.weight(1f))
                 if (filtering) {
                     Text(
-                        "Clear",
+                        stringResource(R.string.common_action_clear),
                         color = c.accent,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
@@ -155,7 +172,7 @@ fun NotebookScreen(vm: AppViewModel) {
                     .padding(horizontal = 14.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                TagChip("All", selectedTag == null) { selectedTag = null }
+                TagChip(stringResource(R.string.common_action_all), selectedTag == null) { selectedTag = null }
                 tags.forEach { tag ->
                     TagChip(tag, selectedTag == tag) {
                         selectedTag = if (selectedTag == tag) null else tag
@@ -197,9 +214,17 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
     val c = Emmaus.colors
     if (keys.isEmpty()) {
         if (filtering) {
-            EmptyNote("No matches", "Try another word or reference.", vm)
+            EmptyNote(
+                stringResource(R.string.notebook_no_matches),
+                stringResource(R.string.notebook_no_matches_notes),
+                vm
+            )
         } else {
-            EmptyNote("No notes yet", "Open a verse, tap its number, and use the Notes tab.", vm)
+            EmptyNote(
+                stringResource(R.string.notebook_no_notes),
+                stringResource(R.string.notebook_no_notes_body),
+                vm
+            )
         }
         return
     }
@@ -229,7 +254,11 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
                     Text(body, color = c.ink.copy(alpha = 0.9f), fontSize = 12.sp, fontFamily = ReadingFont, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
                 IconButton(onClick = { vm.user.saveNote(b, ch, v, "") }) {
-                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete", tint = c.muted)
+                    Icon(
+                        Icons.Outlined.DeleteOutline,
+                        contentDescription = stringResource(R.string.common_action_delete),
+                        tint = c.muted
+                    )
                 }
             }
         }
@@ -241,9 +270,17 @@ private fun HighlightsList(vm: AppViewModel, keys: List<String>, filtering: Bool
     val c = Emmaus.colors
     if (keys.isEmpty()) {
         if (filtering) {
-            EmptyNote("No matches", "Try another reference or clear the search.", vm)
+            EmptyNote(
+                stringResource(R.string.notebook_no_matches),
+                stringResource(R.string.notebook_no_matches_ref),
+                vm
+            )
         } else {
-            EmptyNote("No highlights", "Select a verse, open Notes, and choose a highlight color.", vm)
+            EmptyNote(
+                stringResource(R.string.notebook_no_highlights),
+                stringResource(R.string.notebook_no_highlights_body),
+                vm
+            )
         }
         return
     }
@@ -282,9 +319,17 @@ private fun BookmarksList(vm: AppViewModel, keys: List<String>, filtering: Boole
     val c = Emmaus.colors
     if (keys.isEmpty()) {
         if (filtering) {
-            EmptyNote("No matches", "Try another reference or clear the search.", vm)
+            EmptyNote(
+                stringResource(R.string.notebook_no_matches),
+                stringResource(R.string.notebook_no_matches_ref),
+                vm
+            )
         } else {
-            EmptyNote("No bookmarks", "Bookmark a verse from the study sheet and it will appear here.", vm)
+            EmptyNote(
+                stringResource(R.string.notebook_no_bookmarks),
+                stringResource(R.string.notebook_no_bookmarks_body),
+                vm
+            )
         }
         return
     }
@@ -341,7 +386,7 @@ private fun EmptyNote(title: String, message: String, vm: AppViewModel) {
             Text(message, color = c.muted, fontSize = 11.sp)
             Spacer(Modifier.height(12.dp))
             Text(
-                "Open the reader",
+                stringResource(R.string.notebook_open_reader),
                 color = c.accent,
                 fontSize = 11.sp,
                 modifier = Modifier

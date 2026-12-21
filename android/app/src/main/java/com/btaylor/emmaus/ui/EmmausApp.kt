@@ -42,12 +42,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -106,11 +108,11 @@ fun EmmausApp(vm: AppViewModel) {
                 NavigationBar(containerColor = c.surfaceAlt, contentColor = c.ink) {
                     // Five is the practical limit. Plans, packs and word study live in Library.
                     val items = listOf(
-                        Triple(Screen.HOME, "Home", Icons.Filled.Home),
-                        Triple(Screen.READ, "Read", Icons.Filled.MenuBook),
-                        Triple(Screen.SEARCH, "Search", Icons.Outlined.Search),
-                        Triple(Screen.LIBRARY, "Library", Icons.Outlined.LibraryBooks),
-                        Triple(Screen.NOTEBOOK, "Notes", Icons.Outlined.Create)
+                        Triple(Screen.HOME, stringResource(R.string.app_tab_home), Icons.Filled.Home),
+                        Triple(Screen.READ, stringResource(R.string.app_tab_read), Icons.Filled.MenuBook),
+                        Triple(Screen.SEARCH, stringResource(R.string.app_tab_search), Icons.Outlined.Search),
+                        Triple(Screen.LIBRARY, stringResource(R.string.app_tab_library), Icons.Outlined.LibraryBooks),
+                        Triple(Screen.NOTEBOOK, stringResource(R.string.app_tab_notes), Icons.Outlined.Create)
                     )
                     items.forEach { (screen, label, icon) ->
                         NavigationBarItem(
@@ -256,11 +258,11 @@ private fun StorageBanner(vm: AppViewModel, bottomPadding: Dp) {
             Spacer(Modifier.height(6.dp))
             if (saveError != null) {
                 TextButton(onClick = { vm.user.retrySave() }) {
-                    Text("Retry", color = c.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.common_action_retry), color = c.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             } else {
                 TextButton(onClick = { vm.user.dismissReadError() }) {
-                    Text("OK", color = c.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.common_action_ok), color = c.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -275,8 +277,8 @@ private fun PreparingScreen(vm: AppViewModel) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Emmaus", color = c.ink, fontFamily = ReadingFont, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
-            Text("Scripture, opened.", color = c.muted, fontSize = 10.5.sp)
+            Text(stringResource(R.string.app_name), color = c.ink, fontFamily = ReadingFont, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.app_tagline), color = c.muted, fontSize = 10.5.sp)
             Spacer(Modifier.height(30.dp))
             val problem = vm.error
             when {
@@ -290,7 +292,7 @@ private fun PreparingScreen(vm: AppViewModel) {
                     )
                     Spacer(Modifier.height(16.dp))
                     OutlinedButton(onClick = { vm.retryPrepare() }, shape = RoundedCornerShape(9.dp)) {
-                        Text("Try again", color = c.ink, fontSize = 12.sp)
+                        Text(stringResource(R.string.common_action_try_again), color = c.ink, fontSize = 12.sp)
                     }
                 }
                 else -> {
@@ -307,14 +309,14 @@ private fun PreparingScreen(vm: AppViewModel) {
                     }
                     Spacer(Modifier.height(18.dp))
                     Text(
-                        if (progress > 0f) "Unpacking the library — ${(progress * 100).toInt()}%"
-                        else "Preparing the library…",
+                        if (progress > 0f) stringResource(R.string.app_preparing_progress, (progress * 100).toInt())
+                        else stringResource(R.string.app_preparing),
                         color = c.ink,
                         fontSize = 13.sp
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "First launch only — unpacking the bundled Bibles. Needs about 350 MB free and can take a moment.",
+                        stringResource(R.string.app_preparing_detail),
                         color = c.muted,
                         fontSize = 10.sp,
                         textAlign = TextAlign.Center,

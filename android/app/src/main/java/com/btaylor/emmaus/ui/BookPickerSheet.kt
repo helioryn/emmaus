@@ -39,11 +39,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 
 /**
  * In-reader navigation: pick a book, then a chapter, without leaving the text.
@@ -68,11 +70,15 @@ fun BookPickerSheet(vm: AppViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (book != null) {
                         IconButton(onClick = { chosenBook = null }) {
-                            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back to books", tint = c.muted)
+                            Icon(
+                                Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = stringResource(R.string.book_picker_back_to_books),
+                                tint = c.muted
+                            )
                         }
                     }
                     Text(
-                        book?.name ?: "Go to",
+                        book?.name ?: stringResource(R.string.book_picker_go_to),
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 24.sp,
@@ -81,7 +87,7 @@ fun BookPickerSheet(vm: AppViewModel) {
                     )
                     if (book != null) {
                         Text(
-                            "Overview",
+                            stringResource(R.string.book_picker_overview),
                             color = c.accent,
                             fontSize = 11.sp,
                             modifier = Modifier
@@ -95,8 +101,12 @@ fun BookPickerSheet(vm: AppViewModel) {
                     }
                 }
                 Text(
-                    if (book == null) "Pick a book, then a chapter."
-                    else "${book.chapters} chapters · ${vm.activeTranslation.short}",
+                    if (book == null) stringResource(R.string.book_picker_prompt)
+                    else stringResource(
+                        R.string.book_picker_chapters_translation,
+                        book.chapters,
+                        vm.activeTranslation.short
+                    ),
                     color = c.muted,
                     fontSize = 10.sp
                 )
@@ -108,8 +118,8 @@ fun BookPickerSheet(vm: AppViewModel) {
                     containerColor = c.surface,
                     contentColor = c.accent
                 ) {
-                    Tab(selected = testament == "OT", onClick = { testament = "OT" }, text = { Text("Old Testament") })
-                    Tab(selected = testament == "NT", onClick = { testament = "NT" }, text = { Text("New Testament") })
+                    Tab(selected = testament == "OT", onClick = { testament = "OT" }, text = { Text(stringResource(R.string.testament_old)) })
+                    Tab(selected = testament == "NT", onClick = { testament = "NT" }, text = { Text(stringResource(R.string.testament_new)) })
                 }
                 LazyColumn(Modifier.fillMaxWidth()) {
                     items(vm.bible.books.filter { it.testament == testament }) { entry ->
@@ -135,7 +145,11 @@ fun BookPickerSheet(vm: AppViewModel) {
                             Column(Modifier.weight(1f)) {
                                 Text(entry.name, color = c.ink, fontSize = 14.sp, fontFamily = ReadingFont)
                                 if (read > 0) {
-                                    Text("$read of ${entry.chapters} chapters read", color = c.muted, fontSize = 9.sp)
+                                    Text(
+                                        stringResource(R.string.book_chapters_read, read, entry.chapters),
+                                        color = c.muted,
+                                        fontSize = 9.sp
+                                    )
                                 }
                             }
                             Text("${entry.chapters}", color = c.muted, fontSize = 10.sp)

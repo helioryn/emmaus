@@ -14,6 +14,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.VerseCardSpec
 import java.io.File
 import kotlin.random.Random
@@ -124,17 +125,28 @@ object VerseCard {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_TEXT, "$reference · ${tr?.name ?: data.translation}\n$text")
+            putExtra(
+                Intent.EXTRA_TEXT,
+                context.getString(
+                    R.string.common_share_reference_text,
+                    reference,
+                    tr?.name ?: data.translation,
+                    text
+                )
+            )
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "Share verse"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.common_action_share_verse)))
     }
 
     private fun shareText(context: Context, reference: String, text: String, translationName: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, "$reference · $translationName\n$text")
+            putExtra(
+                Intent.EXTRA_TEXT,
+                context.getString(R.string.common_share_reference_text, reference, translationName, text)
+            )
         }
-        context.startActivity(Intent.createChooser(intent, "Share verse"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.common_action_share_verse)))
     }
 }

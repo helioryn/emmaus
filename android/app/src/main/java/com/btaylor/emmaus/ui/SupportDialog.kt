@@ -18,11 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.Support
 
 /**
@@ -48,21 +50,21 @@ fun SupportDialog(vm: AppViewModel, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                "Support Emmaus",
+                stringResource(R.string.support_title),
                 color = c.ink,
                 fontFamily = ReadingFont,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. If it has been a help to you, you can support its work.",
+                stringResource(R.string.support_body),
                 color = c.ink.copy(alpha = 0.88f),
                 fontSize = 12.sp,
                 lineHeight = 18.sp
             )
             if (Support.hasDonationPage) {
                 Text(
-                    "Donate",
+                    stringResource(R.string.support_donate),
                     color = c.background,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -74,7 +76,7 @@ fun SupportDialog(vm: AppViewModel, onClose: () -> Unit) {
                 )
             } else {
                 Text(
-                    "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps.",
+                    stringResource(R.string.support_no_page),
                     color = c.muted,
                     fontSize = 10.5.sp,
                     lineHeight = 15.sp
@@ -82,7 +84,9 @@ fun SupportDialog(vm: AppViewModel, onClose: () -> Unit) {
             }
             HorizontalDivider(color = c.border.copy(alpha = 0.6f))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val label = if (Support.hasDonationPage) "Open the project" else "Ways to support"
+                val label = stringResource(
+                    if (Support.hasDonationPage) R.string.support_open_project else R.string.support_ways
+                )
                 Text(
                     label,
                     color = c.accent,
@@ -97,7 +101,7 @@ fun SupportDialog(vm: AppViewModel, onClose: () -> Unit) {
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "Not now",
+                    stringResource(R.string.common_action_not_now),
                     color = c.muted,
                     fontSize = 11.5.sp,
                     modifier = Modifier

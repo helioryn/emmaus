@@ -35,6 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -42,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.AppViewModel
+import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.TopicEntry
 import kotlinx.coroutines.Dispatchers
@@ -69,11 +72,11 @@ fun TopicsScreen(vm: AppViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { vm.screen = Screen.LIBRARY }) {
-                Icon(Icons.Outlined.ArrowBack, contentDescription = "Back", tint = c.muted)
+                Icon(Icons.Outlined.ArrowBack, contentDescription = stringResource(R.string.common_action_back), tint = c.muted)
             }
             Column(Modifier.weight(1f)) {
-                Text("Topics", color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
-                Text("Nave's Topical Bible, by subject.", color = c.muted, fontSize = 10.5.sp)
+                Text(stringResource(R.string.topics_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.topics_subtitle), color = c.muted, fontSize = 10.5.sp)
             }
         }
 
@@ -82,7 +85,7 @@ fun TopicsScreen(vm: AppViewModel) {
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)),
-                placeholder = { Text("Subject or word…", fontSize = 13.sp) },
+                placeholder = { Text(stringResource(R.string.topics_placeholder), fontSize = 13.sp) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.accent) },
                 singleLine = true,
                 textStyle = TextStyle(fontSize = 13.sp, color = c.ink),
@@ -105,7 +108,7 @@ fun TopicsScreen(vm: AppViewModel) {
                 }
             }
             Text(
-                "${entries.size} ${if (entries.size == 1) "subject" else "subjects"}",
+                pluralStringResource(R.plurals.topics_subjects_count, entries.size, entries.size),
                 color = c.muted,
                 fontSize = 9.5.sp,
                 modifier = Modifier.padding(vertical = 4.dp)
@@ -176,7 +179,7 @@ private fun TopicDialog(entry: TopicEntry, onClose: () -> Unit) {
                     Text(entry.section, color = c.muted, fontSize = 9.5.sp)
                 }
                 Text(
-                    "Close",
+                    stringResource(R.string.common_action_close),
                     color = c.accent,
                     fontSize = 11.sp,
                     modifier = Modifier

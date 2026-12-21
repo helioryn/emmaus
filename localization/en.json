@@ -1,0 +1,608 @@
+{
+  "schema": 1,
+  "locale": "en",
+  "strings": {
+    "app_name": {
+      "text": "Emmaus",
+      "note": "Product name; never translated."
+    },
+    "app_preparing": {
+      "text": "Preparing the library…"
+    },
+    "app_preparing_detail": {
+      "text": "First launch only — unpacking the bundled Bibles. Needs about 350 MB free and can take a moment."
+    },
+    "app_preparing_progress": {
+      "text": "Unpacking the library — {percent}%",
+      "args": [
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ]
+    },
+    "app_tab_home": {
+      "text": "Home"
+    },
+    "app_tab_library": {
+      "text": "Library"
+    },
+    "app_tab_notes": {
+      "text": "Notes"
+    },
+    "app_tab_read": {
+      "text": "Read"
+    },
+    "app_tab_search": {
+      "text": "Search"
+    },
+    "app_tagline": {
+      "text": "Scripture, opened."
+    },
+    "book_chapters_read": {
+      "text": "{read} of {total} chapters read",
+      "args": [
+        {
+          "name": "read",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "book_overview_all_books": {
+      "text": "All books"
+    },
+    "book_overview_back_to_reading": {
+      "text": "Back to reading"
+    },
+    "book_overview_chapter_description": {
+      "text": "Chapter {number}",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "book_overview_chapter_desc_notes": {
+      "text": ", has notes"
+    },
+    "book_overview_chapter_desc_read": {
+      "text": ", read"
+    },
+    "book_overview_chapter_first": {
+      "text": "Chapter 1"
+    },
+    "book_overview_choose_book": {
+      "text": "Choose a book"
+    },
+    "book_overview_continue_chapter": {
+      "text": "Continue chapter {number}",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "book_overview_legend_last": {
+      "text": "Last"
+    },
+    "book_overview_legend_read": {
+      "text": "Read"
+    },
+    "book_overview_notes_count": {
+      "plural": {
+        "one": "{count} note",
+        "other": "{count} notes"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "book_overview_recent_in": {
+      "text": "Recent in {book}",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ]
+    },
+    "book_overview_start_reading": {
+      "text": "Start reading"
+    },
+    "book_overview_title": {
+      "text": "Book overview"
+    },
+    "book_overview_unavailable": {
+      "text": "Book unavailable"
+    },
+    "book_picker_back_to_books": {
+      "text": "Back to books"
+    },
+    "book_picker_chapters_translation": {
+      "text": "{chapters} chapters · {translation}",
+      "args": [
+        {
+          "name": "chapters",
+          "type": "int"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "book_picker_go_to": {
+      "text": "Go to"
+    },
+    "book_picker_overview": {
+      "text": "Overview"
+    },
+    "book_picker_prompt": {
+      "text": "Pick a book, then a chapter."
+    },
+    "common_action_all": {
+      "text": "All"
+    },
+    "common_action_back": {
+      "text": "Back"
+    },
+    "common_action_bookmark": {
+      "text": "Bookmark"
+    },
+    "common_action_cancel": {
+      "text": "Cancel"
+    },
+    "common_action_clear": {
+      "text": "Clear"
+    },
+    "common_action_close": {
+      "text": "Close"
+    },
+    "common_action_delete": {
+      "text": "Delete"
+    },
+    "common_action_download": {
+      "text": "Download"
+    },
+    "common_action_downloading": {
+      "text": "Downloading…"
+    },
+    "common_action_export": {
+      "text": "Export"
+    },
+    "common_action_later": {
+      "text": "Later"
+    },
+    "common_action_not_now": {
+      "text": "Not now"
+    },
+    "common_action_ok": {
+      "text": "OK"
+    },
+    "common_action_read_aloud": {
+      "text": "Read aloud"
+    },
+    "common_action_retry": {
+      "text": "Retry"
+    },
+    "common_action_share_verse": {
+      "text": "Share verse"
+    },
+    "common_action_try_again": {
+      "text": "Try again"
+    },
+    "common_chapters": {
+      "text": "Chapters"
+    },
+    "common_notes": {
+      "text": "Notes"
+    },
+    "common_percent": {
+      "text": "{percent}%",
+      "args": [
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ]
+    },
+    "common_share_reference_text": {
+      "text": "{reference} · {translation}\n{text}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "note": "Shared/copied verse text. Do not translate the reference or the verse text."
+    },
+    "components_concordance": {
+      "text": "Concordance"
+    },
+    "components_extended_lexicon": {
+      "text": "Extended lexicon"
+    },
+    "components_in_this_verse": {
+      "text": "In this verse"
+    },
+    "components_kjv_usage": {
+      "text": "KJV usage"
+    },
+    "components_morphology": {
+      "text": "Morphology"
+    },
+    "components_occurrences_count": {
+      "plural": {
+        "one": "{count} occurrence",
+        "other": "{count} occurrences"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "components_related_senses": {
+      "text": "Related senses"
+    },
+    "components_show_all_occurrences": {
+      "text": "Show all {count} occurrences",
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "dictionary_entries_count": {
+      "plural": {
+        "one": "{count} entry",
+        "other": "{count} entries"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "dictionary_placeholder": {
+      "text": "Word or subject…"
+    },
+    "dictionary_subtitle": {
+      "text": "Easton, Smith, Hitchcock and Nave's."
+    },
+    "dictionary_title": {
+      "text": "Dictionary"
+    },
+    "export_book_fallback": {
+      "text": "Book {id}",
+      "args": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    "export_handout_detail": {
+      "text": "The chapter on screen, your notes on it, and the translation credit, as Markdown."
+    },
+    "export_handout_pdf_detail": {
+      "text": "The same handout as a page-ready PDF, for printing or sharing."
+    },
+    "export_handout_pdf_title": {
+      "text": "Chapter handout (PDF)"
+    },
+    "export_handout_title": {
+      "text": "Chapter handout"
+    },
+    "export_json_detail": {
+      "text": "Notes, highlights, bookmarks, history and plan days. Import it on another device."
+    },
+    "export_json_title": {
+      "text": "JSON backup"
+    },
+    "export_markdown_detail": {
+      "text": "Readable notes and bookmarks, for Obsidian, Bear or a text editor."
+    },
+    "export_markdown_title": {
+      "text": "Markdown"
+    },
+    "export_share_handout": {
+      "text": "Export handout"
+    },
+    "export_share_json": {
+      "text": "Export Emmaus data"
+    },
+    "export_share_notes": {
+      "text": "Export notes as Markdown"
+    },
+    "export_title": {
+      "text": "Export"
+    },
+    "library_dictionary_subtitle": {
+      "text": "Easton, Smith, Hitchcock and Nave's, searchable"
+    },
+    "library_follow_subtitle": {
+      "text": "Threads through Scripture and guided reading paths"
+    },
+    "library_follow_title": {
+      "text": "Follow"
+    },
+    "library_journey_subtitle": {
+      "text": "Your rhythm, garden and the marks along the way"
+    },
+    "library_journey_title": {
+      "text": "Journey"
+    },
+    "library_packs_subtitle": {
+      "text": "Install more Bibles, or remove ones you no longer need"
+    },
+    "library_packs_title": {
+      "text": "Translations & packs"
+    },
+    "library_plans_subtitle": {
+      "text": "Structured readings with reminders and streaks"
+    },
+    "library_plans_title": {
+      "text": "Reading plans"
+    },
+    "library_sermons_subtitle": {
+      "text": "Prepare a sermon from the text, the cross-references and the commentary"
+    },
+    "library_sermons_title": {
+      "text": "Sermons"
+    },
+    "library_subtitle": {
+      "text": "Tools for studying the text, and the Bibles you keep on this device."
+    },
+    "library_title": {
+      "text": "Library"
+    },
+    "library_topics_subtitle": {
+      "text": "Nave's Topical Bible, by subject"
+    },
+    "library_word_study_subtitle": {
+      "text": "Strong's numbers, original words and every occurrence"
+    },
+    "library_word_study_title": {
+      "text": "Word study"
+    },
+    "mark_card_label": {
+      "text": "A MARK ALONG THE WAY"
+    },
+    "mark_card_share": {
+      "text": "Share mark"
+    },
+    "milestone_celebration_new_mark": {
+      "text": "A NEW MARK"
+    },
+    "milestone_celebration_tap_continue": {
+      "text": "Tap anywhere to continue"
+    },
+    "notebook_match_count": {
+      "plural": {
+        "one": "{count} match",
+        "other": "{count} matches"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "notebook_no_bookmarks": {
+      "text": "No bookmarks"
+    },
+    "notebook_no_bookmarks_body": {
+      "text": "Bookmark a verse from the study sheet and it will appear here."
+    },
+    "notebook_no_highlights": {
+      "text": "No highlights"
+    },
+    "notebook_no_highlights_body": {
+      "text": "Select a verse, open Notes, and choose a highlight color."
+    },
+    "notebook_no_matches": {
+      "text": "No matches"
+    },
+    "notebook_no_matches_notes": {
+      "text": "Try another word or reference."
+    },
+    "notebook_no_matches_ref": {
+      "text": "Try another reference or clear the search."
+    },
+    "notebook_no_notes": {
+      "text": "No notes yet"
+    },
+    "notebook_no_notes_body": {
+      "text": "Open a verse, tap its number, and use the Notes tab."
+    },
+    "notebook_open_reader": {
+      "text": "Open the reader"
+    },
+    "notebook_search_hint": {
+      "text": "Note text or a reference like John 1:1"
+    },
+    "notebook_search_placeholder": {
+      "text": "Search notes or a reference…"
+    },
+    "notebook_summary": {
+      "text": "{notes} notes · {highlights} highlights · {bookmarks} bookmarks",
+      "args": [
+        {
+          "name": "notes",
+          "type": "int"
+        },
+        {
+          "name": "highlights",
+          "type": "int"
+        },
+        {
+          "name": "bookmarks",
+          "type": "int"
+        }
+      ]
+    },
+    "notebook_tab_bookmarks": {
+      "text": "Bookmarks"
+    },
+    "notebook_tab_highlights": {
+      "text": "Highlights"
+    },
+    "notebook_title": {
+      "text": "Notebook"
+    },
+    "packs_bundled_note": {
+      "text": "Bundled: KJV (Strong's), BSB, Hebrew WLC, Greek NT and the reference library."
+    },
+    "packs_bundled_with_build": {
+      "text": "Bundled with this build"
+    },
+    "packs_catalog_error_title": {
+      "text": "Could not load the catalog"
+    },
+    "packs_refresh_catalog": {
+      "text": "Refresh catalog"
+    },
+    "packs_remove": {
+      "text": "Remove {name}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    "packs_status_bundled": {
+      "text": "Bundled"
+    },
+    "packs_status_installed": {
+      "text": "Installed"
+    },
+    "packs_subtitle": {
+      "text": "42 offline Bibles. The core is built in; add the rest as packs."
+    },
+    "packs_title": {
+      "text": "Translations"
+    },
+    "support_body": {
+      "text": "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. If it has been a help to you, you can support its work."
+    },
+    "support_donate": {
+      "text": "Donate"
+    },
+    "support_no_page": {
+      "text": "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps."
+    },
+    "support_open_project": {
+      "text": "Open the project"
+    },
+    "support_title": {
+      "text": "Support Emmaus"
+    },
+    "support_ways": {
+      "text": "Ways to support"
+    },
+    "testament_new": {
+      "text": "New Testament"
+    },
+    "testament_old": {
+      "text": "Old Testament"
+    },
+    "topics_placeholder": {
+      "text": "Subject or word…"
+    },
+    "topics_subjects_count": {
+      "plural": {
+        "one": "{count} subject",
+        "other": "{count} subjects"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "topics_subtitle": {
+      "text": "Nave's Topical Bible, by subject."
+    },
+    "topics_title": {
+      "text": "Topics"
+    },
+    "update_available_title": {
+      "text": "Update available · v{version}",
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ]
+    },
+    "update_cert_note": {
+      "text": "The download is checked against this app's signing certificate before Android installs it."
+    },
+    "update_download_install": {
+      "text": "Download & install"
+    },
+    "verse_actions_add_note": {
+      "text": "Add a note"
+    },
+    "verse_actions_copy_verse": {
+      "text": "Copy verse"
+    },
+    "verse_actions_highlight": {
+      "text": "Highlight"
+    },
+    "verse_actions_remove_bookmark": {
+      "text": "Remove bookmark"
+    },
+    "verse_actions_remove_highlight": {
+      "text": "Remove highlight"
+    },
+    "verse_actions_study": {
+      "text": "Study this verse"
+    },
+    "verse_actions_verse_copied": {
+      "text": "Verse copied"
+    },
+    "word_study_empty_body": {
+      "text": "Enter a Strong's number, a Hebrew or Greek word, or an English gloss."
+    },
+    "word_study_empty_title": {
+      "text": "Study any word"
+    },
+    "word_study_parsing": {
+      "text": "Parsing…"
+    },
+    "word_study_placeholder": {
+      "text": "G26, H430, love, covenant…"
+    },
+    "word_study_subtitle": {
+      "text": "Strong's, morphology, and every occurrence"
+    },
+    "word_study_title": {
+      "text": "Word Study"
+    }
+  }
+}

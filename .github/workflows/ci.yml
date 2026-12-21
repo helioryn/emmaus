@@ -64,6 +64,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Localization strings in sync
+        run: python3 ../tools/localization/export_strings.py --check
+
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
 
