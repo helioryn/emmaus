@@ -253,6 +253,36 @@ the same app with the Windows paths and the TTS difference noted above.
   stay in `user.json` under Android's `sermons` key. Passage loading and
   cross-reference/commentary inserts are not built yet, so those controls are
   not shown.
+- Memory practice and reading log: **Memory** in the sidebar (`Ctrl+9`, and a
+  Home quick action) opens a local memory desk built on the pure
+  `DesktopMemory.kt` model. Save verses by reference (`John 3:16`,
+  `Psalm 23:1`; the starter `Philippians 4:6–7` is saved as one short range)
+  from the Memory screen or with **Memorise** in the reader's verse action bar,
+  choosing any installed translation for new verses. Five optional starter
+  references (Psalm 23:1, John 3:16, Romans 8:28, Philippians 4:6–7,
+  Isaiah 41:10) read their text from your installed library, so no translation
+  text is hardcoded. Reviews use a gentle three-button schedule (Again / Good /
+  Easy): new verses are due the day they are saved, Again keeps a verse due
+  later today with no penalty, Good goes 1 day → 3 days → doubles and Easy goes
+  4 days → ×2.5 (capped at 365 days); the screen shows due today, reviewed
+  today, review streak and saved count. Practice shows a first-letter prompt
+  (first letter of each word, the rest blanked, punctuation kept) with reveal
+  steps **First letters → Peek words** (sentence-opening words shown) **→ Full
+  verse**, plus an optional "type from memory" self-check that ignores case and
+  punctuation and never scores. **Journey** gains a **Reading log** card that
+  opens the full reading log and **Bible read so far** screen: day-by-day
+  entries (chapters opened in Emmaus going forward, hand-added chapters for
+  reading done elsewhere, and earlier chapters dated by their last-opened
+  `history` timestamp and labelled "from earlier reading"), month/year totals
+  (days and chapters read, current and best streak from `ActivityRhythm`), a
+  66-book fill-in grid showing chapters read out of each book's total with an
+  overall percentage, and **Add reading…** (date + reference parsed by the
+  shared reference parser, with validation and duplicate protection; a
+  hand-added date also counts as a reading day for rhythm and streaks). Saved
+  memory verses, review days and the reading log live in `user.json` under
+  `memoryVerses`, `memoryReviewDays` and `readingLog` (validated shapes,
+  malformed entries skipped safely) and travel in JSON backup/import with
+  counts in the import summary and preview; unknown keys are still preserved.
 - Exports and backup: **Notebook → Export Markdown** writes all notes,
   highlights and bookmarks (or **Export** on one note row for just that note)
   through the shared `NoteExport.kt` builder, preserving tags, backlinks
@@ -406,7 +436,7 @@ the same app with the Windows paths and the TTS difference noted above.
   never plain letters, so typing in text fields keeps working (Ctrl+C/V/X/A/Z
   are never intercepted): `Ctrl+1` Home, `Ctrl+2` Read, `Ctrl+F` Search,
   `Ctrl+3` Notebook, `Ctrl+4` Journey, `Ctrl+5` Follow, `Ctrl+6` Reading
-  plans, `Ctrl+7` Sermons, `Ctrl+8` Translations & packs, `Ctrl+,` Settings,
+  plans, `Ctrl+7` Sermons, `Ctrl+8` Translations & packs, `Ctrl+9` Memory, `Ctrl+,` Settings,
   `F1` About, `Ctrl+G` Go to reference, `Alt+Left` / `Alt+Right` Back/Forward
   history, `Ctrl+R` Read aloud / Stop reading, `Ctrl+Q` Quit. Shortcuts are
   handled at the window level via `onPreviewKeyEvent` with a pure,

@@ -101,7 +101,8 @@ fun DesktopHomeScreen(
     onOpenPacks: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPlans: () -> Unit,
-    onOpenSermons: () -> Unit
+    onOpenSermons: () -> Unit,
+    onOpenMemory: () -> Unit
 ) {
     val c = Emmaus.colors
     val books = remember { bible.books }
@@ -478,6 +479,7 @@ fun DesktopHomeScreen(
                 DesktopActionPill("Search", onClick = onOpenSearch)
                 DesktopActionPill("Plans", onClick = onOpenPlans)
                 DesktopActionPill("Sermons", onClick = onOpenSermons)
+                DesktopActionPill("Memory", onClick = onOpenMemory)
                 DesktopActionPill("Notes", onClick = onOpenNotes)
                 DesktopActionPill("Packs", onClick = onOpenPacks)
                 DesktopActionPill("Settings", onClick = onOpenSettings)
@@ -505,10 +507,25 @@ internal fun DesktopStat(value: String, label: String, modifier: Modifier = Modi
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: () -> Unit) {
+fun DesktopJourneyScreen(
+    store: DesktopUserStore,
+    bible: DesktopBible,
+    onOpen: (Int, Int, Int?) -> Unit = { _, _, _ -> },
+    onBack: () -> Unit
+) {
     val c = Emmaus.colors
     var selected by remember { mutableStateOf<MilestoneProgress?>(null) }
     var sharingCard by remember { mutableStateOf<Milestone?>(null) }
+    var showReadingLog by remember { mutableStateOf(false) }
+    if (showReadingLog) {
+        DesktopReadingLogScreen(
+            store = store,
+            bible = bible,
+            onBack = { showReadingLog = false },
+            onOpen = onOpen
+        )
+        return
+    }
     val showBackfill = remember { store.backfillCount > 0 && store.setting("milestonesBackfillSeen") != "1" }
     LaunchedEffect(Unit) {
         if (showBackfill) store.setSetting("milestonesBackfillSeen", "1")
@@ -537,6 +554,9 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
         }
         item {
             JourneySceneCard(store = store, rhythm = rhythm, next = next)
+        }
+        item {
+            ReadingLogSummaryCard(store = store, bible = bible) { showReadingLog = true }
         }
         if (showBackfill && store.backfillCount > 0) {
             item {

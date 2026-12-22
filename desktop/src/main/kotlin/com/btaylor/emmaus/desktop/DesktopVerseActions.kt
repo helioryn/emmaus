@@ -180,6 +180,20 @@ fun DesktopVerseActionBar(
                 val marked = store.toggleBookmark(bookId, chapter, verse)
                 feedback = if (marked) "Bookmark added" else "Bookmark removed"
             }
+            val savedForMemory = store.isMemoryVerse(bookId, chapter, verse)
+            VerseActionChip(
+                label = if (savedForMemory) "Memorise ✓" else "Memorise",
+                active = savedForMemory,
+                description = if (savedForMemory) {
+                    "Remove $reference from memory practice"
+                } else {
+                    "Save $reference for memory practice"
+                },
+                stateDescription = if (savedForMemory) "Saved for memory practice" else "Not saved for memory practice"
+            ) {
+                val nowSaved = store.toggleMemoryVerse(bookId, chapter, verse, translationCode)
+                feedback = if (nowSaved) "Saved for memory practice" else "Removed from memory practice"
+            }
             VerseActionChip(
                 label = DesktopVerseActions.ACTION_COPY,
                 description = "Copy $reference text"

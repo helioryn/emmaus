@@ -100,7 +100,7 @@ import java.io.File
 internal enum class DesktopScreen(val title: String, val inSidebar: Boolean = true) {
     HOME("Home"), READ("Read"), SEARCH("Search"), JOURNEY("Journey"), FOLLOW("Follow"),
     NOTES("Notebook"), DICTIONARY("Dictionary"), TOPICS("Topics"), PACKS("Translations & packs"),
-    PLANS("Reading plans"), SERMONS("Sermons"), SETTINGS("Settings"),
+    PLANS("Reading plans"), SERMONS("Sermons"), MEMORY("Memory"), SETTINGS("Settings"),
     ABOUT("About", inSidebar = false)
 }
 
@@ -416,6 +416,7 @@ private fun DesktopMainContent(
             DesktopMenuAction.NAV_PACKS -> { closeTour(); screen = DesktopScreen.PACKS }
             DesktopMenuAction.NAV_PLANS -> { closeTour(); screen = DesktopScreen.PLANS }
             DesktopMenuAction.NAV_SERMONS -> { closeTour(); screen = DesktopScreen.SERMONS }
+            DesktopMenuAction.NAV_MEMORY -> { closeTour(); screen = DesktopScreen.MEMORY }
             DesktopMenuAction.NAV_JOURNEY -> { closeTour(); screen = DesktopScreen.JOURNEY }
             DesktopMenuAction.NAV_FOLLOW -> { closeTour(); screen = DesktopScreen.FOLLOW }
             DesktopMenuAction.NAV_SETTINGS -> { closeTour(); screen = DesktopScreen.SETTINGS }
@@ -548,7 +549,8 @@ private fun DesktopMainContent(
                             onOpenPacks = { screen = DesktopScreen.PACKS },
                             onOpenSettings = { screen = DesktopScreen.SETTINGS },
                             onOpenPlans = { screen = DesktopScreen.PLANS },
-                            onOpenSermons = { screen = DesktopScreen.SERMONS }
+                            onOpenSermons = { screen = DesktopScreen.SERMONS },
+                            onOpenMemory = { screen = DesktopScreen.MEMORY }
                         )
                         DesktopScreen.NOTES -> DesktopNotebookScreen(
                             bible = bible,
@@ -557,7 +559,11 @@ private fun DesktopMainContent(
                             onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) },
                             onOpenRead = { screen = DesktopScreen.READ }
                         )
-                        DesktopScreen.JOURNEY -> DesktopJourneyScreen(store, bible) {
+                        DesktopScreen.JOURNEY -> DesktopJourneyScreen(
+                            store = store,
+                            bible = bible,
+                            onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) }
+                        ) {
                             screen = DesktopScreen.HOME
                         }
                         DesktopScreen.FOLLOW -> DesktopFollowScreen(
@@ -664,6 +670,11 @@ private fun DesktopMainContent(
                             onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) }
                         )
                         DesktopScreen.SERMONS -> DesktopSermonsScreen(
+                            store = store,
+                            bible = bible,
+                            translationCode = translationCode
+                        )
+                        DesktopScreen.MEMORY -> DesktopMemoryScreen(
                             store = store,
                             bible = bible,
                             translationCode = translationCode
