@@ -229,6 +229,7 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
         val connection = config.createConnection("jdbc:sqlite:${file.absolutePath}")
         try {
             connection.createStatement().use { statement ->
+                statement.execute("PRAGMA trusted_schema=OFF")
                 statement.execute("PRAGMA query_only=ON")
                 try {
                     statement.execute("PRAGMA cache_size=-16384")

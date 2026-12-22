@@ -66,9 +66,11 @@ class BibleDb(private val context: Context) {
         synchronized(plainCorpora) { plainCorpora.clear() }
     }
 
-    fun installPack(uri: android.net.Uri, displayName: String?): String = packs.install(uri, displayName)
+    fun installPack(uri: android.net.Uri, displayName: String?, expectedCode: String? = null): String =
+        packs.install(uri, displayName, expectedCode)
 
-    fun installPack(file: java.io.File, displayName: String?): String = packs.install(file, displayName)
+    fun installPack(file: java.io.File, displayName: String?, expectedCode: String? = null): String =
+        packs.install(file, displayName, expectedCode)
 
     fun removePack(code: String) {
         packs.remove(code)
@@ -79,8 +81,9 @@ class BibleDb(private val context: Context) {
 
     private class CorruptLibrary : IOException("The installed Bible library is unreadable.")
 
-    /** Keep hot pages cached and memory-map the library on read-only connections. */
+    /** Keep hot pages cached, memory-map the library and disable trusted schema on read-only connections. */
     private fun tuneReadOnly(db: SQLiteDatabase) {
+        DatabaseSchema.disableTrustedSchema(db)
         runCatching { db.rawQuery("PRAGMA cache_size=-32768", null).close() }
         runCatching { db.rawQuery("PRAGMA mmap_size=268435456", null).close() }
     }
@@ -146,7 +149,9 @@ class BibleDb(private val context: Context) {
     /** Runs inside one SQLite transaction; a failure rolls back and leaves the old file intact. */
     private fun migrateLibrary(file: File, from: Int, to: Int) {
         val db = try {
-            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE)
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).also {
+                DatabaseSchema.disableTrustedSchema(it)
+            }
         } catch (e: Exception) {
             throw IOException("Could not open the Bible library to migrate it from schema $from.", e)
         }

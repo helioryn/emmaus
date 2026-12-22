@@ -90,4 +90,68 @@ class PackStoreTest {
         assertFalse(PackStore(context).isInstalled("ZZU"))
         file.delete()
     }
+
+    private fun writePackAt(file: File, translation: String) {
+        file.delete()
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL("CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT)")
+            db.execSQL("INSERT INTO meta VALUES('schema','1')")
+            db.execSQL("INSERT INTO meta VALUES('translation',?)", arrayOf<Any>(translation))
+            db.execSQL(
+                "CREATE TABLE verses(translation TEXT, book INT, chapter INT, verse INT, " +
+                    "text TEXT, tokens TEXT, has_red INT DEFAULT 0)"
+            )
+            db.execSQL(
+                "INSERT INTO verses VALUES(?,1,1,1,'test verse','null',0)",
+                arrayOf<Any>(translation)
+            )
+        }
+    }
+
+    @Test
+    fun rejectsPathTraversalAndCatalogueMismatch() {
+        val store = PackStore(context)
+        val hostile = File(context.cacheDir, "hostile.db")
+        val legitimate = File(context.cacheDir, "legit.db")
+        try {
+            // A hostile meta.translation must never become filesDir/../bible.db.
+            writePackAt(hostile, "../bible")
+            val traversal = runCatching { store.install(hostile, "hostile.db") }.exceptionOrNull()
+            assertTrue(traversal is IllegalArgumentException)
+            assertFalse(store.installed().any { it.code == "../bible" })
+
+            // A download for ZZX that actually contains ZZW is refused.
+            writePackAt(legitimate, "ZZW")
+            val mismatch = runCatching {
+                store.install(legitimate, "legit.db", expectedCode = "ZZX")
+            }.exceptionOrNull()
+            assertTrue(mismatch is IllegalArgumentException)
+            assertFalse(store.isInstalled("ZZW"))
+            assertFalse(File(dir, "ZZW.db").exists())
+
+            // The same file installs when the catalogue code matches.
+            assertEquals("ZZW", store.install(legitimate, "legit.db", expectedCode = "ZZW"))
+            assertTrue(store.isInstalled("ZZW"))
+        } finally {
+            store.remove("ZZW")
+            hostile.delete()
+            legitimate.delete()
+        }
+    }
+
+    @Test
+    fun packConnectionsDisableTrustedSchema() {
+        val file = writePack()
+        val store = PackStore(context)
+        try {
+            val db = store.database(code) ?: error("pack did not open")
+            db.rawQuery("PRAGMA trusted_schema", null).use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals(0, c.getInt(0))
+            }
+        } finally {
+            store.remove(code)
+            file.delete()
+        }
+    }
 }

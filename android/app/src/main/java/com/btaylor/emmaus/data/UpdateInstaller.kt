@@ -2,8 +2,11 @@ package com.btaylor.emmaus.data
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.Signature
 import android.net.Uri
+import android.os.Build
 import androidx.core.content.FileProvider
 import java.io.File
 
@@ -27,15 +30,45 @@ object UpdateInstaller {
     @Suppress("DEPRECATION")
     fun isTrustedUpdate(context: Context, apk: File): Boolean {
         val pm = context.packageManager
-        val archive = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNATURES) ?: return false
+        val flags = signatureFlags()
+        val archive = pm.getPackageArchiveInfo(apk.path, flags) ?: return false
         if (archive.packageName != context.packageName) return false
 
-        val installed = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+        val installed = runCatching { pm.getPackageInfo(context.packageName, flags) }.getOrNull()
+            ?: return false
         if (archive.versionCode <= installed.versionCode) return false
 
-        val newSigs = archive.signatures?.map { it.toCharsString() }?.toSet() ?: return false
-        val oldSigs = installed.signatures?.map { it.toCharsString() }?.toSet() ?: return false
-        return newSigs == oldSigs
+        return signingCertificatesMatch(signerDigests(archive), signerDigests(installed))
+    }
+
+    /**
+     * Exposed for tests: both sides must present at least one signer and the
+     * sets must be identical. Two empty sets must never compare equal.
+     */
+    fun signingCertificatesMatch(newSigners: Set<String>, installedSigners: Set<String>): Boolean =
+        newSigners.isNotEmpty() && installedSigners.isNotEmpty() && newSigners == installedSigners
+
+    @Suppress("DEPRECATION")
+    private fun signatureFlags(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            PackageManager.GET_SIGNATURES
+        }
+
+    @Suppress("DEPRECATION")
+    private fun signerDigests(info: PackageInfo): Set<String> {
+        val signatures: Array<Signature>? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val signing = info.signingInfo ?: return emptySet()
+            if (signing.hasMultipleSigners()) {
+                signing.apkContentsSigners
+            } else {
+                signing.signingCertificateHistory
+            }
+        } else {
+            info.signatures
+        }
+        return signatures?.map { it.toCharsString() }?.toSet() ?: emptySet()
     }
 
     /** Opens the system installer. The user still confirms the installation. */

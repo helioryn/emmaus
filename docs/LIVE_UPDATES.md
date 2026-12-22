@@ -12,10 +12,15 @@ When an update exists:
 
 1. A dialog shows the version and release notes.
 2. **Download & install** streams the APK to `cache/updates/`, reports progress
-   and verifies the SHA-256 when the release asset publishes one.
+   and verifies the release asset's full SHA-256 digest. A release whose APK
+   asset has no `sha256:` digest (or a malformed one) is refused before the
+   download starts; it is never offered to the installer.
 3. Before the installer opens, `UpdateInstaller.isTrustedUpdate` checks that the
    file is the same package, has a higher `versionCode`, and is signed by the same
-   certificate as the installed app.
+   certificate as the installed app. On API 28+ signers come from
+   `GET_SIGNING_CERTIFICATES` (`SigningInfo`); older devices use the legacy
+   `GET_SIGNATURES` fallback. Empty signer sets on either side are rejected
+   instead of comparing equal.
 4. Android shows its own install confirmation. The user must allow installs from
    Emmaus the first time.
 
@@ -66,7 +71,9 @@ daily. Updates are EdDSA-signed; the public key is in `Info.plist`
 ## Testing
 
 - Unit: `UpdateCheckerTest` covers version ordering, release parsing, full-vs-core
-  asset selection and non-Android releases.
+  asset selection, non-Android releases, missing/malformed digests, and a
+  fail-closed checksum check against a local server. `UpdateInstallerTest` covers
+  matching, mismatched and empty signer sets.
 - Manual: install an older build, open Settings → Check for updates, confirm the
   dialog, download, and complete the Android installer. Verify that an APK with
   the wrong signature is rejected before installation.
