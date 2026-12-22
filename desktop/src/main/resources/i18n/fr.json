@@ -268,15 +268,6 @@
       ],
       "text": "Touches {platform} pour la navigation, la lecture et l'aide. Les raccourcis n'interceptent jamais la saisie ni Ctrl+C/V/X/A/Z."
     },
-    "desktop_settings_language_a11y": {
-      "args": [
-        {
-          "name": "language",
-          "type": "string"
-        }
-      ],
-      "text": "Langue : {language}"
-    },
     "desktop_settings_language_note": {
       "text": "Les changements s'appliquent immédiatement. Les traductions sont encore en cours — le texte non traduit reste en anglais."
     },

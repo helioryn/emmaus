@@ -51,7 +51,9 @@ English until reviewed.
 Rules (enforced by the exporter):
 
 - Keys match `^[a-z][a-z0-9_]*$`. New desktop chrome keys use the `desktop_`
-  prefix; everything is alphabetically sorted in `en.json`.
+  prefix; the generator sorts every emitted output by key (pre-existing
+  `en.json` entries are mostly alphabetical, with new `desktop_*` keys grouped
+  alphabetically).
 - Every entry has **exactly one** of `text` (non-empty string) or `plural`
   (object with at least `other`; quantities `zero`, `one`, `two`, `few`,
   `many`, `other`).
@@ -73,7 +75,11 @@ Rules (enforced by the exporter):
 # desktop i18n JSON resources, Swift table):
 python3 tools/localization/export_strings.py
 
-# Verify every committed output matches localization/*.json and keys resolve:
+# Verify every committed output matches localization/*.json and keys resolve.
+# Plain --check validates partial locale tables against en.json (schema, args,
+# placeholders) but allows missing keys; there is no full-coverage gate for
+# shipping locales yet. Strict per-locale coverage is checked with
+# --check --locale <x> (without --allow-missing), once Android resources exist:
 python3 tools/localization/export_strings.py --check
 
 # Per platform:
@@ -81,10 +87,14 @@ python3 tools/localization/export_strings.py --platform desktop
 python3 tools/localization/export_strings.py --platform swift
 python3 tools/localization/export_strings.py --platform android
 
-# Android resources for a translated locale (later slice; full locale):
+# Android resources for a translated locale (later slice; full locale).
+# --locale <x> is Android-only: use --platform android with any non-English
+# --locale (desktop/Swift locale outputs come from the default export; other
+# platform combinations are rejected).
 python3 tools/localization/export_strings.py --platform android --locale es
 python3 tools/localization/export_strings.py --platform android --check --locale es
-# Partial locale check (falls back to English at runtime):
+# Partial locale check (falls back to English at runtime). If values-es/strings.xml
+# has not been exported yet, drift checking is skipped for the partial locale:
 python3 tools/localization/export_strings.py --platform android --check --locale es --allow-missing
 
 # Android QA pseudo-locale (writes values-en-rXA/strings.xml; delete before commit):
@@ -107,8 +117,9 @@ run the exporter once and commit both outputs.
 
 ## Adding or changing a string (desktop)
 
-1. Add the key to `localization/en.json` (alphabetical). Reuse existing
-   `common_*`, `settings_*`, etc. keys when the English text is identical.
+1. Add the key to `localization/en.json` (near its alphabetical spot; the
+   generator sorts outputs). Reuse existing `common_*`, `settings_*`, etc. keys
+   when the English text is identical.
 2. Use the generated constant in Kotlin:
    `DesktopStrings.text(DesktopStringKeys.my_key, arg1, arg2)` or
    `DesktopStrings.plural(DesktopStringKeys.my_key, count, ...)`.
@@ -143,16 +154,21 @@ names (English, Español, Português (Brasil), Français, Deutsch) plus a
 localized **System default** row, and notes that more languages are on the way
 and untranslated text stays in English.
 
-Locale-aware formatting helpers in `DesktopStrings` (and `L10n` on Swift):
-`formatNumber`, `formatDecimal`, `megabytes`, `percent`, `formatDate`. They
-follow the resolved locale (decimal separators, digit grouping, month names).
+Desktop `DesktopStrings` formatting helpers: `formatNumber`, `formatDecimal`,
+`megabytes`, `percent`, `formatDate` (decimal rounding is `HALF_UP`, matching
+the previous `String.format` behaviour). The Swift `L10n` runtime currently
+exposes `formatNumber` and `formatDate` (the macOS/iOS views are not migrated
+yet). All of them follow the resolved locale (decimal separators, digit
+grouping, month names).
 
 ## Pseudo-locale QA (`en-XA`)
 
 - **Desktop:** run with `EMMAUS_LOCALE=en-XA ./gradlew run` (or set the hidden
-  `locale` setting to `en-XA`). Every string is accented and wrapped in
-  `[ … ]`, placeholders are preserved, and the UI checks truncation/overflow
-  without adding a locale file.
+  `locale` setting to `en-XA`). Every string resolved through `DesktopStrings`
+  (the migrated proof surfaces: sidebar, menus, window titles, Settings, About)
+  is accented and wrapped in `[ … ]`, placeholders are preserved, and the UI
+  checks truncation/overflow without adding a locale file. Screens still
+  hardcoded in English are unaffected and stay English.
 - **Android:** `python3 tools/localization/export_strings.py --pseudo en-XA`
   writes `values-en-rXA/strings.xml` for a one-off QA build; delete it before
   committing.

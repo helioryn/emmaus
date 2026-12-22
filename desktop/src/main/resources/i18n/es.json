@@ -268,15 +268,6 @@
       ],
       "text": "Teclas de {platform} para navegar, leer y obtener ayuda. Los atajos nunca interceptan la escritura ni Ctrl+C/V/X/A/Z."
     },
-    "desktop_settings_language_a11y": {
-      "args": [
-        {
-          "name": "language",
-          "type": "string"
-        }
-      ],
-      "text": "Idioma: {language}"
-    },
     "desktop_settings_language_note": {
       "text": "Los cambios se aplican al instante. Las traducciones siguen en curso: el texto sin traducir permanece en inglés."
     },

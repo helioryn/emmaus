@@ -155,7 +155,6 @@
     <string name="desktop_settings_import_title">"Import backup?"</string>
     <string name="desktop_settings_keyboard_shortcuts">"Keyboard shortcuts"</string>
     <string name="desktop_settings_keyboard_subtitle">"%1$s keys for navigation, reading and help. Shortcuts never intercept typing or Ctrl+C/V/X/A/Z."</string>
-    <string name="desktop_settings_language_a11y">"Language: %1$s"</string>
     <string name="desktop_settings_language_note">"Changes apply immediately. Translations are still in progress — untranslated text stays in English."</string>
     <string name="desktop_settings_language_subtitle">"Choose the language for Emmaus. More languages are on the way."</string>
     <string name="desktop_settings_language_system">"System default"</string>

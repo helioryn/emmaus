@@ -696,15 +696,6 @@
         }
       ]
     },
-    "desktop_settings_language_a11y": {
-      "text": "Language: {language}",
-      "args": [
-        {
-          "name": "language",
-          "type": "string"
-        }
-      ]
-    },
     "desktop_settings_language_note": {
       "text": "Changes apply immediately. Translations are still in progress — untranslated text stays in English."
     },

@@ -119,6 +119,10 @@ fun DesktopApp(
     onQuit: () -> Unit = {}
 ) {
     val resolution = remember(dbPath) { DesktopLibrary.resolve(dbPath, System.getenv("EMMAUS_DB")) }
+    val store = remember { DesktopUserStore() }
+    // Resolve the stored language before the first composition so the opening
+    // window title and chrome use it immediately (no English first frame).
+    remember(store) { DesktopStrings.applyStored(store) }
     var libraryPath by remember { mutableStateOf(resolution.existing?.path) }
     val activePath = libraryPath
     if (activePath == null) {
@@ -130,7 +134,7 @@ fun DesktopApp(
             onLibraryReady = { libraryPath = it }
         )
     } else {
-        DesktopMain(activePath, window, shortcutHandler, onQuit)
+        DesktopMain(activePath, window, shortcutHandler, onQuit, store)
     }
 }
 
@@ -139,7 +143,8 @@ private fun DesktopMain(
     dbPath: String,
     window: FrameWindowScope?,
     shortcutHandler: DesktopKeyHandler?,
-    onQuit: () -> Unit
+    onQuit: () -> Unit,
+    store: DesktopUserStore
 ) {
     var bible by remember(dbPath) { mutableStateOf<DesktopBible?>(null) }
     var startupError by remember(dbPath) { mutableStateOf<String?>(null) }
@@ -190,7 +195,7 @@ private fun DesktopMain(
             }
         }
     } else {
-        DesktopMainContent(opened, dbPath, window, shortcutHandler, onQuit)
+        DesktopMainContent(opened, dbPath, window, shortcutHandler, onQuit, store)
     }
 }
 
@@ -200,10 +205,9 @@ private fun DesktopMainContent(
     dbPath: String,
     window: FrameWindowScope?,
     shortcutHandler: DesktopKeyHandler?,
-    onQuit: () -> Unit
+    onQuit: () -> Unit,
+    store: DesktopUserStore
 ) {
-    val store = remember { DesktopUserStore() }
-    LaunchedEffect(store) { DesktopStrings.applyStored(store) }
     // Read the active locale during composition so the window title and menu
     // bar recompose as soon as the language changes in Settings.
     val activeLocale = DesktopStrings.locale

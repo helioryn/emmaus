@@ -63,7 +63,6 @@
     "desktop_settings_import_title": {"text": "Importer la sauvegarde ?"},
     "desktop_settings_keyboard_shortcuts": {"text": "Raccourcis clavier"},
     "desktop_settings_keyboard_subtitle": {"text": "Touches {platform} pour la navigation, la lecture et l'aide. Les raccourcis n'interceptent jamais la saisie ni Ctrl+C/V/X/A/Z.", "args": [{"name": "platform", "type": "string"}]},
-    "desktop_settings_language_a11y": {"text": "Langue : {language}", "args": [{"name": "language", "type": "string"}]},
     "desktop_settings_language_note": {"text": "Les changements s'appliquent immédiatement. Les traductions sont encore en cours — le texte non traduit reste en anglais."},
     "desktop_settings_language_subtitle": {"text": "Choisissez la langue d'Emmaus. D'autres langues arrivent bientôt."},
     "desktop_settings_language_system": {"text": "Langue du système"},

@@ -148,6 +148,9 @@ class DesktopLocalizationTest {
         assertEquals("1,234", english.formatNumber(1234))
         assertEquals("1,5", spanish.formatDecimal(1.5))
         assertEquals("1.5", english.formatDecimal(1.5))
+        // Rounding is HALF_UP like the previous String.format("%.1f"), not DecimalFormat's default HALF_EVEN.
+        assertEquals("2.3", english.formatDecimal(2.25))
+        assertEquals("1.3", english.formatDecimal(1.25))
         assertEquals("1,5 MB", spanish.megabytes(1_572_864L))
         assertEquals("1.5 MB", english.megabytes(1_572_864L))
         assertEquals("2,3%", spanish.percent(0.023f))
