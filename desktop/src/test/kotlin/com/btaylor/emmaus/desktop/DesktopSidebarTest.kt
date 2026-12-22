@@ -15,7 +15,8 @@ class DesktopSidebarTest {
         assertEquals(
             listOf(
                 "Home", "Read", "Search", "Journey", "Follow", "Notebook",
-                "Dictionary", "Topics", "Translations & packs", "Reading plans", "Sermons"
+                "Dictionary", "Topics", "Translations & packs", "Reading plans", "Sermons",
+                "Memory"
             ),
             items.map { it.title }
         )

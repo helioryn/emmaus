@@ -75,6 +75,7 @@ class DesktopShortcutsTest {
             DesktopMenuAction.NAV_PLANS to "Ctrl+6",
             DesktopMenuAction.NAV_SERMONS to "Ctrl+7",
             DesktopMenuAction.NAV_PACKS to "Ctrl+8",
+            DesktopMenuAction.NAV_MEMORY to "Ctrl+9",
             DesktopMenuAction.NAV_SETTINGS to "Ctrl+,",
             DesktopMenuAction.NAV_ABOUT to "F1",
             DesktopMenuAction.GO_TO_REFERENCE to "Ctrl+G",
@@ -186,6 +187,7 @@ class DesktopShortcutsTest {
         assertTrue(DesktopMenuAction.NAV_PACKS in navigate)
         assertTrue(DesktopMenuAction.NAV_PLANS in navigate)
         assertTrue(DesktopMenuAction.NAV_SERMONS in navigate)
+        assertTrue(DesktopMenuAction.NAV_MEMORY in navigate)
         assertTrue(DesktopMenuAction.NAV_JOURNEY in navigate)
         assertTrue(DesktopMenuAction.NAV_FOLLOW in navigate)
         val go = byId.getValue(DesktopMenuId.GO).entries.filterIsInstance<DesktopMenuItem>().map { it.action }

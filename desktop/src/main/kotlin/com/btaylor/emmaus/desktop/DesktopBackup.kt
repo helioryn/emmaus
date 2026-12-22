@@ -14,7 +14,9 @@ data class BackupSummary(
     val sermons: Int,
     val threads: Int,
     val settings: Int,
-    val history: Int
+    val history: Int,
+    val memoryVerses: Int = 0,
+    val readingLog: Int = 0
 ) {
     fun line(): String = buildString {
         append("$notes ${plural(notes, "note")}, ")
@@ -24,10 +26,16 @@ data class BackupSummary(
         append("$sermons ${plural(sermons, "sermon")}, ")
         append("$threads ${plural(threads, "thread")}, ")
         append("$history ${plural(history, "chapter")} read, ")
+        append("$memoryVerses memory ${plural(memoryVerses, "verse")}, ")
+        append("$readingLog reading ${plural(readingLog, "entry")}, ")
         append("$settings ${plural(settings, "setting")}")
     }
 
-    private fun plural(count: Int, word: String): String = if (count == 1) word else "${word}s"
+    private fun plural(count: Int, word: String): String = when {
+        count == 1 -> word
+        word.endsWith("y") -> word.dropLast(1) + "ies"
+        else -> "${word}s"
+    }
 }
 
 sealed interface BackupParse {
@@ -46,15 +54,17 @@ data class BackupImportResult(
  * object Android and macOS use: notes, noteTimes, highlights, bookmarks,
  * noteTags, history, activityDays, translationsUsed, planDays, threads,
  * activeThreadId, milestones, milestoneSeen, pathProgress, settings, sermons
- * (plus desktop's searchHistory and any unknown top-level keys).
+ * (plus desktop's searchHistory, memoryVerses, memoryReviewDays, readingLog
+ * and any unknown top-level keys).
  */
 object DesktopBackup {
     private val OBJECT_KEYS = setOf(
         "notes", "noteTimes", "highlights", "bookmarks", "noteTags",
         "history", "activityDays", "translationsUsed", "planDays",
-        "milestones", "milestoneSeen", "pathProgress", "settings"
+        "milestones", "milestoneSeen", "pathProgress", "settings",
+        "memoryVerses", "memoryReviewDays"
     )
-    private val ARRAY_KEYS = setOf("threads", "searchHistory", "sermons")
+    private val ARRAY_KEYS = setOf("threads", "searchHistory", "sermons", "readingLog")
     private const val STRING_KEY = "activeThreadId"
     private val KNOWN_KEYS = OBJECT_KEYS + ARRAY_KEYS + STRING_KEY
     private val SECRET_PARTS = listOf("apikey", "secret", "token", "password")
@@ -101,7 +111,9 @@ object DesktopBackup {
         sermons = root.optJSONArray("sermons")?.length() ?: 0,
         threads = root.optJSONArray("threads")?.length() ?: 0,
         settings = root.optJSONObject("settings")?.length() ?: 0,
-        history = root.optJSONObject("history")?.length() ?: 0
+        history = root.optJSONObject("history")?.length() ?: 0,
+        memoryVerses = root.optJSONObject("memoryVerses")?.length() ?: 0,
+        readingLog = root.optJSONArray("readingLog")?.length() ?: 0
     )
 
     /** Matches Android's export rule: never write secret-shaped settings to a backup. */

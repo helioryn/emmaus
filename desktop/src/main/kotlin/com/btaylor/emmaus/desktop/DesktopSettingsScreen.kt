@@ -429,7 +429,7 @@ fun DesktopSettingsScreen(
                     }
                 }
                 Text(
-                    "A backup is one JSON file with notes, highlights, bookmarks, reading plans, sermons, settings and history. Importing replaces this computer's data after a confirmation and keeps a safety copy of the current file. Same JSON keys as Android and macOS user.json.",
+                    "A backup is one JSON file with notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history. Importing replaces this computer's data after a confirmation and keeps a safety copy of the current file.",
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 19.sp
@@ -531,7 +531,7 @@ fun DesktopSettingsScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "This replaces all notes, highlights, bookmarks, reading plans, sermons, settings and history on this computer with the contents of ${pending.fileName} (${pending.summary.line()}). A safety copy of your current data will be kept. This cannot be undone.",
+                    "This replaces all notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history on this computer with the contents of ${pending.fileName} (${pending.summary.line()}). A safety copy of your current data will be kept. This cannot be undone.",
                     color = c.muted,
                     fontSize = DesktopType.body,
                     lineHeight = 22.sp

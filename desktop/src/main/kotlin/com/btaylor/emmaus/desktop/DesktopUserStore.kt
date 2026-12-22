@@ -66,6 +66,12 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     val searchHistory = mutableStateListOf<String>()
     /** Sermons, newest edit first, using Android's `sermons` JSON array shape. */
     val sermons = mutableStateListOf<Sermon>()
+    /** Verses saved for memory practice, keyed by verse key (see [DesktopMemory]). */
+    val memoryVerses = mutableStateMapOf<String, MemoryVerse>()
+    /** Days on which at least one memory review was completed ("yyyy-MM-dd" -> millis). */
+    val memoryReviewDays = mutableStateMapOf<String, Long>()
+    /** Chapter-level reading log (in-app reading and hand-added reading elsewhere). */
+    val readingLog = mutableStateListOf<ReadingLogEntry>()
 
     // Personal study data, using the same JSON object shapes and verse keys
     // ("book-chapter-verse") as Android's `user.json`.
@@ -94,7 +100,8 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             "notes", "noteTimes", "highlights", "bookmarks", "noteTags",
             "history", "activityDays", "translationsUsed", "planDays",
             "threads", "activeThreadId", "milestones", "milestoneSeen",
-            "pathProgress", "settings", "searchHistory", "sermons"
+            "pathProgress", "settings", "searchHistory", "sermons",
+            "memoryVerses", "memoryReviewDays", "readingLog"
         )
 
         fun defaultFile(
@@ -126,6 +133,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         val settings: Map<String, String>,
         val searchHistory: List<String>,
         val sermons: List<Sermon>,
+        val memoryVerses: Map<String, MemoryVerse>,
+        val memoryReviewDays: Map<String, Long>,
+        val readingLog: List<ReadingLogEntry>,
         val preservedKeys: Map<String, Any>
     ) {
         /** True when this snapshot holds anything worth keeping as a safety copy. */
@@ -137,6 +147,8 @@ class DesktopUserStore(private val file: File = defaultFile()) {
                 milestones.isNotEmpty() || milestoneSeen.isNotEmpty() ||
                 pathProgress.isNotEmpty() || settings.isNotEmpty() ||
                 searchHistory.isNotEmpty() || sermons.isNotEmpty() ||
+                memoryVerses.isNotEmpty() || memoryReviewDays.isNotEmpty() ||
+                readingLog.isNotEmpty() ||
                 preservedKeys.isNotEmpty()
     }
 
@@ -241,6 +253,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             settings = parsedSettings,
             searchHistory = parsedSearchHistory,
             sermons = parseSermons(root.optJSONArray("sermons")),
+            memoryVerses = DesktopMemory.parseVerses(root.optJSONObject("memoryVerses")),
+            memoryReviewDays = DesktopMemory.parseReviewDays(root.optJSONObject("memoryReviewDays")),
+            readingLog = DesktopReadingLog.parse(root.optJSONArray("readingLog")),
             preservedKeys = preserved
         )
     }
@@ -294,6 +309,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         settings = settings.toMap(),
         searchHistory = searchHistory.toList(),
         sermons = sermons.toList(),
+        memoryVerses = memoryVerses.toMap(),
+        memoryReviewDays = memoryReviewDays.toMap(),
+        readingLog = readingLog.toList(),
         preservedKeys = preservedKeys.toMap()
     )
 
@@ -317,6 +335,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         settings.clear(); settings.putAll(state.settings)
         searchHistory.clear(); searchHistory.addAll(state.searchHistory)
         sermons.clear(); sermons.addAll(state.sermons)
+        memoryVerses.clear(); memoryVerses.putAll(state.memoryVerses)
+        memoryReviewDays.clear(); memoryReviewDays.putAll(state.memoryReviewDays)
+        readingLog.clear(); readingLog.addAll(state.readingLog)
         celebrationQueue.clear()
     }
 
@@ -347,6 +368,9 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         root.put("settings", JSONObject(outSettings as Map<*, *>))
         root.put("searchHistory", JSONArray().apply { state.searchHistory.forEach { put(it) } })
         root.put("sermons", JSONArray(state.sermons.map { SermonBuilder.toJson(it) }))
+        root.put(DesktopMemory.KEY_VERSES, DesktopMemory.toJsonObject(state.memoryVerses.values))
+        root.put(DesktopMemory.KEY_REVIEW_DAYS, DesktopMemory.toReviewDaysJson(state.memoryReviewDays))
+        root.put("readingLog", DesktopReadingLog.toJsonArray(state.readingLog))
         return root
     }
 
@@ -751,11 +775,185 @@ class DesktopUserStore(private val file: File = defaultFile()) {
 
     fun recordRead(book: Int, chapter: Int) {
         val now = System.currentTimeMillis()
+        val today = LocalDate.now()
         history["$book-$chapter"] = now
-        activityDays[LocalDate.now().toString()] = now
+        activityDays[today.toString()] = now
+        // Chapter-level log going forward: the older `history` map only keeps the
+        // last-opened time per chapter, so day-by-day entries start from here.
+        if (book in 1..66 && chapter >= 1 && !hasReadingLogEntry(today, book, chapter)) {
+            readingLog.add(ReadingLogEntry(today, book, chapter, ReadingLogEntry.SOURCE_READER, now))
+        }
         save()
         refreshMilestonesIfPossible()
     }
+
+    // Reading log (chapter-level, day by day)
+
+    private fun hasReadingLogEntry(date: LocalDate, book: Int, chapter: Int): Boolean =
+        readingLog.any { it.date == date && it.book == book && it.chapter == chapter }
+
+    /**
+     * Records a chapter read outside the app (paper, another app) on [date].
+     * The date also counts as a reading day for rhythm and streaks. Returns
+     * false when the chapter is already logged for that day or is invalid.
+     */
+    fun addManualReading(date: LocalDate, book: Int, chapter: Int): Boolean {
+        if (book !in 1..66 || chapter < 1) return false
+        if (hasReadingLogEntry(date, book, chapter)) return false
+        val now = System.currentTimeMillis()
+        readingLog.add(ReadingLogEntry(date, book, chapter, ReadingLogEntry.SOURCE_MANUAL, now))
+        if (activityDays[date.toString()] == null) activityDays[date.toString()] = now
+        save()
+        refreshMilestonesIfPossible()
+        return true
+    }
+
+    /**
+     * Removes a hand-added reading entry; in-app and history entries are
+     * untouched. A day marker (`activityDays[date]`) created by a hand-added
+     * entry stays while other hand-added entries remain on that date, handed to
+     * the earliest remaining manual entry's timestamp so removal order cannot
+     * strand it; it is removed once no manual, in-app or history entry remains
+     * on that date. Legacy pre-existing markers whose timestamp matches no
+     * manual entry are left untouched.
+     */
+    fun removeManualReading(date: LocalDate, book: Int, chapter: Int): Boolean {
+        val matching = readingLog.filter {
+            it.date == date && it.book == book && it.chapter == chapter &&
+                it.source == ReadingLogEntry.SOURCE_MANUAL
+        }
+        if (matching.isEmpty()) return false
+        val dayKey = date.toString()
+        val marker = activityDays[dayKey]
+        val ownedMarker = marker != null && matching.any { it.added == marker }
+        readingLog.removeAll(matching)
+        if (ownedMarker) {
+            val remainingManual = readingLog.filter {
+                it.date == date && it.source == ReadingLogEntry.SOURCE_MANUAL
+            }
+            if (remainingManual.isNotEmpty()) {
+                // Hand ownership to the earliest remaining manual entry so
+                // removing the entries in any order ends with no stale marker.
+                activityDays[dayKey] = remainingManual.minOf { it.added }
+            } else {
+                val remainingOnDate = DesktopReadingLog.merge(
+                    readingLog.toList(),
+                    history.toMap(),
+                    java.time.ZoneId.systemDefault()
+                ).any { it.date == date }
+                if (!remainingOnDate) activityDays.remove(dayKey)
+            }
+        }
+        save()
+        refreshMilestonesIfPossible()
+        return true
+    }
+
+    /** Day-by-day entries: stored log merged with the older timestamped history. */
+    fun readingLogEntries(): List<ReadingLogEntry> =
+        DesktopReadingLog.merge(readingLog.toList(), history.toMap(), java.time.ZoneId.systemDefault())
+
+    fun readingProgress(books: List<Book> = cachedBooks): BibleProgress =
+        DesktopReadingLog.buildProgress(books, historyPairs(), readingLog.toList())
+
+    fun readingStats(
+        books: List<Book> = cachedBooks,
+        today: LocalDate = LocalDate.now(),
+        zone: java.time.ZoneId = java.time.ZoneId.systemDefault()
+    ): ReadingStats = DesktopReadingLog.stats(
+        books = books,
+        history = history.toMap(),
+        entries = readingLog.toList(),
+        activityDays = activityDays.keys.toList(),
+        today = today,
+        zone = zone
+    )
+
+    // Memory practice
+
+    fun memoryVerseKey(book: Int, chapter: Int, verse: Int, endVerse: Int? = null): String =
+        DesktopMemory.verseKey(book, chapter, verse, endVerse)
+
+    fun memoryVerse(book: Int, chapter: Int, verse: Int, endVerse: Int? = null): MemoryVerse? =
+        memoryVerses[memoryVerseKey(book, chapter, verse, endVerse)]
+
+    fun isMemoryVerse(book: Int, chapter: Int, verse: Int, endVerse: Int? = null): Boolean =
+        memoryVerses.containsKey(memoryVerseKey(book, chapter, verse, endVerse))
+
+    /**
+     * Saves a verse (or short range) for memory practice, due today. Returns
+     * false when the reference is invalid or already saved.
+     */
+    fun addMemoryVerse(
+        book: Int,
+        chapter: Int,
+        verse: Int,
+        endVerse: Int? = null,
+        translation: String,
+        today: LocalDate = LocalDate.now()
+    ): Boolean {
+        if (book !in 1..66 || chapter < 1 || verse < 1) return false
+        if (endVerse != null && endVerse < verse) return false
+        if (endVerse != null && endVerse - verse + 1 > DesktopMemory.MAX_RANGE_VERSES) return false
+        val code = translation.trim()
+        if (code.isEmpty()) return false
+        val key = DesktopMemory.verseKey(book, chapter, verse, endVerse)
+        if (memoryVerses.containsKey(key)) return false
+        memoryVerses[key] = MemorySchedule.newVerse(
+            book = book,
+            chapter = chapter,
+            verse = verse,
+            endVerse = endVerse,
+            translation = code,
+            today = today,
+            now = System.currentTimeMillis()
+        )
+        save()
+        return true
+    }
+
+    fun removeMemoryVerse(book: Int, chapter: Int, verse: Int, endVerse: Int? = null): Boolean {
+        val removed = memoryVerses.remove(memoryVerseKey(book, chapter, verse, endVerse)) != null
+        if (removed) save()
+        return removed
+    }
+
+    /** Adds a single verse when missing, removes it when present. Returns the new saved state. */
+    fun toggleMemoryVerse(book: Int, chapter: Int, verse: Int, translation: String): Boolean {
+        if (isMemoryVerse(book, chapter, verse)) {
+            removeMemoryVerse(book, chapter, verse)
+            return false
+        }
+        return addMemoryVerse(book, chapter, verse, null, translation)
+    }
+
+    /** Applies a review rating, records the review day and saves. Returns the updated verse. */
+    fun reviewMemoryVerse(
+        key: String,
+        grade: MemoryGrade,
+        today: LocalDate = LocalDate.now()
+    ): MemoryVerse? {
+        val current = memoryVerses[key] ?: return null
+        val next = MemorySchedule.next(current, grade, today)
+        memoryVerses[key] = next
+        memoryReviewDays[today.toString()] = System.currentTimeMillis()
+        save()
+        return next
+    }
+
+    fun memoryDue(today: LocalDate = LocalDate.now()): List<MemoryVerse> =
+        MemorySchedule.dueQueue(memoryVerses.values, today)
+
+    fun memoryReviewedToday(today: LocalDate = LocalDate.now()): Int =
+        MemorySchedule.reviewedTodayCount(memoryVerses.values, today)
+
+    fun memoryReviewStreak(today: LocalDate = LocalDate.now()): Int =
+        MemorySchedule.reviewStreak(memoryReviewDays.keys, today)
+
+    fun memorySavedOrdered(): List<MemoryVerse> =
+        memoryVerses.values.sortedWith(
+            compareBy<MemoryVerse> { it.book }.thenBy { it.chapter }.thenBy { it.verse }.thenBy { it.endVerse ?: 0 }
+        )
 
     fun recordTranslationUse(code: String) {
         if (code.isBlank() || translationsUsed[code] == true) return
