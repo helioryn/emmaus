@@ -457,13 +457,13 @@ final class SearchParityTests: XCTestCase {
         let app = makeApp(fixture)
         app.searchTranslation = "KJV"
 
-        app.searchQuery = "love"
+        app.searchQuery = "God"
         app.runSearch()
         await waitForSearch(app)
         XCTAssertTrue(app.hasSearched)
         XCTAssertEqual(
             Set(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }),
-            Set(["19:1:1", "43:3:16"])
+            Set(["1:1:1", "43:3:16", "43:3:17"])
         )
 
         // Open a result, then come back to Search for another term.
@@ -476,6 +476,7 @@ final class SearchParityTests: XCTestCase {
         await waitForSearch(app)
         XCTAssertTrue(app.hasSearched)
         XCTAssertEqual(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }, ["19:23:1"])
+        XCTAssertFalse(app.searchResults.contains { $0.book == 43 || $0.book == 1 })
     }
 
     func testSameQueryAfterScopeChangeUsesTheNewScope() async throws {
@@ -483,15 +484,18 @@ final class SearchParityTests: XCTestCase {
         let app = makeApp(fixture)
         app.searchTranslation = "KJV"
 
-        app.searchQuery = "love"
+        app.searchQuery = "faith"
         app.runSearch()
         await waitForSearch(app)
-        XCTAssertTrue(app.searchResults.contains { $0.book == 43 })
+        XCTAssertEqual(
+            Set(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }),
+            Set(["59:1:3", "59:2:14", "65:1:3"])
+        )
 
-        app.searchScope = .book(19)
+        app.searchScope = .book(65)
         app.runSearch()
         await waitForSearch(app)
-        XCTAssertEqual(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }, ["19:1:1"])
+        XCTAssertEqual(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }, ["65:1:3"])
     }
 
     func testReferenceSearchResetsSearchStateAndNextSearchWorks() async throws {
