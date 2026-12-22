@@ -170,7 +170,8 @@ enum JourneySceneRenderer {
         // Art and every overlay share one transform, so a glow or flower never
         // drifts off its painted lantern. The 4% overscan hides the edges
         // during the small hover parallax.
-        var sceneContext = context
+        var canvas = context
+        var sceneContext = canvas
         sceneContext.clip(to: Path(CGRect(origin: .zero, size: size)))
         sceneContext.translateBy(x: w / 2, y: h / 2)
         sceneContext.scaleBy(x: JourneySceneModel.bannerOverscan, y: JourneySceneModel.bannerOverscan)
@@ -252,8 +253,8 @@ enum JourneySceneRenderer {
             )
         }
 
-        drawMotes(&context, size: size, time: time, reduceMotion: reduceMotion)
-        drawVignette(&context, size: size)
+        drawMotes(&canvas, size: size, time: time, reduceMotion: reduceMotion)
+        drawVignette(&canvas, size: size)
     }
 
     // MARK: - Art and atmosphere
