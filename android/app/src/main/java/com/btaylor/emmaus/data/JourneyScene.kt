@@ -76,6 +76,15 @@ object JourneyScene {
     private const val POST_MAX_BOTTOM_RATIO = 0.992f
 
     /**
+     * The scene is drawn with 4% overscan and up to 1.8% touch parallax, so a
+     * clamped post is sized against this fraction of the banner height: its
+     * end stays inside the visible strip even at the worst-case parallax shift
+     * (0.992 × 0.965 ≈ 0.957, mapped to ≈ 0.994 of the banner by the transform).
+     * Matches desktop's `POST_VISIBLE_HEIGHT_RATIO`.
+     */
+    const val POST_VISIBLE_HEIGHT_RATIO = 0.965f
+
+    /**
      * Lanterns painted into `journey_scene.webp`, measured from the art
      * (normalized 0–1 source coordinates). `size` is apparent lantern size
      * relative to the big foreground lantern (1.0); `slotIndex` assigns each
@@ -322,7 +331,10 @@ object JourneyScene {
 
     /**
      * Where a procedural lantern's post stops, clamped inside the banner so it
-     * never clips at the bottom edge (desktop review: slot 12 clipped 2–3px).
+     * never clips at the bottom edge (review: slot 12 clipped 2–3px). The UI
+     * passes the overscan-inset height ([POST_VISIBLE_HEIGHT_RATIO] × banner
+     * height) so the clamp also survives the 4% overscan and touch-parallax
+     * transform (same contract as desktop).
      */
     fun proceduralPostEndY(cy: Float, core: Float, bannerHeightPx: Float): Float =
         minOf(cy + core * POST_LENGTH_RATIO, bannerHeightPx * POST_MAX_BOTTOM_RATIO)

@@ -551,10 +551,16 @@ private fun DrawScope.drawProceduralLantern(
     val glass = if (lit) Color(0xFFFFD57C).copy(alpha = 0.96f) else Color(0xFF7A5B37).copy(alpha = 0.88f)
     val edge = (core * 0.14f).coerceAtLeast(1f)
 
-    // Post down to the flowerbed, clamped inside the banner so it never clips
-    // at the bottom edge.
+    // Post down to the flowerbed, clamped inside the visible banner so it
+    // never clips at the bottom edge. The 4% overscan/parallax transform
+    // scales and shifts the post, so the clamp uses the inset
+    // [JourneyScene.POST_VISIBLE_HEIGHT_RATIO].
     val postTop = cy + core * 1.15f
-    val postBottom = JourneyScene.proceduralPostEndY(cy, core, bannerHeight)
+    val postBottom = JourneyScene.proceduralPostEndY(
+        cy,
+        core,
+        bannerHeight * JourneyScene.POST_VISIBLE_HEIGHT_RATIO
+    )
     if (postBottom > postTop) {
         drawLine(
             frame,
