@@ -237,7 +237,7 @@ internal fun VerseCardDialog(
 @Composable
 internal fun MilestoneCardDialog(milestone: Milestone, onDismiss: () -> Unit) {
     val date = remember(milestone.id) { Date() }
-    val locale = remember { Locale.getDefault() }
+    val locale = DesktopStrings.javaLocale
     val image = remember(milestone.id, milestone.title, milestone.detail, date, locale) {
         DesktopShareCards.renderMilestoneCard(milestone, date, locale)
     }

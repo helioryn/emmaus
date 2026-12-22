@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Unit tests for tools/localization/export_strings.py (run with unittest).
+
+  python3 -m unittest tools/localization/test_export_strings.py -v
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = Path(__file__).resolve().parent / "export_strings.py"
+
+
+def load_module():
+    spec = importlib.util.spec_from_file_location("export_strings", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+exporter = load_module()
+
+
+class StringTableSchemaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.english = exporter.load_table("en")
+        cls.tables = exporter.load_locale_tables(cls.english)
+
+    def test_english_table_is_schema_one_and_sorted_keys(self):
+        self.assertEqual(1, self.english["schema"])
+        self.assertEqual("en", self.english["locale"])
+        strings = self.english["strings"]
+        self.assertGreaterEqual(len(strings), 800)
+        # All new desktop foundation keys exist and are referenced from desktop code.
+        desktop_keys = {k for k in strings if k.startswith("desktop_")}
+        self.assertGreaterEqual(len(desktop_keys), 90)
+        desktop_refs = exporter.desktop_key_references()
+        self.assertTrue(desktop_keys <= desktop_refs, sorted(desktop_keys - desktop_refs))
+        self.assertTrue(desktop_refs <= set(strings), sorted(desktop_refs - set(strings)))
+
+    def test_every_key_is_referenced_by_android_or_desktop(self):
+        # Mirrors check_references(english): no dead keys in en.json.
+        exporter.check_references(self.english)
+
+    def test_first_wave_sample_locales_cover_proof_surface_and_stay_partial(self):
+        self.assertEqual(["de", "es", "fr", "pt-BR"], sorted(self.tables))
+        for name, table in self.tables.items():
+            self.assertEqual(name, table["locale"])
+            keys = table["strings"]
+            self.assertIn("settings_title", keys, name)
+            # Proof translations exist, but this is a draft sample, not full coverage yet.
+            self.assertLess(len(keys), len(self.english["strings"]), name)
+            self.assertGreaterEqual(len(keys), 90, name)
+            # The long shortcuts accessibility note is deliberately left to fallback.
+            self.assertNotIn("desktop_settings_shortcuts_note", keys)
+
+    def test_compare_tables_rejects_mismatched_args_and_unknown_keys(self):
+        bad = {
+            "schema": 1,
+            "locale": "es",
+            "strings": {
+                "desktop_window_title": {
+                    "text": "Emmaus — {screen}",
+                    "args": [{"name": "screen", "type": "string"}],
+                },
+                "totally_unknown_key": {"text": "Hola"},
+            },
+        }
+        with self.assertRaises(exporter.StringTableError) as ctx:
+            exporter.compare_tables(bad, self.english, allow_missing=True)
+        message = str(ctx.exception)
+        self.assertIn("unknown keys", message)
+        self.assertIn("args mismatch", message)
+
+    def test_pseudo_locale_keeps_placeholders_and_wraps(self):
+        self.assertEqual("[Ĥî {name}]", exporter.pseudo_text("Hi {name}"))
+        self.assertEqual("[Šéţţîñĝš]", exporter.pseudo_text("Settings"))
+        # Same examples the Kotlin mock asserts in DesktopLocalizationTest.
+        self.assertEqual("[Éḿḿåûš]", exporter.pseudo_text("Emmaus"))
+        self.assertTrue(exporter.pseudo_text("Imported {count} translations.").startswith("[Imported".replace("Imported", "Îḿþöŕţéð")))
+
+
+class EmitterDeterminismTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.english = exporter.load_table("en")
+        cls.tables = exporter.load_locale_tables(cls.english)
+        cls.english_keys = set(cls.english["strings"])
+
+    def test_desktop_kotlin_emitter_is_deterministic_and_complete(self):
+        first = exporter.render_desktop_kotlin(self.english)
+        second = exporter.render_desktop_kotlin(self.english)
+        self.assertEqual(first, second)
+        for key in self.english_keys:
+            self.assertIn(f'const val {key} = "{key}"', first)
+            self.assertIn(f'map["{key}"] = DesktopString(', first)
+        # Escaping rules for Kotlin string literals.
+        self.assertEqual('"\\$ {count}"', exporter.kotlin_string("$ {count}"))
+        self.assertEqual('"a \\"b\\" \\\\ c\\n"', exporter.kotlin_string('a "b" \\ c\n'))
+        self.assertIn('"{reference} · {translation}\\n{text}"', first)
+
+    def test_desktop_locale_resources_are_deterministic_and_normalised(self):
+        for name, table in sorted(self.tables.items()):
+            first = exporter.render_desktop_locale_resource(table)
+            second = exporter.render_desktop_locale_resource(table)
+            self.assertEqual(first, second)
+            payload = json.loads(first)
+            self.assertEqual(1, payload["schema"])
+            self.assertEqual(name, payload["locale"])
+            self.assertEqual(sorted(payload["strings"]), list(payload["strings"]))
+            # Schema parity with en.json for every key the locale carries.
+            for key, entry in payload["strings"].items():
+                self.assertIn(key, self.english_keys)
+                self.assertEqual(
+                    exporter.arg_signature(entry),
+                    exporter.arg_signature(self.english["strings"][key]),
+                    f"{name}:{key}",
+                )
+
+    def test_swift_emitter_is_deterministic_and_covered_by_locale(self):
+        first = exporter.render_swift(self.english, self.tables)
+        second = exporter.render_swift(self.english, self.tables)
+        self.assertEqual(first, second)
+        self.assertIn("import Foundation", first)
+        self.assertIn('"en": en,', first)
+        self.assertIn('"pt-BR": pt_BR,', first)
+        self.assertIn("static func build_pt_BR() -> [String: L10nString]", first)
+        for key in self.english_keys:
+            self.assertIn(f'table["{key}"] = L10nString(', first)
+        # Swift escaping: backslash is escaped before quotes so interpolation stays literal.
+        self.assertEqual('"a \\"b\\" \\\\(x)\\n"', exporter.swift_string('a "b" \\(x)\n'))
+        self.assertIn('L10nString(text: "\\"quoted\\"")', exporter.render_swift(
+            {"locale": "en", "schema": 1, "strings": {"q": {"text": '"quoted"'}}}, {}))
+
+    def test_android_renderer_still_emits_expected_resources(self):
+        xml = exporter.render_android(self.english)
+        self.assertIn('name="app_name"', xml)
+        self.assertIn("<plurals name=\"app_imported_packs\">", xml)
+        self.assertIn('quantity="other"', xml)
+        self.assertTrue(xml.endswith("</resources>\n"))
+        # New desktop keys land in Android resources too, keeping one source of truth.
+        self.assertIn('name="desktop_settings_language_title"', xml)
+        self.assertEqual("values", exporter.output_path("en").parent.name)
+        self.assertEqual("values-pt-rBR", exporter.output_path("pt-BR").parent.name)
+        self.assertEqual("values-b+zh+Hans", exporter.output_path("zh-Hans").parent.name)
+
+    def test_write_if_changed_is_idempotent(self):
+        build_dir = ROOT / "desktop" / "build"
+        build_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=str(build_dir)) as tmp:
+            target = Path(tmp) / "out.txt"
+            self.assertTrue(exporter.write_if_changed(target, "one\n"))
+            self.assertFalse(exporter.write_if_changed(target, "one\n"))
+            self.assertTrue(exporter.write_if_changed(target, "two\n"))
+            self.assertEqual("two\n", target.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

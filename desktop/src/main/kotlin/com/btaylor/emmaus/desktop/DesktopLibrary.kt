@@ -130,7 +130,7 @@ object DesktopLibrary {
     }
 
     private fun formatMegabytes(bytes: Long): String =
-        String.format("%.0f MB", bytes.toDouble() / (1024.0 * 1024.0))
+        DesktopStrings.megabytes(bytes, fractionDigits = 0)
 
     /** Human progress line, e.g. `45 MB of 200 MB (20%)`. */
     fun progressLabel(bytes: Long, total: Long): String {

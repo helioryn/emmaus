@@ -164,6 +164,21 @@ cd android && ./gradlew :app:assembleDebug
 `./sync_assets.sh --fetch` will also build the database from scratch if you don't
 have it yet.
 
+## Localization
+
+UI strings live in `localization/<locale>.json` (`en.json` is the source of
+truth; Spanish, Portuguese (Brazil), French and German are first-wave locales
+with draft sample tables so far). `tools/localization/export_strings.py`
+generates Android `strings.xml`, the desktop Compose table
+(`DesktopStringsGenerated.kt` + `i18n/<locale>.json`) and the Swift
+`L10nGenerated.swift` table; run it after editing a table and verify with
+`python3 tools/localization/export_strings.py --check`. Desktop Settings →
+Language switches the UI live (System default or a first-wave language,
+English fallback for missing keys); `EMMAUS_LOCALE=en-XA` enables the QA
+pseudo-locale. Scripture text is not translated through this system. See
+`tools/localization/README.md` for the full workflow, schema rules and what is
+still hardcoded.
+
 ## Project status
 
 | | |

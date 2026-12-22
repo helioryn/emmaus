@@ -408,6 +408,456 @@
         }
       ]
     },
+    "desktop_about_back_settings": {
+      "text": "← Settings"
+    },
+    "desktop_about_back_settings_a11y": {
+      "text": "Back to Settings"
+    },
+    "desktop_about_donate_a11y": {
+      "text": "Donate to Emmaus"
+    },
+    "desktop_about_licence_note": {
+      "text": "Emmaus is not open source under an OSI licence. The name and icon are not covered by the licence; forks must use their own name."
+    },
+    "desktop_about_section_data": {
+      "text": "Data & attribution"
+    },
+    "desktop_about_section_licence": {
+      "text": "Licence"
+    },
+    "desktop_about_section_welcome": {
+      "text": "Welcome tour"
+    },
+    "desktop_about_shortcuts_body": {
+      "text": "The menu bar shows the same shortcuts. {platform} keys use Ctrl, Alt or F1.",
+      "args": [
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_about_source_repository": {
+      "text": "Source repository"
+    },
+    "desktop_about_support_note": {
+      "text": "Supporting never unlocks features: every study tool is available to everyone. Contributions help cover notarization, hosting, the Play Console and translation pack storage."
+    },
+    "desktop_about_translation_notice": {
+      "text": "Current translation notice ({translation}): {credit}",
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        },
+        {
+          "name": "credit",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_about_version_subtitle": {
+      "text": "{version} · a personal study Bible for {platform}. Free, offline, no account.",
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_about_welcome_body": {
+      "text": "See a short tour of what Emmaus does, or replay it any time."
+    },
+    "desktop_about_ytc_link": {
+      "text": "YTC on eBible.org"
+    },
+    "desktop_a11y_not_selected": {
+      "text": "Not selected"
+    },
+    "desktop_a11y_off": {
+      "text": "Off"
+    },
+    "desktop_a11y_on": {
+      "text": "On"
+    },
+    "desktop_a11y_reader_toolbar": {
+      "text": "{kind}: {value}",
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_a11y_search_scope": {
+      "text": "Search scope {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_a11y_selected": {
+      "text": "Selected"
+    },
+    "desktop_a11y_sidebar_saved": {
+      "text": "{title}, {count} saved",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_link_open_failed": {
+      "text": "Could not open {url}. Copy the address into your browser.",
+      "args": [
+        {
+          "name": "url",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_menu_check_updates": {
+      "text": "Check for updates…"
+    },
+    "desktop_menu_file": {
+      "text": "File"
+    },
+    "desktop_menu_go": {
+      "text": "Go"
+    },
+    "desktop_menu_go_to_reference": {
+      "text": "Go to reference…"
+    },
+    "desktop_menu_help": {
+      "text": "Help"
+    },
+    "desktop_menu_licence": {
+      "text": "Licence"
+    },
+    "desktop_menu_navigate": {
+      "text": "Navigate"
+    },
+    "desktop_menu_quit": {
+      "text": "Quit"
+    },
+    "desktop_menu_read_aloud_pair": {
+      "text": "Read aloud / Stop reading"
+    },
+    "desktop_menu_reading": {
+      "text": "Reading"
+    },
+    "desktop_menu_settings": {
+      "text": "Settings…"
+    },
+    "desktop_menu_source_repository": {
+      "text": "Source repository"
+    },
+    "desktop_menu_stop_reading": {
+      "text": "Stop reading"
+    },
+    "desktop_menu_welcome_tour": {
+      "text": "Welcome tour"
+    },
+    "desktop_nav_memory": {
+      "text": "Memory"
+    },
+    "desktop_platform_preview": {
+      "text": "{platform} preview",
+      "args": [
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_screen_about": {
+      "text": "About"
+    },
+    "desktop_settings_about_licences": {
+      "text": "About, licences & support"
+    },
+    "desktop_settings_backup_note": {
+      "text": "A backup is one JSON file with notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history. Importing replaces this computer's data after a confirmation and keeps a safety copy of the current file."
+    },
+    "desktop_settings_backup_prepare_failed": {
+      "text": "Could not prepare the backup: {reason}",
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_settings_backup_read_failed": {
+      "text": "Could not read {name}: {reason}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_settings_backup_saved": {
+      "text": "Backup saved to {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_settings_bible_library": {
+      "text": "Bible library"
+    },
+    "desktop_settings_could_not_open_data_folder": {
+      "text": "Could not open the data folder."
+    },
+    "desktop_settings_could_not_open_path": {
+      "text": "Could not open {path}.",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_settings_data_subtitle": {
+      "text": "Everything stays on this computer. Nothing is uploaded."
+    },
+    "desktop_settings_default_translation": {
+      "text": "Default translation"
+    },
+    "desktop_settings_default_translation_a11y": {
+      "text": "Default translation: {name}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_settings_export_backup": {
+      "text": "Export backup…"
+    },
+    "desktop_settings_export_dialog": {
+      "text": "Export Emmaus backup"
+    },
+    "desktop_settings_import_backup": {
+      "text": "Import backup…"
+    },
+    "desktop_settings_import_body": {
+      "text": "This replaces all notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history on this computer with the contents of {file} ({summary}). A safety copy of your current data will be kept. This cannot be undone.",
+      "args": [
+        {
+          "name": "file",
+          "type": "string"
+        },
+        {
+          "name": "summary",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_settings_import_dialog": {
+      "text": "Import Emmaus backup"
+    },
+    "desktop_settings_import_title": {
+      "text": "Import backup?"
+    },
+    "desktop_settings_keyboard_shortcuts": {
+      "text": "Keyboard shortcuts"
+    },
+    "desktop_settings_keyboard_subtitle": {
+      "text": "{platform} keys for navigation, reading and help. Shortcuts never intercept typing or Ctrl+C/V/X/A/Z.",
+      "args": [
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_settings_language_a11y": {
+      "text": "Language: {language}",
+      "args": [
+        {
+          "name": "language",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_settings_language_note": {
+      "text": "Changes apply immediately. Translations are still in progress — untranslated text stays in English."
+    },
+    "desktop_settings_language_subtitle": {
+      "text": "Choose the language for Emmaus. More languages are on the way."
+    },
+    "desktop_settings_language_system": {
+      "text": "System default"
+    },
+    "desktop_settings_language_title": {
+      "text": "Language"
+    },
+    "desktop_settings_only_installed": {
+      "text": "Only installed translations are listed. Add more in Translations & packs."
+    },
+    "desktop_settings_open_backup_folder_a11y": {
+      "text": "Open the backup folder"
+    },
+    "desktop_settings_open_data_folder": {
+      "text": "Open data folder"
+    },
+    "desktop_settings_open_folder_link": {
+      "text": "Open folder"
+    },
+    "desktop_settings_open_packs": {
+      "text": "Open translations & packs"
+    },
+    "desktop_settings_panel_decrease": {
+      "text": "Decrease study panel text size"
+    },
+    "desktop_settings_panel_increase": {
+      "text": "Increase study panel text size"
+    },
+    "desktop_settings_panel_size_a11y": {
+      "text": "Study panel text size: {percent}%",
+      "args": [
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_settings_panel_text_size": {
+      "text": "Study panel text size"
+    },
+    "desktop_settings_panel_text_size_hint": {
+      "text": "Commentary, cross-references and notes"
+    },
+    "desktop_settings_personal_data": {
+      "text": "Personal data"
+    },
+    "desktop_settings_read_aloud_subtitle": {
+      "text": "Offline local speech on this computer. Nothing is sent to a cloud voice."
+    },
+    "desktop_settings_reading_subtitle": {
+      "text": "Choose the translation that opens by default."
+    },
+    "desktop_settings_replace_data": {
+      "text": "Replace my data"
+    },
+    "desktop_settings_section_data": {
+      "text": "Data & storage"
+    },
+    "desktop_settings_section_reading": {
+      "text": "Reading"
+    },
+    "desktop_settings_show_welcome_tour": {
+      "text": "Show welcome tour"
+    },
+    "desktop_settings_shortcuts_note": {
+      "text": "Shortcuts use Ctrl, Alt or F1, so typing in note, search and sermon fields keeps working; Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A and Ctrl+Z are never intercepted. Tab and Shift+Tab move focus, Enter or Space activates the focused control, and Escape closes dialogs. Compose Desktop 1.13 exposes text/labels, roles, selected and toggleable state and progress; stateDescription, paneTitle, heading and liveRegion hints are present in code but are not mapped by the desktop accessibility bridge yet. A manual screen-reader (Orca) and full keyboard traversal check is still pending."
+    },
+    "desktop_settings_speech_engine": {
+      "text": "Speech engine"
+    },
+    "desktop_settings_stat_bookmarks": {
+      "text": "bookmarks"
+    },
+    "desktop_settings_stat_chapters_read": {
+      "text": "chapters read"
+    },
+    "desktop_settings_stat_highlights": {
+      "text": "highlights"
+    },
+    "desktop_settings_stat_notes": {
+      "text": "notes"
+    },
+    "desktop_settings_subtitle": {
+      "text": "Make the reading desk yours. Changes are saved as you make them."
+    },
+    "desktop_settings_theme": {
+      "text": "Theme"
+    },
+    "desktop_settings_theme_a11y": {
+      "text": "{theme} theme",
+      "args": [
+        {
+          "name": "theme",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_settings_translation_packs": {
+      "text": "Translation packs"
+    },
+    "desktop_support_no_donation_page": {
+      "text": "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps."
+    },
+    "desktop_support_summary": {
+      "text": "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. Sponsoring is entirely optional: it does not unlock features and never buys influence over the text, the notes, or the study material."
+    },
+    "desktop_version_line": {
+      "text": "{app} {version} · {platform}",
+      "args": [
+        {
+          "name": "app",
+          "type": "string"
+        },
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_window_library_error": {
+      "text": "Library error"
+    },
+    "desktop_window_opening": {
+      "text": "Opening library"
+    },
+    "desktop_window_title": {
+      "text": "Emmaus — {screen} — {version}",
+      "args": [
+        {
+          "name": "screen",
+          "type": "string"
+        },
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_window_welcome": {
+      "text": "Welcome"
+    },
+    "desktop_window_welcome_tour": {
+      "text": "Welcome tour"
+    },
     "dictionary_entries_count": {
       "plural": {
         "one": "{count} entry",

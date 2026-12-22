@@ -149,7 +149,7 @@ object DesktopShareCards {
     fun renderMilestoneCard(
         milestone: Milestone,
         date: Date = Date(),
-        locale: Locale = Locale.getDefault()
+        locale: Locale = DesktopStrings.javaLocale
     ): BufferedImage {
         val image = BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_ARGB)
         val g = graphics(image)
@@ -258,7 +258,7 @@ object DesktopShareCards {
     fun milestoneCardPng(
         milestone: Milestone,
         date: Date = Date(),
-        locale: Locale = Locale.getDefault()
+        locale: Locale = DesktopStrings.javaLocale
     ): ByteArray = pngBytes(renderMilestoneCard(milestone, date, locale))
 
     fun verseCardFileName(reference: String): String {
@@ -291,7 +291,7 @@ object DesktopShareCards {
         milestone: Milestone,
         target: File,
         date: Date = Date(),
-        locale: Locale = Locale.getDefault()
+        locale: Locale = DesktopStrings.javaLocale
     ): String? {
         milestoneCardExportError(target)?.let { return it }
         val bytes = try {

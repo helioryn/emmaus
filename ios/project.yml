@@ -19,6 +19,8 @@ targets:
     sources:
       - path: Emmaus
       # Shared core with the macOS app (same files, no copies).
+      - path: ../Sources/Emmaus/L10n.swift
+      - path: ../Sources/Emmaus/Generated/L10nGenerated.swift
       - path: ../Sources/Emmaus/Models.swift
       - path: ../Sources/Emmaus/Database.swift
       - path: ../Sources/Emmaus/BibleStore.swift

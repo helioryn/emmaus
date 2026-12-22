@@ -1,30 +1,42 @@
 #!/usr/bin/env python3
-"""Export the shared Emmaus UI string table to Android string resources.
+"""Export the shared Emmaus UI string tables to the platform bindings.
 
-Source of truth: localization/<locale>.json
-Default output:   android/app/src/main/res/values/strings.xml  (from en.json)
+Source of truth: localization/<locale>.json (English in en.json; other locales
+live beside it, for example localization/es.json or localization/pt-BR.json).
 
-Other locales live beside en.json (for example localization/es.json) and are
-exported to values-<qualifier>/strings.xml. The qualifier follows Android's
-resource rules: a two-letter language code with an optional two-letter region
-becomes values-es or values-es-rMX; anything with a script, a three-digit region
-or another BCP 47 subtag uses the BCP 47 form (values-b+zh+Hans, values-b+es+419).
+Platform outputs:
+  android  android/app/src/main/res/values/strings.xml (English) and
+           values-<qualifier>/strings.xml for --locale <x>; the qualifier
+           follows Android's resource rules: a two-letter language code with an
+           optional two-letter region becomes values-es or values-es-rMX;
+           anything with a script, a three-digit region or another BCP 47
+           subtag uses the BCP 47 form (values-b+zh+Hans, values-b+es+419).
+  desktop  desktop/src/main/kotlin/com/btaylor/emmaus/desktop/DesktopStringsGenerated.kt
+           (English table + DesktopStringKeys constants) and one runtime
+           resource per translated locale under
+           desktop/src/main/resources/i18n/<locale>.json.
+  swift    Sources/Emmaus/Generated/L10nGenerated.swift (English + translated
+           locale tables consumed by the hand-written L10n runtime).
 
-Locale files may omit keys; missing keys fall back to English at runtime through
-Android resource resolution. `--check --locale <x>` cross-checks a locale against
-en.json and requires full coverage unless --allow-missing is given.
+Locale files may omit keys; missing keys fall back to English at runtime (per
+key on every platform). `--check --locale <x>` cross-checks a locale against
+en.json and requires full coverage unless --allow-missing is given. Plain
+`--check` verifies every platform output and every locale table against en.json.
 
 Usage:
-  python3 tools/localization/export_strings.py            # export English
-  python3 tools/localization/export_strings.py --check    # verify committed XML
-  python3 tools/localization/export_strings.py --locale es
+  python3 tools/localization/export_strings.py                    # export all platforms (English)
+  python3 tools/localization/export_strings.py --check            # verify all platform outputs
+  python3 tools/localization/export_strings.py --platform desktop # desktop only
+  python3 tools/localization/export_strings.py --platform swift   # Swift only
+  python3 tools/localization/export_strings.py --platform android --locale es
   python3 tools/localization/export_strings.py --check --locale es
-  python3 tools/localization/export_strings.py --pseudo en-XA  # QA pseudo-locale
+  python3 tools/localization/export_strings.py --pseudo en-XA     # Android QA pseudo-locale
 
-The table uses "{name}" placeholders with declared argument types so the
-exporter can emit Android format specifiers (%1$s, %2$d) safely. Entries with a
-"plural" object become <plurals>; "count" must be the first argument and is
-also the quantity passed to pluralStringResource at the call site.
+The table uses "{name}" placeholders with declared argument types so each
+exporter can emit safe format specifiers (Android %1$s, Kotlin/Swift named
+formatting). Entries with a "plural" object become Android <plurals> and a
+plural map on Kotlin/Swift; "count" must be the first argument and is also the
+quantity passed to pluralStringResource / plural helpers at the call site.
 """
 
 from __future__ import annotations
@@ -39,6 +51,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = ROOT / "localization"
 RES_DIR = ROOT / "android" / "app" / "src" / "main" / "res"
 JAVA_DIR = ROOT / "android" / "app" / "src" / "main" / "java"
+DESKTOP_KOTLIN_DIR = ROOT / "desktop" / "src" / "main" / "kotlin" / "com" / "btaylor" / "emmaus" / "desktop"
+DESKTOP_GENERATED = DESKTOP_KOTLIN_DIR / "DesktopStringsGenerated.kt"
+DESKTOP_RES_DIR = ROOT / "desktop" / "src" / "main" / "resources" / "i18n"
+SWIFT_GENERATED = ROOT / "Sources" / "Emmaus" / "Generated" / "L10nGenerated.swift"
+PLATFORMS = ("android", "desktop", "swift", "all")
 
 KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z][a-zA-Z0-9_]*)\}")
@@ -319,7 +336,7 @@ def output_path(locale: str) -> Path:
     return RES_DIR / f"values-{qualifier}" / "strings.xml"
 
 
-def check_references(table: dict, require_all_keys: bool = True) -> None:
+def check_references(table: dict, require_all_keys: bool = True, desktop_keys: set[str] | None = None) -> None:
     keys = set(table["strings"])
     pattern = re.compile(r"R\.(?:string|plurals)\.([a-z0-9_]+)")
     used = set()
@@ -329,10 +346,290 @@ def check_references(table: dict, require_all_keys: bool = True) -> None:
             used.add(key)
             if key not in keys:
                 raise StringTableError(f"{path.relative_to(ROOT)}: unknown string key {key}")
+    if desktop_keys is None:
+        desktop_keys = desktop_key_references()
+    unknown_desktop = sorted(desktop_keys - keys)
+    if unknown_desktop:
+        raise StringTableError(
+            "desktop: unknown string keys not in en.json: " + ", ".join(unknown_desktop)
+        )
+    used |= desktop_keys
     if require_all_keys:
         unused = sorted(keys - used)
         if unused:
             raise StringTableError(f"unused string keys in table: {', '.join(unused)}")
+
+
+def discover_locale_names() -> list[str]:
+    """Every translated locale table beside en.json, in stable filename order."""
+    names: list[str] = []
+    for path in sorted(SOURCE_DIR.glob("*.json")):
+        name = path.stem
+        if name == "en":
+            continue
+        parse_locale(name)
+        names.append(name)
+    return names
+
+
+def load_locale_tables(english: dict) -> dict[str, dict]:
+    """Load and validate every non-English locale table against en.json."""
+    tables: dict[str, dict] = {}
+    for name in discover_locale_names():
+        table = load_table(name)
+        compare_tables(table, english, allow_missing=True)
+        tables[name] = table
+    return tables
+
+
+def desktop_key_references() -> set[str]:
+    """String keys referenced from desktop Kotlin via generated DesktopStringKeys."""
+    pattern = re.compile(r"DesktopStringKeys\.([a-z0-9_]+)")
+    used: set[str] = set()
+    if not DESKTOP_KOTLIN_DIR.exists():
+        return used
+    for path in sorted(DESKTOP_KOTLIN_DIR.rglob("*.kt")):
+        if path == DESKTOP_GENERATED:
+            continue
+        text = path.read_text(encoding="utf-8")
+        used.update(pattern.findall(text))
+    return used
+
+
+def kotlin_string(value: str) -> str:
+    out = ['"']
+    for ch in value:
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == '"':
+            out.append('\\"')
+        elif ch == "$":
+            out.append("\\$")
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\r":
+            out.append("\\r")
+        elif ch == "\t":
+            out.append("\\t")
+        elif ord(ch) < 0x20:
+            out.append(f"\\u{ord(ch):04x}")
+        else:
+            out.append(ch)
+    out.append('"')
+    return "".join(out)
+
+
+def swift_string(value: str) -> str:
+    out = ['"']
+    for ch in value:
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == '"':
+            out.append('\\"')
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\r":
+            out.append("\\r")
+        elif ch == "\t":
+            out.append("\\t")
+        elif ord(ch) < 0x20:
+            out.append(f"\\u{{{ord(ch):04x}}}")
+        else:
+            out.append(ch)
+    out.append('"')
+    return "".join(out)
+
+
+def render_desktop_kotlin(english: dict) -> str:
+    strings = english["strings"]
+    lines = [
+        "package com.btaylor.emmaus.desktop",
+        "",
+        "// Generated from localization/en.json by tools/localization/export_strings.py.",
+        "// Do not edit by hand. Regenerate: python3 tools/localization/export_strings.py --platform desktop",
+        "",
+        "/** Compile-checked keys for every entry in localization/en.json. */",
+        "internal object DesktopStringKeys {",
+    ]
+    for key in sorted(strings):
+        lines.append(f'    const val {key} = {kotlin_string(key)}')
+    lines += [
+        "}",
+        "",
+        "internal object DesktopStringsGenerated {",
+        f"    val english: Map<String, DesktopString> by lazy {{ buildEnglish() }}",
+        "",
+        "    private fun buildEnglish(): Map<String, DesktopString> {",
+        f"        val map = LinkedHashMap<String, DesktopString>({len(strings)})",
+    ]
+    for key in sorted(strings):
+        entry = strings[key]
+        parts = []
+        args = entry.get("args", [])
+        if args:
+            rendered_args = ", ".join(
+                f"DesktopArg({kotlin_string(arg['name'])}, {kotlin_string(arg['type'])})"
+                for arg in args
+            )
+            parts.append(f"args = listOf({rendered_args})")
+        if "text" in entry:
+            parts.append(f"text = {kotlin_string(entry['text'])}")
+        else:
+            forms = ", ".join(
+                f"{kotlin_string(q)} to {kotlin_string(entry['plural'][q])}"
+                for q in QUANTITIES
+                if q in entry["plural"]
+            )
+            parts.append(f"plural = mapOf({forms})")
+        lines.append(f"        map[{kotlin_string(key)}] = DesktopString({', '.join(parts)})")
+    lines += [
+        "        return map",
+        "    }",
+        "}",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def render_desktop_locale_resource(table: dict) -> str:
+    payload = {"schema": 1, "locale": table["locale"], "strings": {}}
+    for key in sorted(table["strings"]):
+        entry = table["strings"][key]
+        clean: dict = {}
+        if entry.get("args"):
+            clean["args"] = entry["args"]
+        if "text" in entry:
+            clean["text"] = entry["text"]
+        else:
+            clean["plural"] = {
+                q: entry["plural"][q] for q in QUANTITIES if q in entry["plural"]
+            }
+        payload["strings"][key] = clean
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
+def swift_identifier(locale: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_]", "_", locale)
+
+
+def render_swift(english: dict, tables: dict[str, dict]) -> str:
+    all_tables = {"en": english}
+    all_tables.update(tables)
+    names = sorted(all_tables)
+    lines = [
+        "// Generated from localization/*.json by tools/localization/export_strings.py.",
+        "// Do not edit by hand. Regenerate: python3 tools/localization/export_strings.py --platform swift",
+        "import Foundation",
+        "",
+        "enum L10nGenerated {",
+        "    static let locales: [String: [String: L10nString]] = [",
+    ]
+    for name in names:
+        lines.append(f"        {swift_string(name)}: {swift_identifier(name)},")
+    lines.append("    ]")
+    lines.append("")
+    for name in names:
+        lines.append(
+            f"    static let {swift_identifier(name)}: [String: L10nString] = build_{swift_identifier(name)}()"
+        )
+    lines.append("")
+    for name in names:
+        table = all_tables[name]
+        strings = table["strings"]
+        ident = swift_identifier(name)
+        lines += [
+            f"    private static func build_{ident}() -> [String: L10nString] {{",
+            "        var table: [String: L10nString] = [:]",
+        ]
+        for key in sorted(strings):
+            entry = strings[key]
+            parts = []
+            args = entry.get("args", [])
+            if args:
+                rendered_args = ", ".join(
+                    f"({swift_string(arg['name'])}, {swift_string(arg['type'])})"
+                    for arg in args
+                )
+                parts.append(f"args: [{rendered_args}]")
+            if "text" in entry:
+                parts.append(f"text: {swift_string(entry['text'])}")
+            else:
+                forms = ", ".join(
+                    f"{swift_string(q)}: {swift_string(entry['plural'][q])}"
+                    for q in QUANTITIES
+                    if q in entry["plural"]
+                )
+                parts.append(f"plural: [{forms}]")
+            lines.append(
+                f"        table[{swift_string(key)}] = L10nString({', '.join(parts)})"
+            )
+        lines += [
+            "        return table",
+            "    }",
+            "",
+        ]
+    lines += [
+        "}",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def check_desktop_outputs(english: dict, tables: dict[str, dict]) -> None:
+    key_refs = desktop_key_references()
+    unknown = sorted(key_refs - set(english["strings"]))
+    if unknown:
+        raise StringTableError(
+            "desktop: unknown string keys not in en.json: " + ", ".join(unknown)
+        )
+    generated = render_desktop_kotlin(english)
+    existing = DESKTOP_GENERATED.read_text(encoding="utf-8") if DESKTOP_GENERATED.exists() else None
+    if existing != generated:
+        raise StringTableError(
+            f"drift: {DESKTOP_GENERATED.relative_to(ROOT)} does not match localization/en.json"
+        )
+    expected_names = set()
+    for name in sorted(tables):
+        out = DESKTOP_RES_DIR / f"{name}.json"
+        expected_names.add(out.name)
+        content = render_desktop_locale_resource(tables[name])
+        existing = out.read_text(encoding="utf-8") if out.exists() else None
+        if existing != content:
+            raise StringTableError(
+                f"drift: {out.relative_to(ROOT)} does not match localization/{name}.json"
+            )
+    if DESKTOP_RES_DIR.exists():
+        extra = sorted(
+            path.name for path in DESKTOP_RES_DIR.glob("*.json") if path.name not in expected_names
+        )
+        if extra:
+            raise StringTableError(
+                "stale desktop locale resource(s) not in localization/: " + ", ".join(extra)
+            )
+    print(
+        f"ok: desktop strings match localization/en.json and {len(tables)} locale resource(s)"
+    )
+
+
+def export_desktop(english: dict, tables: dict[str, dict]) -> None:
+    write_if_changed(DESKTOP_GENERATED, render_desktop_kotlin(english))
+    for name in sorted(tables):
+        out = DESKTOP_RES_DIR / f"{name}.json"
+        write_if_changed(out, render_desktop_locale_resource(tables[name]))
+
+
+def check_swift_outputs(english: dict, tables: dict[str, dict]) -> None:
+    generated = render_swift(english, tables)
+    existing = SWIFT_GENERATED.read_text(encoding="utf-8") if SWIFT_GENERATED.exists() else None
+    if existing != generated:
+        raise StringTableError(
+            f"drift: {SWIFT_GENERATED.relative_to(ROOT)} does not match localization/*.json"
+        )
+    print(f"ok: Swift string table matches localization/ ({1 + len(tables)} locale(s))")
+
+
+def export_swift(english: dict, tables: dict[str, dict]) -> None:
+    write_if_changed(SWIFT_GENERATED, render_swift(english, tables))
 
 
 def write_if_changed(path: Path, content: str) -> bool:
@@ -348,15 +645,22 @@ def write_if_changed(path: Path, content: str) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="verify outputs and R.string references")
+    parser.add_argument("--check", action="store_true", help="verify outputs and string key references")
     parser.add_argument("--locale", default="en", help="locale to export from localization/<locale>.json")
-    parser.add_argument("--pseudo", metavar="LOCALE", help="write a QA pseudo-locale (e.g. en-XA)")
+    parser.add_argument(
+        "--platform",
+        choices=PLATFORMS,
+        default="all",
+        help="output platform(s) to export or check (default: all)",
+    )
+    parser.add_argument("--pseudo", metavar="LOCALE", help="write a QA pseudo-locale (e.g. en-XA) for Android")
     parser.add_argument(
         "--allow-missing",
         action="store_true",
         help="allow a partial locale table when checking/validating (missing keys fall back to English)",
     )
     args = parser.parse_args()
+    platforms = set(PLATFORMS[:-1]) if args.platform == "all" else {args.platform}
 
     try:
         english = load_table("en")
@@ -376,29 +680,62 @@ def main() -> int:
             print(f"pseudo-locale written to {out.relative_to(ROOT)}; delete before committing")
             return 0
 
-        table = load_table(args.locale)
         if args.locale != "en":
-            # Exporting a partial locale is allowed (runtime falls back to English);
-            # --check requires full coverage unless --allow-missing is passed.
+            # Per-locale export targets Android resources (desktop/Swift locales
+            # are emitted from every localization/<locale>.json by the default
+            # platform export). Exporting a partial locale is allowed; --check
+            # requires full coverage unless --allow-missing is passed.
+            table = load_table(args.locale)
             compare_tables(table, english, allow_missing=True if not args.check else args.allow_missing)
-        content = render_android(table)
-        out = output_path(args.locale)
-
-        if args.check:
-            check_references(english)
-            if args.locale != "en" and not args.allow_missing:
-                # Full locales carry every key, so they must cover every reference too.
-                check_references(table)
-            existing = out.read_text(encoding="utf-8") if out.exists() else None
-            if existing != content:
-                raise StringTableError(f"drift: {out.relative_to(ROOT)} does not match localization source")
-            print(f"ok: {out.relative_to(ROOT)} matches localization/{args.locale}.json and references resolve")
+            content = render_android(table)
+            out = output_path(args.locale)
+            if args.check:
+                refs = desktop_key_references()
+                check_references(english, desktop_keys=refs)
+                if not args.allow_missing:
+                    check_references(table, desktop_keys=refs)
+                existing = out.read_text(encoding="utf-8") if out.exists() else None
+                if existing != content:
+                    raise StringTableError(f"drift: {out.relative_to(ROOT)} does not match localization source")
+                print(f"ok: {out.relative_to(ROOT)} matches localization/{args.locale}.json and references resolve")
+                return 0
+            check_references(english, desktop_keys=desktop_key_references())
+            write_if_changed(out, content)
             return 0
 
-        if args.locale == "en":
-            # Validate references before writing so a failing export leaves no drifted file.
-            check_references(english)
-        write_if_changed(out, content)
+        tables = load_locale_tables(english)
+        if args.check:
+            if "android" in platforms:
+                refs = desktop_key_references()
+                check_references(english, desktop_keys=refs)
+                content = render_android(english)
+                out = output_path("en")
+                existing = out.read_text(encoding="utf-8") if out.exists() else None
+                if existing != content:
+                    raise StringTableError(
+                        f"drift: {out.relative_to(ROOT)} does not match localization/en.json"
+                    )
+                print(f"ok: {out.relative_to(ROOT)} matches localization/en.json and references resolve")
+            if "desktop" in platforms:
+                check_desktop_outputs(english, tables)
+            if "swift" in platforms:
+                check_swift_outputs(english, tables)
+            return 0
+
+        refs = desktop_key_references()
+        if "android" in platforms:
+            check_references(english, desktop_keys=refs)
+        if "desktop" in platforms:
+            unknown = sorted(refs - set(english["strings"]))
+            if unknown:
+                raise StringTableError(
+                    "desktop: unknown string keys not in en.json: " + ", ".join(unknown)
+                )
+            export_desktop(english, tables)
+        if "swift" in platforms:
+            export_swift(english, tables)
+        if "android" in platforms:
+            write_if_changed(output_path("en"), render_android(english))
         return 0
     except StringTableError as error:
         print(f"error: {error}", file=sys.stderr)

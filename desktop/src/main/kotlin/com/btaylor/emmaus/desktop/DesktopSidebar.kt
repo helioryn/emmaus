@@ -87,12 +87,16 @@ internal object DesktopSidebar {
     fun focusOrder(all: List<DesktopScreen>): List<DesktopScreen> =
         scrollableItems(all) + pinnedItems(all)
 
-    /** Accessible name for a row; the Settings label stays exactly "Settings". */
-    fun itemLabel(item: DesktopScreen, notebookCount: Int? = null): String =
-        DesktopA11y.sidebarItemLabel(
-            item.title,
-            if (item == DesktopScreen.NOTES) notebookCount else null
-        )
+    /** Accessible name for a row; the Settings label stays the localized "Settings". */
+    fun itemLabel(
+        item: DesktopScreen,
+        notebookCount: Int? = null,
+        strings: DesktopStringsState = DesktopStrings.state
+    ): String = DesktopA11y.sidebarItemLabel(
+        item.label(strings),
+        if (item == DesktopScreen.NOTES) notebookCount else null,
+        strings
+    )
 
     /** Selected treatment; About highlights Settings, as before. */
     fun isSelected(item: DesktopScreen, current: DesktopScreen): Boolean =

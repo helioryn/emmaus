@@ -97,11 +97,18 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 
-internal enum class DesktopScreen(val title: String, val inSidebar: Boolean = true) {
-    HOME("Home"), READ("Read"), SEARCH("Search"), JOURNEY("Journey"), FOLLOW("Follow"),
-    NOTES("Notebook"), DICTIONARY("Dictionary"), TOPICS("Topics"), PACKS("Translations & packs"),
-    PLANS("Reading plans"), SERMONS("Sermons"), MEMORY("Memory"), SETTINGS("Settings"),
-    ABOUT("About", inSidebar = false)
+internal enum class DesktopScreen(val titleKey: String, val inSidebar: Boolean = true) {
+    HOME(DesktopStringKeys.app_tab_home), READ(DesktopStringKeys.app_tab_read),
+    SEARCH(DesktopStringKeys.app_tab_search), JOURNEY(DesktopStringKeys.library_journey_title),
+    FOLLOW(DesktopStringKeys.library_follow_title), NOTES(DesktopStringKeys.notebook_title),
+    DICTIONARY(DesktopStringKeys.dictionary_title), TOPICS(DesktopStringKeys.topics_title),
+    PACKS(DesktopStringKeys.library_packs_title), PLANS(DesktopStringKeys.library_plans_title),
+    SERMONS(DesktopStringKeys.library_sermons_title), MEMORY(DesktopStringKeys.desktop_nav_memory),
+    SETTINGS(DesktopStringKeys.settings_title), ABOUT(DesktopStringKeys.desktop_screen_about, inSidebar = false);
+
+    val title: String get() = DesktopStrings.text(titleKey)
+
+    fun label(strings: DesktopStringsState = DesktopStrings.state): String = strings.text(titleKey)
 }
 
 @Composable
@@ -196,6 +203,10 @@ private fun DesktopMainContent(
     onQuit: () -> Unit
 ) {
     val store = remember { DesktopUserStore() }
+    LaunchedEffect(store) { DesktopStrings.applyStored(store) }
+    // Read the active locale during composition so the window title and menu
+    // bar recompose as soon as the language changes in Settings.
+    val activeLocale = DesktopStrings.locale
     var showTour by remember { mutableStateOf(!DesktopOnboarding.isDone(store)) }
     var updateChecking by remember { mutableStateOf(false) }
     var updateResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
@@ -456,13 +467,14 @@ private fun DesktopMainContent(
         return true
     }
 
+    val windowTitle = if (showTour) {
+        DesktopWindowTitle.welcomeTour(AppVersion.VERSION)
+    } else {
+        DesktopWindowTitle.title(screen.title, AppVersion.VERSION)
+    }
     SideEffect {
         shortcutHandler?.handler = { event -> handleShortcut(event) }
-        window?.window?.title = if (showTour) {
-            DesktopWindowTitle.welcomeTour(AppVersion.VERSION)
-        } else {
-            DesktopWindowTitle.title(screen.title, AppVersion.VERSION)
-        }
+        window?.window?.title = windowTitle
     }
     DisposableEffect(shortcutHandler) {
         onDispose { shortcutHandler?.handler = null }
@@ -525,7 +537,7 @@ private fun DesktopMainContent(
                                 .semantics { contentDescription = message }
                         )
                         Spacer(Modifier.width(12.dp))
-                        DesktopActionPill("OK") { menuNotice = null }
+                        DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_ok)) { menuNotice = null }
                     }
                 }
                 DesktopStorageBanner(store)
@@ -790,7 +802,7 @@ internal fun DesktopSidebarPane(
                 modifier = Modifier.padding(horizontal = 10.dp)
             )
             Text(
-                "Scripture, opened.",
+                DesktopStrings.text(DesktopStringKeys.app_tagline),
                 color = c.muted,
                 fontSize = DesktopType.caption,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
