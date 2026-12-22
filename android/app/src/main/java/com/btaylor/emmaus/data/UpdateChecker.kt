@@ -21,6 +21,7 @@ data class AvailableUpdate(
  */
 object UpdateChecker {
     const val RELEASES_API = "https://api.github.com/repos/helioryn/emmaus/releases/latest"
+    private val SHA256_PATTERN = Regex("^[0-9a-fA-F]{64}$")
 
     fun fetch(currentVersion: String): AvailableUpdate? {
         val body = get(RELEASES_API)
@@ -74,7 +75,22 @@ object UpdateChecker {
     private fun parts(value: String): List<Int> =
         value.trim().removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
 
+    /**
+     * Returns the update's pinned SHA-256 or throws. An update without a full
+     * `sha256:` asset digest fails closed instead of being downloaded and
+     * offered to the installer.
+     */
+    @Throws(IOException::class)
+    fun requireSha256(update: AvailableUpdate): String {
+        val digest = update.sha256?.trim()?.lowercase()
+        if (digest == null || !SHA256_PATTERN.matches(digest)) {
+            throw IOException("The update is missing a SHA-256 digest; it will not be installed.")
+        }
+        return digest
+    }
+
     fun download(update: AvailableUpdate, target: File, onProgress: (Float) -> Unit): File {
+        val expectedSha256 = requireSha256(update)
         val conn = (URL(update.apkUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 60_000
@@ -109,12 +125,10 @@ object UpdateChecker {
                     }
                 }
             }
-            if (update.sha256 != null) {
-                val actual = digest.digest().joinToString("") { "%02x".format(it) }
-                if (!actual.equals(update.sha256, ignoreCase = true)) {
-                    target.delete()
-                    throw IOException("The download did not match its checksum.")
-                }
+            val actual = digest.digest().joinToString("") { "%02x".format(it) }
+            if (!actual.equals(expectedSha256, ignoreCase = true)) {
+                target.delete()
+                throw IOException("The download did not match its checksum.")
             }
             onProgress(1f)
             target

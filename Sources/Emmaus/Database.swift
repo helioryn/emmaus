@@ -37,6 +37,9 @@ final class Database {
             throw DBError.open(msg)
         }
         sqlite3_busy_timeout(db, 4000)
+        // Schema objects (views, triggers, CHECK constraints, expression
+        // indexes) must not be able to call application-defined functions.
+        _ = exec("PRAGMA trusted_schema=OFF;")
         if !readonly {
             _ = exec("PRAGMA journal_mode=WAL;")
             _ = exec("PRAGMA synchronous=NORMAL;")

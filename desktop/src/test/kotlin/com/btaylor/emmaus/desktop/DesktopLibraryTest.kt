@@ -4,6 +4,7 @@ import java.io.File
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.nio.file.Files
+import java.security.MessageDigest
 import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -202,6 +203,10 @@ class DesktopLibraryTest {
         assertEquals("50 MB downloaded", DesktopLibrary.progressLabel(50L * 1024 * 1024, -1L))
     }
 
+    /** SHA-256 of [bytes] as lowercase hex, for local download fixtures. */
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
     /** Starts a one-shot HTTP server that answers any request with [response]. */
     private fun startServer(response: ByteArray): Pair<ServerSocket, Thread> {
         val server = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
@@ -232,7 +237,11 @@ class DesktopLibraryTest {
         val target = File(dir, "nested/bible.db")
         val seen = mutableListOf<DesktopLibrary.DownloadProgress>()
 
-        val result = DesktopLibrary.download(target, "http://127.0.0.1:${server.localPort}/bible.db") { seen += it }
+        val result = DesktopLibrary.download(
+            target,
+            "http://127.0.0.1:${server.localPort}/bible.db",
+            sha256(payload)
+        ) { seen += it }
         worker.join(5000)
 
         assertTrue(result.isSuccess, result.exceptionOrNull()?.toString())
@@ -245,13 +254,64 @@ class DesktopLibraryTest {
     }
 
     @Test
+    fun downloadRejectsMissingOrMismatchedChecksumPin() {
+        val dir = tempDir()
+        val payload = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII) + ByteArray(1024) { (it % 251).toByte() }
+        val header = "HTTP/1.1 200 OK\r\nContent-Length: ${payload.size}\r\nConnection: close\r\n\r\n"
+
+        // A missing pin fails closed before any request is made.
+        val missingTarget = File(dir, "missing.db")
+        val missing = DesktopLibrary.download(
+            missingTarget,
+            "http://127.0.0.1:1/bible.db",
+            expectedSha256 = ""
+        )
+        assertTrue(missing.isFailure)
+        assertTrue(missing.exceptionOrNull()!!.message.orEmpty().contains("pin"))
+        assertFalse(missingTarget.exists())
+
+        // A server payload that does not hash to the pin is rejected and not moved.
+        val (server, worker) = startServer(header.toByteArray(Charsets.US_ASCII) + payload)
+        val target = File(dir, "mismatch.db")
+        val result = DesktopLibrary.download(
+            target,
+            "http://127.0.0.1:${server.localPort}/bible.db",
+            expectedSha256 = "0".repeat(64)
+        )
+        worker.join(5000)
+
+        assertTrue(result.isFailure)
+        assertFalse(target.exists())
+        assertFalse(File(dir, "bible.db.part").exists())
+        assertTrue(result.exceptionOrNull()!!.message.orEmpty().contains("checksum"))
+    }
+
+    @Test
+    fun officialLibraryUrlAndChecksumPinAreVersioned() {
+        assertEquals(
+            "https://github.com/helioryn/emmaus/releases/download/v1.1.3/bible.db",
+            DesktopLibrary.DOWNLOAD_URL
+        )
+        assertFalse(DesktopLibrary.DOWNLOAD_URL.contains("/latest/"))
+        assertEquals(
+            "f523e924010000d5627a1676c410e670a20fa59e86fbf155356b0ebe43cf12c7",
+            DesktopLibrary.BIBLE_DB_SHA256
+        )
+        assertTrue(Regex("^[0-9a-f]{64}$").matches(DesktopLibrary.BIBLE_DB_SHA256))
+    }
+
+    @Test
     fun downloadRejectsHtmlAndHttpErrors() {
         val dir = tempDir()
         val body = "<html>not found</html>".toByteArray()
         val header = "HTTP/1.1 200 OK\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n"
         val (server, worker) = startServer(header.toByteArray() + body)
         val target = File(dir, "bible.db")
-        val result = DesktopLibrary.download(target, "http://127.0.0.1:${server.localPort}/bible.db")
+        val result = DesktopLibrary.download(
+            target,
+            "http://127.0.0.1:${server.localPort}/bible.db",
+            sha256(body)
+        )
         worker.join(5000)
 
         assertTrue(result.isFailure)
@@ -260,7 +320,11 @@ class DesktopLibraryTest {
 
         val notFound = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         val (server404, worker404) = startServer(notFound.toByteArray())
-        val result404 = DesktopLibrary.download(File(dir, "other.db"), "http://127.0.0.1:${server404.localPort}/bible.db")
+        val result404 = DesktopLibrary.download(
+            File(dir, "other.db"),
+            "http://127.0.0.1:${server404.localPort}/bible.db",
+            sha256(ByteArray(0))
+        )
         worker404.join(5000)
         assertTrue(result404.isFailure)
         assertNotNull(result404.exceptionOrNull())

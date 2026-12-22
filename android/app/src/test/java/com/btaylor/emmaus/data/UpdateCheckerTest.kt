@@ -3,8 +3,16 @@ package com.btaylor.emmaus.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.nio.file.Files
+import java.security.MessageDigest
+import kotlin.concurrent.thread
 
 class UpdateCheckerTest {
 
@@ -69,5 +77,93 @@ class UpdateCheckerTest {
     fun ignoresReleasesWithoutAnApk() {
         val json = """{"tag_name":"v1.5.0-android","assets":[{"name":"notes.txt"}]}"""
         assertNull(UpdateChecker.parseRelease(json))
+    }
+
+    private fun update(sha256: String?): AvailableUpdate = AvailableUpdate(
+        version = "1.5.0",
+        notes = "Changes",
+        apkUrl = "http://127.0.0.1:1/app.apk",
+        apkBytes = 20,
+        sha256 = sha256
+    )
+
+    @Test
+    fun rejectsAnUpdateWithoutAFullSha256Digest() {
+        val missing = assertThrows(IOException::class.java) {
+            UpdateChecker.requireSha256(update(null))
+        }
+        assertTrue(missing.message.orEmpty().contains("SHA-256"))
+        assertThrows(IOException::class.java) { UpdateChecker.requireSha256(update("")) }
+        assertThrows(IOException::class.java) { UpdateChecker.requireSha256(update("sha256:abc")) }
+        assertThrows(IOException::class.java) { UpdateChecker.requireSha256(update("nothex".repeat(10))) }
+        assertEquals("a".repeat(64), UpdateChecker.requireSha256(update("A".repeat(64))))
+    }
+
+    private fun sha256Hex(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    /** Starts a one-shot HTTP server that answers any request with [payload]. */
+    private fun serveOnce(payload: ByteArray): ServerSocket {
+        val server = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
+        thread(isDaemon = true) {
+            server.use { socket ->
+                socket.accept().use { client ->
+                    val input = client.getInputStream().bufferedReader()
+                    while (true) {
+                        val line = input.readLine() ?: break
+                        if (line.isEmpty()) break
+                    }
+                    client.getOutputStream().apply {
+                        write(
+                            ("HTTP/1.1 200 OK\r\nContent-Length: ${payload.size}\r\n" +
+                                "Connection: close\r\n\r\n").toByteArray(Charsets.US_ASCII)
+                        )
+                        write(payload)
+                        flush()
+                    }
+                }
+            }
+        }
+        return server
+    }
+
+    @Test
+    fun downloadFailsClosedOnMissingOrMismatchedDigestAndAcceptsMatching() {
+        val dir = Files.createTempDirectory("emmaus-update-test").toFile()
+        try {
+            val payload = "fake apk bytes".toByteArray()
+
+            // Missing digest fails before the request is made.
+            val missingTarget = File(dir, "missing.apk")
+            assertThrows(IOException::class.java) {
+                UpdateChecker.download(update(null), missingTarget) {}
+            }
+            assertFalse(missingTarget.exists())
+
+            // The served bytes do not match the pinned digest.
+            val mismatchServer = serveOnce(payload)
+            val mismatchTarget = File(dir, "mismatch.apk")
+            assertThrows(IOException::class.java) {
+                UpdateChecker.download(
+                    update("0".repeat(64)).copy(
+                        apkUrl = "http://127.0.0.1:${mismatchServer.localPort}/app.apk"
+                    ),
+                    mismatchTarget
+                ) {}
+            }
+            mismatchServer.close()
+            assertFalse(mismatchTarget.exists())
+
+            // A matching digest installs the downloaded file.
+            val okServer = serveOnce(payload)
+            val okTarget = File(dir, "ok.apk")
+            val url = "http://127.0.0.1:${okServer.localPort}/app.apk"
+            val file = UpdateChecker.download(update(sha256Hex(payload)).copy(apkUrl = url), okTarget) {}
+            okServer.close()
+            assertEquals(okTarget, file)
+            assertEquals(payload.toList(), okTarget.readBytes().toList())
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 }
