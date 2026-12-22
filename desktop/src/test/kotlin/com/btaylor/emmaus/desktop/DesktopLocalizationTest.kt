@@ -1,0 +1,314 @@
+package com.btaylor.emmaus.desktop
+
+import androidx.compose.ui.unit.LayoutDirection
+import java.io.File
+import java.nio.file.Files
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DesktopLocalizationTest {
+    private val tempDirs = mutableListOf<File>()
+
+    @AfterTest
+    fun tearDown() {
+        DesktopStrings.reset()
+        tempDirs.forEach { it.deleteRecursively() }
+    }
+
+    private fun tempStore(): DesktopUserStore {
+        val dir = Files.createTempDirectory("emmaus-desktop-i18n-test").toFile().also { tempDirs += it }
+        return DesktopUserStore(File(dir, "user.json"))
+    }
+
+    @Test
+    fun localeResolutionFollowsSettingOsAndQaOverride() {
+        // System/default follows the OS language, mapping regional tags to first-wave locales.
+        assertEquals("es", DesktopLocales.resolve(null, "es-MX"))
+        assertEquals("pt-BR", DesktopLocales.resolve("system", "pt-PT"))
+        assertEquals("fr", DesktopLocales.resolve("system", "fr-CA"))
+        assertEquals("de", DesktopLocales.resolve("system", "de-AT"))
+        assertEquals("en", DesktopLocales.resolve("system", "ja-JP"))
+        assertEquals("en", DesktopLocales.resolve("system", ""))
+        // Explicit setting wins over the OS and is canonicalised.
+        assertEquals("fr", DesktopLocales.resolve("fr", "de-DE"))
+        assertEquals("pt-BR", DesktopLocales.resolve("pt_br", "en-US"))
+        assertEquals("pt-BR", DesktopLocales.resolve("pt", "en-US"))
+        assertEquals("es", DesktopLocales.resolve("es-419", "en-US"))
+        // Unknown values fall back to the OS rather than breaking.
+        assertEquals("de", DesktopLocales.resolve("klingon", "de-DE"))
+        // EMMAUS_LOCALE QA override wins when valid, including the pseudo-locale.
+        assertEquals("en-XA", DesktopLocales.resolve("es", "es-ES", "en-XA"))
+        assertEquals("en-XA", DesktopLocales.resolve("system", "es-ES", "en_xa"))
+        // An invalid EMMAUS_LOCALE value is ignored and the stored setting applies.
+        assertEquals("es", DesktopLocales.resolve("es", "es-ES", "not-a-locale"))
+        assertEquals("es", DesktopLocales.resolve("es", "es-ES", "system"))
+        assertNull(DesktopLocales.canonical("tlh"))
+    }
+
+    @Test
+    fun firstWaveOptionsUseNativeNamesAndSystemIsLocalized() {
+        assertEquals(
+            listOf("system", "en", "es", "pt-BR", "fr", "de"),
+            DesktopLocales.options.map { it.id }
+        )
+        assertEquals(
+            listOf("English", "Español", "Português (Brasil)", "Français", "Deutsch"),
+            DesktopLocales.translated.map { DesktopLocales.nativeName(it) }
+        )
+        assertEquals("System default", DesktopLocales.optionLabel("system", DesktopStringsState.english))
+        assertEquals("Idioma del sistema", DesktopLocales.optionLabel("system", DesktopStringsState.load("es")))
+        // Language names stay in their own language even when the UI is in another locale.
+        assertEquals("Français", DesktopLocales.optionLabel("fr", DesktopStringsState.load("de")))
+        assertEquals("Pseudo-locale (en-XA)", DesktopLocales.nativeName("en-XA"))
+    }
+
+    @Test
+    fun localeSettingPersistsAndRepairsUnknownValues() {
+        val store = tempStore()
+        assertEquals("system", DesktopSettings.loadLocale(store))
+        DesktopSettings.saveLocale(store, "pt_br")
+        assertEquals("pt-BR", DesktopSettings.loadLocale(store))
+        assertEquals("pt-BR", DesktopUserStore(store.storageFile).setting(DesktopSettings.KEY_LOCALE))
+
+        DesktopSettings.saveLocale(store, "es")
+        assertEquals("es", DesktopSettings.loadLocale(DesktopUserStore(store.storageFile)))
+        // Saving the same value does not churn the file timestamping semantics.
+        DesktopSettings.saveLocale(store, "es")
+        assertEquals("es", store.setting(DesktopSettings.KEY_LOCALE))
+
+        DesktopSettings.saveLocale(store, "xx-bogus")
+        assertEquals("system", DesktopSettings.loadLocale(store))
+        // Hand-edited hidden QA value is preserved for pseudo-locale testing.
+        store.setSetting(DesktopSettings.KEY_LOCALE, "en-XA")
+        assertEquals("en-XA", DesktopSettings.loadLocale(store))
+    }
+
+    @Test
+    fun selectingSpanishSwitchesStringsAndMissingKeysFallBackToEnglish() {
+        val english = DesktopStringsState.english
+        val spanish = DesktopStringsState.load("es")
+        assertEquals("es", spanish.locale)
+        assertEquals("Ajustes", spanish.text(DesktopStringKeys.settings_title))
+        assertEquals("Inicio", spanish.text(DesktopStringKeys.app_tab_home))
+        assertEquals("Archivo", spanish.text(DesktopStringKeys.desktop_menu_file))
+        assertEquals("Idioma", spanish.text(DesktopStringKeys.desktop_settings_language_title))
+        assertEquals("Emmaus — Inicio — 1.2.3", spanish.text(DesktopStringKeys.desktop_window_title, "Inicio", "1.2.3"))
+
+        // Keys omitted from the partial sample locale fall back per key to English.
+        val fallbackKey = DesktopStringKeys.desktop_settings_shortcuts_note
+        assertEquals(english.text(fallbackKey), spanish.text(fallbackKey))
+        assertTrue(english.text(fallbackKey).startsWith("Shortcuts use Ctrl"))
+        assertTrue(spanish.has(fallbackKey))
+
+        // Unknown keys return the key itself so missing strings are visible, not blank.
+        assertEquals("missing_key_xyz", spanish.text("missing_key_xyz"))
+    }
+
+    @Test
+    fun sampleLocaleTablesLoadAndFallBackPerKeyInEveryFirstWaveLocale() {
+        val english = DesktopStringsState.english
+        val expected = mapOf(
+            "es" to "Ajustes",
+            "pt-BR" to "Configurações",
+            "fr" to "Réglages",
+            "de" to "Einstellungen"
+        )
+        for ((locale, title) in expected) {
+            val state = DesktopStringsState.load(locale)
+            assertEquals(locale, state.locale)
+            assertEquals(title, state.text(DesktopStringKeys.settings_title), locale)
+            assertEquals(
+                english.text(DesktopStringKeys.desktop_settings_shortcuts_note),
+                state.text(DesktopStringKeys.desktop_settings_shortcuts_note),
+                "$locale fallback"
+            )
+            // Placeholders survive translation and are filled from declared args.
+            val saved = state.text(DesktopStringKeys.desktop_a11y_sidebar_saved, "X", 1234)
+            assertTrue(saved.startsWith("X, "), saved)
+            assertTrue(saved.contains("1") && saved.contains("234"), saved)
+            assertNotEquals(english.text(DesktopStringKeys.desktop_a11y_sidebar_saved, "X", 1234), saved)
+            // Locale-aware integer grouping is applied to declared int placeholders.
+            val german = DesktopStringsState.load("de")
+            assertEquals("X, 1.234 gespeichert", german.text(DesktopStringKeys.desktop_a11y_sidebar_saved, "X", 1234))
+        }
+    }
+
+    @Test
+    fun placeholdersUseDeclaredOrderAndLocaleAwareIntegerFormatting() {
+        val spanish = DesktopStringsState.load("es")
+        val english = DesktopStringsState.english
+        assertEquals("1.234", spanish.formatNumber(1234))
+        assertEquals("1,234", english.formatNumber(1234))
+        assertEquals("1,5", spanish.formatDecimal(1.5))
+        assertEquals("1.5", english.formatDecimal(1.5))
+        assertEquals("1,5 MB", spanish.megabytes(1_572_864L))
+        assertEquals("1.5 MB", english.megabytes(1_572_864L))
+        assertEquals("2,3%", spanish.percent(0.023f))
+        assertEquals("2.3%", english.percent(0.023f))
+        assertEquals("0 MB", english.megabytes(100L, fractionDigits = 0))
+
+        // Multiple placeholders map by declared argument order, not by text position.
+        val notice = english.text(
+            DesktopStringKeys.desktop_about_translation_notice,
+            "KJV",
+            "Public domain"
+        )
+        assertEquals("Current translation notice (KJV): Public domain", notice)
+
+        // Missing args leave placeholders visible instead of crashing.
+        assertEquals(
+            "Default translation: {name}",
+            english.text(DesktopStringKeys.desktop_settings_default_translation_a11y)
+        )
+        // Extra args are ignored.
+        assertEquals(
+            "Day 4",
+            english.text(DesktopStringKeys.plans_day, 4, "extra")
+        )
+    }
+
+    @Test
+    fun datesFollowSelectedLocale() {
+        val instant = Instant.parse("2026-12-21T10:00:00Z")
+        val english = DesktopStringsState.english.formatDate(instant, "MMMM yyyy", ZoneOffset.UTC)
+        val spanish = DesktopStringsState.load("es").formatDate(instant, "MMMM yyyy", ZoneOffset.UTC)
+        val french = DesktopStringsState.load("fr").formatDate(instant, "MMMM yyyy", ZoneOffset.UTC)
+        val german = DesktopStringsState.load("de").formatDate(instant, "MMMM yyyy", ZoneOffset.UTC)
+        assertEquals("December 2026", english)
+        assertEquals("diciembre 2026", spanish)
+        assertTrue(french.contains("2026") && french != english)
+        assertTrue(german.contains("2026") && german != english)
+    }
+
+    @Test
+    fun pluralRulesSelectPerLanguageAndFallBackForMissingForms() {
+        assertEquals("one", DesktopPluralRules.quantity("en", 1))
+        assertEquals("other", DesktopPluralRules.quantity("en", 0))
+        assertEquals("other", DesktopPluralRules.quantity("es", 0))
+        assertEquals("one", DesktopPluralRules.quantity("es", 1))
+        assertEquals("one", DesktopPluralRules.quantity("fr", 0))
+        assertEquals("one", DesktopPluralRules.quantity("fr", 1))
+        assertEquals("other", DesktopPluralRules.quantity("fr", 2))
+        assertEquals("one", DesktopPluralRules.quantity("pt", 0))
+        assertEquals("one", DesktopPluralRules.quantity("pt-BR", 1))
+        assertEquals("other", DesktopPluralRules.quantity("pt", 2))
+        assertEquals("one", DesktopPluralRules.quantity("de", 1))
+        assertEquals("other", DesktopPluralRules.quantity("de", 0))
+
+        val english = DesktopStringsState.english
+        assertEquals(
+            "Imported 1 translation.",
+            english.plural(DesktopStringKeys.app_imported_packs, 1)
+        )
+        assertEquals(
+            "Imported 2 translations.",
+            english.plural(DesktopStringKeys.app_imported_packs, 2)
+        )
+        // Not in the Spanish sample: fall back to English plural forms.
+        val spanish = DesktopStringsState.load("es")
+        assertEquals(
+            "Imported 3 translations.",
+            spanish.plural(DesktopStringKeys.app_imported_packs, 3)
+        )
+
+        // A locale plural uses that language's rules (French 0 -> singular).
+        val frenchJson = """
+            {
+              "schema": 1,
+              "locale": "fr",
+              "strings": {
+                "app_imported_packs": {
+                  "plural": {"one": "Importée {count} traduction.", "other": "Importé {count} traductions."},
+                  "args": [{"name": "count", "type": "int"}]
+                }
+              }
+            }
+        """.trimIndent()
+        val french = DesktopStringsState.loadFromJson("fr", frenchJson)
+        assertEquals("Importée 0 traduction.", french.plural(DesktopStringKeys.app_imported_packs, 0))
+        assertEquals("Importée 1 traduction.", french.plural(DesktopStringKeys.app_imported_packs, 1))
+        assertEquals("Importé 2 traductions.", french.plural(DesktopStringKeys.app_imported_packs, 2))
+
+        // A locale entry with only "other" still resolves instead of dropping the string.
+        val partialJson = """
+            {"schema":1,"locale":"de","strings":{"app_imported_packs":{"plural":{"other":"Importiert: {count}"},"args":[{"name":"count","type":"int"}]}}}
+        """.trimIndent()
+        val partial = DesktopStringsState.loadFromJson("de", partialJson)
+        assertEquals("Importiert: 1", partial.plural(DesktopStringKeys.app_imported_packs, 1))
+        assertEquals("Importiert: 7", partial.plural(DesktopStringKeys.app_imported_packs, 7))
+    }
+
+    @Test
+    fun malformedLocaleTableIsIgnoredAndFallsBackToEnglish() {
+        val state = DesktopStringsState.loadFromJson("es", "{ not json")
+        assertEquals("Settings", state.text(DesktopStringKeys.settings_title))
+        val wrongSchema = DesktopStringsState.loadFromJson(
+            "es",
+            """{"schema":2,"locale":"es","strings":{"settings_title":{"text":"Ajustes"}}}"""
+        )
+        assertEquals("Settings", wrongSchema.text(DesktopStringKeys.settings_title))
+        val wrongLocale = DesktopStringsState.loadFromJson(
+            "es",
+            """{"schema":1,"locale":"fr","strings":{"settings_title":{"text":"Réglages"}}}"""
+        )
+        assertEquals("Settings", wrongLocale.text(DesktopStringKeys.settings_title))
+    }
+
+    @Test
+    fun pseudoLocaleAccentsTextKeepsPlaceholdersAndSupportsPlurals() {
+        assertEquals("[Ĥî {name}]", pseudoText("Hi {name}"))
+        assertEquals("[Šéţţîñĝš]", pseudoText("Settings"))
+        // Text without placeholders still wraps.
+        assertEquals("[Éḿḿåûš]", pseudoText("Emmaus"))
+
+        val pseudo = DesktopStringsState.load(DesktopLocales.PSEUDO)
+        assertTrue(pseudo.pseudo)
+        assertEquals("en-XA", pseudo.locale)
+        assertEquals(LayoutDirection.Ltr, pseudo.layoutDirection)
+        assertEquals("[Šéţţîñĝš]", pseudo.text(DesktopStringKeys.settings_title))
+        val plural = pseudo.plural(DesktopStringKeys.app_imported_packs, 2)
+        assertTrue(plural.startsWith("[") && plural.endsWith("]"), plural)
+        assertEquals(pseudoText("Imported {count} translations.").replace("{count}", "2"), plural)
+        // Pseudo-locale ignores translated tables so every layout sees expanded English.
+        assertFalse(pseudo.text(DesktopStringKeys.settings_title) == "Ajustes")
+    }
+
+    @Test
+    fun liveStateSwitchUpdatesChromeAndRtlReadinessIsPresent() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals("es", DesktopStrings.locale)
+            assertEquals("Ajustes", DesktopStrings.text(DesktopStringKeys.settings_title))
+            assertEquals(
+                "Ajustes",
+                DesktopSidebar.itemLabel(DesktopScreen.SETTINGS)
+            )
+            assertEquals("Ajustes…", DesktopMenuModel.labelFor(DesktopMenuAction.NAV_SETTINGS, speaking = false))
+            assertEquals(
+                "Emmaus — Inicio — 1.1.3",
+                DesktopWindowTitle.title(DesktopScreen.HOME.title, "1.1.3")
+            )
+            assertEquals("Archivo", DesktopMenuModel.menus.first().title)
+            assertEquals(LayoutDirection.Ltr, DesktopStrings.layoutDirection)
+
+            DesktopStrings.install(DesktopStringsState.load("fr", requested = "fr"))
+            assertEquals("Réglages", DesktopStrings.text(DesktopStringKeys.settings_title))
+            assertEquals("Fichier", DesktopMenuModel.menus.first().title)
+
+            // RTL readiness: no RTL locale ships yet, but the layout direction helper
+            // flips as soon as an RTL language/locale tag is resolved.
+            val arabic = DesktopStringsState(requested = "ar", locale = "ar", pseudo = false, table = emptyMap())
+            assertEquals(LayoutDirection.Rtl, arabic.layoutDirection)
+            assertEquals("Settings", arabic.text(DesktopStringKeys.settings_title))
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+}

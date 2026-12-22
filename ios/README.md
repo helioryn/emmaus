@@ -60,6 +60,10 @@ For a device build or TestFlight, set a development team in `project.yml`
 - `Emmaus/Views/` — `RootView`, `ReaderScreen`, `StudySheet`,
   `BookPickerSheet`, `AppearanceSheet`, `JourneyScreen`, `FollowScreen`
 - Shared files are referenced from `../Sources/Emmaus/` in `project.yml`;
-  there are no copies of the core logic here.
+  there are no copies of the core logic here. This includes the generated
+  localization table `../Sources/Emmaus/Generated/L10nGenerated.swift` and the
+  `../Sources/Emmaus/L10n.swift` runtime (see `tools/localization/README.md`).
+  The SwiftUI views are not localized yet; run `xcodegen generate` after
+  pulling to pick up the new files.
 - `../Resources/bible.db` is bundled as the app's library (204 MB compact core
   rebuilt for packs-v2, matching the v1.1.3 release).

@@ -62,6 +62,7 @@ object DesktopPlatform {
         Os.LINUX -> "Linux"
     }
 
-    /** Label shown beside the version, e.g. `Linux preview` or `Windows preview`. */
-    fun previewLabel(osName: String = currentOsName()): String = "${platformName(osName)} preview"
+    /** Label shown beside the version, e.g. `Linux preview` or localized equivalent. */
+    fun previewLabel(osName: String = currentOsName()): String =
+        DesktopStrings.text(DesktopStringKeys.desktop_platform_preview, platformName(osName))
 }

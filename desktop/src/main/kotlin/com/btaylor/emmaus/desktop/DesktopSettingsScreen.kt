@@ -98,7 +98,11 @@ fun DesktopSettingsScreen(
 
     fun exportBackup() {
         clearBackupNotice()
-        val dialog = FileDialog(null as Frame?, "Export Emmaus backup", FileDialog.SAVE)
+        val dialog = FileDialog(
+            null as Frame?,
+            DesktopStrings.text(DesktopStringKeys.desktop_settings_export_dialog),
+            FileDialog.SAVE
+        )
         dialog.file = DesktopBackup.fileName()
         dialog.isVisible = true
         val chosen = dialog.file ?: return
@@ -108,13 +112,13 @@ fun DesktopSettingsScreen(
             store.exportJson()
         } catch (error: Exception) {
             val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
-            backupMessage = "Could not prepare the backup: $reason"
+            backupMessage = DesktopStrings.text(DesktopStringKeys.desktop_settings_backup_prepare_failed, reason)
             backupFailed = true
             return
         }
         val error = DesktopExports.writeBackup(text, target)
         if (error == null) {
-            backupMessage = "Backup saved to ${target.absolutePath}"
+            backupMessage = DesktopStrings.text(DesktopStringKeys.desktop_settings_backup_saved, target.absolutePath)
             backupFolder = target.absoluteFile.parentFile
             backupFailed = false
         } else {
@@ -126,7 +130,11 @@ fun DesktopSettingsScreen(
 
     fun pickBackup() {
         clearBackupNotice()
-        val dialog = FileDialog(null as Frame?, "Import Emmaus backup", FileDialog.LOAD)
+        val dialog = FileDialog(
+            null as Frame?,
+            DesktopStrings.text(DesktopStringKeys.desktop_settings_import_dialog),
+            FileDialog.LOAD
+        )
         dialog.isVisible = true
         val chosen = dialog.file ?: return
         val directory = dialog.directory
@@ -135,7 +143,7 @@ fun DesktopSettingsScreen(
             source.readText(Charsets.UTF_8)
         } catch (error: Exception) {
             val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
-            backupMessage = "Could not read ${source.name}: $reason"
+            backupMessage = DesktopStrings.text(DesktopStringKeys.desktop_settings_backup_read_failed, source.name, reason)
             backupFailed = true
             return
         }
@@ -161,14 +169,14 @@ fun DesktopSettingsScreen(
         ) {
             Column {
                 Text(
-                    "Settings",
+                    DesktopStrings.text(DesktopStringKeys.settings_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = DesktopType.title,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "Make the reading desk yours. Changes are saved as you make them.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_settings_subtitle),
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp,
@@ -176,8 +184,14 @@ fun DesktopSettingsScreen(
                 )
             }
 
-            SettingsCard("Appearance") {
-                Text("Theme", color = c.muted, fontSize = DesktopType.caption)
+            LanguageSettingsCard(store)
+
+            SettingsCard(DesktopStrings.text(DesktopStringKeys.settings_section_appearance)) {
+                Text(
+                    DesktopStrings.text(DesktopStringKeys.desktop_settings_theme),
+                    color = c.muted,
+                    fontSize = DesktopType.caption
+                )
                 Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     DesktopThemes.all.forEach { option ->
                         val active = theme == option.id
@@ -195,7 +209,10 @@ fun DesktopSettingsScreen(
                                 .semantics {
                                     role = Role.RadioButton
                                     this.selected = active
-                                    contentDescription = "${option.label} theme"
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_settings_theme_a11y,
+                                        option.label
+                                    )
                                 }
                                 .padding(horizontal = 4.dp, vertical = 2.dp)
                         ) {
@@ -229,7 +246,7 @@ fun DesktopSettingsScreen(
                     }
                 }
                 AppearanceStepper(
-                    label = "Reading size",
+                    label = DesktopStrings.text(DesktopStringKeys.settings_reading_size),
                     value = "${appearance.fontSize}",
                     onMinus = { onAppearance(appearance.withFontSize(appearance.fontSize - 1)) },
                     onPlus = { onAppearance(appearance.withFontSize(appearance.fontSize + 1)) },
@@ -237,7 +254,7 @@ fun DesktopSettingsScreen(
                     plusEnabled = appearance.fontSize < ReadingAppearance.MAX_FONT_SIZE
                 )
                 AppearanceStepper(
-                    label = "Line spacing",
+                    label = DesktopStrings.text(DesktopStringKeys.settings_line_spacing),
                     value = "${appearance.lineSpacing}",
                     onMinus = { onAppearance(appearance.withLineSpacing(appearance.lineSpacing - 1)) },
                     onPlus = { onAppearance(appearance.withLineSpacing(appearance.lineSpacing + 1)) },
@@ -245,7 +262,12 @@ fun DesktopSettingsScreen(
                     plusEnabled = appearance.lineSpacing < ReadingAppearance.MAX_LINE_SPACING
                 )
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Serif type", color = c.ink, fontSize = DesktopType.label, modifier = Modifier.weight(1f))
+                    Text(
+                        DesktopStrings.text(DesktopStringKeys.settings_serif_type),
+                        color = c.ink,
+                        fontSize = DesktopType.label,
+                        modifier = Modifier.weight(1f)
+                    )
                     Text(
                         DesktopA11y.toggleState(appearance.serif),
                         color = if (appearance.serif) c.background else c.muted,
@@ -262,38 +284,55 @@ fun DesktopSettingsScreen(
                             )
                             .semantics {
                                 role = Role.Switch
-                                contentDescription = "Serif type"
+                                contentDescription = DesktopStrings.text(DesktopStringKeys.settings_serif_type)
                             }
                             .padding(horizontal = 16.dp, vertical = 9.dp)
                     )
                 }
-                AppearanceToggle("Red letters", DesktopSettings.loadRedLetter(store)) {
+                AppearanceToggle(
+                    DesktopStrings.text(DesktopStringKeys.settings_red_letters),
+                    DesktopSettings.loadRedLetter(store)
+                ) {
                     DesktopSettings.saveRedLetter(store, it)
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Study panel text size", color = c.ink, fontSize = DesktopType.label)
-                        Text("Commentary, cross-references and notes", color = c.muted, fontSize = DesktopType.caption)
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.desktop_settings_panel_text_size),
+                            color = c.ink,
+                            fontSize = DesktopType.label
+                        )
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.desktop_settings_panel_text_size_hint),
+                            color = c.muted,
+                            fontSize = DesktopType.caption
+                        )
                     }
                     AppearanceStep(
                         label = "−",
-                        description = "Decrease study panel text size",
+                        description = DesktopStrings.text(DesktopStringKeys.desktop_settings_panel_decrease),
                         enabled = panelScale > DesktopSettings.MIN_PANEL_SCALE + 0.001f
                     ) {
                         onPanelScale(-0.1f)
                     }
+                    val panelPercent = (panelScale * 100).toInt()
                     Text(
-                        "${(panelScale * 100).toInt()}%",
+                        DesktopStrings.text(DesktopStringKeys.common_percent, panelPercent),
                         color = c.ink,
                         fontSize = DesktopType.label,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
                             .padding(horizontal = 12.dp)
-                            .semantics { contentDescription = "Study panel text size: ${(panelScale * 100).toInt()}%" }
+                            .semantics {
+                                contentDescription = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_settings_panel_size_a11y,
+                                    panelPercent
+                                )
+                            }
                     )
                     AppearanceStep(
                         label = "+",
-                        description = "Increase study panel text size",
+                        description = DesktopStrings.text(DesktopStringKeys.desktop_settings_panel_increase),
                         enabled = panelScale < DesktopSettings.MAX_PANEL_SCALE - 0.001f
                     ) {
                         onPanelScale(0.1f)
@@ -301,9 +340,17 @@ fun DesktopSettingsScreen(
                 }
             }
 
-            SettingsCard("Reading", subtitle = "Choose the translation that opens by default.") {
+            SettingsCard(
+                DesktopStrings.text(DesktopStringKeys.desktop_settings_section_reading),
+                subtitle = DesktopStrings.text(DesktopStringKeys.desktop_settings_reading_subtitle)
+            ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Default translation", color = c.ink, fontSize = DesktopType.label, modifier = Modifier.weight(1f))
+                    Text(
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_default_translation),
+                        color = c.ink,
+                        fontSize = DesktopType.label,
+                        modifier = Modifier.weight(1f)
+                    )
                     var menu by remember { mutableStateOf(false) }
                     Box {
                         Text(
@@ -317,7 +364,10 @@ fun DesktopSettingsScreen(
                                 .controlFocusRing()
                                 .semantics {
                                     role = Role.Button
-                                    contentDescription = "Default translation: ${currentTranslation?.name ?: translationCode}"
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_settings_default_translation_a11y,
+                                        currentTranslation?.name ?: translationCode
+                                    )
                                 }
                                 .clickable(role = Role.Button) { menu = true }
                                 .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -325,7 +375,17 @@ fun DesktopSettingsScreen(
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = c.surface) {
                             installed.forEach { tr ->
                                 DropdownMenuItem(
-                                    text = { Text("${tr.short} — ${tr.name}", color = c.ink, fontSize = DesktopType.body) },
+                                    text = {
+                                        Text(
+                                            DesktopStrings.text(
+                                                DesktopStringKeys.reader_translation_entry,
+                                                tr.short,
+                                                tr.name
+                                            ),
+                                            color = c.ink,
+                                            fontSize = DesktopType.body
+                                        )
+                                    },
                                     onClick = {
                                         menu = false
                                         onTranslation(tr.code)
@@ -337,17 +397,20 @@ fun DesktopSettingsScreen(
                     }
                 }
                 Text(
-                    "Only installed translations are listed. Add more in Translations & packs.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_settings_only_installed),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 19.sp
                 )
-                DesktopActionPill("Open translations & packs", onClick = onOpenPacks)
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.desktop_settings_open_packs),
+                    onClick = onOpenPacks
+                )
             }
 
             SettingsCard(
-                "Read aloud",
-                subtitle = "Offline local speech on this computer. Nothing is sent to a cloud voice."
+                DesktopStrings.text(DesktopStringKeys.common_action_read_aloud),
+                subtitle = DesktopStrings.text(DesktopStringKeys.desktop_settings_read_aloud_subtitle)
             ) {
                 ReadingSpeedControl(readingSpeed, onReadingSpeed)
                 val engineStatus = remember(speech.state) { speech.engineStatus() }
@@ -357,7 +420,11 @@ fun DesktopSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Speech engine", color = c.muted, fontSize = DesktopType.caption)
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.desktop_settings_speech_engine),
+                            color = c.muted,
+                            fontSize = DesktopType.caption
+                        )
                         Text(
                             engineStatus.summary,
                             color = if (engineMissing) c.red else c.ink,
@@ -365,7 +432,7 @@ fun DesktopSettingsScreen(
                             fontWeight = FontWeight.Medium
                         )
                     }
-                    DesktopActionPill("Retry") { speech.retry() }
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_retry)) { speech.retry() }
                 }
                 if (engineMissing) {
                     Text(
@@ -383,27 +450,56 @@ fun DesktopSettingsScreen(
                 )
             }
 
-            SettingsCard("Data & storage", subtitle = "Everything stays on this computer. Nothing is uploaded.") {
-                SettingsPathRow("Personal data", store.storageFile.absolutePath)
-                SettingsPathRow("Bible library", libraryPath)
-                SettingsPathRow("Translation packs", packsDir)
+            SettingsCard(
+                DesktopStrings.text(DesktopStringKeys.desktop_settings_section_data),
+                subtitle = DesktopStrings.text(DesktopStringKeys.desktop_settings_data_subtitle)
+            ) {
+                SettingsPathRow(DesktopStrings.text(DesktopStringKeys.desktop_settings_personal_data), store.storageFile.absolutePath)
+                SettingsPathRow(DesktopStrings.text(DesktopStringKeys.desktop_settings_bible_library), libraryPath)
+                SettingsPathRow(DesktopStrings.text(DesktopStringKeys.desktop_settings_translation_packs), packsDir)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SettingsStat("${store.notes.size}", "notes", Modifier.weight(1f))
-                    SettingsStat("${store.highlights.size}", "highlights", Modifier.weight(1f))
-                    SettingsStat("${store.bookmarks.size}", "bookmarks", Modifier.weight(1f))
-                    SettingsStat("${store.chaptersRead}", "chapters read", Modifier.weight(1f))
+                    SettingsStat(
+                        DesktopStrings.formatNumber(store.notes.size),
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_stat_notes),
+                        Modifier.weight(1f)
+                    )
+                    SettingsStat(
+                        DesktopStrings.formatNumber(store.highlights.size),
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_stat_highlights),
+                        Modifier.weight(1f)
+                    )
+                    SettingsStat(
+                        DesktopStrings.formatNumber(store.bookmarks.size),
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_stat_bookmarks),
+                        Modifier.weight(1f)
+                    )
+                    SettingsStat(
+                        DesktopStrings.formatNumber(store.chaptersRead),
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_stat_chapters_read),
+                        Modifier.weight(1f)
+                    )
                 }
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    DesktopActionPill("Export backup…", onClick = ::exportBackup)
-                    DesktopActionPill("Import backup…", onClick = ::pickBackup)
-                    DesktopActionPill("Open data folder") {
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_export_backup),
+                        onClick = ::exportBackup
+                    )
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_import_backup),
+                        onClick = ::pickBackup
+                    )
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.desktop_settings_open_data_folder)) {
                         val folder = store.storageFile.absoluteFile.parentFile
                         if (folder == null || !DesktopLinks.openFolder(folder)) {
-                            backupMessage = "Could not open ${folder?.absolutePath ?: "the data folder"}."
+                            backupMessage = if (folder == null) {
+                                DesktopStrings.text(DesktopStringKeys.desktop_settings_could_not_open_data_folder)
+                            } else {
+                                DesktopStrings.text(DesktopStringKeys.desktop_settings_could_not_open_path, folder.absolutePath)
+                            }
                             backupFailed = true
                             backupFolder = null
                         }
@@ -419,9 +515,15 @@ fun DesktopSettingsScreen(
                         )
                         val folder = backupFolder
                         if (!backupFailed && folder != null && folder.exists()) {
-                            SettingsLink("Open folder", "Open the backup folder") {
+                            SettingsLink(
+                                DesktopStrings.text(DesktopStringKeys.desktop_settings_open_folder_link),
+                                DesktopStrings.text(DesktopStringKeys.desktop_settings_open_backup_folder_a11y)
+                            ) {
                                 if (!DesktopLinks.openFolder(folder)) {
-                                    backupMessage = "Could not open ${folder.absolutePath}."
+                                    backupMessage = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_settings_could_not_open_path,
+                                        folder.absolutePath
+                                    )
                                     backupFailed = true
                                 }
                             }
@@ -429,14 +531,14 @@ fun DesktopSettingsScreen(
                     }
                 }
                 Text(
-                    "A backup is one JSON file with notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history. Importing replaces this computer's data after a confirmation and keeps a safety copy of the current file.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_settings_backup_note),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 19.sp
                 )
             }
 
-            SettingsCard("Support Emmaus") {
+            SettingsCard(DesktopStrings.text(DesktopStringKeys.support_title)) {
                 Text(
                     DesktopAbout.SUPPORT_SUMMARY,
                     color = c.ink.copy(alpha = 0.88f),
@@ -459,9 +561,20 @@ fun DesktopSettingsScreen(
                     DesktopLinkText(
                         DesktopAbout.supportPrimaryLabel(),
                         DesktopAbout.supportPrimaryUrl()
-                    ) { linkError = "Could not open ${DesktopAbout.supportPrimaryUrl()}. Copy the address into your browser." }
-                    DesktopLinkText("Open the project", DesktopAbout.REPOSITORY_URL) {
-                        linkError = "Could not open ${DesktopAbout.REPOSITORY_URL}. Copy the address into your browser."
+                    ) {
+                        linkError = DesktopStrings.text(
+                            DesktopStringKeys.desktop_link_open_failed,
+                            DesktopAbout.supportPrimaryUrl()
+                        )
+                    }
+                    DesktopLinkText(
+                        DesktopStrings.text(DesktopStringKeys.support_open_project),
+                        DesktopAbout.REPOSITORY_URL
+                    ) {
+                        linkError = DesktopStrings.text(
+                            DesktopStringKeys.desktop_link_open_failed,
+                            DesktopAbout.REPOSITORY_URL
+                        )
                     }
                 }
                 linkError?.let { message ->
@@ -477,13 +590,16 @@ fun DesktopSettingsScreen(
             )
 
             SettingsCard(
-                "Keyboard shortcuts",
-                subtitle = "${DesktopPlatform.platformName()} keys for navigation, reading and help. Shortcuts never intercept typing or Ctrl+C/V/X/A/Z."
+                DesktopStrings.text(DesktopStringKeys.desktop_settings_keyboard_shortcuts),
+                subtitle = DesktopStrings.text(
+                    DesktopStringKeys.desktop_settings_keyboard_subtitle,
+                    DesktopPlatform.platformName()
+                )
             ) {
                 DesktopShortcutsList()
             }
 
-            SettingsCard("About Emmaus") {
+            SettingsCard(DesktopStrings.text(DesktopStringKeys.settings_section_about)) {
                 Text(
                     DesktopAbout.versionLine,
                     color = c.ink,
@@ -502,8 +618,15 @@ fun DesktopSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    DesktopActionPill("About, licences & support", primary = true, onClick = onOpenAbout)
-                    DesktopActionPill("Show welcome tour", onClick = onShowTour)
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_about_licences),
+                        primary = true,
+                        onClick = onOpenAbout
+                    )
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_show_welcome_tour),
+                        onClick = onShowTour
+                    )
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -516,14 +639,18 @@ fun DesktopSettingsScreen(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .semantics { paneTitle = DesktopA11y.dialogTitle("Import backup?") }
+                    .semantics {
+                        paneTitle = DesktopA11y.dialogTitle(
+                            DesktopStrings.text(DesktopStringKeys.desktop_settings_import_title)
+                        )
+                    }
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(18.dp))
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "Import backup?",
+                    DesktopStrings.text(DesktopStringKeys.desktop_settings_import_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
@@ -531,7 +658,11 @@ fun DesktopSettingsScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "This replaces all notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history on this computer with the contents of ${pending.fileName} (${pending.summary.line()}). A safety copy of your current data will be kept. This cannot be undone.",
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_settings_import_body,
+                        pending.fileName,
+                        pending.summary.line()
+                    ),
                     color = c.muted,
                     fontSize = DesktopType.body,
                     lineHeight = 22.sp
@@ -542,8 +673,13 @@ fun DesktopSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Spacer(Modifier.weight(1f))
-                    DesktopActionPill("Cancel") { pendingImport = null }
-                    DesktopActionPill("Replace my data", primary = true) {
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_cancel)) {
+                        pendingImport = null
+                    }
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_replace_data),
+                        primary = true
+                    ) {
                         val result = store.importJson(pending.text)
                         pendingImport = null
                         if (result.ok) {
@@ -586,6 +722,99 @@ internal fun SettingsCard(
             }
         }
         content()
+    }
+}
+
+/**
+ * Language selector card. Options are shown with native language names
+ * (English, Español, Português (Brasil), Français, Deutsch) plus a localized
+ * System default row. Selecting an option persists `settings.locale` and
+ * applies it live to the whole desktop UI; translations are partial in
+ * Slice 1, so untranslated keys keep the English text.
+ */
+@Composable
+private fun LanguageSettingsCard(store: DesktopUserStore) {
+    val c = Emmaus.colors
+    val current = DesktopSettings.loadLocale(store)
+    val strings = DesktopStrings.state
+    val currentLabel = if (strings.pseudo) {
+        DesktopLocales.PSEUDO_NAME
+    } else {
+        DesktopLocales.optionLabel(current, strings)
+    }
+    SettingsCard(
+        DesktopStrings.text(DesktopStringKeys.desktop_settings_language_title),
+        subtitle = DesktopStrings.text(DesktopStringKeys.desktop_settings_language_subtitle)
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .selectableGroup()
+                .semantics {
+                    contentDescription = DesktopStrings.text(
+                        DesktopStringKeys.desktop_settings_language_a11y,
+                        currentLabel
+                    )
+                },
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            DesktopLocales.options.forEach { option ->
+                val label = DesktopLocales.optionLabel(option.id, strings)
+                val active = current == option.id
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .controlFocusRing(RoundedCornerShape(10.dp))
+                        .selectable(
+                            selected = active,
+                            role = Role.RadioButton,
+                            onClick = {
+                                DesktopSettings.saveLocale(store, option.id)
+                                DesktopStrings.applyStored(store)
+                            }
+                        )
+                        .semantics {
+                            role = Role.RadioButton
+                            this.selected = active
+                            contentDescription = label
+                        }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier
+                            .size(18.dp)
+                            .clip(CircleShape)
+                            .border(
+                                if (active) 5.dp else 1.5.dp,
+                                if (active) c.accent else c.border,
+                                CircleShape
+                            )
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        label,
+                        color = if (active) c.ink else c.muted,
+                        fontSize = DesktopType.label,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
+                    )
+                }
+            }
+            if (strings.pseudo) {
+                Text(
+                    DesktopLocales.PSEUDO_NAME,
+                    color = c.muted,
+                    fontSize = DesktopType.caption
+                )
+            }
+        }
+        Text(
+            DesktopStrings.text(DesktopStringKeys.desktop_settings_language_note),
+            color = c.muted,
+            fontSize = DesktopType.caption,
+            lineHeight = 19.sp
+        )
     }
 }
 

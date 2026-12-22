@@ -37,6 +37,9 @@ object DesktopSettings {
     const val KEY_ONBOARDED = "onboarded"
     const val KEY_AUTO_UPDATE_CHECK = "autoUpdateCheck"
     const val KEY_LAST_UPDATE_CHECK = "lastUpdateCheck"
+    /** UI language: `system` (follow the OS) or a supported BCP 47 tag (`en`, `es`, `pt-BR`, `fr`, `de`; `en-XA` for QA). */
+    const val KEY_LOCALE = "locale"
+    const val DEFAULT_LOCALE = "system"
     const val UPDATE_CHECK_INTERVAL_SECONDS = 24L * 60L * 60L
 
     const val DEFAULT_TRANSLATION = "BSB"
@@ -197,6 +200,19 @@ object DesktopSettings {
 
     fun saveAutoUpdateCheck(store: DesktopUserStore, enabled: Boolean) =
         saveFlag(store, KEY_AUTO_UPDATE_CHECK, enabled)
+
+    /**
+     * Stored UI language choice. `system` means follow the OS; unknown values
+     * fall back to `system` so an old or hand-edited `user.json` never breaks.
+     * `en-XA` is accepted here as a hidden QA pseudo-locale.
+     */
+    fun loadLocale(store: DesktopUserStore): String =
+        DesktopLocales.canonical(store.setting(KEY_LOCALE, DEFAULT_LOCALE)) ?: DEFAULT_LOCALE
+
+    fun saveLocale(store: DesktopUserStore, value: String) {
+        val canonical = DesktopLocales.canonical(value) ?: DEFAULT_LOCALE
+        if (store.setting(KEY_LOCALE) != canonical) store.setSetting(KEY_LOCALE, canonical)
+    }
 
     /**
      * True only when the reader opted into the daily check and at least 24

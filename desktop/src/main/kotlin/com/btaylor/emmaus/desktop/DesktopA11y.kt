@@ -30,20 +30,44 @@ import androidx.compose.ui.unit.sp
  * labels/states can be checked by unit tests without a Compose UI harness.
  */
 object DesktopA11y {
-    fun selectedState(selected: Boolean): String = if (selected) "Selected" else "Not selected"
+    internal fun selectedState(selected: Boolean, strings: DesktopStringsState = DesktopStrings.state): String =
+        if (selected) {
+            strings.text(DesktopStringKeys.desktop_a11y_selected)
+        } else {
+            strings.text(DesktopStringKeys.desktop_a11y_not_selected)
+        }
 
-    fun toggleState(on: Boolean): String = if (on) "On" else "Off"
+    internal fun toggleState(on: Boolean, strings: DesktopStringsState = DesktopStrings.state): String =
+        if (on) {
+            strings.text(DesktopStringKeys.desktop_a11y_on)
+        } else {
+            strings.text(DesktopStringKeys.desktop_a11y_off)
+        }
 
-    fun sidebarItemLabel(title: String, savedCount: Int? = null): String =
-        if (savedCount != null && savedCount > 0) "$title, $savedCount saved" else title
+    internal fun sidebarItemLabel(
+        title: String,
+        savedCount: Int? = null,
+        strings: DesktopStringsState = DesktopStrings.state
+    ): String =
+        if (savedCount != null && savedCount > 0) {
+            strings.text(DesktopStringKeys.desktop_a11y_sidebar_saved, title, savedCount)
+        } else {
+            title
+        }
 
     /** Selected state is exposed by `selected` semantics, so the name does not repeat it. */
-    fun searchScopeLabel(label: String): String = "Search scope $label"
+    internal fun searchScopeLabel(label: String, strings: DesktopStringsState = DesktopStrings.state): String =
+        strings.text(DesktopStringKeys.desktop_a11y_search_scope, label)
 
     /** Completion is exposed by the toggleable checkbox state, so the name stays stable. */
-    fun planDayLabel(day: Int): String = "Day $day"
+    internal fun planDayLabel(day: Int, strings: DesktopStringsState = DesktopStrings.state): String =
+        strings.text(DesktopStringKeys.plans_day, day)
 
-    fun readerToolbarLabel(kind: String, value: String): String = "$kind: $value"
+    internal fun readerToolbarLabel(
+        kind: String,
+        value: String,
+        strings: DesktopStringsState = DesktopStrings.state
+    ): String = strings.text(DesktopStringKeys.desktop_a11y_reader_toolbar, kind, value)
 
     fun dialogTitle(title: String): String = title
 }
@@ -95,14 +119,7 @@ fun DesktopShortcutsList() {
             }
         }
         Text(
-            "Shortcuts use Ctrl, Alt or F1, so typing in note, search and sermon fields keeps " +
-                "working; Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A and Ctrl+Z are never intercepted. " +
-                "Tab and Shift+Tab move focus, Enter or Space activates the focused control, " +
-                "and Escape closes dialogs. Compose Desktop 1.13 exposes text/labels, roles, " +
-                "selected and toggleable state and progress; stateDescription, paneTitle, " +
-                "heading and liveRegion hints are present in code but are not mapped by the " +
-                "desktop accessibility bridge yet. A manual screen-reader (Orca) and full " +
-                "keyboard traversal check is still pending.",
+            DesktopStrings.text(DesktopStringKeys.desktop_settings_shortcuts_note),
             color = c.muted,
             fontSize = DesktopType.caption,
             lineHeight = 19.sp,

@@ -40,23 +40,36 @@ object DesktopAbout {
             "(public domain); Tyndale Open Study Notes (CC BY-SA); Nave's Topical Bible; " +
             "Easton, Smith and Hitchcock dictionaries."
 
-    const val SUPPORT_SUMMARY =
-        "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked " +
-            "for everyone. Sponsoring is entirely optional: it does not unlock features and " +
-            "never buys influence over the text, the notes, or the study material."
+    /** Support copy is user-facing and localized. */
+    val SUPPORT_SUMMARY: String
+        get() = DesktopStrings.text(DesktopStringKeys.desktop_support_summary)
 
-    const val NO_DONATION_PAGE =
-        "A donation page is not open yet. Until then, starring, sharing, or reading the " +
-            "ways to support helps."
+    val NO_DONATION_PAGE: String
+        get() = DesktopStrings.text(DesktopStringKeys.desktop_support_no_donation_page)
 
     val versionLine: String
-        get() = "$APP_NAME ${AppVersion.VERSION} · $PLATFORM_LINE"
+        get() = DesktopStrings.text(
+            DesktopStringKeys.desktop_version_line,
+            DesktopStrings.text(DesktopStringKeys.app_name),
+            AppVersion.VERSION,
+            PLATFORM_LINE
+        )
 
-    fun supportPrimaryLabel(): String = if (Support.hasDonationPage) "Open the project" else "Ways to support"
+    fun supportPrimaryLabel(): String =
+        if (Support.hasDonationPage) {
+            DesktopStrings.text(DesktopStringKeys.support_open_project)
+        } else {
+            DesktopStrings.text(DesktopStringKeys.support_ways)
+        }
 
     fun supportPrimaryUrl(): String =
         if (Support.hasDonationPage) Support.PROJECT_URL else Support.SPONSORS_URL
 
     fun versionLineFor(version: String, osName: String = DesktopPlatform.currentOsName()): String =
-        "$APP_NAME $version · ${DesktopPlatform.previewLabel(osName)}"
+        DesktopStrings.text(
+            DesktopStringKeys.desktop_version_line,
+            DesktopStrings.text(DesktopStringKeys.app_name),
+            version,
+            DesktopPlatform.previewLabel(osName)
+        )
 }

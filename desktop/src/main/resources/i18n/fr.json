@@ -1,0 +1,497 @@
+{
+  "schema": 1,
+  "locale": "fr",
+  "strings": {
+    "app_tab_home": {
+      "text": "Accueil"
+    },
+    "app_tab_read": {
+      "text": "Lire"
+    },
+    "app_tab_search": {
+      "text": "Rechercher"
+    },
+    "app_tagline": {
+      "text": "L'Écriture, ouverte."
+    },
+    "common_action_back": {
+      "text": "Retour"
+    },
+    "common_action_cancel": {
+      "text": "Annuler"
+    },
+    "common_action_ok": {
+      "text": "OK"
+    },
+    "common_action_read_aloud": {
+      "text": "Lire à voix haute"
+    },
+    "common_action_retry": {
+      "text": "Réessayer"
+    },
+    "desktop_a11y_not_selected": {
+      "text": "Non sélectionné"
+    },
+    "desktop_a11y_off": {
+      "text": "Désactivé"
+    },
+    "desktop_a11y_on": {
+      "text": "Activé"
+    },
+    "desktop_a11y_reader_toolbar": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "text": "{kind} : {value}"
+    },
+    "desktop_a11y_search_scope": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Portée de recherche : {label}"
+    },
+    "desktop_a11y_selected": {
+      "text": "Sélectionné"
+    },
+    "desktop_a11y_sidebar_saved": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "{title}, {count} enregistrés"
+    },
+    "desktop_about_back_settings": {
+      "text": "← Réglages"
+    },
+    "desktop_about_back_settings_a11y": {
+      "text": "Retour aux réglages"
+    },
+    "desktop_about_donate_a11y": {
+      "text": "Faire un don à Emmaus"
+    },
+    "desktop_about_licence_note": {
+      "text": "Emmaus n'est pas un logiciel open source sous une licence OSI. Le nom et l'icône ne sont pas couverts par la licence ; les forks doivent utiliser leur propre nom."
+    },
+    "desktop_about_section_data": {
+      "text": "Données et attributions"
+    },
+    "desktop_about_section_licence": {
+      "text": "Licence"
+    },
+    "desktop_about_section_welcome": {
+      "text": "Visite de bienvenue"
+    },
+    "desktop_about_shortcuts_body": {
+      "args": [
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ],
+      "text": "La barre de menus affiche les mêmes raccourcis. Sous {platform}, les touches utilisent Ctrl, Alt ou F1."
+    },
+    "desktop_about_source_repository": {
+      "text": "Dépôt du code"
+    },
+    "desktop_about_support_note": {
+      "text": "Soutenir ne débloque jamais de fonctionnalités : tous les outils d'étude sont disponibles pour tous. Les contributions aident à couvrir la notarisation, l'hébergement, la Play Console et le stockage des packs de traduction."
+    },
+    "desktop_about_translation_notice": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        },
+        {
+          "name": "credit",
+          "type": "string"
+        }
+      ],
+      "text": "Avis de la traduction actuelle ({translation}) : {credit}"
+    },
+    "desktop_about_version_subtitle": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ],
+      "text": "{version} · une Bible d'étude personnelle pour {platform}. Gratuite, hors ligne, sans compte."
+    },
+    "desktop_about_welcome_body": {
+      "text": "Découvrez une courte visite de ce que fait Emmaus, ou rejouez-la à tout moment."
+    },
+    "desktop_about_ytc_link": {
+      "text": "YTC sur eBible.org"
+    },
+    "desktop_link_open_failed": {
+      "args": [
+        {
+          "name": "url",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible d'ouvrir {url}. Copiez l'adresse dans votre navigateur."
+    },
+    "desktop_menu_check_updates": {
+      "text": "Rechercher des mises à jour…"
+    },
+    "desktop_menu_file": {
+      "text": "Fichier"
+    },
+    "desktop_menu_go": {
+      "text": "Aller"
+    },
+    "desktop_menu_go_to_reference": {
+      "text": "Aller à une référence…"
+    },
+    "desktop_menu_help": {
+      "text": "Aide"
+    },
+    "desktop_menu_licence": {
+      "text": "Licence"
+    },
+    "desktop_menu_navigate": {
+      "text": "Naviguer"
+    },
+    "desktop_menu_quit": {
+      "text": "Quitter"
+    },
+    "desktop_menu_read_aloud_pair": {
+      "text": "Lire à voix haute / Arrêter la lecture"
+    },
+    "desktop_menu_reading": {
+      "text": "Lecture"
+    },
+    "desktop_menu_settings": {
+      "text": "Réglages…"
+    },
+    "desktop_menu_source_repository": {
+      "text": "Dépôt du code"
+    },
+    "desktop_menu_stop_reading": {
+      "text": "Arrêter la lecture"
+    },
+    "desktop_menu_welcome_tour": {
+      "text": "Visite de bienvenue"
+    },
+    "desktop_nav_memory": {
+      "text": "Mémorisation"
+    },
+    "desktop_platform_preview": {
+      "args": [
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ],
+      "text": "Aperçu {platform}"
+    },
+    "desktop_screen_about": {
+      "text": "À propos"
+    },
+    "desktop_settings_about_licences": {
+      "text": "À propos, licences et soutien"
+    },
+    "desktop_settings_backup_note": {
+      "text": "Une sauvegarde est un seul fichier JSON contenant les notes, les surlignages, les signets, les plans de lecture, les sermons, les versets à mémoriser, le journal de lecture, les réglages et l'historique. L'importation remplace les données de cet ordinateur après confirmation et conserve une copie de sécurité du fichier actuel."
+    },
+    "desktop_settings_bible_library": {
+      "text": "Bibliothèque biblique"
+    },
+    "desktop_settings_data_subtitle": {
+      "text": "Tout reste sur cet ordinateur. Rien n'est envoyé."
+    },
+    "desktop_settings_default_translation": {
+      "text": "Traduction par défaut"
+    },
+    "desktop_settings_default_translation_a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "Traduction par défaut : {name}"
+    },
+    "desktop_settings_export_backup": {
+      "text": "Exporter la sauvegarde…"
+    },
+    "desktop_settings_import_backup": {
+      "text": "Importer une sauvegarde…"
+    },
+    "desktop_settings_import_body": {
+      "args": [
+        {
+          "name": "file",
+          "type": "string"
+        },
+        {
+          "name": "summary",
+          "type": "string"
+        }
+      ],
+      "text": "Cela remplace toutes les notes, surlignages, signets, plans de lecture, sermons, versets à mémoriser, journal de lecture, réglages et l'historique de cet ordinateur par le contenu de {file} ({summary}). Une copie de sécurité de vos données actuelles sera conservée. Cette action est irréversible."
+    },
+    "desktop_settings_import_title": {
+      "text": "Importer la sauvegarde ?"
+    },
+    "desktop_settings_keyboard_shortcuts": {
+      "text": "Raccourcis clavier"
+    },
+    "desktop_settings_keyboard_subtitle": {
+      "args": [
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ],
+      "text": "Touches {platform} pour la navigation, la lecture et l'aide. Les raccourcis n'interceptent jamais la saisie ni Ctrl+C/V/X/A/Z."
+    },
+    "desktop_settings_language_a11y": {
+      "args": [
+        {
+          "name": "language",
+          "type": "string"
+        }
+      ],
+      "text": "Langue : {language}"
+    },
+    "desktop_settings_language_note": {
+      "text": "Les changements s'appliquent immédiatement. Les traductions sont encore en cours — le texte non traduit reste en anglais."
+    },
+    "desktop_settings_language_subtitle": {
+      "text": "Choisissez la langue d'Emmaus. D'autres langues arrivent bientôt."
+    },
+    "desktop_settings_language_system": {
+      "text": "Langue du système"
+    },
+    "desktop_settings_language_title": {
+      "text": "Langue"
+    },
+    "desktop_settings_only_installed": {
+      "text": "Seules les traductions installées sont listées. Ajoutez-en d'autres dans Traductions et packs."
+    },
+    "desktop_settings_open_backup_folder_a11y": {
+      "text": "Ouvrir le dossier de la sauvegarde"
+    },
+    "desktop_settings_open_data_folder": {
+      "text": "Ouvrir le dossier de données"
+    },
+    "desktop_settings_open_folder_link": {
+      "text": "Ouvrir le dossier"
+    },
+    "desktop_settings_open_packs": {
+      "text": "Ouvrir Traductions et packs"
+    },
+    "desktop_settings_panel_decrease": {
+      "text": "Réduire la taille du texte du panneau d'étude"
+    },
+    "desktop_settings_panel_increase": {
+      "text": "Augmenter la taille du texte du panneau d'étude"
+    },
+    "desktop_settings_panel_text_size": {
+      "text": "Taille du texte du panneau d'étude"
+    },
+    "desktop_settings_panel_text_size_hint": {
+      "text": "Commentaires, références croisées et notes"
+    },
+    "desktop_settings_personal_data": {
+      "text": "Données personnelles"
+    },
+    "desktop_settings_read_aloud_subtitle": {
+      "text": "Synthèse vocale locale hors ligne sur cet ordinateur. Rien n'est envoyé vers une voix en ligne."
+    },
+    "desktop_settings_reading_subtitle": {
+      "text": "Choisissez la traduction qui s'ouvre par défaut."
+    },
+    "desktop_settings_replace_data": {
+      "text": "Remplacer mes données"
+    },
+    "desktop_settings_section_data": {
+      "text": "Données et stockage"
+    },
+    "desktop_settings_section_reading": {
+      "text": "Lecture"
+    },
+    "desktop_settings_show_welcome_tour": {
+      "text": "Afficher la visite de bienvenue"
+    },
+    "desktop_settings_speech_engine": {
+      "text": "Moteur vocal"
+    },
+    "desktop_settings_stat_bookmarks": {
+      "text": "signets"
+    },
+    "desktop_settings_stat_chapters_read": {
+      "text": "chapitres lus"
+    },
+    "desktop_settings_stat_highlights": {
+      "text": "surlignages"
+    },
+    "desktop_settings_stat_notes": {
+      "text": "notes"
+    },
+    "desktop_settings_subtitle": {
+      "text": "Faites vôtre ce bureau de lecture. Les changements sont enregistrés au fil de vos modifications."
+    },
+    "desktop_settings_theme": {
+      "text": "Thème"
+    },
+    "desktop_settings_theme_a11y": {
+      "args": [
+        {
+          "name": "theme",
+          "type": "string"
+        }
+      ],
+      "text": "Thème {theme}"
+    },
+    "desktop_settings_translation_packs": {
+      "text": "Packs de traduction"
+    },
+    "desktop_support_no_donation_page": {
+      "text": "Aucune page de dons n'est encore ouverte. En attendant, ajouter une étoile, partager ou lire les façons de soutenir aide déjà."
+    },
+    "desktop_support_summary": {
+      "text": "Emmaus est gratuit : sans publicité, sans compte, sans suivi, et tous les outils d'étude sont débloqués pour tout le monde. Le sponsoring est entièrement facultatif : il ne débloque aucune fonctionnalité et n'achète aucune influence sur le texte, les notes ou le matériel d'étude."
+    },
+    "desktop_version_line": {
+      "args": [
+        {
+          "name": "app",
+          "type": "string"
+        },
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ],
+      "text": "{app} {version} · {platform}"
+    },
+    "desktop_window_library_error": {
+      "text": "Erreur de bibliothèque"
+    },
+    "desktop_window_opening": {
+      "text": "Ouverture de la bibliothèque"
+    },
+    "desktop_window_title": {
+      "args": [
+        {
+          "name": "screen",
+          "type": "string"
+        },
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus — {screen} — {version}"
+    },
+    "desktop_window_welcome": {
+      "text": "Bienvenue"
+    },
+    "desktop_window_welcome_tour": {
+      "text": "Visite de bienvenue"
+    },
+    "dictionary_title": {
+      "text": "Dictionnaire"
+    },
+    "library_follow_title": {
+      "text": "Suivre"
+    },
+    "library_journey_title": {
+      "text": "Chemin"
+    },
+    "library_packs_title": {
+      "text": "Traductions et packs"
+    },
+    "library_plans_title": {
+      "text": "Plans de lecture"
+    },
+    "library_sermons_title": {
+      "text": "Sermons"
+    },
+    "notebook_title": {
+      "text": "Carnet"
+    },
+    "reader_forward": {
+      "text": "Suivant"
+    },
+    "settings_commercial_licensing": {
+      "text": "Licence commerciale"
+    },
+    "settings_line_spacing": {
+      "text": "Interligne"
+    },
+    "settings_reading_size": {
+      "text": "Taille de lecture"
+    },
+    "settings_red_letters": {
+      "text": "Lettres rouges"
+    },
+    "settings_section_about": {
+      "text": "À propos d'Emmaus"
+    },
+    "settings_section_appearance": {
+      "text": "Apparence"
+    },
+    "settings_serif_type": {
+      "text": "Police à empattements"
+    },
+    "settings_theme_daylight": {
+      "text": "Lumière du jour"
+    },
+    "settings_theme_night": {
+      "text": "Nuit"
+    },
+    "settings_theme_parchment": {
+      "text": "Parchemin"
+    },
+    "settings_theme_sepia": {
+      "text": "Sépia"
+    },
+    "settings_title": {
+      "text": "Réglages"
+    },
+    "support_donate": {
+      "text": "Faire un don"
+    },
+    "support_open_project": {
+      "text": "Ouvrir le projet"
+    },
+    "support_title": {
+      "text": "Soutenir Emmaus"
+    },
+    "support_ways": {
+      "text": "Façons de soutenir"
+    },
+    "topics_title": {
+      "text": "Thèmes"
+    }
+  }
+}

@@ -66,7 +66,7 @@ fun DesktopAboutScreen(
     }
 
     fun failed(url: String) {
-        linkError = "Could not open $url. Copy the address into your browser."
+        linkError = DesktopStrings.text(DesktopStringKeys.desktop_link_open_failed, url)
     }
 
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -80,20 +80,23 @@ fun DesktopAboutScreen(
         ) {
             Column {
                 Text(
-                    "← Settings",
+                    DesktopStrings.text(DesktopStringKeys.desktop_about_back_settings),
                     color = c.accent,
                     fontSize = DesktopType.label,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .controlFocusRing(RoundedCornerShape(8.dp))
-                        .semantics { role = Role.Button; contentDescription = "Back to Settings" }
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_about_back_settings_a11y)
+                        }
                         .clickable(role = Role.Button, onClick = onBack)
                         .padding(vertical = 6.dp)
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "About Emmaus",
+                    DesktopStrings.text(DesktopStringKeys.settings_section_about),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = DesktopType.title,
@@ -101,7 +104,11 @@ fun DesktopAboutScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "${DesktopAbout.versionLine} · a personal study Bible for ${DesktopPlatform.platformName()}. Free, offline, no account.",
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_about_version_subtitle,
+                        DesktopAbout.versionLine,
+                        DesktopPlatform.platformName()
+                    ),
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp,
@@ -109,7 +116,7 @@ fun DesktopAboutScreen(
                 )
             }
 
-            AboutCard("Licence") {
+            AboutCard(DesktopStrings.text(DesktopStringKeys.desktop_about_section_licence)) {
                 Text(
                     DesktopAbout.LICENSE_SUMMARY,
                     color = c.ink,
@@ -117,22 +124,28 @@ fun DesktopAboutScreen(
                     lineHeight = 23.sp
                 )
                 Text(
-                    "Emmaus is not open source under an OSI licence. The name and icon are not covered by the licence; forks must use their own name.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_about_licence_note),
                     color = c.muted,
                     fontSize = DesktopType.label,
                     lineHeight = 21.sp
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    DesktopLinkText("Commercial licensing", Support.LICENSING_URL) {
+                    DesktopLinkText(
+                        DesktopStrings.text(DesktopStringKeys.settings_commercial_licensing),
+                        Support.LICENSING_URL
+                    ) {
                         failed(Support.LICENSING_URL)
                     }
-                    DesktopLinkText("Source repository", Support.PROJECT_URL) {
+                    DesktopLinkText(
+                        DesktopStrings.text(DesktopStringKeys.desktop_about_source_repository),
+                        Support.PROJECT_URL
+                    ) {
                         failed(Support.PROJECT_URL)
                     }
                 }
             }
 
-            AboutCard("Data & attribution") {
+            AboutCard(DesktopStrings.text(DesktopStringKeys.desktop_about_section_data)) {
                 Text(
                     DesktopAbout.DATA_ATTRIBUTION,
                     color = c.ink.copy(alpha = 0.9f),
@@ -141,14 +154,21 @@ fun DesktopAboutScreen(
                 )
                 if (translationCredit.isNotBlank()) {
                     Text(
-                        "Current translation notice ($translationShort): $translationCredit",
+                        DesktopStrings.text(
+                            DesktopStringKeys.desktop_about_translation_notice,
+                            translationShort,
+                            translationCredit
+                        ),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         lineHeight = 19.sp
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    DesktopLinkText("YTC on eBible.org", DesktopAbout.YTC_SOURCE_URL) {
+                    DesktopLinkText(
+                        DesktopStrings.text(DesktopStringKeys.desktop_about_ytc_link),
+                        DesktopAbout.YTC_SOURCE_URL
+                    ) {
                         failed(DesktopAbout.YTC_SOURCE_URL)
                     }
                     DesktopLinkText("CC BY-ND 4.0", DesktopAbout.CC_BY_ND_URL) {
@@ -157,7 +177,7 @@ fun DesktopAboutScreen(
                 }
             }
 
-            AboutCard("Support Emmaus") {
+            AboutCard(DesktopStrings.text(DesktopStringKeys.support_title)) {
                 Text(
                     DesktopAbout.SUPPORT_SUMMARY,
                     color = c.ink,
@@ -167,7 +187,7 @@ fun DesktopAboutScreen(
                 if (Support.hasDonationPage) {
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                         Text(
-                            "Donate",
+                            DesktopStrings.text(DesktopStringKeys.support_donate),
                             color = c.background,
                             fontSize = DesktopType.label,
                             fontWeight = FontWeight.SemiBold,
@@ -175,7 +195,12 @@ fun DesktopAboutScreen(
                                 .clip(RoundedCornerShape(99.dp))
                                 .background(c.accent)
                                 .controlFocusRing()
-                                .semantics { role = Role.Button; contentDescription = "Donate to Emmaus" }
+                                .semantics {
+                                    role = Role.Button
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_about_donate_a11y
+                                    )
+                                }
                                 .clickable(role = Role.Button) {
                                     if (!DesktopLinks.openUrl(Support.DONATION_URL)) {
                                         failed(Support.DONATION_URL)
@@ -183,7 +208,10 @@ fun DesktopAboutScreen(
                                 }
                                 .padding(horizontal = 16.dp, vertical = 9.dp)
                         )
-                        DesktopLinkText("Open the project", Support.PROJECT_URL) {
+                        DesktopLinkText(
+                            DesktopStrings.text(DesktopStringKeys.support_open_project),
+                            Support.PROJECT_URL
+                        ) {
                             failed(Support.PROJECT_URL)
                         }
                     }
@@ -198,34 +226,43 @@ fun DesktopAboutScreen(
                         DesktopLinkText(DesktopAbout.supportPrimaryLabel(), DesktopAbout.supportPrimaryUrl()) {
                             failed(DesktopAbout.supportPrimaryUrl())
                         }
-                        DesktopLinkText("Open the project", Support.PROJECT_URL) {
+                        DesktopLinkText(
+                            DesktopStrings.text(DesktopStringKeys.support_open_project),
+                            Support.PROJECT_URL
+                        ) {
                             failed(Support.PROJECT_URL)
                         }
                     }
                 }
                 Text(
-                    "Supporting never unlocks features: every study tool is available to everyone. Contributions help cover notarization, hosting, the Play Console and translation pack storage.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_about_support_note),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 19.sp
                 )
             }
 
-            AboutCard("Welcome tour") {
+            AboutCard(DesktopStrings.text(DesktopStringKeys.desktop_about_section_welcome)) {
                 Text(
-                    "See a short tour of what Emmaus does, or replay it any time.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_about_welcome_body),
                     color = c.ink.copy(alpha = 0.9f),
                     fontSize = DesktopType.body,
                     lineHeight = 23.sp
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    DesktopActionPill("Show welcome tour", onClick = onShowTour)
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_show_welcome_tour),
+                        onClick = onShowTour
+                    )
                 }
             }
 
-            AboutCard("Keyboard shortcuts") {
+            AboutCard(DesktopStrings.text(DesktopStringKeys.desktop_settings_keyboard_shortcuts)) {
                 Text(
-                    "The menu bar shows the same shortcuts. ${DesktopPlatform.platformName()} keys use Ctrl, Alt or F1.",
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_about_shortcuts_body,
+                        DesktopPlatform.platformName()
+                    ),
                     color = c.ink.copy(alpha = 0.9f),
                     fontSize = DesktopType.body,
                     lineHeight = 23.sp

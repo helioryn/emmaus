@@ -1,0 +1,1633 @@
+package com.btaylor.emmaus.desktop
+
+// Generated from localization/en.json by tools/localization/export_strings.py.
+// Do not edit by hand. Regenerate: python3 tools/localization/export_strings.py --platform desktop
+
+/** Compile-checked keys for every entry in localization/en.json. */
+internal object DesktopStringKeys {
+    const val app_bookmark_removed = "app_bookmark_removed"
+    const val app_bookmarked = "app_bookmarked"
+    const val app_chapter_unavailable_named = "app_chapter_unavailable_named"
+    const val app_could_not_install = "app_could_not_install"
+    const val app_could_not_open_library = "app_could_not_open_library"
+    const val app_download_failed = "app_download_failed"
+    const val app_import_failed = "app_import_failed"
+    const val app_imported_packs = "app_imported_packs"
+    const val app_installed_pack = "app_installed_pack"
+    const val app_name = "app_name"
+    const val app_network_error = "app_network_error"
+    const val app_notifications_off = "app_notifications_off"
+    const val app_preparing = "app_preparing"
+    const val app_preparing_detail = "app_preparing_detail"
+    const val app_preparing_progress = "app_preparing_progress"
+    const val app_removed_pack = "app_removed_pack"
+    const val app_search_failed = "app_search_failed"
+    const val app_study_notes_failed = "app_study_notes_failed"
+    const val app_tab_home = "app_tab_home"
+    const val app_tab_library = "app_tab_library"
+    const val app_tab_notes = "app_tab_notes"
+    const val app_tab_read = "app_tab_read"
+    const val app_tab_search = "app_tab_search"
+    const val app_tagline = "app_tagline"
+    const val app_thread_saved_note = "app_thread_saved_note"
+    const val app_unknown_error = "app_unknown_error"
+    const val app_update_check_failed = "app_update_check_failed"
+    const val app_update_download_failed = "app_update_download_failed"
+    const val app_update_play = "app_update_play"
+    const val app_update_untrusted = "app_update_untrusted"
+    const val app_update_up_to_date = "app_update_up_to_date"
+    const val app_word_study_failed = "app_word_study_failed"
+    const val book_chapters_read = "book_chapters_read"
+    const val book_overview_all_books = "book_overview_all_books"
+    const val book_overview_back_to_reading = "book_overview_back_to_reading"
+    const val book_overview_chapter_desc_notes = "book_overview_chapter_desc_notes"
+    const val book_overview_chapter_desc_read = "book_overview_chapter_desc_read"
+    const val book_overview_chapter_description = "book_overview_chapter_description"
+    const val book_overview_chapter_first = "book_overview_chapter_first"
+    const val book_overview_choose_book = "book_overview_choose_book"
+    const val book_overview_continue_chapter = "book_overview_continue_chapter"
+    const val book_overview_legend_last = "book_overview_legend_last"
+    const val book_overview_legend_read = "book_overview_legend_read"
+    const val book_overview_notes_count = "book_overview_notes_count"
+    const val book_overview_recent_in = "book_overview_recent_in"
+    const val book_overview_start_reading = "book_overview_start_reading"
+    const val book_overview_title = "book_overview_title"
+    const val book_overview_unavailable = "book_overview_unavailable"
+    const val book_picker_back_to_books = "book_picker_back_to_books"
+    const val book_picker_chapters_translation = "book_picker_chapters_translation"
+    const val book_picker_go_to = "book_picker_go_to"
+    const val book_picker_overview = "book_picker_overview"
+    const val book_picker_prompt = "book_picker_prompt"
+    const val common_action_add = "common_action_add"
+    const val common_action_all = "common_action_all"
+    const val common_action_back = "common_action_back"
+    const val common_action_bookmark = "common_action_bookmark"
+    const val common_action_cancel = "common_action_cancel"
+    const val common_action_clear = "common_action_clear"
+    const val common_action_close = "common_action_close"
+    const val common_action_delete = "common_action_delete"
+    const val common_action_download = "common_action_download"
+    const val common_action_downloading = "common_action_downloading"
+    const val common_action_export = "common_action_export"
+    const val common_action_later = "common_action_later"
+    const val common_action_not_now = "common_action_not_now"
+    const val common_action_ok = "common_action_ok"
+    const val common_action_read_aloud = "common_action_read_aloud"
+    const val common_action_retry = "common_action_retry"
+    const val common_action_save = "common_action_save"
+    const val common_action_share_verse = "common_action_share_verse"
+    const val common_action_try_again = "common_action_try_again"
+    const val common_back_home = "common_back_home"
+    const val common_chapters = "common_chapters"
+    const val common_notes = "common_notes"
+    const val common_percent = "common_percent"
+    const val common_share_reference_text = "common_share_reference_text"
+    const val common_time_am = "common_time_am"
+    const val common_time_pm = "common_time_pm"
+    const val components_concordance = "components_concordance"
+    const val components_extended_lexicon = "components_extended_lexicon"
+    const val components_in_this_verse = "components_in_this_verse"
+    const val components_kjv_usage = "components_kjv_usage"
+    const val components_morphology = "components_morphology"
+    const val components_occurrences_count = "components_occurrences_count"
+    const val components_related_senses = "components_related_senses"
+    const val components_show_all_occurrences = "components_show_all_occurrences"
+    const val desktop_a11y_not_selected = "desktop_a11y_not_selected"
+    const val desktop_a11y_off = "desktop_a11y_off"
+    const val desktop_a11y_on = "desktop_a11y_on"
+    const val desktop_a11y_reader_toolbar = "desktop_a11y_reader_toolbar"
+    const val desktop_a11y_search_scope = "desktop_a11y_search_scope"
+    const val desktop_a11y_selected = "desktop_a11y_selected"
+    const val desktop_a11y_sidebar_saved = "desktop_a11y_sidebar_saved"
+    const val desktop_about_back_settings = "desktop_about_back_settings"
+    const val desktop_about_back_settings_a11y = "desktop_about_back_settings_a11y"
+    const val desktop_about_donate_a11y = "desktop_about_donate_a11y"
+    const val desktop_about_licence_note = "desktop_about_licence_note"
+    const val desktop_about_section_data = "desktop_about_section_data"
+    const val desktop_about_section_licence = "desktop_about_section_licence"
+    const val desktop_about_section_welcome = "desktop_about_section_welcome"
+    const val desktop_about_shortcuts_body = "desktop_about_shortcuts_body"
+    const val desktop_about_source_repository = "desktop_about_source_repository"
+    const val desktop_about_support_note = "desktop_about_support_note"
+    const val desktop_about_translation_notice = "desktop_about_translation_notice"
+    const val desktop_about_version_subtitle = "desktop_about_version_subtitle"
+    const val desktop_about_welcome_body = "desktop_about_welcome_body"
+    const val desktop_about_ytc_link = "desktop_about_ytc_link"
+    const val desktop_link_open_failed = "desktop_link_open_failed"
+    const val desktop_menu_check_updates = "desktop_menu_check_updates"
+    const val desktop_menu_file = "desktop_menu_file"
+    const val desktop_menu_go = "desktop_menu_go"
+    const val desktop_menu_go_to_reference = "desktop_menu_go_to_reference"
+    const val desktop_menu_help = "desktop_menu_help"
+    const val desktop_menu_licence = "desktop_menu_licence"
+    const val desktop_menu_navigate = "desktop_menu_navigate"
+    const val desktop_menu_quit = "desktop_menu_quit"
+    const val desktop_menu_read_aloud_pair = "desktop_menu_read_aloud_pair"
+    const val desktop_menu_reading = "desktop_menu_reading"
+    const val desktop_menu_settings = "desktop_menu_settings"
+    const val desktop_menu_source_repository = "desktop_menu_source_repository"
+    const val desktop_menu_stop_reading = "desktop_menu_stop_reading"
+    const val desktop_menu_welcome_tour = "desktop_menu_welcome_tour"
+    const val desktop_nav_memory = "desktop_nav_memory"
+    const val desktop_platform_preview = "desktop_platform_preview"
+    const val desktop_screen_about = "desktop_screen_about"
+    const val desktop_settings_about_licences = "desktop_settings_about_licences"
+    const val desktop_settings_backup_note = "desktop_settings_backup_note"
+    const val desktop_settings_backup_prepare_failed = "desktop_settings_backup_prepare_failed"
+    const val desktop_settings_backup_read_failed = "desktop_settings_backup_read_failed"
+    const val desktop_settings_backup_saved = "desktop_settings_backup_saved"
+    const val desktop_settings_bible_library = "desktop_settings_bible_library"
+    const val desktop_settings_could_not_open_data_folder = "desktop_settings_could_not_open_data_folder"
+    const val desktop_settings_could_not_open_path = "desktop_settings_could_not_open_path"
+    const val desktop_settings_data_subtitle = "desktop_settings_data_subtitle"
+    const val desktop_settings_default_translation = "desktop_settings_default_translation"
+    const val desktop_settings_default_translation_a11y = "desktop_settings_default_translation_a11y"
+    const val desktop_settings_export_backup = "desktop_settings_export_backup"
+    const val desktop_settings_export_dialog = "desktop_settings_export_dialog"
+    const val desktop_settings_import_backup = "desktop_settings_import_backup"
+    const val desktop_settings_import_body = "desktop_settings_import_body"
+    const val desktop_settings_import_dialog = "desktop_settings_import_dialog"
+    const val desktop_settings_import_title = "desktop_settings_import_title"
+    const val desktop_settings_keyboard_shortcuts = "desktop_settings_keyboard_shortcuts"
+    const val desktop_settings_keyboard_subtitle = "desktop_settings_keyboard_subtitle"
+    const val desktop_settings_language_a11y = "desktop_settings_language_a11y"
+    const val desktop_settings_language_note = "desktop_settings_language_note"
+    const val desktop_settings_language_subtitle = "desktop_settings_language_subtitle"
+    const val desktop_settings_language_system = "desktop_settings_language_system"
+    const val desktop_settings_language_title = "desktop_settings_language_title"
+    const val desktop_settings_only_installed = "desktop_settings_only_installed"
+    const val desktop_settings_open_backup_folder_a11y = "desktop_settings_open_backup_folder_a11y"
+    const val desktop_settings_open_data_folder = "desktop_settings_open_data_folder"
+    const val desktop_settings_open_folder_link = "desktop_settings_open_folder_link"
+    const val desktop_settings_open_packs = "desktop_settings_open_packs"
+    const val desktop_settings_panel_decrease = "desktop_settings_panel_decrease"
+    const val desktop_settings_panel_increase = "desktop_settings_panel_increase"
+    const val desktop_settings_panel_size_a11y = "desktop_settings_panel_size_a11y"
+    const val desktop_settings_panel_text_size = "desktop_settings_panel_text_size"
+    const val desktop_settings_panel_text_size_hint = "desktop_settings_panel_text_size_hint"
+    const val desktop_settings_personal_data = "desktop_settings_personal_data"
+    const val desktop_settings_read_aloud_subtitle = "desktop_settings_read_aloud_subtitle"
+    const val desktop_settings_reading_subtitle = "desktop_settings_reading_subtitle"
+    const val desktop_settings_replace_data = "desktop_settings_replace_data"
+    const val desktop_settings_section_data = "desktop_settings_section_data"
+    const val desktop_settings_section_reading = "desktop_settings_section_reading"
+    const val desktop_settings_shortcuts_note = "desktop_settings_shortcuts_note"
+    const val desktop_settings_show_welcome_tour = "desktop_settings_show_welcome_tour"
+    const val desktop_settings_speech_engine = "desktop_settings_speech_engine"
+    const val desktop_settings_stat_bookmarks = "desktop_settings_stat_bookmarks"
+    const val desktop_settings_stat_chapters_read = "desktop_settings_stat_chapters_read"
+    const val desktop_settings_stat_highlights = "desktop_settings_stat_highlights"
+    const val desktop_settings_stat_notes = "desktop_settings_stat_notes"
+    const val desktop_settings_subtitle = "desktop_settings_subtitle"
+    const val desktop_settings_theme = "desktop_settings_theme"
+    const val desktop_settings_theme_a11y = "desktop_settings_theme_a11y"
+    const val desktop_settings_translation_packs = "desktop_settings_translation_packs"
+    const val desktop_support_no_donation_page = "desktop_support_no_donation_page"
+    const val desktop_support_summary = "desktop_support_summary"
+    const val desktop_version_line = "desktop_version_line"
+    const val desktop_window_library_error = "desktop_window_library_error"
+    const val desktop_window_opening = "desktop_window_opening"
+    const val desktop_window_title = "desktop_window_title"
+    const val desktop_window_welcome = "desktop_window_welcome"
+    const val desktop_window_welcome_tour = "desktop_window_welcome_tour"
+    const val dictionary_entries_count = "dictionary_entries_count"
+    const val dictionary_placeholder = "dictionary_placeholder"
+    const val dictionary_subtitle = "dictionary_subtitle"
+    const val dictionary_title = "dictionary_title"
+    const val export_book_fallback = "export_book_fallback"
+    const val export_handout_detail = "export_handout_detail"
+    const val export_handout_pdf_detail = "export_handout_pdf_detail"
+    const val export_handout_pdf_title = "export_handout_pdf_title"
+    const val export_handout_title = "export_handout_title"
+    const val export_json_detail = "export_json_detail"
+    const val export_json_title = "export_json_title"
+    const val export_markdown_detail = "export_markdown_detail"
+    const val export_markdown_title = "export_markdown_title"
+    const val export_share_handout = "export_share_handout"
+    const val export_share_json = "export_share_json"
+    const val export_share_notes = "export_share_notes"
+    const val export_title = "export_title"
+    const val follow_all_paths = "follow_all_paths"
+    const val follow_empty_thread = "follow_empty_thread"
+    const val follow_following = "follow_following"
+    const val follow_guided_paths = "follow_guided_paths"
+    const val follow_new_thread = "follow_new_thread"
+    const val follow_no_stops = "follow_no_stops"
+    const val follow_open = "follow_open"
+    const val follow_rename = "follow_rename"
+    const val follow_rename_thread = "follow_rename_thread"
+    const val follow_stops_progress = "follow_stops_progress"
+    const val follow_subtitle = "follow_subtitle"
+    const val follow_threads = "follow_threads"
+    const val follow_threads_count = "follow_threads_count"
+    const val home_all_notes = "home_all_notes"
+    const val home_book_fallback = "home_book_fallback"
+    const val home_browse_books = "home_browse_books"
+    const val home_chapters_in_book = "home_chapters_in_book"
+    const val home_continue = "home_continue"
+    const val home_continue_reading = "home_continue_reading"
+    const val home_days_of_elapsed = "home_days_of_elapsed"
+    const val home_follow_hint = "home_follow_hint"
+    const val home_follow_placeholder = "home_follow_placeholder"
+    const val home_greeting_afternoon = "home_greeting_afternoon"
+    const val home_greeting_evening = "home_greeting_evening"
+    const val home_greeting_morning = "home_greeting_morning"
+    const val home_guided_path = "home_guided_path"
+    const val home_jump_back_in = "home_jump_back_in"
+    const val home_next_mark = "home_next_mark"
+    const val home_open_passage = "home_open_passage"
+    const val home_path_complete = "home_path_complete"
+    const val home_plan_complete = "home_plan_complete"
+    const val home_plan_next_day = "home_plan_next_day"
+    const val home_plan_progress = "home_plan_progress"
+    const val home_prepare_sermon = "home_prepare_sermon"
+    const val home_reading_plan = "home_reading_plan"
+    const val home_reading_rhythm = "home_reading_rhythm"
+    const val home_recent_notes = "home_recent_notes"
+    const val home_scripture_fallback = "home_scripture_fallback"
+    const val home_sermon_summary = "home_sermon_summary"
+    const val home_sermons_hint = "home_sermons_hint"
+    const val home_start_here = "home_start_here"
+    const val home_streak_days = "home_streak_days"
+    const val home_tip_read_plans = "home_tip_read_plans"
+    const val home_tip_read_search = "home_tip_read_search"
+    const val home_tip_read_verse = "home_tip_read_verse"
+    const val home_tip_study_strongs = "home_tip_study_strongs"
+    const val home_tip_study_verse = "home_tip_study_verse"
+    const val home_tip_study_word = "home_tip_study_word"
+    const val home_verse_for_today = "home_verse_for_today"
+    const val journey_backfill_added = "journey_backfill_added"
+    const val journey_best_streak = "journey_best_streak"
+    const val journey_day_streak = "journey_day_streak"
+    const val journey_days_of_year = "journey_days_of_year"
+    const val journey_days_read = "journey_days_read"
+    const val journey_days_this_year_label = "journey_days_this_year_label"
+    const val journey_earned = "journey_earned"
+    const val journey_mark_progress = "journey_mark_progress"
+    const val journey_milestone_remaining = "journey_milestone_remaining"
+    const val journey_next_mark = "journey_next_mark"
+    const val journey_scene_a11y_all = "journey_scene_a11y_all"
+    const val journey_scene_a11y_none = "journey_scene_a11y_none"
+    const val journey_scene_a11y_some = "journey_scene_a11y_some"
+    const val journey_scene_hint = "journey_scene_hint"
+    const val journey_share_card = "journey_share_card"
+    const val journey_subtitle = "journey_subtitle"
+    const val journey_the_garden_path = "journey_the_garden_path"
+    const val library_dictionary_subtitle = "library_dictionary_subtitle"
+    const val library_follow_subtitle = "library_follow_subtitle"
+    const val library_follow_title = "library_follow_title"
+    const val library_journey_subtitle = "library_journey_subtitle"
+    const val library_journey_title = "library_journey_title"
+    const val library_packs_subtitle = "library_packs_subtitle"
+    const val library_packs_title = "library_packs_title"
+    const val library_plans_subtitle = "library_plans_subtitle"
+    const val library_plans_title = "library_plans_title"
+    const val library_sermons_subtitle = "library_sermons_subtitle"
+    const val library_sermons_title = "library_sermons_title"
+    const val library_subtitle = "library_subtitle"
+    const val library_title = "library_title"
+    const val library_topics_subtitle = "library_topics_subtitle"
+    const val library_word_study_subtitle = "library_word_study_subtitle"
+    const val library_word_study_title = "library_word_study_title"
+    const val mark_card_label = "mark_card_label"
+    const val mark_card_share = "mark_card_share"
+    const val milestone_category_paths = "milestone_category_paths"
+    const val milestone_category_rhythm = "milestone_category_rhythm"
+    const val milestone_category_scripture = "milestone_category_scripture"
+    const val milestone_category_study = "milestone_category_study"
+    const val milestone_celebration_new_mark = "milestone_celebration_new_mark"
+    const val milestone_celebration_tap_continue = "milestone_celebration_tap_continue"
+    const val milestone_detail_bookmark_10 = "milestone_detail_bookmark_10"
+    const val milestone_detail_both_testaments = "milestone_detail_both_testaments"
+    const val milestone_detail_comeback = "milestone_detail_comeback"
+    const val milestone_detail_first_book = "milestone_detail_first_book"
+    const val milestone_detail_first_bookmark = "milestone_detail_first_bookmark"
+    const val milestone_detail_first_highlight = "milestone_detail_first_highlight"
+    const val milestone_detail_first_light = "milestone_detail_first_light"
+    const val milestone_detail_first_note = "milestone_detail_first_note"
+    const val milestone_detail_first_parsing = "milestone_detail_first_parsing"
+    const val milestone_detail_first_path = "milestone_detail_first_path"
+    const val milestone_detail_first_plan = "milestone_detail_first_plan"
+    const val milestone_detail_first_sermon = "milestone_detail_first_sermon"
+    const val milestone_detail_first_thread = "milestone_detail_first_thread"
+    const val milestone_detail_first_word_study = "milestone_detail_first_word_study"
+    const val milestone_detail_five_books = "milestone_detail_five_books"
+    const val milestone_detail_five_threads = "milestone_detail_five_threads"
+    const val milestone_detail_four_witnesses = "milestone_detail_four_witnesses"
+    const val milestone_detail_full_week = "milestone_detail_full_week"
+    const val milestone_detail_highlight_25 = "milestone_detail_highlight_25"
+    const val milestone_detail_hundred_days = "milestone_detail_hundred_days"
+    const val milestone_detail_library_grows = "milestone_detail_library_grows"
+    const val milestone_detail_many_voices = "milestone_detail_many_voices"
+    const val milestone_detail_month_manna = "milestone_detail_month_manna"
+    const val milestone_detail_new_testament = "milestone_detail_new_testament"
+    const val milestone_detail_old_testament = "milestone_detail_old_testament"
+    const val milestone_detail_scribe_10 = "milestone_detail_scribe_10"
+    const val milestone_detail_scribe_50 = "milestone_detail_scribe_50"
+    const val milestone_detail_seven_in_row = "milestone_detail_seven_in_row"
+    const val milestone_detail_songs_wisdom = "milestone_detail_songs_wisdom"
+    const val milestone_detail_steady_pace = "milestone_detail_steady_pace"
+    const val milestone_detail_ten_books = "milestone_detail_ten_books"
+    const val milestone_detail_thirty_in_row = "milestone_detail_thirty_in_row"
+    const val milestone_detail_three_paths = "milestone_detail_three_paths"
+    const val milestone_detail_three_plans = "milestone_detail_three_plans"
+    const val milestone_detail_three_sermons = "milestone_detail_three_sermons"
+    const val milestone_detail_week_road = "milestone_detail_week_road"
+    const val milestone_detail_year_word = "milestone_detail_year_word"
+    const val milestone_title_bookmark_10 = "milestone_title_bookmark_10"
+    const val milestone_title_both_testaments = "milestone_title_both_testaments"
+    const val milestone_title_comeback = "milestone_title_comeback"
+    const val milestone_title_first_book = "milestone_title_first_book"
+    const val milestone_title_first_bookmark = "milestone_title_first_bookmark"
+    const val milestone_title_first_highlight = "milestone_title_first_highlight"
+    const val milestone_title_first_light = "milestone_title_first_light"
+    const val milestone_title_first_note = "milestone_title_first_note"
+    const val milestone_title_first_parsing = "milestone_title_first_parsing"
+    const val milestone_title_first_path = "milestone_title_first_path"
+    const val milestone_title_first_plan = "milestone_title_first_plan"
+    const val milestone_title_first_sermon = "milestone_title_first_sermon"
+    const val milestone_title_first_thread = "milestone_title_first_thread"
+    const val milestone_title_first_word_study = "milestone_title_first_word_study"
+    const val milestone_title_five_books = "milestone_title_five_books"
+    const val milestone_title_five_threads = "milestone_title_five_threads"
+    const val milestone_title_four_witnesses = "milestone_title_four_witnesses"
+    const val milestone_title_full_week = "milestone_title_full_week"
+    const val milestone_title_highlight_25 = "milestone_title_highlight_25"
+    const val milestone_title_hundred_days = "milestone_title_hundred_days"
+    const val milestone_title_library_grows = "milestone_title_library_grows"
+    const val milestone_title_many_voices = "milestone_title_many_voices"
+    const val milestone_title_month_manna = "milestone_title_month_manna"
+    const val milestone_title_new_testament = "milestone_title_new_testament"
+    const val milestone_title_old_testament = "milestone_title_old_testament"
+    const val milestone_title_scribe_10 = "milestone_title_scribe_10"
+    const val milestone_title_scribe_50 = "milestone_title_scribe_50"
+    const val milestone_title_seven_in_row = "milestone_title_seven_in_row"
+    const val milestone_title_songs_wisdom = "milestone_title_songs_wisdom"
+    const val milestone_title_steady_pace = "milestone_title_steady_pace"
+    const val milestone_title_ten_books = "milestone_title_ten_books"
+    const val milestone_title_thirty_in_row = "milestone_title_thirty_in_row"
+    const val milestone_title_three_paths = "milestone_title_three_paths"
+    const val milestone_title_three_plans = "milestone_title_three_plans"
+    const val milestone_title_three_sermons = "milestone_title_three_sermons"
+    const val milestone_title_week_road = "milestone_title_week_road"
+    const val milestone_title_year_word = "milestone_title_year_word"
+    const val morph_empty_body = "morph_empty_body"
+    const val morph_empty_title = "morph_empty_title"
+    const val morph_filter_mood = "morph_filter_mood"
+    const val morph_filter_tense = "morph_filter_tense"
+    const val morph_filter_voice = "morph_filter_voice"
+    const val morph_first_matches = "morph_first_matches"
+    const val morph_matches_count = "morph_matches_count"
+    const val morph_only_book = "morph_only_book"
+    const val morph_subtitle = "morph_subtitle"
+    const val morph_this_book = "morph_this_book"
+    const val morph_title = "morph_title"
+    const val notebook_match_count = "notebook_match_count"
+    const val notebook_no_bookmarks = "notebook_no_bookmarks"
+    const val notebook_no_bookmarks_body = "notebook_no_bookmarks_body"
+    const val notebook_no_highlights = "notebook_no_highlights"
+    const val notebook_no_highlights_body = "notebook_no_highlights_body"
+    const val notebook_no_matches = "notebook_no_matches"
+    const val notebook_no_matches_notes = "notebook_no_matches_notes"
+    const val notebook_no_matches_ref = "notebook_no_matches_ref"
+    const val notebook_no_notes = "notebook_no_notes"
+    const val notebook_no_notes_body = "notebook_no_notes_body"
+    const val notebook_open_reader = "notebook_open_reader"
+    const val notebook_search_hint = "notebook_search_hint"
+    const val notebook_search_placeholder = "notebook_search_placeholder"
+    const val notebook_summary = "notebook_summary"
+    const val notebook_tab_bookmarks = "notebook_tab_bookmarks"
+    const val notebook_tab_highlights = "notebook_tab_highlights"
+    const val notebook_title = "notebook_title"
+    const val onboarding_appearance_body = "onboarding_appearance_body"
+    const val onboarding_appearance_title = "onboarding_appearance_title"
+    const val onboarding_continue = "onboarding_continue"
+    const val onboarding_done_body = "onboarding_done_body"
+    const val onboarding_done_read = "onboarding_done_read"
+    const val onboarding_done_reminders = "onboarding_done_reminders"
+    const val onboarding_done_search = "onboarding_done_search"
+    const val onboarding_done_settings = "onboarding_done_settings"
+    const val onboarding_done_title = "onboarding_done_title"
+    const val onboarding_feature_notes_body = "onboarding_feature_notes_body"
+    const val onboarding_feature_notes_title = "onboarding_feature_notes_title"
+    const val onboarding_feature_offline_body = "onboarding_feature_offline_body"
+    const val onboarding_feature_offline_title = "onboarding_feature_offline_title"
+    const val onboarding_feature_study_body = "onboarding_feature_study_body"
+    const val onboarding_feature_study_title = "onboarding_feature_study_title"
+    const val onboarding_library_body = "onboarding_library_body"
+    const val onboarding_library_bsb = "onboarding_library_bsb"
+    const val onboarding_library_grk = "onboarding_library_grk"
+    const val onboarding_library_heb = "onboarding_library_heb"
+    const val onboarding_library_kjv = "onboarding_library_kjv"
+    const val onboarding_library_note = "onboarding_library_note"
+    const val onboarding_library_reference_code = "onboarding_library_reference_code"
+    const val onboarding_library_reference_label = "onboarding_library_reference_label"
+    const val onboarding_library_title = "onboarding_library_title"
+    const val onboarding_plan_body = "onboarding_plan_body"
+    const val onboarding_plan_days = "onboarding_plan_days"
+    const val onboarding_plan_title = "onboarding_plan_title"
+    const val onboarding_reminder_daily_body = "onboarding_reminder_daily_body"
+    const val onboarding_reminders_body = "onboarding_reminders_body"
+    const val onboarding_reminders_note = "onboarding_reminders_note"
+    const val onboarding_reminders_title = "onboarding_reminders_title"
+    const val onboarding_role_body = "onboarding_role_body"
+    const val onboarding_role_reading_body = "onboarding_role_reading_body"
+    const val onboarding_role_reading_title = "onboarding_role_reading_title"
+    const val onboarding_role_study_body = "onboarding_role_study_body"
+    const val onboarding_role_study_title = "onboarding_role_study_title"
+    const val onboarding_role_teach_body = "onboarding_role_teach_body"
+    const val onboarding_role_teach_title = "onboarding_role_teach_title"
+    const val onboarding_role_title = "onboarding_role_title"
+    const val onboarding_skip = "onboarding_skip"
+    const val onboarding_text_size = "onboarding_text_size"
+    const val onboarding_verse_body = "onboarding_verse_body"
+    const val onboarding_welcome_body = "onboarding_welcome_body"
+    const val packs_bundled_note = "packs_bundled_note"
+    const val packs_bundled_with_build = "packs_bundled_with_build"
+    const val packs_catalog_error_title = "packs_catalog_error_title"
+    const val packs_refresh_catalog = "packs_refresh_catalog"
+    const val packs_remove = "packs_remove"
+    const val packs_status_bundled = "packs_status_bundled"
+    const val packs_status_installed = "packs_status_installed"
+    const val packs_subtitle = "packs_subtitle"
+    const val packs_title = "packs_title"
+    const val path_anxious_days_completion_line = "path_anxious_days_completion_line"
+    const val path_anxious_days_completion_title = "path_anxious_days_completion_title"
+    const val path_anxious_days_intro = "path_anxious_days_intro"
+    const val path_anxious_days_stop_1 = "path_anxious_days_stop_1"
+    const val path_anxious_days_stop_2 = "path_anxious_days_stop_2"
+    const val path_anxious_days_stop_3 = "path_anxious_days_stop_3"
+    const val path_anxious_days_stop_4 = "path_anxious_days_stop_4"
+    const val path_anxious_days_stop_5 = "path_anxious_days_stop_5"
+    const val path_anxious_days_stop_6 = "path_anxious_days_stop_6"
+    const val path_anxious_days_stop_7 = "path_anxious_days_stop_7"
+    const val path_anxious_days_stop_8 = "path_anxious_days_stop_8"
+    const val path_anxious_days_stop_9 = "path_anxious_days_stop_9"
+    const val path_anxious_days_subtitle = "path_anxious_days_subtitle"
+    const val path_anxious_days_title = "path_anxious_days_title"
+    const val path_emmaus_road_completion_line = "path_emmaus_road_completion_line"
+    const val path_emmaus_road_completion_title = "path_emmaus_road_completion_title"
+    const val path_emmaus_road_intro = "path_emmaus_road_intro"
+    const val path_emmaus_road_stop_1 = "path_emmaus_road_stop_1"
+    const val path_emmaus_road_stop_2 = "path_emmaus_road_stop_2"
+    const val path_emmaus_road_stop_3 = "path_emmaus_road_stop_3"
+    const val path_emmaus_road_stop_4 = "path_emmaus_road_stop_4"
+    const val path_emmaus_road_stop_5 = "path_emmaus_road_stop_5"
+    const val path_emmaus_road_stop_6 = "path_emmaus_road_stop_6"
+    const val path_emmaus_road_stop_7 = "path_emmaus_road_stop_7"
+    const val path_emmaus_road_subtitle = "path_emmaus_road_subtitle"
+    const val path_emmaus_road_title = "path_emmaus_road_title"
+    const val path_heroes_of_faith_completion_line = "path_heroes_of_faith_completion_line"
+    const val path_heroes_of_faith_completion_title = "path_heroes_of_faith_completion_title"
+    const val path_heroes_of_faith_intro = "path_heroes_of_faith_intro"
+    const val path_heroes_of_faith_stop_1 = "path_heroes_of_faith_stop_1"
+    const val path_heroes_of_faith_stop_2 = "path_heroes_of_faith_stop_2"
+    const val path_heroes_of_faith_stop_3 = "path_heroes_of_faith_stop_3"
+    const val path_heroes_of_faith_stop_4 = "path_heroes_of_faith_stop_4"
+    const val path_heroes_of_faith_stop_5 = "path_heroes_of_faith_stop_5"
+    const val path_heroes_of_faith_stop_6 = "path_heroes_of_faith_stop_6"
+    const val path_heroes_of_faith_stop_7 = "path_heroes_of_faith_stop_7"
+    const val path_heroes_of_faith_subtitle = "path_heroes_of_faith_subtitle"
+    const val path_heroes_of_faith_title = "path_heroes_of_faith_title"
+    const val path_i_am_completion_line = "path_i_am_completion_line"
+    const val path_i_am_completion_title = "path_i_am_completion_title"
+    const val path_i_am_intro = "path_i_am_intro"
+    const val path_i_am_stop_1 = "path_i_am_stop_1"
+    const val path_i_am_stop_2 = "path_i_am_stop_2"
+    const val path_i_am_stop_3 = "path_i_am_stop_3"
+    const val path_i_am_stop_4 = "path_i_am_stop_4"
+    const val path_i_am_stop_5 = "path_i_am_stop_5"
+    const val path_i_am_stop_6 = "path_i_am_stop_6"
+    const val path_i_am_stop_7 = "path_i_am_stop_7"
+    const val path_i_am_subtitle = "path_i_am_subtitle"
+    const val path_i_am_title = "path_i_am_title"
+    const val path_romans_road_completion_line = "path_romans_road_completion_line"
+    const val path_romans_road_completion_title = "path_romans_road_completion_title"
+    const val path_romans_road_intro = "path_romans_road_intro"
+    const val path_romans_road_stop_1 = "path_romans_road_stop_1"
+    const val path_romans_road_stop_2 = "path_romans_road_stop_2"
+    const val path_romans_road_stop_3 = "path_romans_road_stop_3"
+    const val path_romans_road_stop_4 = "path_romans_road_stop_4"
+    const val path_romans_road_stop_5 = "path_romans_road_stop_5"
+    const val path_romans_road_stop_6 = "path_romans_road_stop_6"
+    const val path_romans_road_stop_7 = "path_romans_road_stop_7"
+    const val path_romans_road_stop_8 = "path_romans_road_stop_8"
+    const val path_romans_road_subtitle = "path_romans_road_subtitle"
+    const val path_romans_road_title = "path_romans_road_title"
+    const val path_sermon_mount_completion_line = "path_sermon_mount_completion_line"
+    const val path_sermon_mount_completion_title = "path_sermon_mount_completion_title"
+    const val path_sermon_mount_intro = "path_sermon_mount_intro"
+    const val path_sermon_mount_stop_1 = "path_sermon_mount_stop_1"
+    const val path_sermon_mount_stop_2 = "path_sermon_mount_stop_2"
+    const val path_sermon_mount_stop_3 = "path_sermon_mount_stop_3"
+    const val path_sermon_mount_stop_4 = "path_sermon_mount_stop_4"
+    const val path_sermon_mount_stop_5 = "path_sermon_mount_stop_5"
+    const val path_sermon_mount_stop_6 = "path_sermon_mount_stop_6"
+    const val path_sermon_mount_stop_7 = "path_sermon_mount_stop_7"
+    const val path_sermon_mount_subtitle = "path_sermon_mount_subtitle"
+    const val path_sermon_mount_title = "path_sermon_mount_title"
+    const val plans_active = "plans_active"
+    const val plans_back_to_plans = "plans_back_to_plans"
+    const val plans_bible_year_name = "plans_bible_year_name"
+    const val plans_bible_year_subtitle = "plans_bible_year_subtitle"
+    const val plans_build = "plans_build"
+    const val plans_build_subtitle = "plans_build_subtitle"
+    const val plans_create = "plans_create"
+    const val plans_current_day = "plans_current_day"
+    const val plans_custom_name = "plans_custom_name"
+    const val plans_day = "plans_day"
+    const val plans_days_count = "plans_days_count"
+    const val plans_days_label = "plans_days_label"
+    const val plans_edit = "plans_edit"
+    const val plans_finished = "plans_finished"
+    const val plans_gospels_60_name = "plans_gospels_60_name"
+    const val plans_gospels_60_subtitle = "plans_gospels_60_subtitle"
+    const val plans_mark_day_done = "plans_mark_day_done"
+    const val plans_mark_day_undone = "plans_mark_day_undone"
+    const val plans_next = "plans_next"
+    const val plans_next_day = "plans_next_day"
+    const val plans_nt_90_name = "plans_nt_90_name"
+    const val plans_nt_90_subtitle = "plans_nt_90_subtitle"
+    const val plans_paul_30_name = "plans_paul_30_name"
+    const val plans_paul_30_subtitle = "plans_paul_30_subtitle"
+    const val plans_progress_days = "plans_progress_days"
+    const val plans_psalms_proverbs_31_name = "plans_psalms_proverbs_31_name"
+    const val plans_psalms_proverbs_31_subtitle = "plans_psalms_proverbs_31_subtitle"
+    const val plans_scope_books = "plans_scope_books"
+    const val plans_scope_gospels = "plans_scope_gospels"
+    const val plans_scope_new_testament = "plans_scope_new_testament"
+    const val plans_scope_old_testament = "plans_scope_old_testament"
+    const val plans_scope_paul = "plans_scope_paul"
+    const val plans_scope_psalms_proverbs = "plans_scope_psalms_proverbs"
+    const val plans_scope_whole_bible = "plans_scope_whole_bible"
+    const val plans_scope_wisdom = "plans_scope_wisdom"
+    const val plans_selected = "plans_selected"
+    const val plans_subtitle = "plans_subtitle"
+    const val plans_title = "plans_title"
+    const val plans_wisdom_30_name = "plans_wisdom_30_name"
+    const val plans_wisdom_30_subtitle = "plans_wisdom_30_subtitle"
+    const val reader_chapter_summary = "reader_chapter_summary"
+    const val reader_chapter_unavailable = "reader_chapter_unavailable"
+    const val reader_chapter_unavailable_body = "reader_chapter_unavailable_body"
+    const val reader_forward = "reader_forward"
+    const val reader_go_to_book = "reader_go_to_book"
+    const val reader_next = "reader_next"
+    const val reader_next_chapter = "reader_next_chapter"
+    const val reader_not_installed = "reader_not_installed"
+    const val reader_not_installed_body = "reader_not_installed_body"
+    const val reader_open_kjv = "reader_open_kjv"
+    const val reader_previous = "reader_previous"
+    const val reader_previous_chapter = "reader_previous_chapter"
+    const val reader_select_verse = "reader_select_verse"
+    const val reader_tap_hint = "reader_tap_hint"
+    const val reader_tap_hint_strongs = "reader_tap_hint_strongs"
+    const val reader_translation_entry = "reader_translation_entry"
+    const val reader_translation_entry_not_installed = "reader_translation_entry_not_installed"
+    const val reader_verse_desc = "reader_verse_desc"
+    const val reader_verse_desc_parallel = "reader_verse_desc_parallel"
+    const val reminder_channel_description = "reminder_channel_description"
+    const val reminder_channel_name = "reminder_channel_name"
+    const val reminder_plan_complete = "reminder_plan_complete"
+    const val reminder_plan_day_title = "reminder_plan_day_title"
+    const val reminder_plan_progress = "reminder_plan_progress"
+    const val reminder_verse_text = "reminder_verse_text"
+    const val search_empty_body = "search_empty_body"
+    const val search_empty_title = "search_empty_title"
+    const val search_error_title = "search_error_title"
+    const val search_placeholder = "search_placeholder"
+    const val search_results_count = "search_results_count"
+    const val search_scope_translation = "search_scope_translation"
+    const val search_section_commentary = "search_section_commentary"
+    const val search_section_dictionary = "search_section_dictionary"
+    const val search_section_notes = "search_section_notes"
+    const val search_section_verses = "search_section_verses"
+    const val search_subtitle = "search_subtitle"
+    const val search_tips_body = "search_tips_body"
+    const val search_tips_title = "search_tips_title"
+    const val sermons_add_commentary = "sermons_add_commentary"
+    const val sermons_add_cross_refs = "sermons_add_cross_refs"
+    const val sermons_add_point = "sermons_add_point"
+    const val sermons_default_filename = "sermons_default_filename"
+    const val sermons_delete_body = "sermons_delete_body"
+    const val sermons_delete_title = "sermons_delete_title"
+    const val sermons_empty_body = "sermons_empty_body"
+    const val sermons_empty_title = "sermons_empty_title"
+    const val sermons_export_markdown = "sermons_export_markdown"
+    const val sermons_field_application = "sermons_field_application"
+    const val sermons_field_audience = "sermons_field_audience"
+    const val sermons_field_big_idea = "sermons_field_big_idea"
+    const val sermons_field_christ_connection = "sermons_field_christ_connection"
+    const val sermons_field_conclusion = "sermons_field_conclusion"
+    const val sermons_field_context = "sermons_field_context"
+    const val sermons_field_fallen_condition = "sermons_field_fallen_condition"
+    const val sermons_field_illustration = "sermons_field_illustration"
+    const val sermons_field_interpret = "sermons_field_interpret"
+    const val sermons_field_introduction = "sermons_field_introduction"
+    const val sermons_field_notes = "sermons_field_notes"
+    const val sermons_field_observe = "sermons_field_observe"
+    const val sermons_field_prayer = "sermons_field_prayer"
+    const val sermons_field_response = "sermons_field_response"
+    const val sermons_list_summary = "sermons_list_summary"
+    const val sermons_load = "sermons_load"
+    const val sermons_load_hint = "sermons_load_hint"
+    const val sermons_new = "sermons_new"
+    const val sermons_no_text = "sermons_no_text"
+    const val sermons_outline = "sermons_outline"
+    const val sermons_point_heading = "sermons_point_heading"
+    const val sermons_point_reference = "sermons_point_reference"
+    const val sermons_point_transition = "sermons_point_transition"
+    const val sermons_preview = "sermons_preview"
+    const val sermons_prompt_application = "sermons_prompt_application"
+    const val sermons_prompt_audience = "sermons_prompt_audience"
+    const val sermons_prompt_conclusion = "sermons_prompt_conclusion"
+    const val sermons_prompt_context = "sermons_prompt_context"
+    const val sermons_prompt_illustration = "sermons_prompt_illustration"
+    const val sermons_prompt_interpret = "sermons_prompt_interpret"
+    const val sermons_prompt_introduction = "sermons_prompt_introduction"
+    const val sermons_prompt_notes = "sermons_prompt_notes"
+    const val sermons_prompt_observe = "sermons_prompt_observe"
+    const val sermons_prompt_prayer = "sermons_prompt_prayer"
+    const val sermons_prompt_response = "sermons_prompt_response"
+    const val sermons_remove_point = "sermons_remove_point"
+    const val sermons_section_proclamation_subtitle = "sermons_section_proclamation_subtitle"
+    const val sermons_section_proclamation_title = "sermons_section_proclamation_title"
+    const val sermons_section_shape_subtitle = "sermons_section_shape_subtitle"
+    const val sermons_section_shape_title = "sermons_section_shape_title"
+    const val sermons_section_study_subtitle = "sermons_section_study_subtitle"
+    const val sermons_section_study_title = "sermons_section_study_title"
+    const val sermons_series_placeholder = "sermons_series_placeholder"
+    const val sermons_status_draft = "sermons_status_draft"
+    const val sermons_status_preached = "sermons_status_preached"
+    const val sermons_status_ready = "sermons_status_ready"
+    const val sermons_subtitle = "sermons_subtitle"
+    const val sermons_template_hint = "sermons_template_hint"
+    const val sermons_text_label = "sermons_text_label"
+    const val sermons_title_placeholder = "sermons_title_placeholder"
+    const val sermons_untitled = "sermons_untitled"
+    const val sermons_verses_count = "sermons_verses_count"
+    const val sermons_word_stats = "sermons_word_stats"
+    const val settings_about_body = "settings_about_body"
+    const val settings_about_licence = "settings_about_licence"
+    const val settings_all_bundled = "settings_all_bundled"
+    const val settings_all_installed = "settings_all_installed"
+    const val settings_check_updates = "settings_check_updates"
+    const val settings_checking_updates = "settings_checking_updates"
+    const val settings_commercial_licensing = "settings_commercial_licensing"
+    const val settings_data_note = "settings_data_note"
+    const val settings_export_data = "settings_export_data"
+    const val settings_faster = "settings_faster"
+    const val settings_glosses = "settings_glosses"
+    const val settings_glosses_hint = "settings_glosses_hint"
+    const val settings_import_packs = "settings_import_packs"
+    const val settings_lang_arabic = "settings_lang_arabic"
+    const val settings_lang_greek = "settings_lang_greek"
+    const val settings_lang_hebrew = "settings_lang_hebrew"
+    const val settings_lang_latin = "settings_lang_latin"
+    const val settings_larger = "settings_larger"
+    const val settings_larger_panels = "settings_larger_panels"
+    const val settings_line_spacing = "settings_line_spacing"
+    const val settings_looser = "settings_looser"
+    const val settings_off = "settings_off"
+    const val settings_open_packs = "settings_open_packs"
+    const val settings_packs_note = "settings_packs_note"
+    const val settings_parallel_translation = "settings_parallel_translation"
+    const val settings_play = "settings_play"
+    const val settings_reading_size = "settings_reading_size"
+    const val settings_reading_speed = "settings_reading_speed"
+    const val settings_reading_speed_hint = "settings_reading_speed_hint"
+    const val settings_reading_voice = "settings_reading_voice"
+    const val settings_red_letters = "settings_red_letters"
+    const val settings_reminder_daily = "settings_reminder_daily"
+    const val settings_reminder_daily_hint = "settings_reminder_daily_hint"
+    const val settings_reminders_note = "settings_reminders_note"
+    const val settings_section_about = "settings_section_about"
+    const val settings_section_appearance = "settings_section_appearance"
+    const val settings_section_data = "settings_section_data"
+    const val settings_section_pronunciation = "settings_section_pronunciation"
+    const val settings_section_reminders = "settings_section_reminders"
+    const val settings_section_translations = "settings_section_translations"
+    const val settings_send_test = "settings_send_test"
+    const val settings_serif_type = "settings_serif_type"
+    const val settings_show_tour = "settings_show_tour"
+    const val settings_slower = "settings_slower"
+    const val settings_smaller = "settings_smaller"
+    const val settings_smaller_panels = "settings_smaller_panels"
+    const val settings_strongs_underlines = "settings_strongs_underlines"
+    const val settings_study_text_size = "settings_study_text_size"
+    const val settings_study_text_size_hint = "settings_study_text_size_hint"
+    const val settings_support_note = "settings_support_note"
+    const val settings_support_project = "settings_support_project"
+    const val settings_theme_daylight = "settings_theme_daylight"
+    const val settings_theme_night = "settings_theme_night"
+    const val settings_theme_parchment = "settings_theme_parchment"
+    const val settings_theme_sepia = "settings_theme_sepia"
+    const val settings_tighter = "settings_tighter"
+    const val settings_time = "settings_time"
+    const val settings_title = "settings_title"
+    const val settings_translations_installed = "settings_translations_installed"
+    const val settings_tts_note = "settings_tts_note"
+    const val settings_verse_numbers = "settings_verse_numbers"
+    const val settings_verse_of_day = "settings_verse_of_day"
+    const val settings_verse_of_day_hint = "settings_verse_of_day_hint"
+    const val settings_voice_automatic = "settings_voice_automatic"
+    const val settings_voice_none = "settings_voice_none"
+    const val settings_voice_on_device_only = "settings_voice_on_device_only"
+    const val sheet_tab_compare = "sheet_tab_compare"
+    const val sheet_tab_notes = "sheet_tab_notes"
+    const val sheet_tab_original = "sheet_tab_original"
+    const val sheet_tab_study = "sheet_tab_study"
+    const val sheet_tab_word = "sheet_tab_word"
+    const val study_add_bookmark = "study_add_bookmark"
+    const val study_add_tag_placeholder = "study_add_tag_placeholder"
+    const val study_bookmarked = "study_bookmarked"
+    const val study_color_amber = "study_color_amber"
+    const val study_color_fallback = "study_color_fallback"
+    const val study_color_lilac = "study_color_lilac"
+    const val study_color_rose = "study_color_rose"
+    const val study_color_sage = "study_color_sage"
+    const val study_color_sky = "study_color_sky"
+    const val study_commentary = "study_commentary"
+    const val study_compare_note = "study_compare_note"
+    const val study_compare_translations = "study_compare_translations"
+    const val study_cross_references = "study_cross_references"
+    const val study_follow_from_verse = "study_follow_from_verse"
+    const val study_greek_interlinear = "study_greek_interlinear"
+    const val study_hebrew_interlinear = "study_hebrew_interlinear"
+    const val study_highlight = "study_highlight"
+    const val study_highlight_color = "study_highlight_color"
+    const val study_lookup_query = "study_lookup_query"
+    const val study_macarthur_note = "study_macarthur_note"
+    const val study_mentioned_in_notes = "study_mentioned_in_notes"
+    const val study_no_interlinear = "study_no_interlinear"
+    const val study_not_tagged = "study_not_tagged"
+    const val study_note_placeholder = "study_note_placeholder"
+    const val study_occurrences = "study_occurrences"
+    const val study_read = "study_read"
+    const val study_read_full_entry = "study_read_full_entry"
+    const val study_read_word = "study_read_word"
+    const val study_save_to_note = "study_save_to_note"
+    const val study_saved_automatically = "study_saved_automatically"
+    const val study_strongs_kjv_only = "study_strongs_kjv_only"
+    const val study_tags = "study_tags"
+    const val study_tap_a_word = "study_tap_a_word"
+    const val study_tap_a_word_body = "study_tap_a_word_body"
+    const val study_theologian_bible_hub = "study_theologian_bible_hub"
+    const val study_theologian_desiring_god = "study_theologian_desiring_god"
+    const val study_theologian_ligonier = "study_theologian_ligonier"
+    const val study_theologians = "study_theologians"
+    const val study_thread = "study_thread"
+    const val study_verses_in_translation = "study_verses_in_translation"
+    const val study_words_in_verse = "study_words_in_verse"
+    const val study_your_note = "study_your_note"
+    const val support_body = "support_body"
+    const val support_donate = "support_donate"
+    const val support_no_page = "support_no_page"
+    const val support_open_project = "support_open_project"
+    const val support_title = "support_title"
+    const val support_ways = "support_ways"
+    const val testament_new = "testament_new"
+    const val testament_old = "testament_old"
+    const val topics_placeholder = "topics_placeholder"
+    const val topics_subjects_count = "topics_subjects_count"
+    const val topics_subtitle = "topics_subtitle"
+    const val topics_title = "topics_title"
+    const val tts_available = "tts_available"
+    const val tts_not_installed = "tts_not_installed"
+    const val tts_starting = "tts_starting"
+    const val tts_voice_female = "tts_voice_female"
+    const val tts_voice_male = "tts_voice_male"
+    const val tts_voice_numbered = "tts_voice_numbered"
+    const val update_available_title = "update_available_title"
+    const val update_cert_note = "update_cert_note"
+    const val update_download_install = "update_download_install"
+    const val verse_actions_add_note = "verse_actions_add_note"
+    const val verse_actions_copy_verse = "verse_actions_copy_verse"
+    const val verse_actions_highlight = "verse_actions_highlight"
+    const val verse_actions_remove_bookmark = "verse_actions_remove_bookmark"
+    const val verse_actions_remove_highlight = "verse_actions_remove_highlight"
+    const val verse_actions_study = "verse_actions_study"
+    const val verse_actions_verse_copied = "verse_actions_verse_copied"
+    const val word_study_empty_body = "word_study_empty_body"
+    const val word_study_empty_title = "word_study_empty_title"
+    const val word_study_parsing = "word_study_parsing"
+    const val word_study_placeholder = "word_study_placeholder"
+    const val word_study_subtitle = "word_study_subtitle"
+    const val word_study_title = "word_study_title"
+}
+
+internal object DesktopStringsGenerated {
+    val english: Map<String, DesktopString> by lazy { buildEnglish() }
+
+    private fun buildEnglish(): Map<String, DesktopString> {
+        val map = LinkedHashMap<String, DesktopString>(808)
+        map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
+        map["app_bookmarked"] = DesktopString(text = "Bookmarked")
+        map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
+        map["app_could_not_install"] = DesktopString(args = listOf(DesktopArg("code", "string"), DesktopArg("detail", "string")), text = "Could not install {code}: {detail}")
+        map["app_could_not_open_library"] = DesktopString(text = "Could not open the Bible library.")
+        map["app_download_failed"] = DesktopString(args = listOf(DesktopArg("detail", "string")), text = "Download failed: {detail}")
+        map["app_import_failed"] = DesktopString(args = listOf(DesktopArg("detail", "string")), text = "Could not import: {detail}")
+        map["app_imported_packs"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "Imported {count} translation.", "other" to "Imported {count} translations."))
+        map["app_installed_pack"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Installed {code}.")
+        map["app_name"] = DesktopString(text = "Emmaus")
+        map["app_network_error"] = DesktopString(text = "network error")
+        map["app_notifications_off"] = DesktopString(text = "Notifications are off for Emmaus in system settings.")
+        map["app_preparing"] = DesktopString(text = "Preparing the library…")
+        map["app_preparing_detail"] = DesktopString(text = "First launch only — unpacking the bundled Bibles. Needs about 350 MB free and can take a moment.")
+        map["app_preparing_progress"] = DesktopString(args = listOf(DesktopArg("percent", "int")), text = "Unpacking the library — {percent}%")
+        map["app_removed_pack"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Removed the {code} pack.")
+        map["app_search_failed"] = DesktopString(text = "The library could not be searched.")
+        map["app_study_notes_failed"] = DesktopString(text = "Study notes could not be loaded.")
+        map["app_tab_home"] = DesktopString(text = "Home")
+        map["app_tab_library"] = DesktopString(text = "Library")
+        map["app_tab_notes"] = DesktopString(text = "Notes")
+        map["app_tab_read"] = DesktopString(text = "Read")
+        map["app_tab_search"] = DesktopString(text = "Search")
+        map["app_tagline"] = DesktopString(text = "Scripture, opened.")
+        map["app_thread_saved_note"] = DesktopString(text = "Thread saved to this verse's note")
+        map["app_unknown_error"] = DesktopString(text = "unknown error")
+        map["app_update_check_failed"] = DesktopString(args = listOf(DesktopArg("detail", "string")), text = "Update check failed: {detail}")
+        map["app_update_download_failed"] = DesktopString(text = "The download failed.")
+        map["app_update_play"] = DesktopString(text = "Google Play handles updates for this install.")
+        map["app_update_untrusted"] = DesktopString(text = "The downloaded file did not match this app's signature or version.")
+        map["app_update_up_to_date"] = DesktopString(text = "Emmaus is up to date.")
+        map["app_word_study_failed"] = DesktopString(text = "Word study could not be loaded.")
+        map["book_chapters_read"] = DesktopString(args = listOf(DesktopArg("read", "int"), DesktopArg("total", "int")), text = "{read} of {total} chapters read")
+        map["book_overview_all_books"] = DesktopString(text = "All books")
+        map["book_overview_back_to_reading"] = DesktopString(text = "Back to reading")
+        map["book_overview_chapter_desc_notes"] = DesktopString(text = ", has notes")
+        map["book_overview_chapter_desc_read"] = DesktopString(text = ", read")
+        map["book_overview_chapter_description"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Chapter {number}")
+        map["book_overview_chapter_first"] = DesktopString(text = "Chapter 1")
+        map["book_overview_choose_book"] = DesktopString(text = "Choose a book")
+        map["book_overview_continue_chapter"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Continue chapter {number}")
+        map["book_overview_legend_last"] = DesktopString(text = "Last")
+        map["book_overview_legend_read"] = DesktopString(text = "Read")
+        map["book_overview_notes_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} note", "other" to "{count} notes"))
+        map["book_overview_recent_in"] = DesktopString(args = listOf(DesktopArg("book", "string")), text = "Recent in {book}")
+        map["book_overview_start_reading"] = DesktopString(text = "Start reading")
+        map["book_overview_title"] = DesktopString(text = "Book overview")
+        map["book_overview_unavailable"] = DesktopString(text = "Book unavailable")
+        map["book_picker_back_to_books"] = DesktopString(text = "Back to books")
+        map["book_picker_chapters_translation"] = DesktopString(args = listOf(DesktopArg("chapters", "int"), DesktopArg("translation", "string")), text = "{chapters} chapters · {translation}")
+        map["book_picker_go_to"] = DesktopString(text = "Go to")
+        map["book_picker_overview"] = DesktopString(text = "Overview")
+        map["book_picker_prompt"] = DesktopString(text = "Pick a book, then a chapter.")
+        map["common_action_add"] = DesktopString(text = "Add")
+        map["common_action_all"] = DesktopString(text = "All")
+        map["common_action_back"] = DesktopString(text = "Back")
+        map["common_action_bookmark"] = DesktopString(text = "Bookmark")
+        map["common_action_cancel"] = DesktopString(text = "Cancel")
+        map["common_action_clear"] = DesktopString(text = "Clear")
+        map["common_action_close"] = DesktopString(text = "Close")
+        map["common_action_delete"] = DesktopString(text = "Delete")
+        map["common_action_download"] = DesktopString(text = "Download")
+        map["common_action_downloading"] = DesktopString(text = "Downloading…")
+        map["common_action_export"] = DesktopString(text = "Export")
+        map["common_action_later"] = DesktopString(text = "Later")
+        map["common_action_not_now"] = DesktopString(text = "Not now")
+        map["common_action_ok"] = DesktopString(text = "OK")
+        map["common_action_read_aloud"] = DesktopString(text = "Read aloud")
+        map["common_action_retry"] = DesktopString(text = "Retry")
+        map["common_action_save"] = DesktopString(text = "Save")
+        map["common_action_share_verse"] = DesktopString(text = "Share verse")
+        map["common_action_try_again"] = DesktopString(text = "Try again")
+        map["common_back_home"] = DesktopString(text = "← Home")
+        map["common_chapters"] = DesktopString(text = "Chapters")
+        map["common_notes"] = DesktopString(text = "Notes")
+        map["common_percent"] = DesktopString(args = listOf(DesktopArg("percent", "int")), text = "{percent}%")
+        map["common_share_reference_text"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("translation", "string"), DesktopArg("text", "string")), text = "{reference} · {translation}\n{text}")
+        map["common_time_am"] = DesktopString(text = "AM")
+        map["common_time_pm"] = DesktopString(text = "PM")
+        map["components_concordance"] = DesktopString(text = "Concordance")
+        map["components_extended_lexicon"] = DesktopString(text = "Extended lexicon")
+        map["components_in_this_verse"] = DesktopString(text = "In this verse")
+        map["components_kjv_usage"] = DesktopString(text = "KJV usage")
+        map["components_morphology"] = DesktopString(text = "Morphology")
+        map["components_occurrences_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} occurrence", "other" to "{count} occurrences"))
+        map["components_related_senses"] = DesktopString(text = "Related senses")
+        map["components_show_all_occurrences"] = DesktopString(args = listOf(DesktopArg("count", "int")), text = "Show all {count} occurrences")
+        map["desktop_a11y_not_selected"] = DesktopString(text = "Not selected")
+        map["desktop_a11y_off"] = DesktopString(text = "Off")
+        map["desktop_a11y_on"] = DesktopString(text = "On")
+        map["desktop_a11y_reader_toolbar"] = DesktopString(args = listOf(DesktopArg("kind", "string"), DesktopArg("value", "string")), text = "{kind}: {value}")
+        map["desktop_a11y_search_scope"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Search scope {label}")
+        map["desktop_a11y_selected"] = DesktopString(text = "Selected")
+        map["desktop_a11y_sidebar_saved"] = DesktopString(args = listOf(DesktopArg("title", "string"), DesktopArg("count", "int")), text = "{title}, {count} saved")
+        map["desktop_about_back_settings"] = DesktopString(text = "← Settings")
+        map["desktop_about_back_settings_a11y"] = DesktopString(text = "Back to Settings")
+        map["desktop_about_donate_a11y"] = DesktopString(text = "Donate to Emmaus")
+        map["desktop_about_licence_note"] = DesktopString(text = "Emmaus is not open source under an OSI licence. The name and icon are not covered by the licence; forks must use their own name.")
+        map["desktop_about_section_data"] = DesktopString(text = "Data & attribution")
+        map["desktop_about_section_licence"] = DesktopString(text = "Licence")
+        map["desktop_about_section_welcome"] = DesktopString(text = "Welcome tour")
+        map["desktop_about_shortcuts_body"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "The menu bar shows the same shortcuts. {platform} keys use Ctrl, Alt or F1.")
+        map["desktop_about_source_repository"] = DesktopString(text = "Source repository")
+        map["desktop_about_support_note"] = DesktopString(text = "Supporting never unlocks features: every study tool is available to everyone. Contributions help cover notarization, hosting, the Play Console and translation pack storage.")
+        map["desktop_about_translation_notice"] = DesktopString(args = listOf(DesktopArg("translation", "string"), DesktopArg("credit", "string")), text = "Current translation notice ({translation}): {credit}")
+        map["desktop_about_version_subtitle"] = DesktopString(args = listOf(DesktopArg("version", "string"), DesktopArg("platform", "string")), text = "{version} · a personal study Bible for {platform}. Free, offline, no account.")
+        map["desktop_about_welcome_body"] = DesktopString(text = "See a short tour of what Emmaus does, or replay it any time.")
+        map["desktop_about_ytc_link"] = DesktopString(text = "YTC on eBible.org")
+        map["desktop_link_open_failed"] = DesktopString(args = listOf(DesktopArg("url", "string")), text = "Could not open {url}. Copy the address into your browser.")
+        map["desktop_menu_check_updates"] = DesktopString(text = "Check for updates…")
+        map["desktop_menu_file"] = DesktopString(text = "File")
+        map["desktop_menu_go"] = DesktopString(text = "Go")
+        map["desktop_menu_go_to_reference"] = DesktopString(text = "Go to reference…")
+        map["desktop_menu_help"] = DesktopString(text = "Help")
+        map["desktop_menu_licence"] = DesktopString(text = "Licence")
+        map["desktop_menu_navigate"] = DesktopString(text = "Navigate")
+        map["desktop_menu_quit"] = DesktopString(text = "Quit")
+        map["desktop_menu_read_aloud_pair"] = DesktopString(text = "Read aloud / Stop reading")
+        map["desktop_menu_reading"] = DesktopString(text = "Reading")
+        map["desktop_menu_settings"] = DesktopString(text = "Settings…")
+        map["desktop_menu_source_repository"] = DesktopString(text = "Source repository")
+        map["desktop_menu_stop_reading"] = DesktopString(text = "Stop reading")
+        map["desktop_menu_welcome_tour"] = DesktopString(text = "Welcome tour")
+        map["desktop_nav_memory"] = DesktopString(text = "Memory")
+        map["desktop_platform_preview"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "{platform} preview")
+        map["desktop_screen_about"] = DesktopString(text = "About")
+        map["desktop_settings_about_licences"] = DesktopString(text = "About, licences & support")
+        map["desktop_settings_backup_note"] = DesktopString(text = "A backup is one JSON file with notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history. Importing replaces this computer's data after a confirmation and keeps a safety copy of the current file.")
+        map["desktop_settings_backup_prepare_failed"] = DesktopString(args = listOf(DesktopArg("reason", "string")), text = "Could not prepare the backup: {reason}")
+        map["desktop_settings_backup_read_failed"] = DesktopString(args = listOf(DesktopArg("name", "string"), DesktopArg("reason", "string")), text = "Could not read {name}: {reason}")
+        map["desktop_settings_backup_saved"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "Backup saved to {path}")
+        map["desktop_settings_bible_library"] = DesktopString(text = "Bible library")
+        map["desktop_settings_could_not_open_data_folder"] = DesktopString(text = "Could not open the data folder.")
+        map["desktop_settings_could_not_open_path"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "Could not open {path}.")
+        map["desktop_settings_data_subtitle"] = DesktopString(text = "Everything stays on this computer. Nothing is uploaded.")
+        map["desktop_settings_default_translation"] = DesktopString(text = "Default translation")
+        map["desktop_settings_default_translation_a11y"] = DesktopString(args = listOf(DesktopArg("name", "string")), text = "Default translation: {name}")
+        map["desktop_settings_export_backup"] = DesktopString(text = "Export backup…")
+        map["desktop_settings_export_dialog"] = DesktopString(text = "Export Emmaus backup")
+        map["desktop_settings_import_backup"] = DesktopString(text = "Import backup…")
+        map["desktop_settings_import_body"] = DesktopString(args = listOf(DesktopArg("file", "string"), DesktopArg("summary", "string")), text = "This replaces all notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history on this computer with the contents of {file} ({summary}). A safety copy of your current data will be kept. This cannot be undone.")
+        map["desktop_settings_import_dialog"] = DesktopString(text = "Import Emmaus backup")
+        map["desktop_settings_import_title"] = DesktopString(text = "Import backup?")
+        map["desktop_settings_keyboard_shortcuts"] = DesktopString(text = "Keyboard shortcuts")
+        map["desktop_settings_keyboard_subtitle"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "{platform} keys for navigation, reading and help. Shortcuts never intercept typing or Ctrl+C/V/X/A/Z.")
+        map["desktop_settings_language_a11y"] = DesktopString(args = listOf(DesktopArg("language", "string")), text = "Language: {language}")
+        map["desktop_settings_language_note"] = DesktopString(text = "Changes apply immediately. Translations are still in progress — untranslated text stays in English.")
+        map["desktop_settings_language_subtitle"] = DesktopString(text = "Choose the language for Emmaus. More languages are on the way.")
+        map["desktop_settings_language_system"] = DesktopString(text = "System default")
+        map["desktop_settings_language_title"] = DesktopString(text = "Language")
+        map["desktop_settings_only_installed"] = DesktopString(text = "Only installed translations are listed. Add more in Translations & packs.")
+        map["desktop_settings_open_backup_folder_a11y"] = DesktopString(text = "Open the backup folder")
+        map["desktop_settings_open_data_folder"] = DesktopString(text = "Open data folder")
+        map["desktop_settings_open_folder_link"] = DesktopString(text = "Open folder")
+        map["desktop_settings_open_packs"] = DesktopString(text = "Open translations & packs")
+        map["desktop_settings_panel_decrease"] = DesktopString(text = "Decrease study panel text size")
+        map["desktop_settings_panel_increase"] = DesktopString(text = "Increase study panel text size")
+        map["desktop_settings_panel_size_a11y"] = DesktopString(args = listOf(DesktopArg("percent", "int")), text = "Study panel text size: {percent}%")
+        map["desktop_settings_panel_text_size"] = DesktopString(text = "Study panel text size")
+        map["desktop_settings_panel_text_size_hint"] = DesktopString(text = "Commentary, cross-references and notes")
+        map["desktop_settings_personal_data"] = DesktopString(text = "Personal data")
+        map["desktop_settings_read_aloud_subtitle"] = DesktopString(text = "Offline local speech on this computer. Nothing is sent to a cloud voice.")
+        map["desktop_settings_reading_subtitle"] = DesktopString(text = "Choose the translation that opens by default.")
+        map["desktop_settings_replace_data"] = DesktopString(text = "Replace my data")
+        map["desktop_settings_section_data"] = DesktopString(text = "Data & storage")
+        map["desktop_settings_section_reading"] = DesktopString(text = "Reading")
+        map["desktop_settings_shortcuts_note"] = DesktopString(text = "Shortcuts use Ctrl, Alt or F1, so typing in note, search and sermon fields keeps working; Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A and Ctrl+Z are never intercepted. Tab and Shift+Tab move focus, Enter or Space activates the focused control, and Escape closes dialogs. Compose Desktop 1.13 exposes text/labels, roles, selected and toggleable state and progress; stateDescription, paneTitle, heading and liveRegion hints are present in code but are not mapped by the desktop accessibility bridge yet. A manual screen-reader (Orca) and full keyboard traversal check is still pending.")
+        map["desktop_settings_show_welcome_tour"] = DesktopString(text = "Show welcome tour")
+        map["desktop_settings_speech_engine"] = DesktopString(text = "Speech engine")
+        map["desktop_settings_stat_bookmarks"] = DesktopString(text = "bookmarks")
+        map["desktop_settings_stat_chapters_read"] = DesktopString(text = "chapters read")
+        map["desktop_settings_stat_highlights"] = DesktopString(text = "highlights")
+        map["desktop_settings_stat_notes"] = DesktopString(text = "notes")
+        map["desktop_settings_subtitle"] = DesktopString(text = "Make the reading desk yours. Changes are saved as you make them.")
+        map["desktop_settings_theme"] = DesktopString(text = "Theme")
+        map["desktop_settings_theme_a11y"] = DesktopString(args = listOf(DesktopArg("theme", "string")), text = "{theme} theme")
+        map["desktop_settings_translation_packs"] = DesktopString(text = "Translation packs")
+        map["desktop_support_no_donation_page"] = DesktopString(text = "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps.")
+        map["desktop_support_summary"] = DesktopString(text = "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. Sponsoring is entirely optional: it does not unlock features and never buys influence over the text, the notes, or the study material.")
+        map["desktop_version_line"] = DesktopString(args = listOf(DesktopArg("app", "string"), DesktopArg("version", "string"), DesktopArg("platform", "string")), text = "{app} {version} · {platform}")
+        map["desktop_window_library_error"] = DesktopString(text = "Library error")
+        map["desktop_window_opening"] = DesktopString(text = "Opening library")
+        map["desktop_window_title"] = DesktopString(args = listOf(DesktopArg("screen", "string"), DesktopArg("version", "string")), text = "Emmaus — {screen} — {version}")
+        map["desktop_window_welcome"] = DesktopString(text = "Welcome")
+        map["desktop_window_welcome_tour"] = DesktopString(text = "Welcome tour")
+        map["dictionary_entries_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} entry", "other" to "{count} entries"))
+        map["dictionary_placeholder"] = DesktopString(text = "Word or subject…")
+        map["dictionary_subtitle"] = DesktopString(text = "Easton, Smith, Hitchcock and Nave's.")
+        map["dictionary_title"] = DesktopString(text = "Dictionary")
+        map["export_book_fallback"] = DesktopString(args = listOf(DesktopArg("id", "int")), text = "Book {id}")
+        map["export_handout_detail"] = DesktopString(text = "The chapter on screen, your notes on it, and the translation credit, as Markdown.")
+        map["export_handout_pdf_detail"] = DesktopString(text = "The same handout as a page-ready PDF, for printing or sharing.")
+        map["export_handout_pdf_title"] = DesktopString(text = "Chapter handout (PDF)")
+        map["export_handout_title"] = DesktopString(text = "Chapter handout")
+        map["export_json_detail"] = DesktopString(text = "Notes, highlights, bookmarks, history and plan days. Import it on another device.")
+        map["export_json_title"] = DesktopString(text = "JSON backup")
+        map["export_markdown_detail"] = DesktopString(text = "Readable notes and bookmarks, for Obsidian, Bear or a text editor.")
+        map["export_markdown_title"] = DesktopString(text = "Markdown")
+        map["export_share_handout"] = DesktopString(text = "Export handout")
+        map["export_share_json"] = DesktopString(text = "Export Emmaus data")
+        map["export_share_notes"] = DesktopString(text = "Export notes as Markdown")
+        map["export_title"] = DesktopString(text = "Export")
+        map["follow_all_paths"] = DesktopString(text = "← All paths")
+        map["follow_empty_thread"] = DesktopString(text = "Open a verse, then tap a cross-reference or choose “Follow from this verse” in Study to begin a thread. Threads are saved as you go.")
+        map["follow_following"] = DesktopString(text = "Following")
+        map["follow_guided_paths"] = DesktopString(text = "Guided paths")
+        map["follow_new_thread"] = DesktopString(text = "New thread")
+        map["follow_no_stops"] = DesktopString(text = "No stops yet")
+        map["follow_open"] = DesktopString(text = "Open →")
+        map["follow_rename"] = DesktopString(text = "Rename")
+        map["follow_rename_thread"] = DesktopString(text = "Rename thread")
+        map["follow_stops_progress"] = DesktopString(args = listOf(DesktopArg("done", "int"), DesktopArg("total", "int")), text = "{done} of {total} stops")
+        map["follow_subtitle"] = DesktopString(text = "Follow a thread through Scripture, or walk a guided path.")
+        map["follow_threads"] = DesktopString(text = "Threads")
+        map["follow_threads_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} thread", "other" to "{count} threads"))
+        map["home_all_notes"] = DesktopString(text = "All notes")
+        map["home_book_fallback"] = DesktopString(text = "Book")
+        map["home_browse_books"] = DesktopString(text = "Browse books")
+        map["home_chapters_in_book"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} chapter in this book", "other" to "{count} chapters in this book"))
+        map["home_continue"] = DesktopString(text = "Continue →")
+        map["home_continue_reading"] = DesktopString(text = "CONTINUE READING")
+        map["home_days_of_elapsed"] = DesktopString(args = listOf(DesktopArg("days", "int"), DesktopArg("elapsed", "int")), text = "{days} of {elapsed} days")
+        map["home_follow_hint"] = DesktopString(text = "Tap a cross-reference in Study and it is saved as you go.")
+        map["home_follow_placeholder"] = DesktopString(text = "Follow a thread through Scripture")
+        map["home_greeting_afternoon"] = DesktopString(text = "Good afternoon")
+        map["home_greeting_evening"] = DesktopString(text = "Good evening")
+        map["home_greeting_morning"] = DesktopString(text = "Good morning")
+        map["home_guided_path"] = DesktopString(text = "GUIDED PATH")
+        map["home_jump_back_in"] = DesktopString(text = "Jump back in")
+        map["home_next_mark"] = DesktopString(text = "NEXT MARK")
+        map["home_open_passage"] = DesktopString(text = "Open passage →")
+        map["home_path_complete"] = DesktopString(text = "Complete ✓")
+        map["home_plan_complete"] = DesktopString(text = "Plan complete")
+        map["home_plan_next_day"] = DesktopString(args = listOf(DesktopArg("day", "int"), DesktopArg("label", "string")), text = "Day {day} · {label}")
+        map["home_plan_progress"] = DesktopString(args = listOf(DesktopArg("completed", "int"), DesktopArg("total", "int")), text = "{completed} / {total} days")
+        map["home_prepare_sermon"] = DesktopString(text = "Prepare a sermon")
+        map["home_reading_plan"] = DesktopString(text = "Reading plan")
+        map["home_reading_rhythm"] = DesktopString(text = "Reading rhythm")
+        map["home_recent_notes"] = DesktopString(text = "Recent notes")
+        map["home_scripture_fallback"] = DesktopString(text = "Scripture")
+        map["home_sermon_summary"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("status", "string")), text = "{reference} · {status}")
+        map["home_sermons_hint"] = DesktopString(text = "Start from a template; the text and study tools are here.")
+        map["home_start_here"] = DesktopString(text = "START HERE")
+        map["home_streak_days"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} day", "other" to "{count} days"))
+        map["home_tip_read_plans"] = DesktopString(text = "Pick a reading plan in Library when you want a path through Scripture.")
+        map["home_tip_read_search"] = DesktopString(text = "Search finds any word in the translation you are reading.")
+        map["home_tip_read_verse"] = DesktopString(text = "Tap a verse number to see its cross-references and commentary.")
+        map["home_tip_study_strongs"] = DesktopString(text = "Tap a word in the text for its Strong's number, original form and every occurrence.")
+        map["home_tip_study_verse"] = DesktopString(text = "Tap a verse number to open cross-references and commentary.")
+        map["home_tip_study_word"] = DesktopString(text = "Open Library, then Word study, to explore a Hebrew or Greek word directly.")
+        map["home_verse_for_today"] = DesktopString(text = "Verse for today")
+        map["journey_backfill_added"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "Quietly added: {count} mark you had already earned from your earlier reading.", "other" to "Quietly added: {count} marks you had already earned from your earlier reading."))
+        map["journey_best_streak"] = DesktopString(text = "best streak")
+        map["journey_day_streak"] = DesktopString(text = "day streak")
+        map["journey_days_of_year"] = DesktopString(args = listOf(DesktopArg("days", "int"), DesktopArg("total", "int")), text = "{days} of {total} days this year")
+        map["journey_days_read"] = DesktopString(text = "days read")
+        map["journey_days_this_year_label"] = DesktopString(text = "days this year")
+        map["journey_earned"] = DesktopString(text = "Earned")
+        map["journey_mark_progress"] = DesktopString(args = listOf(DesktopArg("current", "int"), DesktopArg("target", "int"), DesktopArg("remaining", "int")), text = "{current} of {target} · {remaining} to go")
+        map["journey_milestone_remaining"] = DesktopString(args = listOf(DesktopArg("title", "string"), DesktopArg("remaining", "int")), text = "{title} · {remaining} to go")
+        map["journey_next_mark"] = DesktopString(text = "Next mark")
+        map["journey_scene_a11y_all"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "Garden path with {count} lantern, all {count} lit for days you opened the Word; small flowers grow beside each lit lantern.", "other" to "Garden path with {count} lanterns, all {count} lit for days you opened the Word; small flowers grow beside each lit lantern."))
+        map["journey_scene_a11y_none"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "Garden path with {count} lantern, none lit yet; each day you open the Word lights one and grows a flower beside it.", "other" to "Garden path with {count} lanterns, none lit yet; each day you open the Word lights one and grows a flower beside it."))
+        map["journey_scene_a11y_some"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("lit", "int")), plural = mapOf("one" to "Garden path with {count} lantern, {lit} lit for days you opened the Word; small flowers grow beside each lit lantern.", "other" to "Garden path with {count} lanterns, {lit} lit for days you opened the Word; small flowers grow beside each lit lantern."))
+        map["journey_scene_hint"] = DesktopString(text = "14 days · each lantern is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the path.")
+        map["journey_share_card"] = DesktopString(text = "Share as card")
+        map["journey_subtitle"] = DesktopString(text = "Your rhythm, your garden, and the marks along the way.")
+        map["journey_the_garden_path"] = DesktopString(text = "The garden path")
+        map["library_dictionary_subtitle"] = DesktopString(text = "Easton, Smith, Hitchcock and Nave's, searchable")
+        map["library_follow_subtitle"] = DesktopString(text = "Threads through Scripture and guided reading paths")
+        map["library_follow_title"] = DesktopString(text = "Follow")
+        map["library_journey_subtitle"] = DesktopString(text = "Your rhythm, garden and the marks along the way")
+        map["library_journey_title"] = DesktopString(text = "Journey")
+        map["library_packs_subtitle"] = DesktopString(text = "Install more Bibles, or remove ones you no longer need")
+        map["library_packs_title"] = DesktopString(text = "Translations & packs")
+        map["library_plans_subtitle"] = DesktopString(text = "Structured readings with reminders and streaks")
+        map["library_plans_title"] = DesktopString(text = "Reading plans")
+        map["library_sermons_subtitle"] = DesktopString(text = "Prepare a sermon from the text, the cross-references and the commentary")
+        map["library_sermons_title"] = DesktopString(text = "Sermons")
+        map["library_subtitle"] = DesktopString(text = "Tools for studying the text, and the Bibles you keep on this device.")
+        map["library_title"] = DesktopString(text = "Library")
+        map["library_topics_subtitle"] = DesktopString(text = "Nave's Topical Bible, by subject")
+        map["library_word_study_subtitle"] = DesktopString(text = "Strong's numbers, original words and every occurrence")
+        map["library_word_study_title"] = DesktopString(text = "Word study")
+        map["mark_card_label"] = DesktopString(text = "A MARK ALONG THE WAY")
+        map["mark_card_share"] = DesktopString(text = "Share mark")
+        map["milestone_category_paths"] = DesktopString(text = "Paths")
+        map["milestone_category_rhythm"] = DesktopString(text = "Rhythm")
+        map["milestone_category_scripture"] = DesktopString(text = "Scripture")
+        map["milestone_category_study"] = DesktopString(text = "Study")
+        map["milestone_celebration_new_mark"] = DesktopString(text = "A NEW MARK")
+        map["milestone_celebration_tap_continue"] = DesktopString(text = "Tap anywhere to continue")
+        map["milestone_detail_bookmark_10"] = DesktopString(text = "Ten places you are keeping.")
+        map["milestone_detail_both_testaments"] = DesktopString(text = "You have read from Old and New.")
+        map["milestone_detail_comeback"] = DesktopString(text = "You returned to the Word — that is worth celebrating.")
+        map["milestone_detail_first_book"] = DesktopString(text = "You read through a whole book.")
+        map["milestone_detail_first_bookmark"] = DesktopString(text = "A place to return to.")
+        map["milestone_detail_first_highlight"] = DesktopString(text = "A verse marked for remembering.")
+        map["milestone_detail_first_light"] = DesktopString(text = "You opened the Word. A beginning worth marking.")
+        map["milestone_detail_first_note"] = DesktopString(text = "A thought worth keeping.")
+        map["milestone_detail_first_parsing"] = DesktopString(text = "You tried a parsing search.")
+        map["milestone_detail_first_path"] = DesktopString(text = "You completed a guided path.")
+        map["milestone_detail_first_plan"] = DesktopString(text = "You started a reading plan.")
+        map["milestone_detail_first_sermon"] = DesktopString(text = "You started a sermon.")
+        map["milestone_detail_first_thread"] = DesktopString(text = "You saved your first thread.")
+        map["milestone_detail_first_word_study"] = DesktopString(text = "You looked at a word in its original language.")
+        map["milestone_detail_five_books"] = DesktopString(text = "Five books read through.")
+        map["milestone_detail_five_threads"] = DesktopString(text = "Five threads saved.")
+        map["milestone_detail_four_witnesses"] = DesktopString(text = "Matthew, Mark, Luke and John — all four Gospels read.")
+        map["milestone_detail_full_week"] = DesktopString(text = "You read every day this week.")
+        map["milestone_detail_highlight_25"] = DesktopString(text = "25 highlighted verses.")
+        map["milestone_detail_hundred_days"] = DesktopString(text = "A hundred days of showing up.")
+        map["milestone_detail_library_grows"] = DesktopString(text = "You added a new translation pack.")
+        map["milestone_detail_many_voices"] = DesktopString(text = "You have read from three translations.")
+        map["milestone_detail_month_manna"] = DesktopString(text = "Thirty days in the Word.")
+        map["milestone_detail_new_testament"] = DesktopString(text = "Every New Testament chapter read.")
+        map["milestone_detail_old_testament"] = DesktopString(text = "Every Old Testament chapter read.")
+        map["milestone_detail_scribe_10"] = DesktopString(text = "Ten notes in your notebook.")
+        map["milestone_detail_scribe_50"] = DesktopString(text = "Fifty notes in your notebook.")
+        map["milestone_detail_seven_in_row"] = DesktopString(text = "Seven consecutive days of reading.")
+        map["milestone_detail_songs_wisdom"] = DesktopString(text = "You have spent time in Psalms and Proverbs.")
+        map["milestone_detail_steady_pace"] = DesktopString(text = "Twelve weeks with three or more reading days.")
+        map["milestone_detail_ten_books"] = DesktopString(text = "Ten books read through.")
+        map["milestone_detail_thirty_in_row"] = DesktopString(text = "Thirty consecutive days of reading.")
+        map["milestone_detail_three_paths"] = DesktopString(text = "Three guided paths completed.")
+        map["milestone_detail_three_plans"] = DesktopString(text = "Three reading plans started.")
+        map["milestone_detail_three_sermons"] = DesktopString(text = "Three sermons prepared.")
+        map["milestone_detail_week_road"] = DesktopString(text = "Seven days of reading — a rhythm is forming.")
+        map["milestone_detail_year_word"] = DesktopString(text = "365 days of reading.")
+        map["milestone_title_bookmark_10"] = DesktopString(text = "Ten Bookmarks")
+        map["milestone_title_both_testaments"] = DesktopString(text = "Both Testaments")
+        map["milestone_title_comeback"] = DesktopString(text = "Welcome Back")
+        map["milestone_title_first_book"] = DesktopString(text = "A Book Finished")
+        map["milestone_title_first_bookmark"] = DesktopString(text = "First Bookmark")
+        map["milestone_title_first_highlight"] = DesktopString(text = "First Highlight")
+        map["milestone_title_first_light"] = DesktopString(text = "First Light")
+        map["milestone_title_first_note"] = DesktopString(text = "First Note")
+        map["milestone_title_first_parsing"] = DesktopString(text = "Words in Detail")
+        map["milestone_title_first_path"] = DesktopString(text = "Path Walker")
+        map["milestone_title_first_plan"] = DesktopString(text = "A Plan Begun")
+        map["milestone_title_first_sermon"] = DesktopString(text = "The Preacher's Desk")
+        map["milestone_title_first_thread"] = DesktopString(text = "Following the Thread")
+        map["milestone_title_first_word_study"] = DesktopString(text = "Digging Deeper")
+        map["milestone_title_five_books"] = DesktopString(text = "Five Books")
+        map["milestone_title_five_threads"] = DesktopString(text = "Thread-Follower")
+        map["milestone_title_four_witnesses"] = DesktopString(text = "Four Witnesses")
+        map["milestone_title_full_week"] = DesktopString(text = "A Full Week")
+        map["milestone_title_highlight_25"] = DesktopString(text = "A Marked Bible")
+        map["milestone_title_hundred_days"] = DesktopString(text = "A Hundred Days")
+        map["milestone_title_library_grows"] = DesktopString(text = "The Library Grows")
+        map["milestone_title_many_voices"] = DesktopString(text = "Many Voices")
+        map["milestone_title_month_manna"] = DesktopString(text = "A Month of Manna")
+        map["milestone_title_new_testament"] = DesktopString(text = "The New Testament")
+        map["milestone_title_old_testament"] = DesktopString(text = "The Old Testament")
+        map["milestone_title_scribe_10"] = DesktopString(text = "Scribe")
+        map["milestone_title_scribe_50"] = DesktopString(text = "Faithful Scribe")
+        map["milestone_title_seven_in_row"] = DesktopString(text = "Seven in a Row")
+        map["milestone_title_songs_wisdom"] = DesktopString(text = "Songs and Wisdom")
+        map["milestone_title_steady_pace"] = DesktopString(text = "A Steady Pace")
+        map["milestone_title_ten_books"] = DesktopString(text = "Ten Books")
+        map["milestone_title_thirty_in_row"] = DesktopString(text = "Thirty in a Row")
+        map["milestone_title_three_paths"] = DesktopString(text = "Three Paths")
+        map["milestone_title_three_plans"] = DesktopString(text = "Three Plans")
+        map["milestone_title_three_sermons"] = DesktopString(text = "Outlines to Spare")
+        map["milestone_title_week_road"] = DesktopString(text = "A Week on the Road")
+        map["milestone_title_year_word"] = DesktopString(text = "A Year in the Word")
+        map["morph_empty_body"] = DesktopString(text = "Try widening the tense or voice, or search the whole Bible.")
+        map["morph_empty_title"] = DesktopString(text = "Nothing matched")
+        map["morph_filter_mood"] = DesktopString(text = "Mood")
+        map["morph_filter_tense"] = DesktopString(text = "Tense")
+        map["morph_filter_voice"] = DesktopString(text = "Voice")
+        map["morph_first_matches"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "First {count} match", "other" to "First {count} matches"))
+        map["morph_matches_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} match", "other" to "{count} matches"))
+        map["morph_only_book"] = DesktopString(args = listOf(DesktopArg("book", "string")), text = "Only {book}")
+        map["morph_subtitle"] = DesktopString(text = "Find every word with a given Greek tense, voice or mood.")
+        map["morph_this_book"] = DesktopString(text = "this book")
+        map["morph_title"] = DesktopString(text = "Parsing search")
+        map["notebook_match_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} match", "other" to "{count} matches"))
+        map["notebook_no_bookmarks"] = DesktopString(text = "No bookmarks")
+        map["notebook_no_bookmarks_body"] = DesktopString(text = "Bookmark a verse from the study sheet and it will appear here.")
+        map["notebook_no_highlights"] = DesktopString(text = "No highlights")
+        map["notebook_no_highlights_body"] = DesktopString(text = "Select a verse, open Notes, and choose a highlight color.")
+        map["notebook_no_matches"] = DesktopString(text = "No matches")
+        map["notebook_no_matches_notes"] = DesktopString(text = "Try another word or reference.")
+        map["notebook_no_matches_ref"] = DesktopString(text = "Try another reference or clear the search.")
+        map["notebook_no_notes"] = DesktopString(text = "No notes yet")
+        map["notebook_no_notes_body"] = DesktopString(text = "Open a verse, tap its number, and use the Notes tab.")
+        map["notebook_open_reader"] = DesktopString(text = "Open the reader")
+        map["notebook_search_hint"] = DesktopString(text = "Note text or a reference like John 1:1")
+        map["notebook_search_placeholder"] = DesktopString(text = "Search notes or a reference…")
+        map["notebook_summary"] = DesktopString(args = listOf(DesktopArg("notes", "int"), DesktopArg("highlights", "int"), DesktopArg("bookmarks", "int")), text = "{notes} notes · {highlights} highlights · {bookmarks} bookmarks")
+        map["notebook_tab_bookmarks"] = DesktopString(text = "Bookmarks")
+        map["notebook_tab_highlights"] = DesktopString(text = "Highlights")
+        map["notebook_title"] = DesktopString(text = "Notebook")
+        map["onboarding_appearance_body"] = DesktopString(text = "Pick a reading theme and text size. Both can be changed later in Settings.")
+        map["onboarding_appearance_title"] = DesktopString(text = "Make it yours.")
+        map["onboarding_continue"] = DesktopString(text = "Continue")
+        map["onboarding_done_body"] = DesktopString(text = "Home keeps your place, the Packs tab adds translations, and Journey keeps your rhythm and threads. Everything stays on this device.")
+        map["onboarding_done_read"] = DesktopString(text = "Read: tap a word for the original language.")
+        map["onboarding_done_reminders"] = DesktopString(text = "Reminders are on; adjust the time in Settings.")
+        map["onboarding_done_search"] = DesktopString(text = "Search: phrases, AND/OR, Strong’s numbers.")
+        map["onboarding_done_settings"] = DesktopString(text = "Settings: themes, reminders, translations.")
+        map["onboarding_done_title"] = DesktopString(text = "You’re ready.")
+        map["onboarding_feature_notes_body"] = DesktopString(text = "Highlights, notes and history never leave the device.")
+        map["onboarding_feature_notes_title"] = DesktopString(text = "Your notes stay yours")
+        map["onboarding_feature_offline_body"] = DesktopString(text = "Bundled texts need no connection; packs download once and stay offline.")
+        map["onboarding_feature_offline_title"] = DesktopString(text = "Works offline, always")
+        map["onboarding_feature_study_body"] = DesktopString(text = "Tap a word for Strong's, morphology and every occurrence.")
+        map["onboarding_feature_study_title"] = DesktopString(text = "The study desk is one tap away")
+        map["onboarding_library_body"] = DesktopString(text = "The core library ships with the app: KJV with Strong's, the Hebrew Bible, the Greek New Testament, cross-references, commentaries and the lexicons. Add other translations as packs when you want them, from the Packs tab.")
+        map["onboarding_library_bsb"] = DesktopString(text = "Berean Standard Bible (default)")
+        map["onboarding_library_grk"] = DesktopString(text = "Greek New Testament")
+        map["onboarding_library_heb"] = DesktopString(text = "Westminster Leningrad Codex")
+        map["onboarding_library_kjv"] = DesktopString(text = "Strong's numbers, red letters")
+        map["onboarding_library_note"] = DesktopString(text = "Every bundled translation is public-domain or freely licensed. Install more from Library → Translations & packs.")
+        map["onboarding_library_reference_code"] = DesktopString(text = "Reference")
+        map["onboarding_library_reference_label"] = DesktopString(text = "Lexicons, commentary, cross-references")
+        map["onboarding_library_title"] = DesktopString(text = "42 translations, ready.")
+        map["onboarding_plan_body"] = DesktopString(text = "You can change or ignore this later; the Plans tab keeps the progress.")
+        map["onboarding_plan_days"] = DesktopString(args = listOf(DesktopArg("days", "int"), DesktopArg("subtitle", "string")), text = "{days} days · {subtitle}")
+        map["onboarding_plan_title"] = DesktopString(text = "Pick a pace.")
+        map["onboarding_reminder_daily_body"] = DesktopString(text = "Your next plan day.")
+        map["onboarding_reminders_body"] = DesktopString(text = "Choose a reminder for your reading plan, a verse for the day, or both. Everything is scheduled on this device; you can turn it off any time.")
+        map["onboarding_reminders_note"] = DesktopString(text = "Android will ask for notification permission next. Nothing is sent to a server.")
+        map["onboarding_reminders_title"] = DesktopString(text = "A daily nudge, if you want one.")
+        map["onboarding_role_body"] = DesktopString(text = "This sets sensible defaults. You can change anything later in Settings.")
+        map["onboarding_role_reading_body"] = DesktopString(text = "Plain text. Tap a verse when you want to look something up.")
+        map["onboarding_role_reading_title"] = DesktopString(text = "Reading")
+        map["onboarding_role_study_body"] = DesktopString(text = "Word study marks on the text, and the study panel one tap away.")
+        map["onboarding_role_study_title"] = DesktopString(text = "Studying")
+        map["onboarding_role_teach_body"] = DesktopString(text = "Everything in Studying, with teaching tools as they arrive.")
+        map["onboarding_role_teach_title"] = DesktopString(text = "Teaching")
+        map["onboarding_role_title"] = DesktopString(text = "What will you use Emmaus for?")
+        map["onboarding_skip"] = DesktopString(text = "Skip")
+        map["onboarding_text_size"] = DesktopString(args = listOf(DesktopArg("size", "int")), text = "Text size — {size} pt")
+        map["onboarding_verse_body"] = DesktopString(text = "One verse each morning.")
+        map["onboarding_welcome_body"] = DesktopString(text = "A study Bible that lives on your device: 42 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry.")
+        map["packs_bundled_note"] = DesktopString(text = "Bundled: KJV (Strong's), BSB, Hebrew WLC, Greek NT and the reference library.")
+        map["packs_bundled_with_build"] = DesktopString(text = "Bundled with this build")
+        map["packs_catalog_error_title"] = DesktopString(text = "Could not load the catalog")
+        map["packs_refresh_catalog"] = DesktopString(text = "Refresh catalog")
+        map["packs_remove"] = DesktopString(args = listOf(DesktopArg("name", "string")), text = "Remove {name}")
+        map["packs_status_bundled"] = DesktopString(text = "Bundled")
+        map["packs_status_installed"] = DesktopString(text = "Installed")
+        map["packs_subtitle"] = DesktopString(text = "42 offline Bibles. The core is built in; add the rest as packs.")
+        map["packs_title"] = DesktopString(text = "Translations")
+        map["path_anxious_days_completion_line"] = DesktopString(text = "You made room for peace.")
+        map["path_anxious_days_completion_title"] = DesktopString(text = "Quiet Heart")
+        map["path_anxious_days_intro"] = DesktopString(text = "A slow walk through the Psalms for days when the heart is heavy or the mind will not settle.")
+        map["path_anxious_days_stop_1"] = DesktopString(text = "The Lord is my shepherd")
+        map["path_anxious_days_stop_2"] = DesktopString(text = "Lie down in peace")
+        map["path_anxious_days_stop_3"] = DesktopString(text = "The Lord is my light")
+        map["path_anxious_days_stop_4"] = DesktopString(text = "He heard me")
+        map["path_anxious_days_stop_5"] = DesktopString(text = "Hope in God")
+        map["path_anxious_days_stop_6"] = DesktopString(text = "A present help in trouble")
+        map["path_anxious_days_stop_7"] = DesktopString(text = "Cast your burden")
+        map["path_anxious_days_stop_8"] = DesktopString(text = "When anxiety is great within me")
+        map["path_anxious_days_stop_9"] = DesktopString(text = "I lift my eyes")
+        map["path_anxious_days_subtitle"] = DesktopString(text = "Eight quiet places to breathe")
+        map["path_anxious_days_title"] = DesktopString(text = "Psalms for Anxious Days")
+        map["path_emmaus_road_completion_line"] = DesktopString(text = "You walked the Emmaus road.")
+        map["path_emmaus_road_completion_title"] = DesktopString(text = "Road Walker")
+        map["path_emmaus_road_intro"] = DesktopString(text = "Two travellers meet a stranger on the road and find their hearts burning as he opens the Scriptures.")
+        map["path_emmaus_road_stop_1"] = DesktopString(text = "The road and the stranger")
+        map["path_emmaus_road_stop_2"] = DesktopString(text = "He opens the Scriptures")
+        map["path_emmaus_road_stop_3"] = DesktopString(text = "Slow of heart to believe")
+        map["path_emmaus_road_stop_4"] = DesktopString(text = "Moses and all the prophets")
+        map["path_emmaus_road_stop_5"] = DesktopString(text = "He breaks the bread")
+        map["path_emmaus_road_stop_6"] = DesktopString(text = "Their eyes were opened")
+        map["path_emmaus_road_stop_7"] = DesktopString(text = "Back to Jerusalem")
+        map["path_emmaus_road_subtitle"] = DesktopString(text = "Luke 24 · Walking with the risen Christ")
+        map["path_emmaus_road_title"] = DesktopString(text = "The Emmaus Road")
+        map["path_heroes_of_faith_completion_line"] = DesktopString(text = "You walked with the heroes of faith.")
+        map["path_heroes_of_faith_completion_title"] = DesktopString(text = "Faith Walker")
+        map["path_heroes_of_faith_intro"] = DesktopString(text = "A roll call of people who trusted God before they could see the end of the story.")
+        map["path_heroes_of_faith_stop_1"] = DesktopString(text = "What faith is")
+        map["path_heroes_of_faith_stop_2"] = DesktopString(text = "Abel offered")
+        map["path_heroes_of_faith_stop_3"] = DesktopString(text = "Abraham went out")
+        map["path_heroes_of_faith_stop_4"] = DesktopString(text = "Abraham offered Isaac")
+        map["path_heroes_of_faith_stop_5"] = DesktopString(text = "Moses chose")
+        map["path_heroes_of_faith_stop_6"] = DesktopString(text = "The walls fell")
+        map["path_heroes_of_faith_stop_7"] = DesktopString(text = "Commended by faith")
+        map["path_heroes_of_faith_subtitle"] = DesktopString(text = "Hebrews 11 · Faith that acted")
+        map["path_heroes_of_faith_title"] = DesktopString(text = "Heroes of Faith")
+        map["path_i_am_completion_line"] = DesktopString(text = "You looked through all seven I AM windows.")
+        map["path_i_am_completion_title"] = DesktopString(text = "Seven Windows")
+        map["path_i_am_intro"] = DesktopString(text = "Seven times in John's Gospel Jesus says 'I am' and shows what he gives.")
+        map["path_i_am_stop_1"] = DesktopString(text = "The bread of life")
+        map["path_i_am_stop_2"] = DesktopString(text = "The light of the world")
+        map["path_i_am_stop_3"] = DesktopString(text = "The door")
+        map["path_i_am_stop_4"] = DesktopString(text = "The good shepherd")
+        map["path_i_am_stop_5"] = DesktopString(text = "The resurrection and the life")
+        map["path_i_am_stop_6"] = DesktopString(text = "The way, the truth and the life")
+        map["path_i_am_stop_7"] = DesktopString(text = "The true vine")
+        map["path_i_am_subtitle"] = DesktopString(text = "John · Seven windows into Jesus")
+        map["path_i_am_title"] = DesktopString(text = "The I AM Statements")
+        map["path_romans_road_completion_line"] = DesktopString(text = "You walked through Romans.")
+        map["path_romans_road_completion_title"] = DesktopString(text = "Gospel Traveller")
+        map["path_romans_road_intro"] = DesktopString(text = "Paul lays out the problem, the gift and the shape of a life lived in response.")
+        map["path_romans_road_stop_1"] = DesktopString(text = "Not ashamed")
+        map["path_romans_road_stop_2"] = DesktopString(text = "All have sinned")
+        map["path_romans_road_stop_3"] = DesktopString(text = "God shows his love")
+        map["path_romans_road_stop_4"] = DesktopString(text = "The free gift")
+        map["path_romans_road_stop_5"] = DesktopString(text = "No condemnation")
+        map["path_romans_road_stop_6"] = DesktopString(text = "All things work together")
+        map["path_romans_road_stop_7"] = DesktopString(text = "Confess and believe")
+        map["path_romans_road_stop_8"] = DesktopString(text = "Living sacrifice")
+        map["path_romans_road_subtitle"] = DesktopString(text = "Romans 1–12 · From need to new life")
+        map["path_romans_road_title"] = DesktopString(text = "Romans: The Heart of the Gospel")
+        map["path_sermon_mount_completion_line"] = DesktopString(text = "You sat with the Sermon on the Mount.")
+        map["path_sermon_mount_completion_title"] = DesktopString(text = "Mountain Listener")
+        map["path_sermon_mount_intro"] = DesktopString(text = "Jesus sits down on the mountain and describes a life turned toward God and neighbour.")
+        map["path_sermon_mount_stop_1"] = DesktopString(text = "Blessed are the poor in spirit")
+        map["path_sermon_mount_stop_2"] = DesktopString(text = "Salt and light")
+        map["path_sermon_mount_stop_3"] = DesktopString(text = "Love your enemies")
+        map["path_sermon_mount_stop_4"] = DesktopString(text = "How to pray")
+        map["path_sermon_mount_stop_5"] = DesktopString(text = "Do not be anxious")
+        map["path_sermon_mount_stop_6"] = DesktopString(text = "Ask, seek, knock")
+        map["path_sermon_mount_stop_7"] = DesktopString(text = "The house on the rock")
+        map["path_sermon_mount_subtitle"] = DesktopString(text = "Matthew 5–7 · The way of the kingdom")
+        map["path_sermon_mount_title"] = DesktopString(text = "The Sermon on the Mount")
+        map["plans_active"] = DesktopString(text = "Active")
+        map["plans_back_to_plans"] = DesktopString(text = "Back to plans")
+        map["plans_bible_year_name"] = DesktopString(text = "The Bible in a Year")
+        map["plans_bible_year_subtitle"] = DesktopString(text = "Every chapter, Old and New Testaments")
+        map["plans_build"] = DesktopString(text = "Build a plan")
+        map["plans_build_subtitle"] = DesktopString(text = "Choose what to read and how many days you want.")
+        map["plans_create"] = DesktopString(text = "Create")
+        map["plans_current_day"] = DesktopString(args = listOf(DesktopArg("day", "int"), DesktopArg("label", "string")), text = "Day {day} — {label}")
+        map["plans_custom_name"] = DesktopString(text = "Your plan")
+        map["plans_day"] = DesktopString(args = listOf(DesktopArg("day", "int")), text = "Day {day}")
+        map["plans_days_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} day", "other" to "{count} days"))
+        map["plans_days_label"] = DesktopString(text = "Days")
+        map["plans_edit"] = DesktopString(text = "Edit your plan")
+        map["plans_finished"] = DesktopString(text = "Finished")
+        map["plans_gospels_60_name"] = DesktopString(text = "The Gospels in 60 Days")
+        map["plans_gospels_60_subtitle"] = DesktopString(text = "Walk with Jesus through all four accounts")
+        map["plans_mark_day_done"] = DesktopString(args = listOf(DesktopArg("day", "int")), text = "Mark day {day} done")
+        map["plans_mark_day_undone"] = DesktopString(args = listOf(DesktopArg("day", "int")), text = "Mark day {day} not done")
+        map["plans_next"] = DesktopString(text = "Next")
+        map["plans_next_day"] = DesktopString(args = listOf(DesktopArg("day", "int"), DesktopArg("label", "string")), text = "Next: Day {day} · {label}")
+        map["plans_nt_90_name"] = DesktopString(text = "New Testament in 90 Days")
+        map["plans_nt_90_subtitle"] = DesktopString(text = "Matthew through Revelation")
+        map["plans_paul_30_name"] = DesktopString(text = "Paul in 30 Days")
+        map["plans_paul_30_subtitle"] = DesktopString(text = "Romans through Philemon")
+        map["plans_progress_days"] = DesktopString(args = listOf(DesktopArg("completed", "int"), DesktopArg("total", "int")), text = "{completed} of {total} days")
+        map["plans_psalms_proverbs_31_name"] = DesktopString(text = "Psalms & Proverbs in 31 Days")
+        map["plans_psalms_proverbs_31_subtitle"] = DesktopString(text = "A month of wisdom and prayer")
+        map["plans_scope_books"] = DesktopString(args = listOf(DesktopArg("first", "int"), DesktopArg("last", "int")), text = "Books {first}–{last}")
+        map["plans_scope_gospels"] = DesktopString(text = "Gospels")
+        map["plans_scope_new_testament"] = DesktopString(text = "New Testament")
+        map["plans_scope_old_testament"] = DesktopString(text = "Old Testament")
+        map["plans_scope_paul"] = DesktopString(text = "Paul")
+        map["plans_scope_psalms_proverbs"] = DesktopString(text = "Psalms & Proverbs")
+        map["plans_scope_whole_bible"] = DesktopString(text = "Whole Bible")
+        map["plans_scope_wisdom"] = DesktopString(text = "Wisdom")
+        map["plans_selected"] = DesktopString(text = "Selected")
+        map["plans_subtitle"] = DesktopString(text = "Pick a pace, then keep the streak. Progress is stored on this device.")
+        map["plans_title"] = DesktopString(text = "Reading Plans")
+        map["plans_wisdom_30_name"] = DesktopString(text = "Wisdom Literature in 30 Days")
+        map["plans_wisdom_30_subtitle"] = DesktopString(text = "Job, Psalms, Proverbs, Ecclesiastes, Song")
+        map["reader_chapter_summary"] = DesktopString(args = listOf(DesktopArg("chapter", "int"), DesktopArg("translation", "string")), text = "Chapter {chapter} · {translation}  ›")
+        map["reader_chapter_unavailable"] = DesktopString(text = "Chapter unavailable")
+        map["reader_chapter_unavailable_body"] = DesktopString(text = "This chapter is not in the selected translation.")
+        map["reader_forward"] = DesktopString(text = "Forward")
+        map["reader_go_to_book"] = DesktopString(text = "Go to book or chapter")
+        map["reader_next"] = DesktopString(text = "Next")
+        map["reader_next_chapter"] = DesktopString(args = listOf(DesktopArg("chapter", "int")), text = "{chapter} →")
+        map["reader_not_installed"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "{translation} is not installed")
+        map["reader_not_installed_body"] = DesktopString(text = "This translation is a free download, so the app stays small. Install it from Library → Translations & packs.")
+        map["reader_open_kjv"] = DesktopString(text = "Open KJV")
+        map["reader_previous"] = DesktopString(text = "Previous")
+        map["reader_previous_chapter"] = DesktopString(args = listOf(DesktopArg("chapter", "int")), text = "← {chapter}")
+        map["reader_select_verse"] = DesktopString(text = "Select verse")
+        map["reader_tap_hint"] = DesktopString(text = "Tap a verse for actions")
+        map["reader_tap_hint_strongs"] = DesktopString(text = "Tap a word for Strong's  ·  tap a verse for actions")
+        map["reader_translation_entry"] = DesktopString(args = listOf(DesktopArg("short", "string"), DesktopArg("name", "string")), text = "{short} — {name}")
+        map["reader_translation_entry_not_installed"] = DesktopString(args = listOf(DesktopArg("short", "string"), DesktopArg("name", "string")), text = "{short} — {name}  · not installed")
+        map["reader_verse_desc"] = DesktopString(args = listOf(DesktopArg("number", "int"), DesktopArg("text", "string")), text = "Verse {number}, {text}")
+        map["reader_verse_desc_parallel"] = DesktopString(args = listOf(DesktopArg("number", "int"), DesktopArg("text", "string"), DesktopArg("code", "string"), DesktopArg("parallel", "string")), text = "Verse {number}, {text}. {code}: {parallel}")
+        map["reminder_channel_description"] = DesktopString(text = "A reading-plan reminder and a verse for the day.")
+        map["reminder_channel_name"] = DesktopString(text = "Daily reading")
+        map["reminder_plan_complete"] = DesktopString(text = "Plan complete. Pick the next one in Plans whenever you are ready.")
+        map["reminder_plan_day_title"] = DesktopString(args = listOf(DesktopArg("day", "int"), DesktopArg("plan", "string")), text = "Day {day} of {plan}")
+        map["reminder_plan_progress"] = DesktopString(args = listOf(DesktopArg("completed", "int"), DesktopArg("total", "int")), text = "{completed} of {total} days done. Continue where you left off.")
+        map["reminder_verse_text"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("text", "string")), text = "{reference} — {text}")
+        map["search_empty_body"] = DesktopString(text = "Try fewer words or a different translation.")
+        map["search_empty_title"] = DesktopString(text = "Nothing found")
+        map["search_error_title"] = DesktopString(text = "Search could not finish")
+        map["search_placeholder"] = DesktopString(text = "Word, phrase, or reference…")
+        map["search_results_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} result", "other" to "{count} results"))
+        map["search_scope_translation"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "Searching {translation}")
+        map["search_section_commentary"] = DesktopString(args = listOf(DesktopArg("count", "int")), text = "Commentary · {count}")
+        map["search_section_dictionary"] = DesktopString(args = listOf(DesktopArg("count", "int")), text = "Dictionary · {count}")
+        map["search_section_notes"] = DesktopString(args = listOf(DesktopArg("count", "int")), text = "Your notes · {count}")
+        map["search_section_verses"] = DesktopString(args = listOf(DesktopArg("count", "int")), text = "Verses · {count}")
+        map["search_subtitle"] = DesktopString(text = "Every word of the offline library")
+        map["search_tips_body"] = DesktopString(text = "Quotes search an exact phrase. A Strong's number jumps to the lexicon. A reference like John 3:16 jumps straight to the verse. Hebrew points and Greek accents are optional.")
+        map["search_tips_title"] = DesktopString(text = "Try")
+        map["sermons_add_commentary"] = DesktopString(text = "Add commentary")
+        map["sermons_add_cross_refs"] = DesktopString(text = "Add cross-references")
+        map["sermons_add_point"] = DesktopString(text = "Add point")
+        map["sermons_default_filename"] = DesktopString(text = "Sermon")
+        map["sermons_delete_body"] = DesktopString(text = "This cannot be undone.")
+        map["sermons_delete_title"] = DesktopString(text = "Delete this sermon?")
+        map["sermons_empty_body"] = DesktopString(text = "Start from a template; the text and study tools are already here.")
+        map["sermons_empty_title"] = DesktopString(text = "No sermons yet")
+        map["sermons_export_markdown"] = DesktopString(text = "Export Markdown")
+        map["sermons_field_application"] = DesktopString(text = "Application")
+        map["sermons_field_audience"] = DesktopString(text = "For this hearer")
+        map["sermons_field_big_idea"] = DesktopString(text = "Big idea")
+        map["sermons_field_christ_connection"] = DesktopString(text = "Christ connection")
+        map["sermons_field_conclusion"] = DesktopString(text = "Conclusion")
+        map["sermons_field_context"] = DesktopString(text = "Context (them/then)")
+        map["sermons_field_fallen_condition"] = DesktopString(text = "Fallen condition")
+        map["sermons_field_illustration"] = DesktopString(text = "Illustration")
+        map["sermons_field_interpret"] = DesktopString(text = "Interpret")
+        map["sermons_field_introduction"] = DesktopString(text = "Introduction")
+        map["sermons_field_notes"] = DesktopString(text = "Study notes")
+        map["sermons_field_observe"] = DesktopString(text = "Observe")
+        map["sermons_field_prayer"] = DesktopString(text = "Prayer")
+        map["sermons_field_response"] = DesktopString(text = "Response")
+        map["sermons_list_summary"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("status", "string")), text = "{reference} · {status}")
+        map["sermons_load"] = DesktopString(text = "Load")
+        map["sermons_load_hint"] = DesktopString(text = "Load the passage to use it here.")
+        map["sermons_new"] = DesktopString(text = "New sermon")
+        map["sermons_no_text"] = DesktopString(text = "No text")
+        map["sermons_outline"] = DesktopString(text = "Outline")
+        map["sermons_point_heading"] = DesktopString(text = "Point heading")
+        map["sermons_point_reference"] = DesktopString(text = "Reference (optional)")
+        map["sermons_point_transition"] = DesktopString(text = "Transition to the next point")
+        map["sermons_preview"] = DesktopString(text = "Preview")
+        map["sermons_prompt_application"] = DesktopString(text = "What does this ask of us this week?")
+        map["sermons_prompt_audience"] = DesktopString(text = "Who specifically is this for? Write with one person in mind.")
+        map["sermons_prompt_conclusion"] = DesktopString(text = "Where do we land?")
+        map["sermons_prompt_context"] = DesktopString(text = "Who wrote this, to whom, and why? What would the first hearers have understood?")
+        map["sermons_prompt_illustration"] = DesktopString(text = "An image, story or example that carries the point.")
+        map["sermons_prompt_interpret"] = DesktopString(text = "What did the author mean? How does the rest of Scripture agree?")
+        map["sermons_prompt_introduction"] = DesktopString(text = "Where do we begin? Hook, need, or question.")
+        map["sermons_prompt_notes"] = DesktopString(text = "Cross-references, commentary, word study, quotes.")
+        map["sermons_prompt_observe"] = DesktopString(text = "What does the text say? Repeated words, commands, contrasts, the flow.")
+        map["sermons_prompt_prayer"] = DesktopString(text = "How do we respond to God together?")
+        map["sermons_prompt_response"] = DesktopString(text = "What do we ask them to do, believe or receive?")
+        map["sermons_remove_point"] = DesktopString(text = "Remove point")
+        map["sermons_section_proclamation_subtitle"] = DesktopString(text = "What the congregation hears.")
+        map["sermons_section_proclamation_title"] = DesktopString(text = "Proclamation")
+        map["sermons_section_shape_subtitle"] = DesktopString(text = "The one point, and the road to it.")
+        map["sermons_section_shape_title"] = DesktopString(text = "Shape")
+        map["sermons_section_study_subtitle"] = DesktopString(text = "The text in its world, then ours.")
+        map["sermons_section_study_title"] = DesktopString(text = "Study")
+        map["sermons_series_placeholder"] = DesktopString(text = "Series (optional)")
+        map["sermons_status_draft"] = DesktopString(text = "Draft")
+        map["sermons_status_preached"] = DesktopString(text = "Preached")
+        map["sermons_status_ready"] = DesktopString(text = "Ready")
+        map["sermons_subtitle"] = DesktopString(text = "A local desk for preparing and preaching.")
+        map["sermons_template_hint"] = DesktopString(text = "Pick a shape; prompts stay as placeholders.")
+        map["sermons_text_label"] = DesktopString(text = "Text")
+        map["sermons_title_placeholder"] = DesktopString(text = "Sermon title")
+        map["sermons_untitled"] = DesktopString(text = "Untitled sermon")
+        map["sermons_verses_count"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("translation", "string")), plural = mapOf("one" to "{count} verse · {translation}", "other" to "{count} verses · {translation}"))
+        map["sermons_word_stats"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("minutes", "int")), plural = mapOf("one" to "{count} word · about {minutes} min", "other" to "{count} words · about {minutes} min"))
+        map["settings_about_body"] = DesktopString(args = listOf(DesktopArg("version", "string")), text = "Emmaus {version} · a study Bible for Android.\n\n42 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY). Public-domain commentaries and dictionaries.")
+        map["settings_about_licence"] = DesktopString(text = "Source-available under the PolyForm Noncommercial License 1.0.0. Free for personal, church, school, charity and government use; commercial use requires a paid licence.")
+        map["settings_all_bundled"] = DesktopString(args = listOf(DesktopArg("count", "int")), text = "All {count} translations are bundled in this build.")
+        map["settings_all_installed"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("packs", "int")), text = "All {count} translations installed, including {packs} imported packs.")
+        map["settings_check_updates"] = DesktopString(text = "Check for updates")
+        map["settings_checking_updates"] = DesktopString(text = "Checking for updates…")
+        map["settings_commercial_licensing"] = DesktopString(text = "Commercial licensing")
+        map["settings_data_note"] = DesktopString(text = "Everything is stored locally on this device. Export creates a JSON file you can move to your Mac.")
+        map["settings_export_data"] = DesktopString(text = "Export notes, highlights & bookmarks")
+        map["settings_faster"] = DesktopString(text = "Faster")
+        map["settings_glosses"] = DesktopString(text = "Interlinear glosses")
+        map["settings_glosses_hint"] = DesktopString(text = "A word-by-word gloss under each verse")
+        map["settings_import_packs"] = DesktopString(text = "Import packs")
+        map["settings_lang_arabic"] = DesktopString(text = "Arabic")
+        map["settings_lang_greek"] = DesktopString(text = "Greek")
+        map["settings_lang_hebrew"] = DesktopString(text = "Hebrew")
+        map["settings_lang_latin"] = DesktopString(text = "Latin")
+        map["settings_larger"] = DesktopString(text = "Larger")
+        map["settings_larger_panels"] = DesktopString(text = "Larger panels")
+        map["settings_line_spacing"] = DesktopString(text = "Line spacing")
+        map["settings_looser"] = DesktopString(text = "Looser")
+        map["settings_off"] = DesktopString(text = "Off")
+        map["settings_open_packs"] = DesktopString(text = "Open packs")
+        map["settings_packs_note"] = DesktopString(text = "Packs are data files: same verses and search tables as the library, no code. Import the translations you read; removing one deletes only that file.")
+        map["settings_parallel_translation"] = DesktopString(text = "Parallel translation")
+        map["settings_play"] = DesktopString(text = "Play")
+        map["settings_reading_size"] = DesktopString(text = "Reading size")
+        map["settings_reading_speed"] = DesktopString(text = "Reading speed")
+        map["settings_reading_speed_hint"] = DesktopString(text = "Chapter read-aloud and spoken words · 1.0× is the earlier pace")
+        map["settings_reading_voice"] = DesktopString(text = "Reading voice")
+        map["settings_red_letters"] = DesktopString(text = "Red letters")
+        map["settings_reminder_daily"] = DesktopString(text = "Daily reading reminder")
+        map["settings_reminder_daily_hint"] = DesktopString(text = "A nudge with your next plan day.")
+        map["settings_reminders_note"] = DesktopString(text = "Reminders are scheduled on this device only. Nothing is sent to a server.")
+        map["settings_section_about"] = DesktopString(text = "About Emmaus")
+        map["settings_section_appearance"] = DesktopString(text = "Appearance")
+        map["settings_section_data"] = DesktopString(text = "Data")
+        map["settings_section_pronunciation"] = DesktopString(text = "Pronunciation")
+        map["settings_section_reminders"] = DesktopString(text = "Reminders")
+        map["settings_section_translations"] = DesktopString(text = "Offline translations")
+        map["settings_send_test"] = DesktopString(text = "Send a test")
+        map["settings_serif_type"] = DesktopString(text = "Serif type")
+        map["settings_show_tour"] = DesktopString(text = "Show the welcome tour again")
+        map["settings_slower"] = DesktopString(text = "Slower")
+        map["settings_smaller"] = DesktopString(text = "Smaller")
+        map["settings_smaller_panels"] = DesktopString(text = "Smaller panels")
+        map["settings_strongs_underlines"] = DesktopString(text = "Strong's underlines")
+        map["settings_study_text_size"] = DesktopString(text = "Study text size")
+        map["settings_study_text_size_hint"] = DesktopString(text = "Panels, commentary and notes")
+        map["settings_support_note"] = DesktopString(text = "Emmaus is free, offline, and has no ads or accounts. If it helps you, you can support its work — nothing is locked behind it.")
+        map["settings_support_project"] = DesktopString(text = "Support the project")
+        map["settings_theme_daylight"] = DesktopString(text = "Daylight")
+        map["settings_theme_night"] = DesktopString(text = "Night")
+        map["settings_theme_parchment"] = DesktopString(text = "Parchment")
+        map["settings_theme_sepia"] = DesktopString(text = "Sepia")
+        map["settings_tighter"] = DesktopString(text = "Tighter")
+        map["settings_time"] = DesktopString(text = "Time")
+        map["settings_title"] = DesktopString(text = "Settings")
+        map["settings_translations_installed"] = DesktopString(args = listOf(DesktopArg("installed", "int"), DesktopArg("total", "int"), DesktopArg("missing", "string")), text = "{installed} of {total} installed. Not installed: {missing}")
+        map["settings_tts_note"] = DesktopString(text = "Greek and Hebrew use the system TTS voices. If a language is missing, install it in Android Settings → System → Languages & input → Text-to-speech.")
+        map["settings_verse_numbers"] = DesktopString(text = "Verse numbers")
+        map["settings_verse_of_day"] = DesktopString(text = "Verse of the day")
+        map["settings_verse_of_day_hint"] = DesktopString(text = "One verse each day, no account.")
+        map["settings_voice_automatic"] = DesktopString(text = "Automatic")
+        map["settings_voice_none"] = DesktopString(text = "No offline voice installed for this language.")
+        map["settings_voice_on_device_only"] = DesktopString(text = "Only on-device voices are listed.")
+        map["sheet_tab_compare"] = DesktopString(text = "Compare")
+        map["sheet_tab_notes"] = DesktopString(text = "Notes")
+        map["sheet_tab_original"] = DesktopString(text = "Original")
+        map["sheet_tab_study"] = DesktopString(text = "Study")
+        map["sheet_tab_word"] = DesktopString(text = "Word")
+        map["study_add_bookmark"] = DesktopString(text = "Add bookmark")
+        map["study_add_tag_placeholder"] = DesktopString(text = "Add a tag")
+        map["study_bookmarked"] = DesktopString(text = "Bookmarked")
+        map["study_color_amber"] = DesktopString(text = "amber")
+        map["study_color_fallback"] = DesktopString(text = "colour")
+        map["study_color_lilac"] = DesktopString(text = "lilac")
+        map["study_color_rose"] = DesktopString(text = "rose")
+        map["study_color_sage"] = DesktopString(text = "sage")
+        map["study_color_sky"] = DesktopString(text = "sky")
+        map["study_commentary"] = DesktopString(text = "Commentary")
+        map["study_compare_note"] = DesktopString(text = "Install more translations from Library → Translations & packs.")
+        map["study_compare_translations"] = DesktopString(text = "Compare translations")
+        map["study_cross_references"] = DesktopString(text = "Cross references")
+        map["study_follow_from_verse"] = DesktopString(text = "Follow from this verse")
+        map["study_greek_interlinear"] = DesktopString(text = "Greek interlinear")
+        map["study_hebrew_interlinear"] = DesktopString(text = "Hebrew interlinear")
+        map["study_highlight"] = DesktopString(text = "Highlight")
+        map["study_highlight_color"] = DesktopString(args = listOf(DesktopArg("color", "string")), text = "Highlight {color}")
+        map["study_lookup_query"] = DesktopString(args = listOf(DesktopArg("query", "string")), text = "Look up “{query}”")
+        map["study_macarthur_note"] = DesktopString(text = "MacArthur's study notes are copyrighted and are linked, not bundled.")
+        map["study_mentioned_in_notes"] = DesktopString(text = "Mentioned in your notes")
+        map["study_no_interlinear"] = DesktopString(text = "No interlinear data for this verse.")
+        map["study_not_tagged"] = DesktopString(text = "This translation is not tagged with Strong's numbers. Open KJV to study the original words.")
+        map["study_note_placeholder"] = DesktopString(text = "What do you see?")
+        map["study_occurrences"] = DesktopString(text = "Occurrences")
+        map["study_read"] = DesktopString(text = "Read")
+        map["study_read_full_entry"] = DesktopString(text = "Read the full entry")
+        map["study_read_word"] = DesktopString(text = "Read word")
+        map["study_save_to_note"] = DesktopString(text = "Save to note")
+        map["study_saved_automatically"] = DesktopString(text = "Saved automatically on this device.")
+        map["study_strongs_kjv_only"] = DesktopString(text = "Strong's numbers are available in KJV.")
+        map["study_tags"] = DesktopString(text = "Tags")
+        map["study_tap_a_word"] = DesktopString(text = "Tap a word")
+        map["study_tap_a_word_body"] = DesktopString(text = "Select any word in the text to look it up in the dictionary and see where else it occurs.")
+        map["study_theologian_bible_hub"] = DesktopString(text = "Parallel commentaries & lexicons")
+        map["study_theologian_desiring_god"] = DesktopString(text = "John Piper sermons & articles")
+        map["study_theologian_ligonier"] = DesktopString(text = "R.C. Sproul teaching")
+        map["study_theologians"] = DesktopString(text = "Theologians")
+        map["study_thread"] = DesktopString(text = "Thread")
+        map["study_verses_in_translation"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("translation", "string")), plural = mapOf("one" to "{count} verse in {translation}", "other" to "{count} verses in {translation}"))
+        map["study_words_in_verse"] = DesktopString(text = "Words in this verse")
+        map["study_your_note"] = DesktopString(text = "Your note")
+        map["support_body"] = DesktopString(text = "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. If it has been a help to you, you can support its work.")
+        map["support_donate"] = DesktopString(text = "Donate")
+        map["support_no_page"] = DesktopString(text = "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps.")
+        map["support_open_project"] = DesktopString(text = "Open the project")
+        map["support_title"] = DesktopString(text = "Support Emmaus")
+        map["support_ways"] = DesktopString(text = "Ways to support")
+        map["testament_new"] = DesktopString(text = "New Testament")
+        map["testament_old"] = DesktopString(text = "Old Testament")
+        map["topics_placeholder"] = DesktopString(text = "Subject or word…")
+        map["topics_subjects_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} subject", "other" to "{count} subjects"))
+        map["topics_subtitle"] = DesktopString(text = "Nave's Topical Bible, by subject.")
+        map["topics_title"] = DesktopString(text = "Topics")
+        map["tts_available"] = DesktopString(args = listOf(DesktopArg("locale", "string")), text = "Available ({locale})")
+        map["tts_not_installed"] = DesktopString(args = listOf(DesktopArg("locale", "string")), text = "Voice not installed ({locale})")
+        map["tts_starting"] = DesktopString(text = "TTS starting…")
+        map["tts_voice_female"] = DesktopString(text = "Female voice")
+        map["tts_voice_male"] = DesktopString(text = "Male voice")
+        map["tts_voice_numbered"] = DesktopString(args = listOf(DesktopArg("label", "string"), DesktopArg("number", "int")), text = "{label} {number}")
+        map["update_available_title"] = DesktopString(args = listOf(DesktopArg("version", "string")), text = "Update available · v{version}")
+        map["update_cert_note"] = DesktopString(text = "The download is checked against this app's signing certificate before Android installs it.")
+        map["update_download_install"] = DesktopString(text = "Download & install")
+        map["verse_actions_add_note"] = DesktopString(text = "Add a note")
+        map["verse_actions_copy_verse"] = DesktopString(text = "Copy verse")
+        map["verse_actions_highlight"] = DesktopString(text = "Highlight")
+        map["verse_actions_remove_bookmark"] = DesktopString(text = "Remove bookmark")
+        map["verse_actions_remove_highlight"] = DesktopString(text = "Remove highlight")
+        map["verse_actions_study"] = DesktopString(text = "Study this verse")
+        map["verse_actions_verse_copied"] = DesktopString(text = "Verse copied")
+        map["word_study_empty_body"] = DesktopString(text = "Enter a Strong's number, a Hebrew or Greek word, or an English gloss.")
+        map["word_study_empty_title"] = DesktopString(text = "Study any word")
+        map["word_study_parsing"] = DesktopString(text = "Parsing…")
+        map["word_study_placeholder"] = DesktopString(text = "G26, H430, love, covenant…")
+        map["word_study_subtitle"] = DesktopString(text = "Strong's, morphology, and every occurrence")
+        map["word_study_title"] = DesktopString(text = "Word Study")
+        return map
+    }
+}

@@ -520,11 +520,14 @@ private fun PackPill(
 
 private fun progressLabel(progress: Float?): String {
     val value = (progress ?: 0f).coerceIn(0f, 1f)
-    return if (value <= 0f) "Downloading…" else "${(value * 100).toInt()}%"
+    return if (value <= 0f) {
+        DesktopStrings.text(DesktopStringKeys.common_action_downloading)
+    } else {
+        DesktopStrings.text(DesktopStringKeys.common_percent, (value * 100).toInt())
+    }
 }
 
-private fun formatPackBytes(bytes: Long): String =
-    String.format(Locale.getDefault(), "%.1f MB", bytes / 1048576.0)
+private fun formatPackBytes(bytes: Long): String = DesktopStrings.megabytes(bytes)
 
 private fun friendlyPackError(error: Throwable?, fallback: String): String {
     if (error == null) return fallback

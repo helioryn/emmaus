@@ -62,7 +62,7 @@ data class BibleProgress(
         get() = if (totalChapters <= 0) 0f else (chaptersRead.toFloat() / totalChapters).coerceIn(0f, 1f)
 
     val percentLabel: String
-        get() = String.format(Locale.US, "%.1f%%", fraction * 100f)
+        get() = DesktopStrings.percent(fraction)
 
     val booksFinished: Int get() = books.count { it.complete }
     val booksStarted: Int get() = books.count { it.chaptersRead > 0 }
@@ -88,7 +88,8 @@ data class ReadingStats(
  * stats. No Compose or file access, so everything here is unit-tested.
  */
 object DesktopReadingLog {
-    private val DAY_FORMAT = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ENGLISH)
+    private fun dayFormat(): DateTimeFormatter =
+        DateTimeFormatter.ofPattern("EEE d MMM yyyy", DesktopStrings.javaLocale)
     private val SOURCE_PRIORITY = mapOf(
         ReadingLogEntry.SOURCE_READER to 0,
         ReadingLogEntry.SOURCE_MANUAL to 1,
@@ -109,7 +110,7 @@ object DesktopReadingLog {
         today -> "Today"
         today.minusDays(1) -> "Yesterday"
         today.plusDays(1) -> "Tomorrow"
-        else -> date.format(DAY_FORMAT)
+        else -> date.format(dayFormat())
     }
 
     fun sourceLabel(source: String): String = when (source) {

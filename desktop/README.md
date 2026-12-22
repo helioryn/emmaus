@@ -49,6 +49,33 @@ Windows); a chosen file is remembered in `library-path` beside it. If the
 download fails, the screen shows the URL and the save path so it can be fetched
 in a browser. The desktop launcher uses the same flow.
 
+## Localization
+
+Desktop UI strings come from the shared `../localization/<locale>.json` tables
+via the generated `DesktopStringsGenerated.kt` (compile-checked
+`DesktopStringKeys` constants + English table) and bundled
+`src/main/resources/i18n/<locale>.json` resources, loaded by `DesktopStrings.kt`.
+Regenerate after changing a table:
+
+```bash
+python3 ../tools/localization/export_strings.py --platform desktop
+python3 ../tools/localization/export_strings.py --check
+```
+
+Settings → Language offers System default, English, Español, Português
+(Brasil), Français and Deutsch and applies immediately (missing keys fall back
+to English per key; draft samples are partial). Locale-aware number, MB,
+percent and date formatting follows the selected language. For pseudo-locale
+QA (overflow checks):
+
+```bash
+EMMAUS_LOCALE=en-XA ./gradlew run
+```
+
+See `../tools/localization/README.md` for the schema, placeholder/plural
+rules, how to add a locale, RTL readiness and the list of screens still
+hardcoded in English (reader, library, plans, sermons, memory, journey, etc.).
+
 ## Build Linux packages
 
 On Linux, with JDK 21 and `rpm`/`rpmbuild`, `dpkg`, `cpio`, and FUSE (`libfuse2`

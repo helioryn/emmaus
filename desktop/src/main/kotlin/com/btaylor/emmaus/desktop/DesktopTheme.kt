@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -80,17 +81,19 @@ private val Night = DesktopColors(
 )
 
 /** Theme choices shared with Android and macOS (`settings.theme`). */
-data class DesktopThemeOption(val id: String, val label: String)
+data class DesktopThemeOption(val id: String, val labelKey: String) {
+    val label: String get() = DesktopStrings.text(labelKey)
+}
 
 object DesktopThemes {
     const val KEY = "theme"
     const val DEFAULT = "parchment"
 
     val all: List<DesktopThemeOption> = listOf(
-        DesktopThemeOption("parchment", "Parchment"),
-        DesktopThemeOption("light", "Daylight"),
-        DesktopThemeOption("sepia", "Sepia"),
-        DesktopThemeOption("night", "Night")
+        DesktopThemeOption("parchment", DesktopStringKeys.settings_theme_parchment),
+        DesktopThemeOption("light", DesktopStringKeys.settings_theme_daylight),
+        DesktopThemeOption("sepia", DesktopStringKeys.settings_theme_sepia),
+        DesktopThemeOption("night", DesktopStringKeys.settings_theme_night)
     )
 
     /** Accepts the stored Android/macOS ids and falls back to Parchment for blanks/unknown values. */
@@ -102,7 +105,9 @@ object DesktopThemes {
         else -> DEFAULT
     }
 
-    fun label(id: String): String = all.firstOrNull { it.id == parse(id) }?.label ?: "Parchment"
+    fun label(id: String): String =
+        all.firstOrNull { it.id == parse(id) }?.label
+            ?: DesktopStrings.text(DesktopStringKeys.settings_theme_parchment)
 
     fun colors(name: String?): DesktopColors = when (parse(name)) {
         "light" -> Daylight
@@ -188,7 +193,10 @@ fun DesktopTheme(themeName: String = DesktopThemes.DEFAULT, content: @Composable
             titleMedium = TextStyle(fontFamily = UiFont, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         )
     ) {
-        CompositionLocalProvider(LocalDesktopColors provides colors) { content() }
+        CompositionLocalProvider(
+            LocalDesktopColors provides colors,
+            LocalLayoutDirection provides DesktopStrings.layoutDirection
+        ) { content() }
     }
 }
 
