@@ -14,6 +14,9 @@
 		0D4A5A507A9879D270C0401D /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E93D594029FF234AB5386A6 /* Reminders.swift */; };
 		0DACB55AA590D0C6845BB300 /* bible.db in Resources */ = {isa = PBXBuildFile; fileRef = 14FF2DCAC79E70C28FEB2154 /* bible.db */; };
 		0EC6F9B582A14B6B3897BAEE /* Sermons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FD7245C8C9E796DF093BBB /* Sermons.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* JourneySceneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60718293A4B5C6D /* JourneySceneModel.swift */; };
+		C3D4E5F60718293A4B5C6D7E /* JourneySceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F60718293A4B5C6D7E8F /* JourneySceneView.swift */; };
+		E5F60718293A4B5C6D7E8F90 /* journey-scene.webp in Resources */ = {isa = PBXBuildFile; fileRef = F60718293A4B5C6D7E8F90A1 /* journey-scene.webp */; };
 		1D65B018EFC73F7A7BAD9DB3 /* SearchQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C5E849CA48770C5B8737D6D /* SearchQuery.swift */; };
 		1E4F235B7F7FBD3F1BDCFA74 /* BookPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CF812D60EC2E3C3B0CB7F76 /* BookPickerSheet.swift */; };
 		2427182BBA687ACD744978EE /* StudySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA92D3DC608FEBA3B3CC2470 /* StudySheet.swift */; };
@@ -43,6 +46,9 @@
 		0F58B30BD2E154D20A0BD7FB /* StrongsSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrongsSearch.swift; sourceTree = "<group>"; };
 		0FB87A40620010515C2C08DE /* AppearanceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSheet.swift; sourceTree = "<group>"; };
 		111BF1FECAED280B160EAB12 /* Milestones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Milestones.swift; sourceTree = "<group>"; };
+		B2C3D4E5F60718293A4B5C6D /* JourneySceneModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneySceneModel.swift; sourceTree = "<group>"; };
+		D4E5F60718293A4B5C6D7E8F /* JourneySceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneySceneView.swift; sourceTree = "<group>"; };
+		F60718293A4B5C6D7E8F90A1 /* journey-scene.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; path = "journey-scene.webp"; sourceTree = "<group>"; };
 		14FF2DCAC79E70C28FEB2154 /* bible.db */ = {isa = PBXFileReference; path = bible.db; sourceTree = "<group>"; };
 		169FD04F55180F3024DB85BB /* BibleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleStore.swift; sourceTree = "<group>"; };
 		17345DDFC5E403333CE1D04D /* IOSComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSComponents.swift; sourceTree = "<group>"; };
@@ -126,6 +132,7 @@
 			isa = PBXGroup;
 			children = (
 				14FF2DCAC79E70C28FEB2154 /* bible.db */,
+				F60718293A4B5C6D7E8F90A1 /* journey-scene.webp */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -137,6 +144,8 @@
 				A8FD11C1056919374A6F850C /* BookIntros.swift */,
 				F55B0D25278A2A309509BFA4 /* Database.swift */,
 				EA7A5EA7952F60921CB0CC49 /* FollowModels.swift */,
+				B2C3D4E5F60718293A4B5C6D /* JourneySceneModel.swift */,
+				D4E5F60718293A4B5C6D7E8F /* JourneySceneView.swift */,
 				111BF1FECAED280B160EAB12 /* Milestones.swift */,
 				36276BBCC5805BFA2FFAD3F8 /* Models.swift */,
 				1EF943EC9CEED8CF7E799A26 /* Morphology.swift */,
@@ -251,6 +260,7 @@
 			files = (
 				DC5D4DB0072E46C9EE62499A /* Assets.xcassets in Resources */,
 				0DACB55AA590D0C6845BB300 /* bible.db in Resources */,
+				E5F60718293A4B5C6D7E8F90 /* journey-scene.webp in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -271,6 +281,8 @@
 				E4EF586FD06BB068505A415A /* FollowScreen.swift in Sources */,
 				8F3D2231FB130878CB309DC5 /* IOSAppModel.swift in Sources */,
 				7BC65C091372A4FE54A9CA55 /* IOSComponents.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* JourneySceneModel.swift in Sources */,
+				C3D4E5F60718293A4B5C6D7E /* JourneySceneView.swift in Sources */,
 				B4FC06AA23B0E52184D04F2F /* JourneyScreen.swift in Sources */,
 				04803EC92063F394ED5C349F /* Milestones.swift in Sources */,
 				F45DBDB4D625D6E90EAD95DF /* Models.swift in Sources */,

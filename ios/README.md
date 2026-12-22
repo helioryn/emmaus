@@ -15,8 +15,11 @@ user store, milestones, guided paths, themes) with a native SwiftUI UI.
 - **Cross-references** open the passage and add it to the active thread.
 - **Commentary** for the selected verse (the bundled public-domain works).
 - **Notes** saved to the same `user.db` schema as the Mac and Android apps.
-- **Journey**: Road and Garden views, reading rhythm stats, marks shelf with
-  progress, mark detail.
+- **Journey**: one merged living garden-path banner (fourteen day lanterns,
+  plants sprouting beside lit lanterns, extra blooms from the year's reading
+  days, gentle flicker/blink, reduced-motion static state), reading rhythm
+  stats, marks shelf with progress, mark detail. The old Road/Garden toggle is
+  gone; the stored `journeyView` setting is left unused for compatibility.
 - **Follow**: persistent threads (rename, delete, new thread) and six guided
   paths with checkoffs that open each stop in the reader.
 - **Milestone celebrations**: the same quiet overlay when a mark is earned.
