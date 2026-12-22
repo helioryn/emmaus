@@ -1,0 +1,736 @@
+import SwiftUI
+#if canImport(AppKit)
+import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
+
+/// Loads the approved golden-hour panorama once for the Journey banner.
+/// `journey-scene.webp` ships in the Mac app bundle (copied by `build_app.sh`)
+/// and in the iOS app (`project.yml`); WebP decoding is native on macOS 11+
+/// and iOS 14+ (deployment targets are macOS 14 / iOS 17).
+enum JourneySceneArt {
+    static let resourceName = "journey-scene"
+    static let resourceExtension = "webp"
+
+    /// Decoded once and reused across frames; nil falls back to a painted gradient.
+    static let image: Image? = loadImage()
+
+    static func resourceURL() -> URL? {
+        if let url = Bundle.main.url(forResource: resourceName, withExtension: resourceExtension) {
+            return url
+        }
+        // `swift run` / local tests: repository Resources folder.
+        let local = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            .appendingPathComponent("Resources/\(resourceName).\(resourceExtension)")
+        return FileManager.default.fileExists(atPath: local.path) ? local : nil
+    }
+
+    private static func loadImage() -> Image? {
+        guard let url = resourceURL() else { return nil }
+        #if canImport(AppKit)
+        guard let nsImage = NSImage(contentsOf: url) else { return nil }
+        return Image(nsImage: nsImage)
+        #elseif canImport(UIKit)
+        guard let uiImage = UIImage(contentsOfFile: url.path) else { return nil }
+        return Image(uiImage: uiImage)
+        #else
+        return nil
+        #endif
+    }
+}
+
+private struct JourneySceneWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+/// The responsive Journey banner: one Canvas draws the panorama band, warm
+/// lantern glow/flicker, sprouting plants and blooms, drifting motes, vignette
+/// and a gentle hover parallax. Everything shares the same `visibleBand`
+/// mapping so overlays stay on the painted lanterns. Reduced motion pauses the
+/// timeline and renders the finished, static scene.
+struct JourneySceneBanner: View {
+    let scene: JourneySceneModel.Scene
+    let reduceMotion: Bool
+
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var availableWidth: CGFloat = 0
+    @State private var hover: CGPoint = .zero
+    @State private var openedAt = Date()
+
+    var body: some View {
+        let height = JourneySceneModel.bannerHeight(width: availableWidth)
+        // Pause the timeline for reduced motion and while the app is inactive;
+        // TimelineView itself stops updating when the view is off screen.
+        let paused = reduceMotion || scenePhase != .active
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { timeline in
+            let time: CGFloat = reduceMotion
+                ? 0
+                : max(0, CGFloat(timeline.date.timeIntervalSince(openedAt)))
+            Canvas { context, size in
+                JourneySceneRenderer.draw(
+                    context,
+                    size: size,
+                    image: JourneySceneArt.image,
+                    scene: scene,
+                    time: time,
+                    reduceMotion: reduceMotion,
+                    hoverX: hover.x,
+                    hoverY: hover.y
+                )
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .clipped()
+        .background(
+            GeometryReader { geo in
+                Color.clear.preference(key: JourneySceneWidthKey.self, value: geo.size.width)
+            }
+        )
+        .onPreferenceChange(JourneySceneWidthKey.self) { width in
+            if abs(width - availableWidth) > 0.5 {
+                availableWidth = width
+            }
+        }
+        #if os(macOS)
+        .onContinuousHover { phase in
+            switch phase {
+            case .active(let location):
+                let w = max(availableWidth, 1)
+                let h = max(height, 1)
+                hover = CGPoint(
+                    x: min(max((location.x / w) * 2 - 1, -1), 1),
+                    y: min(max((location.y / h) * 2 - 1, -1), 1)
+                )
+            case .ended:
+                hover = .zero
+            }
+        }
+        #endif
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(scene.accessibilitySummary))
+        .accessibilityAddTraits(.isImage)
+    }
+}
+
+/// Palette of the fixed golden-hour scene (matching the desktop Compose scene;
+/// card surfaces and text still follow the app theme).
+private enum JourneyScenePalette {
+    static let frame = Color(hex: "4A3322")
+    static let glassLit = Color(hex: "FFD57C")
+    static let glassUnlit = Color(hex: "7A5B37")
+    static let haloCore = Color(hex: "FFDC94")
+    static let haloMid = Color(hex: "FFAE44")
+    static let haloOuter = Color(hex: "FF8A2A")
+    static let coreHot = Color(hex: "FFF6D8")
+    static let coreWarm = Color(hex: "FFD983")
+    static let unlitDim = Color(hex: "1A1208")
+    static let stem = Color(hex: "4A6B33")
+    static let leaf = Color(hex: "577A3B")
+    static let daisyPetal = Color(hex: "F9F4E4")
+    static let daisyCenter = Color(hex: "EFBE4B")
+    static let poppyPetal = Color(hex: "DF6C2A")
+    static let poppyCenter = Color(hex: "3F2412")
+    static let lavender = Color(hex: "8E6BB0")
+    static let mote = Color(hex: "FFE6AE")
+    static let vignette = Color(hex: "100A04")
+    static let fallbackTop = Color(hex: "FFC98A")
+    static let fallbackMid = Color(hex: "8A9A56")
+    static let fallbackBottom = Color(hex: "3E4A2A")
+}
+
+/// Draws the whole Journey scene in one pass. Kept as plain functions so the
+/// Canvas closure stays cheap and easy to reason about.
+enum JourneySceneRenderer {
+    static func draw(
+        _ context: GraphicsContext,
+        size: CGSize,
+        image: Image?,
+        scene: JourneySceneModel.Scene,
+        time: CGFloat,
+        reduceMotion: Bool,
+        hoverX: CGFloat = 0,
+        hoverY: CGFloat = 0
+    ) {
+        let w = size.width
+        let h = size.height
+        guard w > 0, h > 0 else { return }
+        let band = JourneySceneModel.visibleBand(width: w, height: h)
+        let parallax = JourneySceneModel.parallaxShift(
+            hoverX: hoverX,
+            hoverY: hoverY,
+            reduceMotion: reduceMotion
+        )
+
+        // Art and every overlay share one transform, so a glow or flower never
+        // drifts off its painted lantern. The 4% overscan hides the edges
+        // during the small hover parallax.
+        var sceneContext = context
+        sceneContext.clip(to: Path(CGRect(origin: .zero, size: size)))
+        sceneContext.translateBy(x: w / 2, y: h / 2)
+        sceneContext.scaleBy(x: JourneySceneModel.bannerOverscan, y: JourneySceneModel.bannerOverscan)
+        sceneContext.translateBy(x: -w / 2, y: -h / 2)
+        sceneContext.translateBy(x: parallax.x * w * 0.012, y: parallax.y * h * 0.018)
+
+        drawSceneImage(&sceneContext, image: image, band: band, size: size)
+        drawAtmosphere(&sceneContext, size: size)
+
+        for slot in scene.lanterns where !slot.lit {
+            let cx = band.screenX(slot.x, width: w)
+            let cy = band.screenY(slot.y, height: h)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, bannerHeight: h)
+            // Painted lanterns are dimmed; interpolated slots get their own dark lantern.
+            if slot.painted {
+                drawUnlitDim(&sceneContext, cx: cx, cy: cy, core: core)
+            } else {
+                drawProceduralLantern(&sceneContext, cx: cx, cy: cy, core: core, lit: false, bannerHeight: h)
+            }
+        }
+
+        // Halos sit behind the procedural frames so the silhouettes stay crisp.
+        for slot in scene.lanterns where slot.lit {
+            let cx = band.screenX(slot.x, width: w)
+            let cy = band.screenY(slot.y, height: h)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, bannerHeight: h)
+            let intensity = JourneySceneModel.glowIntensity(slot: slot, time: time, reduceMotion: reduceMotion)
+            drawLanternHalo(&sceneContext, cx: cx, cy: cy, core: core, intensity: intensity)
+        }
+
+        for slot in scene.lanterns where slot.lit && !slot.painted {
+            let cx = band.screenX(slot.x, width: w)
+            let cy = band.screenY(slot.y, height: h)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, bannerHeight: h)
+            drawProceduralLantern(&sceneContext, cx: cx, cy: cy, core: core, lit: true, bannerHeight: h)
+        }
+
+        for slot in scene.lanterns where slot.lit {
+            let cx = band.screenX(slot.x, width: w)
+            let cy = band.screenY(slot.y, height: h)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, bannerHeight: h)
+            let intensity = JourneySceneModel.glowIntensity(slot: slot, time: time, reduceMotion: reduceMotion)
+            drawLanternCore(&sceneContext, cx: cx, cy: cy, core: core, intensity: intensity)
+        }
+
+        for slot in scene.lanterns {
+            guard let plant = slot.plant else { continue }
+            let grow = JourneySceneModel.growthProgress(index: slot.index, time: time, reduceMotion: reduceMotion)
+            if grow <= 0 { continue }
+            let sway: CGFloat = reduceMotion
+                ? 0
+                : CGFloat(sin(Double(time) * 0.8 + Double(plant.phase))) * 2.6
+            drawPlantShape(
+                &sceneContext,
+                kind: plant.kind,
+                baseX: band.screenX(plant.x, width: w),
+                baseY: band.screenY(plant.y, height: h),
+                height: h * 0.155 * plant.scale * grow,
+                rotationDegrees: plant.lean + sway,
+                alpha: 1
+            )
+        }
+
+        for (order, bloom) in scene.blooms.enumerated() {
+            let grow = JourneySceneModel.bloomGrowth(order: order, time: time, reduceMotion: reduceMotion)
+            if grow <= 0 { continue }
+            let sway: CGFloat = reduceMotion
+                ? 0
+                : CGFloat(sin(Double(time) * 0.7 + Double(bloom.phase))) * 2.2
+            let lean = (JourneySceneModel.hash01(bloom.spot, 17) - 0.5) * 22
+            drawPlantShape(
+                &sceneContext,
+                kind: bloom.kind,
+                baseX: band.screenX(bloom.x, width: w),
+                baseY: band.screenY(bloom.y, height: h),
+                height: h * 0.105 * bloom.scale * grow,
+                rotationDegrees: lean + sway,
+                alpha: 0.94
+            )
+        }
+
+        drawMotes(&context, size: size, time: time, reduceMotion: reduceMotion)
+        drawVignette(&context, size: size)
+    }
+
+    // MARK: - Art and atmosphere
+
+    private static func drawSceneImage(
+        _ context: inout GraphicsContext,
+        image: Image?,
+        band: JourneySceneModel.Band,
+        size: CGSize
+    ) {
+        let w = size.width
+        let h = size.height
+        guard let image else {
+            let rect = Path(CGRect(origin: .zero, size: size))
+            context.fill(
+                rect,
+                with: .linearGradient(
+                    Gradient(colors: [
+                        JourneyScenePalette.fallbackTop,
+                        JourneyScenePalette.fallbackMid,
+                        JourneyScenePalette.fallbackBottom,
+                    ]),
+                    startPoint: CGPoint(x: w / 2, y: 0),
+                    endPoint: CGPoint(x: w / 2, y: h)
+                )
+            )
+            return
+        }
+        // Source band [top, bottom] fills the banner: full width, cropped height.
+        let fullHeight = h / max(band.height, 0.001)
+        let destination = CGRect(
+            x: 0,
+            y: -band.top * fullHeight,
+            width: w,
+            height: fullHeight
+        )
+        context.draw(image, in: destination)
+    }
+
+    private static func drawAtmosphere(_ context: inout GraphicsContext, size: CGSize) {
+        let w = size.width
+        let h = size.height
+        let rect = Path(CGRect(origin: .zero, size: size))
+        // Warm sunset wash from the upper right, keeping the golden-hour light.
+        context.fill(
+            rect,
+            with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: Color(hex: "FFC66D").opacity(0.27), location: 0),
+                    .init(color: Color(hex: "FFB35A").opacity(0.13), location: 0.55),
+                    .init(color: Color(hex: "FFB35A").opacity(0), location: 1),
+                ]),
+                center: CGPoint(x: w * 0.86, y: -h * 0.1),
+                startRadius: 0,
+                endRadius: w * 0.62
+            )
+        )
+        // Gentle darkening at the bottom so glows and plants read clearly.
+        context.fill(
+            rect,
+            with: .linearGradient(
+                Gradient(stops: [
+                    .init(color: Color.clear, location: 0),
+                    .init(color: Color.clear, location: 0.55),
+                    .init(color: Color(hex: "140D06").opacity(0.33), location: 1),
+                ]),
+                startPoint: .zero,
+                endPoint: CGPoint(x: 0, y: h)
+            )
+        )
+    }
+
+    private static func drawVignette(_ context: inout GraphicsContext, size: CGSize) {
+        let w = size.width
+        let h = size.height
+        let rect = Path(CGRect(origin: .zero, size: size))
+        context.fill(
+            rect,
+            with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: Color.clear, location: 0),
+                    .init(color: Color.clear, location: 0.60),
+                    .init(color: JourneyScenePalette.vignette.opacity(0.60), location: 1),
+                ]),
+                center: CGPoint(x: w * 0.5, y: h * 0.44),
+                startRadius: 0,
+                endRadius: w * 0.62
+            )
+        )
+    }
+
+    // MARK: - Lanterns
+
+    /// A small lantern for interpolated slots the art does not paint itself.
+    private static func drawProceduralLantern(
+        _ context: inout GraphicsContext,
+        cx: CGFloat,
+        cy: CGFloat,
+        core: CGFloat,
+        lit: Bool,
+        bannerHeight: CGFloat
+    ) {
+        let frame = JourneyScenePalette.frame.opacity(0.92)
+        let glass = lit
+            ? JourneyScenePalette.glassLit.opacity(0.96)
+            : JourneyScenePalette.glassUnlit.opacity(0.88)
+        let edge = max(core * 0.14, 0.8)
+
+        // Post down to the flowerbed, clamped inside the banner so it never clips.
+        let postStart = cy + core * 1.15
+        let postBottom = JourneySceneModel.postBottomY(
+            centerY: cy,
+            core: core,
+            bannerHeight: bannerHeight
+        )
+        if postBottom > postStart {
+            var post = Path()
+            post.move(to: CGPoint(x: cx, y: postStart))
+            post.addLine(to: CGPoint(x: cx, y: postBottom))
+            context.stroke(
+                post,
+                with: .color(frame),
+                style: StrokeStyle(lineWidth: max(core * 0.22, 1.2), lineCap: .round)
+            )
+        }
+
+        // Tapered glass pane.
+        var glassPath = Path()
+        glassPath.move(to: CGPoint(x: cx - core * 0.82, y: cy - core * 0.95))
+        glassPath.addLine(to: CGPoint(x: cx + core * 0.82, y: cy - core * 0.95))
+        glassPath.addLine(to: CGPoint(x: cx + core * 0.68, y: cy + core * 0.95))
+        glassPath.addLine(to: CGPoint(x: cx - core * 0.68, y: cy + core * 0.95))
+        glassPath.closeSubpath()
+        context.fill(glassPath, with: .color(glass))
+        context.stroke(glassPath, with: .color(frame), style: StrokeStyle(lineWidth: edge))
+
+        var divider = Path()
+        divider.move(to: CGPoint(x: cx, y: cy - core * 0.95))
+        divider.addLine(to: CGPoint(x: cx, y: cy + core * 0.95))
+        context.stroke(divider, with: .color(frame), lineWidth: max(core * 0.09, 0.8))
+
+        // Flared roof, ring handle and base bracket.
+        var roof = Path()
+        roof.move(to: CGPoint(x: cx - core * 1.28, y: cy - core * 0.98))
+        roof.addLine(to: CGPoint(x: cx - core * 0.30, y: cy - core * 1.72))
+        roof.addLine(to: CGPoint(x: cx + core * 0.30, y: cy - core * 1.72))
+        roof.addLine(to: CGPoint(x: cx + core * 1.28, y: cy - core * 0.98))
+        roof.closeSubpath()
+        context.fill(roof, with: .color(frame))
+
+        let ringRadius = core * 0.24
+        let ringCenter = CGPoint(x: cx, y: cy - core * 1.94)
+        let ring = Path(ellipseIn: CGRect(
+            x: ringCenter.x - ringRadius,
+            y: ringCenter.y - ringRadius,
+            width: ringRadius * 2,
+            height: ringRadius * 2
+        ))
+        context.stroke(
+            ring,
+            with: .color(frame),
+            style: StrokeStyle(lineWidth: max(core * 0.11, 1))
+        )
+
+        let bracket = Path(roundedRect: CGRect(
+            x: cx - core * 0.92,
+            y: cy + core * 0.95,
+            width: core * 1.84,
+            height: core * 0.30
+        ), cornerRadius: core * 0.08)
+        context.fill(bracket, with: .color(frame))
+    }
+
+    /// Dark, soft overlay so an unlit lantern clearly reads as out.
+    private static func drawUnlitDim(
+        _ context: inout GraphicsContext,
+        cx: CGFloat,
+        cy: CGFloat,
+        core: CGFloat
+    ) {
+        let r = max(core * 2.0, 5)
+        let center = CGPoint(x: cx, y: cy)
+        context.fill(
+            Path(ellipseIn: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)),
+            with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: JourneyScenePalette.unlitDim.opacity(0.70), location: 0),
+                    .init(color: JourneyScenePalette.unlitDim.opacity(0.40), location: 0.5),
+                    .init(color: JourneyScenePalette.unlitDim.opacity(0), location: 1),
+                ]),
+                center: center,
+                startRadius: 0,
+                endRadius: r
+            )
+        )
+    }
+
+    private static func drawLanternHalo(
+        _ context: inout GraphicsContext,
+        cx: CGFloat,
+        cy: CGFloat,
+        core: CGFloat,
+        intensity: CGFloat
+    ) {
+        guard intensity > 0 else { return }
+        let haloR = max(core * 3.4, 14) * (0.88 + 0.12 * intensity)
+        let center = CGPoint(x: cx, y: cy)
+        var glow = context
+        glow.blendMode = .screen
+        glow.fill(
+            Path(ellipseIn: CGRect(x: cx - haloR, y: cy - haloR, width: haloR * 2, height: haloR * 2)),
+            with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: JourneyScenePalette.haloCore.opacity(Double(0.70 * intensity)), location: 0),
+                    .init(color: JourneyScenePalette.haloMid.opacity(Double(0.40 * intensity)), location: 0.32),
+                    .init(color: JourneyScenePalette.haloOuter.opacity(Double(0.15 * intensity)), location: 0.65),
+                    .init(color: JourneyScenePalette.haloOuter.opacity(0), location: 1),
+                ]),
+                center: center,
+                startRadius: 0,
+                endRadius: haloR
+            )
+        )
+    }
+
+    private static func drawLanternCore(
+        _ context: inout GraphicsContext,
+        cx: CGFloat,
+        cy: CGFloat,
+        core: CGFloat,
+        intensity: CGFloat
+    ) {
+        guard intensity > 0 else { return }
+        let coreR = max(core * 1.35, 6)
+        let center = CGPoint(x: cx, y: cy)
+        var glow = context
+        glow.blendMode = .screen
+        glow.fill(
+            Path(ellipseIn: CGRect(x: cx - coreR, y: cy - coreR, width: coreR * 2, height: coreR * 2)),
+            with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: JourneyScenePalette.coreHot.opacity(Double(0.62 * intensity)), location: 0),
+                    .init(color: JourneyScenePalette.coreWarm.opacity(Double(0.34 * intensity)), location: 0.5),
+                    .init(color: JourneyScenePalette.coreWarm.opacity(0), location: 1),
+                ]),
+                center: center,
+                startRadius: 0,
+                endRadius: coreR
+            )
+        )
+    }
+
+    // MARK: - Plants and blooms
+
+    /// A growing plant: stem, leaves and a flower head (or lavender buds / leaf shoot).
+    private static func drawPlantShape(
+        _ context: inout GraphicsContext,
+        kind: JourneySceneModel.PlantKind,
+        baseX: CGFloat,
+        baseY: CGFloat,
+        height: CGFloat,
+        rotationDegrees: CGFloat,
+        alpha: CGFloat
+    ) {
+        guard height > 0.5 else { return }
+        let stemWidth = min(max(height * 0.075, 1.1), 2.6)
+
+        var rotated = context
+        rotated.translateBy(x: baseX, y: baseY)
+        rotated.rotate(by: .degrees(Double(rotationDegrees)))
+        rotated.translateBy(x: -baseX, y: -baseY)
+
+        let topX = baseX + height * 0.06
+        let topY = baseY - height
+        var stem = Path()
+        stem.move(to: CGPoint(x: baseX, y: baseY))
+        stem.addQuadCurve(
+            to: CGPoint(x: topX, y: topY),
+            control: CGPoint(x: baseX - height * 0.08, y: baseY - height * 0.55)
+        )
+        rotated.stroke(
+            stem,
+            with: .color(JourneyScenePalette.stem.opacity(Double(alpha))),
+            style: StrokeStyle(lineWidth: stemWidth, lineCap: .round)
+        )
+
+        let leafLength = height * 0.38
+        let leafWidth = height * 0.16
+        drawLeaf(
+            &rotated,
+            alpha: alpha,
+            anchorX: baseX,
+            anchorY: baseY - height * 0.34,
+            degrees: -42,
+            length: leafLength,
+            width: leafWidth
+        )
+        drawLeaf(
+            &rotated,
+            alpha: alpha,
+            anchorX: baseX,
+            anchorY: baseY - height * 0.52,
+            degrees: 40,
+            length: leafLength * 0.92,
+            width: leafWidth
+        )
+        if kind == .leafShoot {
+            drawLeaf(
+                &rotated,
+                alpha: alpha,
+                anchorX: baseX,
+                anchorY: baseY - height * 0.72,
+                degrees: -30,
+                length: leafLength * 0.8,
+                width: leafWidth * 0.9
+            )
+            drawLeaf(
+                &rotated,
+                alpha: alpha,
+                anchorX: baseX,
+                anchorY: baseY - height * 0.86,
+                degrees: 32,
+                length: leafLength * 0.7,
+                width: leafWidth * 0.85
+            )
+        }
+
+        switch kind {
+        case .daisy:
+            drawPetalFlower(
+                &rotated,
+                center: CGPoint(x: topX, y: topY),
+                radius: height * 0.34,
+                petals: 8,
+                petalWidthRatio: 0.44,
+                petalColor: JourneyScenePalette.daisyPetal,
+                centerColor: JourneyScenePalette.daisyCenter,
+                alpha: alpha
+            )
+        case .poppy:
+            drawPetalFlower(
+                &rotated,
+                center: CGPoint(x: topX, y: topY),
+                radius: height * 0.36,
+                petals: 5,
+                petalWidthRatio: 0.60,
+                petalColor: JourneyScenePalette.poppyPetal,
+                centerColor: JourneyScenePalette.poppyCenter,
+                alpha: alpha
+            )
+        case .lavender:
+            for j in 0..<7 {
+                let t = 0.56 + CGFloat(j) * 0.065
+                let offset: CGFloat = j % 2 == 0 ? -1 : 1
+                let bx = baseX + (topX - baseX) * t + offset * height * 0.060
+                let by = baseY - height * t
+                let radius = height * (0.085 - CGFloat(j) * 0.004)
+                rotated.fill(
+                    Path(ellipseIn: CGRect(
+                        x: bx - radius,
+                        y: by - radius,
+                        width: radius * 2,
+                        height: radius * 2
+                    )),
+                    with: .color(JourneyScenePalette.lavender.opacity(Double(alpha * 0.95)))
+                )
+            }
+            let radius = height * 0.07
+            let cx = topX
+            let cy = topY - height * 0.03
+            rotated.fill(
+                Path(ellipseIn: CGRect(
+                    x: cx - radius,
+                    y: cy - radius,
+                    width: radius * 2,
+                    height: radius * 2
+                )),
+                with: .color(JourneyScenePalette.lavender.opacity(Double(alpha)))
+            )
+        case .leafShoot:
+            break
+        }
+    }
+
+    private static func drawLeaf(
+        _ context: inout GraphicsContext,
+        alpha: CGFloat,
+        anchorX: CGFloat,
+        anchorY: CGFloat,
+        degrees: CGFloat,
+        length: CGFloat,
+        width: CGFloat
+    ) {
+        var rotated = context
+        rotated.translateBy(x: anchorX, y: anchorY)
+        rotated.rotate(by: .degrees(Double(degrees)))
+        rotated.translateBy(x: -anchorX, y: -anchorY)
+        let rect = CGRect(
+            x: anchorX - width / 2,
+            y: anchorY - length,
+            width: width,
+            height: length
+        )
+        rotated.fill(
+            Path(ellipseIn: rect),
+            with: .color(JourneyScenePalette.leaf.opacity(Double(alpha)))
+        )
+    }
+
+    private static func drawPetalFlower(
+        _ context: inout GraphicsContext,
+        center: CGPoint,
+        radius: CGFloat,
+        petals: Int,
+        petalWidthRatio: CGFloat,
+        petalColor: Color,
+        centerColor: Color,
+        alpha: CGFloat
+    ) {
+        let petalWidth = radius * petalWidthRatio
+        for i in 0..<petals {
+            let degrees = CGFloat(i) * 360 / CGFloat(petals)
+            var rotated = context
+            rotated.translateBy(x: center.x, y: center.y)
+            rotated.rotate(by: .degrees(Double(degrees)))
+            rotated.translateBy(x: -center.x, y: -center.y)
+            let rect = CGRect(
+                x: center.x - petalWidth / 2,
+                y: center.y - radius,
+                width: petalWidth,
+                height: radius * 0.92
+            )
+            rotated.fill(
+                Path(ellipseIn: rect),
+                with: .color(petalColor.opacity(Double(alpha * 0.96)))
+            )
+        }
+        let centerRadius = radius * 0.28
+        context.fill(
+            Path(ellipseIn: CGRect(
+                x: center.x - centerRadius,
+                y: center.y - centerRadius,
+                width: centerRadius * 2,
+                height: centerRadius * 2
+            )),
+            with: .color(centerColor.opacity(Double(alpha)))
+        )
+    }
+
+    // MARK: - Motes
+
+    private static func drawMotes(
+        _ context: inout GraphicsContext,
+        size: CGSize,
+        time: CGFloat,
+        reduceMotion: Bool
+    ) {
+        let w = size.width
+        let h = size.height
+        var glow = context
+        glow.blendMode = .screen
+        for mote in JourneySceneModel.motes {
+            let position = JourneySceneModel.motePosition(mote: mote, time: time, reduceMotion: reduceMotion)
+            let alpha = JourneySceneModel.moteAlpha(mote: mote, time: time, reduceMotion: reduceMotion)
+            if alpha <= 0.01 { continue }
+            let x = position.x * w
+            let y = position.y * h
+            let r = max(h * 0.006 * mote.size, 1.1)
+            let outer = r * 2.6
+            glow.fill(
+                Path(ellipseIn: CGRect(x: x - outer, y: y - outer, width: outer * 2, height: outer * 2)),
+                with: .color(JourneyScenePalette.mote.opacity(Double(alpha * 0.35)))
+            )
+            glow.fill(
+                Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                with: .color(JourneyScenePalette.mote.opacity(Double(alpha)))
+            )
+        }
+    }
+}

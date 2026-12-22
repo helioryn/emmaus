@@ -3,8 +3,8 @@ import SwiftUI
 struct JourneyView: View {
     @EnvironmentObject var app: AppState
     @EnvironmentObject var user: UserStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotionSystem
 
-    @State private var viewMode: String = "road"
     @State private var selectedMark: MilestoneProgress?
     @State private var showBackfillNotice = false
 
@@ -20,19 +20,7 @@ struct JourneyView: View {
             )
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Picker("", selection: $viewMode) {
-                        Text("Road").tag("road")
-                        Text("Garden").tag("garden")
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(width: 200)
-
-                    if viewMode == "road" {
-                        roadCard
-                    } else {
-                        gardenCard
-                    }
+                    journeySceneCard
 
                     if showBackfillNotice && user.backfillCount > 0 {
                         let noun = user.backfillCount == 1 ? "mark" : "marks"
@@ -60,14 +48,10 @@ struct JourneyView: View {
         }
         .background(t.bg)
         .onAppear {
-            viewMode = user.string("journeyView", "road") == "garden" ? "garden" : "road"
             if user.backfillCount > 0 && !user.bool("milestonesBackfillSeen") {
                 showBackfillNotice = true
                 user.setSetting("milestonesBackfillSeen", "1")
             }
-        }
-        .onChange(of: viewMode) { _, newValue in
-            user.setSetting("journeyView", newValue)
         }
         .sheet(item: $selectedMark) { item in
             MarkDetailSheet(item: item)
@@ -85,167 +69,66 @@ struct JourneyView: View {
             .min { Double($0.remaining) / Double(max(1, $0.target)) < Double($1.remaining) / Double(max(1, $1.target)) }
     }
 
-    // MARK: - Road
+    // MARK: - Scene
 
-    private var roadCard: some View {
+    private var journeySceneCard: some View {
         let t = theme
-        let recent = user.recentActivity(14)
+        let recent = user.recentActivity(JourneySceneModel.slotCount)
+            .map { JourneySceneModel.Day(date: $0.date, read: $0.read) }
+        let days = user.readingDaysThisYear
+        let scene = JourneySceneModel.build(days: recent, readingDaysThisYear: days)
         let elapsed = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
-        let days = user.readingDaysThisYear
-        let fraction = elapsed > 0 ? Double(days) / Double(elapsed) : 0
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                SectionLabel(text: "The Road", theme: t)
-                Spacer()
-                Text("\(days) of \(elapsed) days this year")
-                    .font(.system(size: 9.5, weight: .medium))
+        let fraction = elapsed > 0 ? min(1, max(0, Double(days) / Double(elapsed))) : 0
+        let reduceMotion = JourneySceneModel.reduceMotionFrom(
+            settingsValue: user.string("reduceMotion", ""),
+            platformReduceMotion: reduceMotionSystem
+        )
+        return VStack(alignment: .leading, spacing: 0) {
+            JourneySceneBanner(scene: scene, reduceMotion: reduceMotion)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    SectionLabel(text: "The garden path", theme: t)
+                    Spacer()
+                    Text("\(days) of \(elapsed) days this year")
+                        .font(.system(size: 9.5, weight: .medium))
+                        .foregroundColor(t.secondary)
+                }
+                Text(JourneySceneModel.hintText())
+                    .font(.system(size: 10))
                     .foregroundColor(t.secondary)
-            }
-            ZStack {
-                // A gentle lit path behind the lanterns.
-                GeometryReader { geo in
-                    Path { path in
-                        let step = geo.size.width / CGFloat(max(1, recent.count - 1))
-                        for (index, _) in recent.enumerated() {
-                            let x = CGFloat(index) * step
-                            let wave = index == 0 ? 0 : (index % 2 == 0 ? 1 : -1) * geo.size.height * 0.09
-                            let y = geo.size.height * 0.56 + wave
-                            if index == 0 { path.move(to: CGPoint(x: x, y: y)) }
-                            else { path.addLine(to: CGPoint(x: x, y: y)) }
-                        }
-                    }
-                    .stroke(t.border.opacity(0.8), style: StrokeStyle(lineWidth: 1.3, lineCap: .round))
-                }
-                .frame(height: 56)
-                HStack(spacing: 0) {
-                    ForEach(Array(recent.enumerated()), id: \.offset) { index, day in
-                        VStack(spacing: 3) {
-                            Circle()
-                                .fill(day.read ? t.accent : t.card)
-                                .frame(width: day.read ? 10 : 6, height: day.read ? 10 : 6)
-                                .overlay(
-                                    Circle().strokeBorder(day.read ? Color.clear : t.border, lineWidth: 1)
-                                )
-                                .shadow(color: day.read ? t.accent.opacity(0.45) : .clear, radius: 5)
-                            Rectangle()
-                                .fill(day.read ? t.accent.opacity(0.25) : t.border.opacity(0.35))
-                                .frame(width: 1, height: 7)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .offset(y: index == 0 ? 0 : (index % 2 == 0 ? 5 : -5))
-                        .accessibilityElement()
-                        .accessibilityLabel("\(day.date.formatted(.dateTime.month().day())): \(day.read ? "read" : "no reading")")
-                    }
-                }
-            }
-            .frame(height: 64)
-            HStack {
-                Text("14 days")
-                    .font(.system(size: 9))
-                    .foregroundColor(t.secondary.opacity(0.7))
-                Spacer()
-                Text("Each lantern is a day you opened the Word.")
-                    .font(.system(size: 9))
-                    .foregroundColor(t.secondary.opacity(0.75))
-            }
-            ProgressBar(value: fraction, theme: t)
-                .frame(height: 5)
-            HStack(spacing: 8) {
-                journeyStat("\(user.streak)", "day streak")
-                journeyStat("\(rhythm.bestStreak)", "best streak")
-                journeyStat("\(user.readingDaysTotal)", "days read")
-            }
-            if let next = nextMark {
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                ProgressBar(value: fraction, theme: t)
+                    .frame(height: 5)
                 HStack(spacing: 8) {
-                    Text("NEXT MARK")
-                        .font(.system(size: 8.5, weight: .semibold))
-                        .tracking(0.8)
-                        .foregroundColor(t.accent)
-                    Text("\(next.milestone.title) · \(next.remaining) to go")
-                        .font(.system(size: 10.5))
-                        .foregroundColor(t.ink.opacity(0.85))
+                    journeyStat("\(user.streak)", "day streak")
+                    journeyStat("\(rhythm.bestStreak)", "best streak")
+                    journeyStat("\(user.readingDaysTotal)", "days read")
                 }
-                .padding(.horizontal, 11)
-                .padding(.vertical, 9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 9).fill(t.accent.opacity(0.07)))
-            }
-        }
-        .padding(18)
-        .background(RoundedRectangle(cornerRadius: 16).fill(t.card))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(t.accent.opacity(0.22), lineWidth: 0.7))
-    }
-
-    // MARK: - Garden
-
-    private var gardenCard: some View {
-        let t = theme
-        let days = user.readingDaysThisYear
-        let shown = min(days, 60)
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                SectionLabel(text: "The Garden", theme: t)
-                Spacer()
-                Text("\(days) days this year")
-                    .font(.system(size: 9.5, weight: .medium))
-                    .foregroundColor(t.secondary)
-            }
-            Text(days == 0
-                 ? "Open a chapter and the first sprout appears."
-                 : "Every day you read plants something. Nothing ever wilts.")
-                .font(.system(size: 11))
-                .foregroundColor(t.secondary)
-            Canvas { context, size in
-                let baseY = size.height * 0.86
-                if shown == 0 {
-                    var line = Path()
-                    line.move(to: CGPoint(x: size.width * 0.08, y: baseY))
-                    line.addLine(to: CGPoint(x: size.width * 0.92, y: baseY))
-                    context.stroke(line, with: .color(t.border.opacity(0.7)), lineWidth: 1.4)
-                    return
-                }
-                let cols = 12
-                let rows = max(1, (shown + cols - 1) / cols)
-                let rowGap = size.height * 0.62 / CGFloat(rows)
-                let colGap = size.width * 0.84 / CGFloat(cols - 1)
-                for i in 0..<shown {
-                    let row = i / cols
-                    let col = i % cols
-                    var x = size.width * 0.08 + CGFloat(col) * colGap
-                    if row % 2 == 1 { x += colGap * 0.35 }
-                    if x > size.width * 0.95 { continue }
-                    let y = baseY - CGFloat(row) * rowGap
-                    let height = 28 + CGFloat(i % 3) * 5
-                    let sway = CGFloat((i * 37) % 11 - 5) * 0.9
-                    var stem = Path()
-                    stem.move(to: CGPoint(x: x, y: y))
-                    stem.addLine(to: CGPoint(x: x + sway, y: y - height))
-                    context.stroke(stem, with: .color(t.accent.opacity(0.58)), lineWidth: 2.1)
-                    let leftLeaf = CGRect(x: x - 12, y: y - height * 0.70, width: 13, height: 6.4)
-                    context.fill(Path(ellipseIn: leftLeaf), with: .color(t.accent.opacity(0.62)))
-                    let rightLeaf = CGRect(x: x + sway - 1, y: y - height * 0.88, width: 13, height: 6.4)
-                    context.fill(Path(ellipseIn: rightLeaf), with: .color(t.accent.opacity(0.46)))
-                    if i % 5 == 0 {
-                        let bloom = CGRect(x: x + sway - 3.2, y: y - height - 6.4, width: 6.4, height: 6.4)
-                        context.fill(Path(ellipseIn: bloom), with: .color(t.highlight.opacity(0.95)))
+                if let next = nextMark {
+                    HStack(spacing: 8) {
+                        Text("NEXT MARK")
+                            .font(.system(size: 8.5, weight: .semibold))
+                            .tracking(0.8)
+                            .foregroundColor(t.accent)
+                        Text("\(next.milestone.title) · \(next.remaining) to go")
+                            .font(.system(size: 10.5))
+                            .foregroundColor(t.ink.opacity(0.85))
                     }
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 9)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(t.accent.opacity(0.07)))
                 }
             }
-            .frame(height: 170)
-            if days > shown {
-                Text("+ \(days - shown) more days growing this year")
-                    .font(.system(size: 9.5))
-                    .foregroundColor(t.secondary)
-            }
-            HStack(spacing: 8) {
-                journeyStat("\(user.streak)", "day streak")
-                journeyStat("\(user.readingDaysTotal)", "days read")
-                journeyStat("\(user.chaptersRead)", "chapters")
-            }
+            .padding(18)
         }
-        .padding(18)
-        .background(RoundedRectangle(cornerRadius: 16).fill(t.card))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(t.accent.opacity(0.22), lineWidth: 0.7))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(t.card))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(t.accent.opacity(0.22), lineWidth: 0.7)
+        )
     }
 
     private func journeyStat(_ value: String, _ label: String) -> some View {

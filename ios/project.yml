@@ -28,6 +28,8 @@ targets:
       - path: ../Sources/Emmaus/Plans.swift
       - path: ../Sources/Emmaus/FollowModels.swift
       - path: ../Sources/Emmaus/Milestones.swift
+      - path: ../Sources/Emmaus/JourneySceneModel.swift
+      - path: ../Sources/Emmaus/JourneySceneView.swift
       - path: ../Sources/Emmaus/Morphology.swift
       - path: ../Sources/Emmaus/SearchQuery.swift
       - path: ../Sources/Emmaus/StrongsSearch.swift
@@ -37,6 +39,8 @@ targets:
       - path: ../Sources/Emmaus/Reminders.swift
       - path: ../Sources/Emmaus/Theme.swift
       - path: ../Resources/bible.db
+        buildPhase: resources
+      - path: ../Resources/journey-scene.webp
         buildPhase: resources
     dependencies:
       - sdk: libsqlite3.tbd
