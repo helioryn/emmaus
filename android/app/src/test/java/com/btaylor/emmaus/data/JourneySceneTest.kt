@@ -446,15 +446,43 @@ class JourneySceneTest {
         val rawEnd = cy + core * JourneyScene.POST_LENGTH_RATIO
         assertTrue("expected slot 12 post to exceed the banner before clamping, was $rawEnd", rawEnd > height)
 
-        for (w in listOf(320f, 360f, 600f, 1100f, 1440f, 2400f, 4000f)) {
+        // Mirrors drawJourneyScene's 4% overscan + worst-case touch parallax.
+        fun worstCaseScreenY(y: Float, h: Float): Float =
+            h / 2f + (y - h / 2f) * 1.04f + 0.018f * 1.04f * h
+
+        // Sweep every pixel width from narrow phones to very wide windows.
+        for (wInt in 320..4000) {
+            val w = wInt.toFloat()
             val h = JourneyScene.bannerHeightDp(w)
             val b = JourneyScene.visibleBand(w, h)
             for (s in JourneyScene.slots) {
+                // Only interpolated slots draw a procedural lantern (and post).
+                if (s.painted) continue
                 val screenY = b.screenY(s.y, h)
                 val r = JourneyScene.coreRadiusPx(s.size, h)
+                // The shared clamp never passes the banner bottom.
                 val end = JourneyScene.proceduralPostEndY(screenY, r, h)
-                assertTrue("post end $end past banner $h at w=$w", end <= h * 0.992f + 1e-3f)
-                assertTrue("post end $end at w=$w", end <= h)
+                assertTrue("post end $end past banner $h at w=$wInt", end <= h * 0.992f + 1e-3f)
+                assertTrue("post end $end at w=$wInt", end <= h)
+                // With the UI's overscan inset, the post (including the round
+                // line cap) also stays on screen after the worst-case transform.
+                val clampedForScene = JourneyScene.proceduralPostEndY(
+                    screenY,
+                    r,
+                    h * JourneyScene.POST_VISIBLE_HEIGHT_RATIO
+                )
+                val strokeWidth = (r * 0.22f).coerceAtLeast(1.2f)
+                val capOnScreen = strokeWidth / 2f * 1.04f
+                val onScreenEnd = worstCaseScreenY(clampedForScene, h) + capOnScreen
+                assertTrue(
+                    "post on-screen end (incl. round cap) $onScreenEnd past banner $h at w=$wInt slot x=${s.x}",
+                    onScreenEnd < h
+                )
+                // The clamp still leaves a post below the lantern body.
+                assertTrue(
+                    "post too short at w=$wInt slot x=${s.x}: $clampedForScene",
+                    clampedForScene > screenY + r * 1.15f
+                )
             }
         }
     }
