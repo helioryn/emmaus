@@ -63,6 +63,27 @@ object DesktopJourneyScene {
     val TAU: Float = (PI * 2.0).toFloat()
 
     /**
+     * A plant's base stays this many "lantern sizes" away horizontally from a
+     * neighbouring lantern's centre, so leaves never sprout on top of a
+     * neighbour (same normalized clearance as Android/macOS). Ported from the
+     * Android slice after the PR #60 review (slot 9's plant landed on painted
+     * lantern slot 10).
+     */
+    const val PLANT_LANTERN_CLEARANCE = 0.055f
+
+    /** A procedural lantern post never runs past this fraction of the banner height. */
+    const val POST_LENGTH_RATIO = 4.4f
+    private const val POST_MAX_BOTTOM_RATIO = 0.992f
+
+    /**
+     * The scene is drawn with 4% overscan and up to 1.8% hover parallax, so a
+     * clamped post is sized against this fraction of the banner height: its
+     * end stays inside the visible strip even at the worst-case parallax shift
+     * (0.992 × 0.965 ≈ 0.957, mapped to ≈ 0.994 of the banner by the transform).
+     */
+    const val POST_VISIBLE_HEIGHT_RATIO = 0.965f
+
+    /**
      * Lanterns painted into `journey-scene.webp`, measured from the art
      * (normalized 0–1 source coordinates). `size` is apparent lantern size
      * relative to the big foreground lantern (1.0); `slotIndex` assigns each
@@ -134,7 +155,7 @@ object DesktopJourneyScene {
                 lit = lit,
                 isLatest = index == SLOT_COUNT - 1,
                 glowPhase = phaseFor(index),
-                plant = if (lit) plantFor(index, slot) else null
+                plant = if (lit) plantFor(index, slot, slots) else null
             )
         }
         return SceneModel(
@@ -144,14 +165,43 @@ object DesktopJourneyScene {
         )
     }
 
-    /** Small plants/flowers sprouting beside every lit lantern. */
-    private fun plantFor(index: Int, slot: SlotCalibration): PlantTarget {
+    /**
+     * Small plants/flowers sprouting beside every lit lantern. The base sits
+     * below the glass and on whichever side has more room before a neighbouring
+     * lantern, so a sprout never grows on top of the next lantern (slot 9 and
+     * 10 in the desktop review). Deterministic: ties fall back to index parity.
+     */
+    private fun plantFor(index: Int, slot: SlotCalibration, allSlots: List<SlotCalibration>): PlantTarget {
         val kind = kindFor(hash01(index, 4))
-        val side = if (index % 2 == 0) -1f else 1f
-        val dx = side * (0.010f + 0.014f * hash01(index, 2) + 0.008f * slot.size)
+        val raw = 0.010f + 0.014f * hash01(index, 2) + 0.008f * slot.size
+        val preferredSide = if (index % 2 == 0) -1f else 1f
+        val prev = allSlots.getOrNull(index - 1)
+        val next = allSlots.getOrNull(index + 1)
+        val leftRoom = if (prev == null) raw else {
+            (slot.x - prev.x - PLANT_LANTERN_CLEARANCE * prev.size).coerceIn(0f, raw)
+        }
+        val rightRoom = if (next == null) raw else {
+            (next.x - slot.x - PLANT_LANTERN_CLEARANCE * next.size).coerceIn(0f, raw)
+        }
+        val side: Float
+        val offset: Float
+        when {
+            leftRoom > rightRoom + 1e-5f -> {
+                side = -1f
+                offset = leftRoom
+            }
+            rightRoom > leftRoom + 1e-5f -> {
+                side = 1f
+                offset = rightRoom
+            }
+            else -> {
+                side = preferredSide
+                offset = if (side < 0f) leftRoom else rightRoom
+            }
+        }
         val dy = 0.028f + 0.018f * slot.size + 0.006f * hash01(index, 3)
         return PlantTarget(
-            x = (slot.x + dx).coerceIn(0.025f, 0.975f),
+            x = (slot.x + side * offset).coerceIn(0.025f, 0.975f),
             y = (slot.y + dy).coerceIn(0.56f, 0.732f),
             kind = kind,
             scale = 0.62f + 0.34f * slot.size + 0.12f * hash01(index, 7),
@@ -272,6 +322,16 @@ object DesktopJourneyScene {
 
     /** Screen radius of a lantern's bright glass core for a relative [size] at [bannerHeightPx]. */
     fun coreRadiusPx(size: Float, bannerHeightPx: Float): Float = bannerHeightPx * 0.105f * size
+
+    /**
+     * Where a procedural lantern's post stops, clamped inside the banner so it
+     * never clips at the bottom edge (desktop review: slot 12 clipped 2–3px;
+     * same clamp as Android/macOS). The UI passes the overscan-inset height
+     * ([POST_VISIBLE_HEIGHT_RATIO] × banner height) so the clamp also survives
+     * the 4% overscan and hover parallax transform.
+     */
+    fun proceduralPostEndY(cy: Float, core: Float, bannerHeightPx: Float): Float =
+        minOf(cy + core * POST_LENGTH_RATIO, bannerHeightPx * POST_MAX_BOTTOM_RATIO)
 
     /**
      * The slice of the 21:9 art visible in a width×height banner. Both the
