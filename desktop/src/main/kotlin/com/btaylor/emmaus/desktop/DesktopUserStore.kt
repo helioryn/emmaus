@@ -810,9 +810,12 @@ class DesktopUserStore(private val file: File = defaultFile()) {
 
     /**
      * Removes a hand-added reading entry; in-app and history entries are
-     * untouched. If that manual entry was what marked the day as read (same
-     * timestamp on `activityDays[date]`) and nothing else remains on that date,
-     * the day marker is removed too so the day and streak no longer count it.
+     * untouched. A day marker (`activityDays[date]`) created by a hand-added
+     * entry stays while other hand-added entries remain on that date, handed to
+     * the earliest remaining manual entry's timestamp so removal order cannot
+     * strand it; it is removed once no manual, in-app or history entry remains
+     * on that date. Legacy pre-existing markers whose timestamp matches no
+     * manual entry are left untouched.
      */
     fun removeManualReading(date: LocalDate, book: Int, chapter: Int): Boolean {
         val matching = readingLog.filter {
@@ -820,17 +823,26 @@ class DesktopUserStore(private val file: File = defaultFile()) {
                 it.source == ReadingLogEntry.SOURCE_MANUAL
         }
         if (matching.isEmpty()) return false
-        readingLog.removeAll(matching)
         val dayKey = date.toString()
         val marker = activityDays[dayKey]
-        val markedByThisEntry = matching.any { it.added == marker }
-        val remainingOnDate = DesktopReadingLog.merge(
-            readingLog.toList(),
-            history.toMap(),
-            java.time.ZoneId.systemDefault()
-        ).any { it.date == date }
-        if (markedByThisEntry && !remainingOnDate) {
-            activityDays.remove(dayKey)
+        val ownedMarker = marker != null && matching.any { it.added == marker }
+        readingLog.removeAll(matching)
+        if (ownedMarker) {
+            val remainingManual = readingLog.filter {
+                it.date == date && it.source == ReadingLogEntry.SOURCE_MANUAL
+            }
+            if (remainingManual.isNotEmpty()) {
+                // Hand ownership to the earliest remaining manual entry so
+                // removing the entries in any order ends with no stale marker.
+                activityDays[dayKey] = remainingManual.minOf { it.added }
+            } else {
+                val remainingOnDate = DesktopReadingLog.merge(
+                    readingLog.toList(),
+                    history.toMap(),
+                    java.time.ZoneId.systemDefault()
+                ).any { it.date == date }
+                if (!remainingOnDate) activityDays.remove(dayKey)
+            }
         }
         save()
         refreshMilestonesIfPossible()

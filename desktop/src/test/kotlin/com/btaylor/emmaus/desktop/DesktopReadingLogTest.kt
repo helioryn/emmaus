@@ -30,6 +30,38 @@ class DesktopReadingLogTest {
 
     private val utc = ZoneId.of("UTC")
 
+    /**
+     * Builds a store with hand-added entries at explicit `added` timestamps
+     * (never wall-clock timing) and the day marker owned by the earliest entry,
+     * matching what addManualReading writes when entries arrive one by one.
+     */
+    private fun manualStore(
+        day: LocalDate,
+        entries: List<Triple<Int, Int, Long>>,
+        marker: Long? = entries.minOfOrNull { it.third }
+    ): Pair<File, DesktopUserStore> {
+        val file = tempFile()
+        val root = JSONObject()
+        if (marker != null) root.put("activityDays", JSONObject().put(day.toString(), marker))
+        root.put(
+            "readingLog",
+            JSONArray().apply {
+                entries.forEach { (book, chapter, added) ->
+                    put(
+                        JSONObject()
+                            .put("date", day.toString())
+                            .put("book", book)
+                            .put("chapter", chapter)
+                            .put("source", ReadingLogEntry.SOURCE_MANUAL)
+                            .put("added", added)
+                    )
+                }
+            }
+        )
+        file.writeText(root.toString())
+        return file to DesktopUserStore(file)
+    }
+
     private val books = listOf(
         Book(1, "Genesis", "Gen", "OT", "Law", 50),
         Book(19, "Psalms", "Ps", "OT", "Poetry", 150),
@@ -311,23 +343,84 @@ class DesktopReadingLogTest {
     }
 
     @Test
-    fun removingOneOfSeveralManualEntriesKeepsDayUntilTheLastIsRemoved() {
-        val file = tempFile()
-        val store = DesktopUserStore(file)
+    fun removingManualEntriesInEitherOrderClearsTheDayMarkerDeterministically() {
         val day = LocalDate.of(2026, 12, 10)
-        assertTrue(store.addManualReading(day, 19, 23))
-        assertTrue(store.addManualReading(day, 19, 24))
-        assertTrue(store.activityDays.containsKey(day.toString()))
-        assertTrue(store.removeManualReading(day, 19, 23))
-        assertTrue(
-            store.activityDays.containsKey(day.toString()),
-            "another hand-added entry still falls on that day"
+        val entries = listOf(Triple(19, 23, 1_000L), Triple(19, 24, 2_000L))
+
+        // First-added entry removed first: the marker hands over to the surviving
+        // manual entry, then is removed with it (previously left a stale marker).
+        val (fileA, storeA) = manualStore(day, entries)
+        assertEquals(1_000L, storeA.activityDays[day.toString()])
+        assertTrue(storeA.removeManualReading(day, 19, 23))
+        assertEquals(
+            2_000L,
+            storeA.activityDays[day.toString()],
+            "marker hands over to the earliest remaining manual entry"
         )
-        assertEquals(1, store.readingLog.size)
+        assertEquals(1, storeA.readingLog.size)
+        val reopenedA = DesktopUserStore(fileA)
+        assertEquals(2_000L, reopenedA.activityDays[day.toString()])
+        assertTrue(reopenedA.removeManualReading(day, 19, 24))
+        assertTrue(reopenedA.readingLog.isEmpty())
+        assertTrue(reopenedA.readingLogEntries().isEmpty())
+        assertFalse(reopenedA.activityDays.containsKey(day.toString()))
+        assertTrue(DesktopUserStore(fileA).activityDays.isEmpty())
+
+        // Second-added entry removed first, then the first.
+        val (fileB, storeB) = manualStore(day, entries)
+        assertTrue(storeB.removeManualReading(day, 19, 24))
+        assertEquals(
+            1_000L,
+            storeB.activityDays[day.toString()],
+            "removing a non-owner entry leaves the marker"
+        )
+        assertTrue(storeB.removeManualReading(day, 19, 23))
+        assertTrue(storeB.readingLog.isEmpty())
+        assertFalse(storeB.activityDays.containsKey(day.toString()))
+        assertTrue(DesktopUserStore(fileB).activityDays.isEmpty())
+
+        // Two adds landing in the same millisecond also end cleanly in either order.
+        for (firstRemoved in listOf(23, 24)) {
+            val (_, sameMs) = manualStore(day, listOf(Triple(19, 23, 1_000L), Triple(19, 24, 1_000L)))
+            assertTrue(sameMs.removeManualReading(day, 19, firstRemoved))
+            assertTrue(sameMs.activityDays.containsKey(day.toString()))
+            val other = if (firstRemoved == 23) 24 else 23
+            assertTrue(sameMs.removeManualReading(day, 19, other))
+            assertFalse(sameMs.activityDays.containsKey(day.toString()))
+            assertTrue(sameMs.readingLog.isEmpty())
+        }
+    }
+
+    @Test
+    fun removingFirstOfThreeManualEntriesHandsMarkerToEarliestRemaining() {
+        val day = LocalDate.of(2026, 12, 10)
+        val (_, store) = manualStore(
+            day,
+            listOf(Triple(19, 23, 5_000L), Triple(19, 24, 3_000L), Triple(19, 25, 4_000L))
+        )
+        assertEquals(3_000L, store.activityDays[day.toString()])
+        // Owner removed: marker moves to the earliest of the two remaining entries.
         assertTrue(store.removeManualReading(day, 19, 24))
+        assertEquals(4_000L, store.activityDays[day.toString()])
+        assertTrue(store.removeManualReading(day, 19, 23))
+        assertEquals(4_000L, store.activityDays[day.toString()])
+        assertTrue(store.removeManualReading(day, 19, 25))
         assertFalse(store.activityDays.containsKey(day.toString()))
-        assertTrue(store.readingLogEntries().isEmpty())
-        assertTrue(DesktopUserStore(file).activityDays.isEmpty())
+        assertTrue(store.readingLog.isEmpty())
+    }
+
+    @Test
+    fun legacyDayMarkerNotMatchingManualEntriesIsLeftUntouched() {
+        val day = LocalDate.of(2026, 12, 10)
+        val (file, store) = manualStore(day, listOf(Triple(19, 23, 1_000L)), marker = 7_777L)
+        assertTrue(store.removeManualReading(day, 19, 23))
+        assertTrue(store.readingLog.isEmpty())
+        assertEquals(
+            7_777L,
+            store.activityDays[day.toString()],
+            "a pre-existing day marker whose timestamp matches no manual entry is kept"
+        )
+        assertEquals(7_777L, DesktopUserStore(file).activityDays[day.toString()])
     }
 
     @Test
