@@ -292,16 +292,17 @@ class DesktopMemoryTest {
         assertNull(DesktopMemory.fromJson(JSONObject().put("book", 1).put("chapter", 1).put("verse", 3).put("endVerse", 2).put("translation", "KJV"), today))
         assertNull(DesktopMemory.fromJson(JSONObject().put("book", 1).put("chapter", 1).put("verse", 1).put("translation", "  "), today))
 
-        val fallback = DesktopMemory.fromJson(
-            JSONObject()
-                .put("book", 1).put("chapter", 1).put("verse", 1)
-                .put("translation", "KJV").put("due", "not-a-date")
-                .put("intervalDays", -5).put("reps", -2).put("lapses", -1)
-                .put("added", -9),
-            today
+        val fallback = assertNotNull(
+            DesktopMemory.fromJson(
+                JSONObject()
+                    .put("book", 1).put("chapter", 1).put("verse", 1)
+                    .put("translation", "KJV").put("due", "not-a-date")
+                    .put("intervalDays", -5).put("reps", -2).put("lapses", -1)
+                    .put("added", -9),
+                today
+            )
         )
-        assertNotNull(fallback)
-        assertEquals(today, fallback!!.due)
+        assertEquals(today, fallback.due)
         assertEquals(0, fallback.intervalDays)
         assertEquals(0, fallback.reps)
         assertEquals(0, fallback.lapses)
@@ -342,6 +343,7 @@ class DesktopMemoryTest {
         assertFalse(store.addMemoryVerse(0, 1, 1, null, "KJV", today))
         assertFalse(store.addMemoryVerse(1, 1, 1, null, "   ", today))
         assertFalse(store.addMemoryVerse(43, 3, 10, 9, "KJV", today))
+        assertFalse(store.addMemoryVerse(1, 1, 1, 20, "KJV", today), "ranges are capped at ${DesktopMemory.MAX_RANGE_VERSES} verses")
         assertTrue(store.addMemoryVerse(50, 4, 6, 7, "BSB", today))
 
         assertEquals(2, store.memoryVerses.size)
@@ -350,9 +352,8 @@ class DesktopMemoryTest {
         assertEquals(0, store.memoryReviewedToday(today))
         assertEquals(0, store.memoryReviewStreak(today))
 
-        val reviewed = store.reviewMemoryVerse("43-3-16", MemoryGrade.GOOD, today)
-        assertNotNull(reviewed)
-        assertEquals(today.plusDays(1), reviewed!!.due)
+        val reviewed = assertNotNull(store.reviewMemoryVerse("43-3-16", MemoryGrade.GOOD, today))
+        assertEquals(today.plusDays(1), reviewed.due)
         assertEquals(1, reviewed.reps)
         assertEquals(1, store.memoryReviewedToday(today))
         assertEquals(1, store.memoryReviewStreak(today))
@@ -362,9 +363,8 @@ class DesktopMemoryTest {
         val reopened = DesktopUserStore(file)
         assertNull(reopened.readError)
         assertEquals(2, reopened.memoryVerses.size)
-        val persisted = reopened.memoryVerse(43, 3, 16)
-        assertNotNull(persisted)
-        assertEquals("KJV", persisted!!.translation)
+        val persisted = assertNotNull(reopened.memoryVerse(43, 3, 16))
+        assertEquals("KJV", persisted.translation)
         assertEquals(today.plusDays(1), persisted.due)
         assertEquals(1, persisted.reps)
         assertEquals(today, persisted.lastReviewed)
@@ -398,9 +398,8 @@ class DesktopMemoryTest {
         assertEquals("KJV", root.getJSONObject("memoryVerses").getJSONObject("43-3-16").getString("translation"))
         assertTrue(root.getJSONObject("memoryReviewDays").has(today.toString()))
 
-        val parsed = DesktopBackup.parse(exported)
-        assertTrue(parsed is BackupParse.Valid)
-        val summary = (parsed as BackupParse.Valid).summary
+        val parsed = assertNotNull(DesktopBackup.parse(exported) as? BackupParse.Valid)
+        val summary = parsed.summary
         assertEquals(1, summary.memoryVerses)
         assertEquals(0, summary.readingLog)
         assertTrue(summary.line().contains("1 memory verse"))
@@ -430,5 +429,125 @@ class DesktopMemoryTest {
         assertEquals(1, partial.memoryVerses.size)
         assertEquals("BSB", partial.memoryVerse(43, 3, 16)?.translation)
         assertEquals(LocalDate.of(2026, 12, 22), partial.memoryVerse(43, 3, 16)?.due)
+    }
+
+    @Test
+    fun easyIsAlwaysMoreGenerousThanGoodForPositiveIntervals() {
+        for (interval in listOf(1, 2, 3, 6, 12, 30, 120)) {
+            val base = MemoryVerse(43, 3, 16, null, "KJV", 0L, today, intervalDays = interval, reps = 3)
+            val good = MemorySchedule.next(base, MemoryGrade.GOOD, today)
+            val easy = MemorySchedule.next(base, MemoryGrade.EASY, today)
+            assertTrue(
+                easy.intervalDays > good.intervalDays,
+                "interval $interval: easy ${easy.intervalDays} should exceed good ${good.intervalDays}"
+            )
+            assertTrue(easy.intervalDays >= MemorySchedule.FIRST_EASY_DAYS)
+        }
+        val oneDay = MemoryVerse(43, 3, 16, null, "KJV", 0L, today, intervalDays = 1, reps = 1)
+        assertEquals(3, MemorySchedule.next(oneDay, MemoryGrade.GOOD, today).intervalDays)
+        assertEquals(4, MemorySchedule.next(oneDay, MemoryGrade.EASY, today).intervalDays)
+    }
+
+    @Test
+    fun validateReferenceRejectsMissingVersesUninstalledPacksAndBadRanges() {
+        val john = books.first { it.id == 43 }
+        val present = setOf(16, 17)
+        // Valid single verse and valid range.
+        assertNull(
+            DesktopMemory.validateReference(john, 3, 16, null, "KJV", true) { it in present }
+        )
+        assertNull(
+            DesktopMemory.validateReference(john, 3, 16, 17, "KJV", true) { it in present }
+        )
+        // Out-of-range verse is rejected with a clear message, not saved to wedge the queue.
+        val missing = DesktopMemory.validateReference(john, 3, 999, null, "KJV", true) { it in present }
+        assertNotNull(missing)
+        assertTrue(missing.contains("John 3:999"), "message was: $missing")
+        assertTrue(missing.contains("KJV"), "message was: $missing")
+        val missingRange = assertNotNull(
+            DesktopMemory.validateReference(john, 3, 16, 18, "KJV", true) { it in present }
+        )
+        assertTrue(missingRange.contains("John 3:16–18"), "message was: $missingRange")
+        // Uninstalled translation is rejected before any lookup.
+        val uninstalled = assertNotNull(
+            DesktopMemory.validateReference(john, 3, 16, null, "WEB", translationInstalled = false) {
+                error("should not look up verses for an uninstalled translation")
+            }
+        )
+        assertTrue(uninstalled.contains("WEB"), "message was: $uninstalled")
+        assertTrue(uninstalled.contains("isn't installed"), "message was: $uninstalled")
+        // Structural problems.
+        assertTrue(
+            assertNotNull(DesktopMemory.validateReference(null, 1, 1, null, "KJV", true) { true })
+                .contains("book")
+        )
+        assertTrue(
+            assertNotNull(DesktopMemory.validateReference(john, 22, 1, null, "KJV", true) { true })
+                .contains("21 chapters")
+        )
+        assertTrue(
+            assertNotNull(DesktopMemory.validateReference(john, 3, 0, null, "KJV", true) { true })
+                .contains("verse number")
+        )
+        assertTrue(
+            assertNotNull(DesktopMemory.validateReference(john, 3, 10, 9, "KJV", true) { true })
+                .contains("range")
+        )
+        assertTrue(
+            assertNotNull(
+                DesktopMemory.validateReference(john, 3, 1, 1 + DesktopMemory.MAX_RANGE_VERSES, "KJV", true) { true }
+            ).contains("shorter range")
+        )
+    }
+
+    @Test
+    fun loadVerseTextDistinguishesReadyFallbackAndMissing() {
+        val stored = DesktopMemory.loadVerseText("BSB") { code ->
+            if (code == "BSB") "For God so loved the world" else null
+        }
+        assertEquals(VerseText.Ready("For God so loved the world", "BSB", fallbackFrom = null), stored)
+
+        // Stored pack missing: fall back to KJV and say so honestly.
+        val fallback = DesktopMemory.loadVerseText("WEB") { code ->
+            if (code == "KJV") "  For God so loved the world  " else null
+        }
+        assertEquals(
+            VerseText.Ready("For God so loved the world", "KJV", fallbackFrom = "WEB"),
+            fallback
+        )
+
+        // Blank text counts as missing; both translations missing is Missing.
+        val blank = DesktopMemory.loadVerseText("WEB") { code ->
+            if (code == "KJV") "   " else ""
+        }
+        assertEquals(VerseText.Missing, blank)
+        val missing = DesktopMemory.loadVerseText("KJV") { null }
+        assertEquals(VerseText.Missing, missing)
+        // No pointless second read when the stored translation is already KJV.
+        val reads = mutableListOf<String>()
+        DesktopMemory.loadVerseText("KJV") { code ->
+            reads += code
+            null
+        }
+        assertEquals(listOf("KJV"), reads)
+    }
+
+    @Test
+    fun practiceTargetFollowsDueQueueAndPinnedChoice() {
+        val first = MemoryVerse(43, 3, 16, null, "KJV", 0L, today)
+        val second = MemoryVerse(19, 23, 1, null, "KJV", 0L, today)
+        val saved = listOf(second, first)
+        assertEquals(first.key, DesktopMemory.practiceTarget(saved, listOf(first, second), null)?.key)
+        // Grading the default due verse Good removes it from today's due queue,
+        // so practice moves to the next due verse and its state resets.
+        assertEquals(second.key, DesktopMemory.practiceTarget(saved, listOf(second), null)?.key)
+        // Grading it Again moves it to the back of today's queue, so the key still changes.
+        assertEquals(second.key, DesktopMemory.practiceTarget(saved, listOf(second, first), null)?.key)
+        // A chip choice stays pinned while that verse exists.
+        assertEquals(second.key, DesktopMemory.practiceTarget(saved, listOf(first), second.key)?.key)
+        // A removed choice falls back to the due queue, then to the first saved verse.
+        assertEquals(first.key, DesktopMemory.practiceTarget(saved, listOf(first), "gone-key")?.key)
+        assertEquals(second.key, DesktopMemory.practiceTarget(saved, emptyList(), null)?.key)
+        assertNull(DesktopMemory.practiceTarget(emptyList(), emptyList(), null))
     }
 }

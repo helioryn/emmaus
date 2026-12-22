@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -71,10 +72,8 @@ fun DesktopMemoryScreen(
     var translationMenu by remember { mutableStateOf(false) }
     var referenceInput by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf<String?>(null) }
+    var noticeIsError by remember { mutableStateOf(false) }
     var practiceKey by remember { mutableStateOf<String?>(null) }
-    var stage by remember(practiceKey) { mutableStateOf(RevealStage.FIRST_LETTERS) }
-    var typed by remember(practiceKey) { mutableStateOf("") }
-    var recall by remember(practiceKey) { mutableStateOf<RecallResult?>(null) }
     var reviewRevealedKey by remember { mutableStateOf<String?>(null) }
     var reviewNotice by remember { mutableStateOf<String?>(null) }
 
@@ -83,27 +82,50 @@ fun DesktopMemoryScreen(
     val reviewedToday = store.memoryReviewedToday(today)
     val reviewStreak = store.memoryReviewStreak(today)
     val parsedRef = remember(referenceInput, books) { DesktopReferenceParser.parse(referenceInput, books) }
-    val selectedPractice = saved.firstOrNull { it.key == practiceKey }
-        ?: due.firstOrNull()
-        ?: saved.firstOrNull()
+    val selectedPractice = DesktopMemory.practiceTarget(saved, due, practiceKey)
+    val selectedKey = selectedPractice?.key
+    // Practice state is keyed on the verse actually shown, not just on the
+    // optional chip choice, so grading the default due verse (or removing it)
+    // never shows the previous verse's reveal stage, typing or recall message.
+    var stage by remember(selectedKey) { mutableStateOf(RevealStage.FIRST_LETTERS) }
+    var typed by remember(selectedKey) { mutableStateOf("") }
+    var recall by remember(selectedKey) { mutableStateOf<RecallResult?>(null) }
 
-    LaunchedEffect(notice) {
-        if (notice != null) {
-            delay(2600)
+    LaunchedEffect(notice, noticeIsError) {
+        if (notice != null && !noticeIsError) {
+            delay(3200)
             notice = null
         }
     }
+
+    fun referenceError(book: Int, chapter: Int, verse: Int, endVerse: Int? = null): String? =
+        DesktopMemory.validateReference(
+            book = books.firstOrNull { it.id == book },
+            chapter = chapter,
+            verse = verse,
+            endVerse = endVerse,
+            translation = chosenTranslation,
+            translationInstalled = bible.isInstalled(chosenTranslation),
+            hasVerse = { number -> bible.hasVerse(chosenTranslation, book, chapter, number) }
+        )
 
     fun saveReference() {
         val ref = parsedRef ?: return
         val verse = ref.verse ?: return
         val label = ref.label(books)
+        val error = referenceError(ref.book, ref.chapter, verse)
+        if (error != null) {
+            notice = error
+            noticeIsError = true
+            return
+        }
         val added = store.addMemoryVerse(ref.book, ref.chapter, verse, null, chosenTranslation, today)
         notice = if (added) {
             "Saved $label ($chosenTranslation) for memory practice."
         } else {
             "$label is already saved."
         }
+        noticeIsError = false
         if (added) {
             referenceInput = ""
             practiceKey = DesktopMemory.verseKey(ref.book, ref.chapter, verse)
@@ -111,6 +133,12 @@ fun DesktopMemoryScreen(
     }
 
     fun addStarter(starter: StarterVerse) {
+        val error = referenceError(starter.book, starter.chapter, starter.verse, starter.endVerse)
+        if (error != null) {
+            notice = error
+            noticeIsError = true
+            return
+        }
         val added = store.addMemoryVerse(
             starter.book,
             starter.chapter,
@@ -124,6 +152,7 @@ fun DesktopMemoryScreen(
         } else {
             "${starter.label} is already saved."
         }
+        noticeIsError = false
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -188,7 +217,16 @@ fun DesktopMemoryScreen(
                         lineHeight = 22.sp
                     )
                 } else {
-                    val text = rememberVerseText(bible, top.translation, top.book, top.chapter, top.verse, top.endVerse)
+                    val textState = rememberVerseText(
+                        bible,
+                        top.translation,
+                        top.book,
+                        top.chapter,
+                        top.verse,
+                        top.endVerse
+                    )
+                    val ready = textState.ready
+                    val missing = textState.isMissing
                     val label = top.label(books)
                     val revealed = reviewRevealedKey == top.key
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -201,73 +239,112 @@ fun DesktopMemoryScreen(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                "${top.translation} · ${MemorySchedule.dueLabel(top, today)}",
+                                translationLine(top.translation, ready?.fallbackFrom, ready?.translation) +
+                                    " · ${MemorySchedule.dueLabel(top, today)}",
                                 color = c.muted,
                                 fontSize = DesktopType.caption
                             )
                         }
-                        MemoryButton(
-                            label = if (revealed) "Hide verse" else "Show verse",
-                            description = if (revealed) "Hide $label" else "Show $label",
-                            enabled = text != null
-                        ) {
-                            reviewRevealedKey = if (revealed) null else top.key
-                        }
-                    }
-                    if (text == null) {
-                        Text("Loading verse text…", color = c.muted, fontSize = DesktopType.label)
-                    } else {
-                        val shown = if (revealed) text else MemoryPrompt.render(text, RevealStage.FIRST_LETTERS)
-                        Text(
-                            shown,
-                            color = c.ink,
-                            fontFamily = ReadingFont,
-                            fontSize = 21.sp,
-                            lineHeight = 30.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(c.surfaceAlt.copy(alpha = 0.55f))
-                                .padding(14.dp)
-                                .semantics {
-                                    contentDescription = (if (revealed) "Verse" else "First-letter prompt") +
-                                        " for $label. $shown"
-                                }
-                        )
-                    }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        MemoryGrade.entries.forEach { grade ->
+                        if (!missing) {
                             MemoryButton(
-                                label = grade.label,
-                                description = "${grade.label} for $label: ${grade.detail}",
-                                primary = grade == MemoryGrade.GOOD,
-                                enabled = text != null
+                                label = if (revealed) "Hide verse" else "Show verse",
+                                description = if (revealed) "Hide $label" else "Show $label",
+                                enabled = ready != null
                             ) {
-                                val updated = store.reviewMemoryVerse(top.key, grade, today)
-                                reviewRevealedKey = null
-                                reviewNotice = when (grade) {
-                                    MemoryGrade.AGAIN -> "$label stays in today's queue."
-                                    else -> "$label next due ${updated?.due ?: today}."
-                                }
-                                if (practiceKey == top.key) {
-                                    // Keep a manual practice selection in step with the review.
-                                    typed = ""
-                                    recall = null
-                                    stage = RevealStage.FIRST_LETTERS
-                                }
+                                reviewRevealedKey = if (revealed) null else top.key
                             }
                         }
                     }
-                    Text(
-                        "Rate how well you remembered it. Again brings it back later today; " +
-                            "there is no penalty.",
-                        color = c.muted,
-                        fontSize = DesktopType.caption,
-                        lineHeight = 19.sp
-                    )
+                    when {
+                        ready != null -> {
+                            val shown = if (revealed) {
+                                ready.text
+                            } else {
+                                MemoryPrompt.render(ready.text, RevealStage.FIRST_LETTERS)
+                            }
+                            Text(
+                                shown,
+                                color = c.ink,
+                                fontFamily = ReadingFont,
+                                fontSize = 21.sp,
+                                lineHeight = 30.sp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(c.surfaceAlt.copy(alpha = 0.55f))
+                                    .padding(14.dp)
+                                    .semantics {
+                                        contentDescription = (if (revealed) "Verse" else "First-letter prompt") +
+                                            " for $label. $shown"
+                                    }
+                            )
+                        }
+                        missing -> {
+                            Text(
+                                "Verse text isn't available for this reference.",
+                                color = c.red,
+                                fontSize = DesktopType.body,
+                                lineHeight = 22.sp,
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Verse text isn't available for $label"
+                                }
+                            )
+                            Text(
+                                "The reference may be out of range for this translation, or the verse " +
+                                    "is missing from the library. Remove it so today's queue can continue.",
+                                color = c.muted,
+                                fontSize = DesktopType.caption,
+                                lineHeight = 19.sp
+                            )
+                            MemoryButton(
+                                label = "Remove from memory practice",
+                                description = "Remove $label from memory practice",
+                                primary = true
+                            ) {
+                                store.removeMemoryVerse(top.book, top.chapter, top.verse, top.endVerse)
+                                reviewRevealedKey = null
+                                reviewNotice = "Removed $label from memory practice."
+                            }
+                        }
+                        else -> {
+                            Text("Loading verse text…", color = c.muted, fontSize = DesktopType.label)
+                        }
+                    }
+                    if (!missing) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            MemoryGrade.entries.forEach { grade ->
+                                MemoryButton(
+                                    label = grade.label,
+                                    description = "${grade.label} for $label: ${grade.detail}",
+                                    primary = grade == MemoryGrade.GOOD,
+                                    enabled = ready != null
+                                ) {
+                                    val updated = store.reviewMemoryVerse(top.key, grade, today)
+                                    reviewRevealedKey = null
+                                    reviewNotice = when (grade) {
+                                        MemoryGrade.AGAIN -> "$label stays in today's queue."
+                                        else -> "$label next due ${updated?.due ?: today}."
+                                    }
+                                    if (selectedKey == top.key) {
+                                        // Keep a manual practice selection in step with the review.
+                                        typed = ""
+                                        recall = null
+                                        stage = RevealStage.FIRST_LETTERS
+                                    }
+                                }
+                            }
+                        }
+                        Text(
+                            "Rate how well you remembered it. Again brings it back later today; " +
+                                "there is no penalty.",
+                            color = c.muted,
+                            fontSize = DesktopType.caption,
+                            lineHeight = 19.sp
+                        )
+                    }
                     reviewNotice?.let { message ->
                         Text(
                             message,
@@ -293,7 +370,7 @@ fun DesktopMemoryScreen(
                 } else if (selectedPractice != null) {
                     val verse = selectedPractice
                     val label = verse.label(books)
-                    val text = rememberVerseText(
+                    val textState = rememberVerseText(
                         bible,
                         verse.translation,
                         verse.book,
@@ -301,6 +378,8 @@ fun DesktopMemoryScreen(
                         verse.verse,
                         verse.endVerse
                     )
+                    val ready = textState.ready
+                    val missing = textState.isMissing
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -325,115 +404,144 @@ fun DesktopMemoryScreen(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                "${verse.translation} · ${MemorySchedule.dueLabel(verse, today)}",
+                                translationLine(verse.translation, ready?.fallbackFrom, ready?.translation) +
+                                    " · ${MemorySchedule.dueLabel(verse, today)}",
                                 color = c.muted,
                                 fontSize = DesktopType.caption
                             )
                         }
                     }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        RevealStage.entries.forEach { option ->
-                            MemoryButton(
-                                label = option.label,
-                                description = "Show ${option.label.lowercase()} for $label",
-                                active = stage == option,
-                                stateDescription = if (stage == option) "Shown" else null
+                    when {
+                        ready != null -> {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                stage = option
+                                RevealStage.entries.forEach { option ->
+                                    MemoryButton(
+                                        label = option.label,
+                                        description = "Show ${option.label.lowercase()} for $label",
+                                        active = stage == option,
+                                        stateDescription = if (stage == option) "Shown" else null
+                                    ) {
+                                        stage = option
+                                    }
+                                }
+                            }
+                            val prompt = MemoryPrompt.render(ready.text, stage)
+                            Text(
+                                prompt,
+                                color = c.ink,
+                                fontFamily = ReadingFont,
+                                fontSize = 26.sp,
+                                lineHeight = 37.sp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(c.surfaceAlt.copy(alpha = 0.55f))
+                                    .padding(18.dp)
+                                    .semantics {
+                                        contentDescription = MemoryPrompt.accessibilityLabel(label, stage) +
+                                            ". $prompt"
+                                    }
+                            )
+                            if (stage != RevealStage.FULL) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    MemoryButton(
+                                        label = "Next hint",
+                                        description = "Reveal the next hint for $label",
+                                        primary = true
+                                    ) {
+                                        stage = MemoryPrompt.nextStage(stage)
+                                    }
+                                    MemoryButton(
+                                        label = "Full verse",
+                                        description = "Show the full verse for $label"
+                                    ) {
+                                        stage = RevealStage.FULL
+                                    }
+                                }
+                            } else {
+                                Text(
+                                    "This is the whole verse. Hide it again whenever you are ready to try from memory.",
+                                    color = c.muted,
+                                    fontSize = DesktopType.caption,
+                                    lineHeight = 19.sp
+                                )
+                            }
+                            OutlinedTextField(
+                                value = typed,
+                                onValueChange = {
+                                    typed = it
+                                    recall = null
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .semantics { contentDescription = "Type from memory for $label" },
+                                label = { Text("Type from memory (optional self-check)") },
+                                placeholder = { Text("Start typing the verse as you remember it", fontSize = DesktopType.body) },
+                                textStyle = TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
+                                colors = memoryFieldColors()
+                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                MemoryButton(
+                                    label = "Check",
+                                    description = "Compare what you typed with $label",
+                                    primary = true,
+                                    enabled = typed.isNotBlank()
+                                ) {
+                                    recall = MemoryRecall.check(typed, ready.text)
+                                }
+                                MemoryButton(
+                                    label = "Clear",
+                                    description = "Clear the self-check and go back to first letters"
+                                ) {
+                                    typed = ""
+                                    recall = null
+                                    stage = RevealStage.FIRST_LETTERS
+                                }
+                            }
+                            recall?.let { result ->
+                                Text(
+                                    result.message,
+                                    color = if (result.perfect) c.accent else c.ink.copy(alpha = 0.85f),
+                                    fontSize = DesktopType.body,
+                                    lineHeight = 22.sp,
+                                    modifier = Modifier.semantics { contentDescription = result.message }
+                                )
                             }
                         }
-                    }
-                    if (text == null) {
-                        Text("Loading verse text…", color = c.muted, fontSize = DesktopType.label)
-                    } else {
-                        val prompt = MemoryPrompt.render(text, stage)
-                        Text(
-                            prompt,
-                            color = c.ink,
-                            fontFamily = ReadingFont,
-                            fontSize = 26.sp,
-                            lineHeight = 37.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(c.surfaceAlt.copy(alpha = 0.55f))
-                                .padding(18.dp)
-                                .semantics {
-                                    contentDescription = MemoryPrompt.accessibilityLabel(label, stage) +
-                                        ". $prompt"
-                                }
-                        )
-                        if (stage != RevealStage.FULL) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                MemoryButton(
-                                    label = "Next hint",
-                                    description = "Reveal the next hint for $label",
-                                    primary = true
-                                ) {
-                                    stage = MemoryPrompt.nextStage(stage)
-                                }
-                                MemoryButton(
-                                    label = "Full verse",
-                                    description = "Show the full verse for $label"
-                                ) {
-                                    stage = RevealStage.FULL
-                                }
-                            }
-                        } else {
+                        missing -> {
                             Text(
-                                "This is the whole verse. Hide it again whenever you are ready to try from memory.",
+                                "Verse text isn't available for this reference.",
+                                color = c.red,
+                                fontSize = DesktopType.body,
+                                lineHeight = 22.sp,
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Verse text isn't available for $label"
+                                }
+                            )
+                            Text(
+                                "Remove it if the reference is wrong or the verse is missing from your library.",
                                 color = c.muted,
                                 fontSize = DesktopType.caption,
                                 lineHeight = 19.sp
                             )
+                            MemoryButton(
+                                label = "Remove from memory practice",
+                                description = "Remove $label from memory practice",
+                                primary = true
+                            ) {
+                                store.removeMemoryVerse(verse.book, verse.chapter, verse.verse, verse.endVerse)
+                                if (practiceKey == verse.key) practiceKey = null
+                            }
                         }
-                    }
-                    OutlinedTextField(
-                        value = typed,
-                        onValueChange = {
-                            typed = it
-                            recall = null
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics { contentDescription = "Type from memory for $label" },
-                        label = { Text("Type from memory (optional self-check)") },
-                        placeholder = { Text("Start typing the verse as you remember it", fontSize = DesktopType.body) },
-                        textStyle = TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
-                        colors = memoryFieldColors()
-                    )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        MemoryButton(
-                            label = "Check",
-                            description = "Compare what you typed with $label",
-                            primary = true,
-                            enabled = typed.isNotBlank() && text != null
-                        ) {
-                            recall = MemoryRecall.check(typed, text.orEmpty())
+                        else -> {
+                            Text("Loading verse text…", color = c.muted, fontSize = DesktopType.label)
                         }
-                        MemoryButton(
-                            label = "Clear",
-                            description = "Clear the self-check and go back to first letters"
-                        ) {
-                            typed = ""
-                            recall = null
-                            stage = RevealStage.FIRST_LETTERS
-                        }
-                    }
-                    recall?.let { result ->
-                        Text(
-                            result.message,
-                            color = if (result.perfect) c.accent else c.ink.copy(alpha = 0.85f),
-                            fontSize = DesktopType.body,
-                            lineHeight = 22.sp,
-                            modifier = Modifier.semantics { contentDescription = result.message }
-                        )
                     }
                 }
             }
@@ -478,6 +586,10 @@ fun DesktopMemoryScreen(
                                     onClick = {
                                         translationMenu = false
                                         chosenTranslation = tr.code
+                                        if (noticeIsError) {
+                                            notice = null
+                                            noticeIsError = false
+                                        }
                                     },
                                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
                                 )
@@ -491,7 +603,13 @@ fun DesktopMemoryScreen(
                 ) {
                     OutlinedTextField(
                         value = referenceInput,
-                        onValueChange = { referenceInput = it },
+                        onValueChange = {
+                            referenceInput = it
+                            if (noticeIsError) {
+                                notice = null
+                                noticeIsError = false
+                            }
+                        },
                         modifier = Modifier
                             .weight(1f)
                             .semantics { contentDescription = "Verse reference to save for memory practice" },
@@ -525,9 +643,10 @@ fun DesktopMemoryScreen(
                 notice?.let { message ->
                     Text(
                         message,
-                        color = c.accent,
+                        color = if (noticeIsError) c.red else c.accent,
                         fontSize = DesktopType.label,
                         fontWeight = FontWeight.Medium,
+                        lineHeight = 20.sp,
                         modifier = Modifier.semantics { contentDescription = message }
                     )
                 }
@@ -541,7 +660,7 @@ fun DesktopMemoryScreen(
                 )
                 MemoryStarters.all.forEach { starter ->
                     val already = saved.any { it.key == starter.key }
-                    val preview = rememberVerseText(
+                    val previewState = rememberVerseText(
                         bible,
                         chosenTranslation,
                         starter.book,
@@ -549,6 +668,7 @@ fun DesktopMemoryScreen(
                         starter.verse,
                         starter.endVerse
                     )
+                    val preview = previewState.ready
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -561,14 +681,30 @@ fun DesktopMemoryScreen(
                                 fontSize = DesktopType.body,
                                 fontWeight = FontWeight.Medium
                             )
-                            if (!preview.isNullOrBlank()) {
-                                Text(
-                                    preview,
+                            when {
+                                preview != null -> {
+                                    Text(
+                                        preview.text,
+                                        color = c.muted,
+                                        fontSize = DesktopType.caption,
+                                        lineHeight = 18.sp,
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    )
+                                    if (preview.fallbackFrom != null) {
+                                        Text(
+                                            "Showing ${preview.translation}; ${preview.fallbackFrom} is not available here.",
+                                            color = c.muted,
+                                            fontSize = DesktopType.caption,
+                                            lineHeight = 18.sp
+                                        )
+                                    }
+                                }
+                                previewState.isMissing -> Text(
+                                    "Not available in $chosenTranslation.",
                                     color = c.muted,
                                     fontSize = DesktopType.caption,
-                                    lineHeight = 18.sp,
-                                    maxLines = 2,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    lineHeight = 18.sp
                                 )
                             }
                         }
@@ -643,9 +779,27 @@ fun DesktopMemoryScreen(
     }
 }
 
+/** Loading state for [rememberVerseText]; once loaded it holds a [VerseText]. */
+private sealed interface VerseTextLoad {
+    data object Loading : VerseTextLoad
+    data class Loaded(val verse: VerseText) : VerseTextLoad
+
+    val ready: VerseText.Ready?
+        get() = (this as? Loaded)?.verse as? VerseText.Ready
+    val isMissing: Boolean
+        get() = (this as? Loaded)?.verse == VerseText.Missing
+}
+
+/** Honest translation caption: says so when a KJV fallback is shown for a missing pack. */
+private fun translationLine(stored: String, fallbackFrom: String?, shown: String?): String =
+    if (fallbackFrom != null && shown != null) "$shown (fallback; $fallbackFrom unavailable)"
+    else stored
+
 /**
- * Loads a verse (or short range) from the saved translation, falling back to
- * KJV when that pack is not installed, off the UI thread.
+ * Loads a verse (or short range) off the UI thread. Tries the stored
+ * translation first, then falls back to KJV, keeping loading, ready (with the
+ * real translation shown) and missing distinct so the UI never jams on a bad
+ * reference or pretends a fallback is the stored translation.
  */
 @Composable
 private fun rememberVerseText(
@@ -655,22 +809,25 @@ private fun rememberVerseText(
     chapter: Int,
     verse: Int,
     endVerse: Int?
-): String? {
-    var text by remember(translation, book, chapter, verse, endVerse) { mutableStateOf<String?>(null) }
+): VerseTextLoad {
+    var state by remember(translation, book, chapter, verse, endVerse) {
+        mutableStateOf<VerseTextLoad>(VerseTextLoad.Loading)
+    }
     LaunchedEffect(translation, book, chapter, verse, endVerse) {
-        text = withContext(Dispatchers.IO) {
-            fun load(code: String): String? {
+        state = VerseTextLoad.Loading
+        state = withContext(Dispatchers.IO) {
+            val loaded = DesktopMemory.loadVerseText(translation) { code ->
                 val end = endVerse ?: verse
-                if (end < verse) return null
+                if (end < verse) return@loadVerseText null
                 val parts = (verse..end).mapNotNull { number ->
                     bible.verseText(code, book, chapter, number)?.trim()?.takeIf { it.isNotEmpty() }
                 }
-                return if (parts.isEmpty()) null else parts.joinToString(" ")
+                if (parts.size == end - verse + 1) parts.joinToString(" ") else null
             }
-            load(translation) ?: if (translation == "KJV") null else load("KJV")
+            VerseTextLoad.Loaded(loaded)
         }
     }
-    return text
+    return state
 }
 
 @Composable
@@ -701,16 +858,9 @@ private fun MemoryButton(
 ) {
     val c = Emmaus.colors
     val filled = primary || active
-    Text(
-        label,
-        color = when {
-            !enabled -> c.muted.copy(alpha = 0.5f)
-            filled -> c.background
-            else -> c.ink.copy(alpha = 0.9f)
-        },
-        fontSize = DesktopType.label,
-        fontWeight = if (filled) FontWeight.SemiBold else FontWeight.Medium,
-        modifier = Modifier
+    Box(
+        Modifier
+            .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(99.dp))
             .background(if (filled) c.accent else c.surfaceAlt)
             .controlFocusRing()
@@ -720,8 +870,20 @@ private fun MemoryButton(
                 if (stateDescription != null) this.stateDescription = stateDescription
             }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 9.dp)
-    )
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            color = when {
+                !enabled -> c.muted.copy(alpha = 0.5f)
+                filled -> c.background
+                else -> c.ink.copy(alpha = 0.9f)
+            },
+            fontSize = DesktopType.label,
+            fontWeight = if (filled) FontWeight.SemiBold else FontWeight.Medium
+        )
+    }
 }
 
 @Composable

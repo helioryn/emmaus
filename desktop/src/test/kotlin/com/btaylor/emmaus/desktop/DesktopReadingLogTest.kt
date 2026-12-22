@@ -297,13 +297,68 @@ class DesktopReadingLogTest {
         assertFalse(reopened.removeManualReading(day, 19, 23))
         assertTrue(reopened.readingLog.isEmpty())
         assertTrue(reopened.readingLogEntries().isEmpty())
-        assertTrue(reopened.activityDays.containsKey(day.toString()), "removing the entry keeps the day marked read")
+        assertFalse(
+            reopened.activityDays.containsKey(day.toString()),
+            "removing the only hand-added entry drops the day marker it created"
+        )
         assertTrue(DesktopUserStore(file).readingLog.isEmpty())
+        assertFalse(DesktopUserStore(file).activityDays.containsKey(day.toString()))
 
         // In-app reading never creates a removable manual entry.
         reopened.recordRead(43, 3)
         assertFalse(reopened.removeManualReading(LocalDate.now(), 43, 3))
         assertEquals(1, reopened.readingLog.size)
+    }
+
+    @Test
+    fun removingOneOfSeveralManualEntriesKeepsDayUntilTheLastIsRemoved() {
+        val file = tempFile()
+        val store = DesktopUserStore(file)
+        val day = LocalDate.of(2026, 12, 10)
+        assertTrue(store.addManualReading(day, 19, 23))
+        assertTrue(store.addManualReading(day, 19, 24))
+        assertTrue(store.activityDays.containsKey(day.toString()))
+        assertTrue(store.removeManualReading(day, 19, 23))
+        assertTrue(
+            store.activityDays.containsKey(day.toString()),
+            "another hand-added entry still falls on that day"
+        )
+        assertEquals(1, store.readingLog.size)
+        assertTrue(store.removeManualReading(day, 19, 24))
+        assertFalse(store.activityDays.containsKey(day.toString()))
+        assertTrue(store.readingLogEntries().isEmpty())
+        assertTrue(DesktopUserStore(file).activityDays.isEmpty())
+    }
+
+    @Test
+    fun removingManualEntryKeepsDayWhenInAppReadingOrHistoryRemains() {
+        val file = tempFile()
+        val store = DesktopUserStore(file)
+        val today = LocalDate.now()
+        // Reading opened in Emmaus today, then a manual chapter added for today.
+        store.recordRead(43, 3)
+        assertTrue(store.addManualReading(today, 1, 1))
+        assertTrue(store.removeManualReading(today, 1, 1))
+        assertTrue(store.activityDays.containsKey(today.toString()), "the in-app reading still counts today")
+        assertTrue(store.readingLogEntries().any { it.book == 43 && it.chapter == 3 })
+
+        val historyFile = tempFile()
+        val day = LocalDate.of(2026, 12, 10)
+        historyFile.writeText(
+            JSONObject()
+                .put("history", JSONObject().put("43-3", ts("2026-12-10T09:00:00Z")))
+                .toString()
+        )
+        val historyStore = DesktopUserStore(historyFile)
+        assertTrue(historyStore.addManualReading(day, 19, 23))
+        assertTrue(historyStore.activityDays.containsKey(day.toString()))
+        assertTrue(historyStore.removeManualReading(day, 19, 23))
+        assertTrue(
+            historyStore.activityDays.containsKey(day.toString()),
+            "a history-derived entry still falls on that date"
+        )
+        assertTrue(historyStore.readingLogEntries().any { it.book == 43 && it.chapter == 3 })
+        assertFalse(historyStore.readingLogEntries().any { it.book == 19 && it.chapter == 23 })
     }
 
     @Test
@@ -370,7 +425,7 @@ class DesktopReadingLogTest {
         assertEquals(2, root.getJSONArray("readingLog").length())
         assertEquals(1, root.getJSONObject("memoryVerses").length())
 
-        val summary = (DesktopBackup.parse(exported) as BackupParse.Valid).summary
+        val summary = assertNotNull(DesktopBackup.parse(exported) as? BackupParse.Valid).summary
         assertEquals(2, summary.readingLog)
         assertEquals(1, summary.memoryVerses)
         assertTrue(summary.line().contains("2 reading entries"))
@@ -400,9 +455,8 @@ class DesktopReadingLogTest {
         assertEquals(23, partial.readingLog.single().chapter)
         assertEquals(ReadingLogEntry.SOURCE_MANUAL, partial.readingLog.single().source)
 
-        val badSummary = DesktopBackup.parse("""{"readingLog":[]}""")
-        assertTrue(badSummary is BackupParse.Valid)
-        assertEquals(0, (badSummary as BackupParse.Valid).summary.readingLog)
+        val badSummary = assertNotNull(DesktopBackup.parse("""{"readingLog":[]}""") as? BackupParse.Valid)
+        assertEquals(0, badSummary.summary.readingLog)
         val badShape = DesktopBackup.parse("""{"readingLog":"oops"}""")
         assertTrue(badShape is BackupParse.Invalid && badShape.message.contains("readingLog"))
     }

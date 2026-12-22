@@ -808,17 +808,33 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         return true
     }
 
-    /** Removes a hand-added reading entry; in-app and history entries are untouched. */
+    /**
+     * Removes a hand-added reading entry; in-app and history entries are
+     * untouched. If that manual entry was what marked the day as read (same
+     * timestamp on `activityDays[date]`) and nothing else remains on that date,
+     * the day marker is removed too so the day and streak no longer count it.
+     */
     fun removeManualReading(date: LocalDate, book: Int, chapter: Int): Boolean {
-        val removed = readingLog.removeAll {
+        val matching = readingLog.filter {
             it.date == date && it.book == book && it.chapter == chapter &&
                 it.source == ReadingLogEntry.SOURCE_MANUAL
         }
-        if (removed) {
-            save()
-            refreshMilestonesIfPossible()
+        if (matching.isEmpty()) return false
+        readingLog.removeAll(matching)
+        val dayKey = date.toString()
+        val marker = activityDays[dayKey]
+        val markedByThisEntry = matching.any { it.added == marker }
+        val remainingOnDate = DesktopReadingLog.merge(
+            readingLog.toList(),
+            history.toMap(),
+            java.time.ZoneId.systemDefault()
+        ).any { it.date == date }
+        if (markedByThisEntry && !remainingOnDate) {
+            activityDays.remove(dayKey)
         }
-        return removed
+        save()
+        refreshMilestonesIfPossible()
+        return true
     }
 
     /** Day-by-day entries: stored log merged with the older timestamped history. */
@@ -866,6 +882,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     ): Boolean {
         if (book !in 1..66 || chapter < 1 || verse < 1) return false
         if (endVerse != null && endVerse < verse) return false
+        if (endVerse != null && endVerse - verse + 1 > DesktopMemory.MAX_RANGE_VERSES) return false
         val code = translation.trim()
         if (code.isEmpty()) return false
         val key = DesktopMemory.verseKey(book, chapter, verse, endVerse)

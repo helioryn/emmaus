@@ -264,7 +264,12 @@ the same app with the Windows paths and the TTS difference noted above.
   text is hardcoded. Reviews use a gentle three-button schedule (Again / Good /
   Easy): new verses are due the day they are saved, Again keeps a verse due
   later today with no penalty, Good goes 1 day → 3 days → doubles and Easy goes
-  4 days → ×2.5 (capped at 365 days); the screen shows due today, reviewed
+  4 days → ×2.5 with a 4-day floor so it is always at least as generous as Good
+  (capped at 365 days); references are checked against the chosen translation
+  before saving (an out-of-range verse is rejected with a message), and a saved
+  verse whose text later goes missing shows an honest note (or a KJV fallback
+  labelled as such) with a Remove action so a bad reference cannot jam the due
+  queue; the screen shows due today, reviewed
   today, review streak and saved count. Practice shows a first-letter prompt
   (first letter of each word, the rest blanked, punctuation kept) with reveal
   steps **First letters → Peek words** (sentence-opening words shown) **→ Full
@@ -278,7 +283,9 @@ the same app with the Windows paths and the TTS difference noted above.
   66-book fill-in grid showing chapters read out of each book's total with an
   overall percentage, and **Add reading…** (date + reference parsed by the
   shared reference parser, with validation and duplicate protection; a
-  hand-added date also counts as a reading day for rhythm and streaks). Saved
+  hand-added date also counts as a reading day for rhythm and streaks, and
+  removing that entry drops the day again when nothing else remains on that
+  date). Saved
   memory verses, review days and the reading log live in `user.json` under
   `memoryVerses`, `memoryReviewDays` and `readingLog` (validated shapes,
   malformed entries skipped safely) and travel in JSON backup/import with

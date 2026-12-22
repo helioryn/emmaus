@@ -105,7 +105,12 @@ object MemorySchedule {
             }
             MemoryGrade.EASY -> when {
                 verse.intervalDays <= 0 -> FIRST_EASY_DAYS
-                else -> max((verse.intervalDays * EASY_FACTOR).roundToInt(), verse.intervalDays + 2)
+                // Never shorter than Good: floor at 4 days so a 1-day verse
+                // goes 4 days on Easy rather than matching Good's 3 days.
+                else -> max(
+                    FIRST_EASY_DAYS,
+                    max((verse.intervalDays * EASY_FACTOR).roundToInt(), verse.intervalDays + 2)
+                )
             }
             MemoryGrade.AGAIN -> FIRST_GOOD_DAYS
         }
@@ -293,6 +298,23 @@ object MemoryRecall {
     }
 }
 
+/**
+ * What the UI should show for a saved verse's text. [Ready.fallbackFrom] is
+ * set when the stored translation's text is unavailable (for example a pack
+ * was removed) and the KJV fallback is shown instead, so the screen can say so
+ * honestly. [Missing] means neither the stored translation nor the fallback
+ * has the verse, which should offer a way to remove the bad reference.
+ */
+sealed interface VerseText {
+    data class Ready(
+        val text: String,
+        val translation: String,
+        val fallbackFrom: String? = null
+    ) : VerseText
+
+    data object Missing : VerseText
+}
+
 /** One of the optional built-in starter verses, referenced by book/chapter/verse. */
 data class StarterVerse(
     val book: Int,
@@ -327,10 +349,86 @@ object MemoryStarters {
 object DesktopMemory {
     const val KEY_VERSES = "memoryVerses"
     const val KEY_REVIEW_DAYS = "memoryReviewDays"
+    /** Longest verse range a single saved memory item may cover. */
+    const val MAX_RANGE_VERSES = 13
 
     fun verseKey(book: Int, chapter: Int, verse: Int, endVerse: Int? = null): String =
         if (endVerse != null && endVerse != verse) "$book-$chapter-$verse-$endVerse"
         else "$book-$chapter-$verse"
+
+    /**
+     * Checks a reference before it is saved for memory practice. Returns a
+     * user-facing error message, or null when the reference is valid and every
+     * verse exists in [translation]. [hasVerse] looks verses up in the library
+     * (all installed translations are checked through the caller's lambda).
+     */
+    fun validateReference(
+        book: Book?,
+        chapter: Int,
+        verse: Int,
+        endVerse: Int?,
+        translation: String,
+        translationInstalled: Boolean,
+        hasVerse: (Int) -> Boolean
+    ): String? {
+        if (book == null) return "That book isn't in your library."
+        if (chapter < 1 || chapter > book.chapters) {
+            return "${book.name} has ${book.chapters} ${if (book.chapters == 1) "chapter" else "chapters"}."
+        }
+        if (verse < 1) return "Add a verse number, like ${book.name} $chapter:1."
+        val end = endVerse ?: verse
+        if (end < verse) return "The range ends before it starts."
+        if (end - verse + 1 > MAX_RANGE_VERSES) {
+            return "Choose a shorter range (up to $MAX_RANGE_VERSES verses)."
+        }
+        if (!translationInstalled) {
+            return "$translation isn't installed. Install it or pick another translation before saving."
+        }
+        for (number in verse..end) {
+            if (!hasVerse(number)) {
+                return if (end == verse) {
+                    "${book.name} $chapter:$verse isn't in $translation. Check the verse number."
+                } else {
+                    "${book.name} $chapter:$verse–$end isn't fully in $translation. Check the verse numbers."
+                }
+            }
+        }
+        return null
+    }
+
+    /**
+     * Resolves verse text for display: the stored translation first, then the
+     * fallback (KJV) when the stored text is unavailable. Never pretends the
+     * fallback is the stored translation.
+     */
+    fun loadVerseText(
+        storedTranslation: String,
+        fallbackTranslation: String = "KJV",
+        read: (String) -> String?
+    ): VerseText {
+        fun clean(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+        clean(read(storedTranslation))?.let { return VerseText.Ready(it, storedTranslation) }
+        if (storedTranslation != fallbackTranslation) {
+            clean(read(fallbackTranslation))?.let {
+                return VerseText.Ready(it, fallbackTranslation, fallbackFrom = storedTranslation)
+            }
+        }
+        return VerseText.Missing
+    }
+
+    /**
+     * Which saved verse practice should show: the explicitly chosen one when
+     * it still exists, otherwise the first due verse, otherwise the first
+     * saved verse. Used as the remember key for practice state, so grading a
+     * default due verse moves the practice card to the next verse cleanly.
+     */
+    fun practiceTarget(
+        saved: List<MemoryVerse>,
+        due: List<MemoryVerse>,
+        chosenKey: String?
+    ): MemoryVerse? = saved.firstOrNull { it.key == chosenKey }
+        ?: due.firstOrNull()
+        ?: saved.firstOrNull()
 
     fun toJson(verse: MemoryVerse): JSONObject = JSONObject().apply {
         put("book", verse.book)

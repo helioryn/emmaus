@@ -425,12 +425,9 @@ fun DesktopReadingLogScreen(
                                     fontSize = DesktopType.caption
                                 )
                                 if (entry.source == ReadingLogEntry.SOURCE_MANUAL) {
-                                    Text(
-                                        "Remove",
-                                        color = c.accent,
-                                        fontSize = DesktopType.caption,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier
+                                    Box(
+                                        Modifier
+                                            .heightIn(min = 44.dp)
                                             .clip(RoundedCornerShape(8.dp))
                                             .controlFocusRing(RoundedCornerShape(8.dp))
                                             .semantics {
@@ -440,8 +437,16 @@ fun DesktopReadingLogScreen(
                                             .clickable(role = Role.Button) {
                                                 store.removeManualReading(entry.date, entry.book, entry.chapter)
                                             }
-                                            .padding(horizontal = 6.dp, vertical = 6.dp)
-                                    )
+                                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            "Remove",
+                                            color = c.accent,
+                                            fontSize = DesktopType.caption,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                 }
                             }
                         }
