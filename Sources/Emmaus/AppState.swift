@@ -722,26 +722,39 @@ final class AppState: ObservableObject {
 
     // MARK: - Search
 
+    /// Drops the last result set without touching the query text.
+    private func clearSearchOutcome() {
+        searchResults = []
+        noteHits = []
+        commentaryHits = []
+        dictionaryHits = []
+        searchError = nil
+        hasSearched = false
+    }
+
     func runSearch() {
         let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         searchToken += 1
         searchError = nil
         guard !q.isEmpty else {
-            searchResults = []
-            noteHits = []
-            commentaryHits = []
-            dictionaryHits = []
-            hasSearched = false
+            clearSearchOutcome()
             isSearching = false
             return
         }
         if let ref = ReferenceParser.parse(q), q.rangeOfCharacter(from: .decimalDigits) != nil {
+            // A reference opens the reader instead of listing hits. Reset the
+            // Search screen (including the query text) so returning to it starts
+            // fresh instead of showing stale hits or re-running the reference.
             isSearching = false
+            searchQuery = ""
+            clearSearchOutcome()
             open(book: ref.book, chapter: ref.chapter, verse: ref.verse)
             return
         }
         if q.uppercased().range(of: #"^[HG]\s*0*\d{1,5}[A-Z]?$"#, options: .regularExpression) != nil {
             isSearching = false
+            searchQuery = ""
+            clearSearchOutcome()
             wordStudyQuery = q
             section = .wordStudy
             runWordStudy()
@@ -906,6 +919,13 @@ final class AppState: ObservableObject {
     func cancelSearch() {
         searchToken += 1
         isSearching = false
+    }
+
+    /// Resets the Search screen: clears the query, any result set and an in-flight query.
+    func clearSearch() {
+        searchQuery = ""
+        clearSearchOutcome()
+        cancelSearch()
     }
 
     // MARK: - Translation packs

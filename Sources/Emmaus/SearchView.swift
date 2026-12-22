@@ -30,10 +30,16 @@ struct SearchView: View {
         }
         .background(t.bg)
         .onAppear {
-            focused = true
-            if !app.searchQuery.isEmpty && !app.hasSearched { app.runSearch() }
+            // Focus after the field is in the window; setting FocusState too
+            // early is ignored on macOS, leaving the box unable to take typing
+            // when the user comes back to Search. Do not re-run the old query
+            // here: a reference query would immediately navigate away again.
+            DispatchQueue.main.async { focused = true }
         }
         .onChange(of: app.searchQuery) { _, _ in showAllVerses = false }
+        .onChange(of: app.isSearching) { _, searching in
+            if !searching { focused = true }
+        }
     }
 
     private var searchBar: some View {
@@ -50,10 +56,7 @@ struct SearchView: View {
                 .onSubmit { app.runSearch() }
             if !app.searchQuery.isEmpty {
                 Button {
-                    app.searchQuery = ""
-                    app.hasSearched = false
-                    app.searchResults = []
-                    app.cancelSearch()
+                    app.clearSearch()
                     focused = true
                 } label: {
                     Image(systemName: "xmark.circle.fill")
@@ -87,7 +90,10 @@ struct SearchView: View {
             Spacer()
             Menu {
                 ForEach(app.localTranslations) { tr in
-                    Button("\(tr.short) — \(tr.name)") { app.searchTranslation = tr.code }
+                    Button("\(tr.short) — \(tr.name)") {
+                        app.searchTranslation = tr.code
+                        if app.hasSearched { app.runSearch() }
+                    }
                 }
             } label: {
                 HStack(spacing: 5) {

@@ -436,4 +436,146 @@ final class SearchParityTests: XCTestCase {
         XCTAssertNil(app.selectedVerse)
         XCTAssertNil(app.history.last?.verse)
     }
+
+    // MARK: - Repeated searches
+
+    /// Waits for the off-main search to deliver its results back to the app.
+    private func waitForSearch(
+        _ app: AppState,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async {
+        let deadline = Date().addingTimeInterval(5)
+        while app.isSearching && Date() < deadline {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTAssertFalse(app.isSearching, "search did not finish before the timeout", file: file, line: line)
+    }
+
+    func testSecondWordSearchAfterReturningToSearchReplacesResults() async throws {
+        let fixture = try makeFixture()
+        let app = makeApp(fixture)
+        app.searchTranslation = "KJV"
+
+        app.searchQuery = "love"
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertTrue(app.hasSearched)
+        XCTAssertEqual(
+            Set(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }),
+            Set(["19:1:1", "43:3:16"])
+        )
+
+        // Open a result, then come back to Search for another term.
+        app.open(book: 43, chapter: 3, verse: 16)
+        XCTAssertEqual(app.section, .read)
+        app.section = .search
+
+        app.searchQuery = "shepherd"
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertTrue(app.hasSearched)
+        XCTAssertEqual(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }, ["19:23:1"])
+    }
+
+    func testSameQueryAfterScopeChangeUsesTheNewScope() async throws {
+        let fixture = try makeFixture()
+        let app = makeApp(fixture)
+        app.searchTranslation = "KJV"
+
+        app.searchQuery = "love"
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertTrue(app.searchResults.contains { $0.book == 43 })
+
+        app.searchScope = .book(19)
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertEqual(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }, ["19:1:1"])
+    }
+
+    func testReferenceSearchResetsSearchStateAndNextSearchWorks() async throws {
+        let fixture = try makeFixture()
+        let app = makeApp(fixture)
+        app.searchTranslation = "KJV"
+
+        app.searchQuery = "love"
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertFalse(app.searchResults.isEmpty)
+        XCTAssertFalse(app.commentaryHits.isEmpty)
+        XCTAssertFalse(app.dictionaryHits.isEmpty)
+
+        app.searchQuery = "John 3:16"
+        app.runSearch()
+        XCTAssertEqual(app.section, .read)
+        XCTAssertEqual(app.bookId, 43)
+        XCTAssertEqual(app.chapter, 3)
+        XCTAssertEqual(app.selectedVerse, 16)
+        XCTAssertFalse(app.isSearching)
+        XCTAssertFalse(app.hasSearched)
+        XCTAssertTrue(app.searchQuery.isEmpty)
+        XCTAssertTrue(app.searchResults.isEmpty)
+        XCTAssertTrue(app.noteHits.isEmpty)
+        XCTAssertTrue(app.commentaryHits.isEmpty)
+        XCTAssertTrue(app.dictionaryHits.isEmpty)
+
+        // Returning to Search and looking up a word must start clean and work.
+        app.section = .search
+        app.searchQuery = "shepherd"
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertEqual(app.section, .search)
+        XCTAssertTrue(app.hasSearched)
+        XCTAssertEqual(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }, ["19:23:1"])
+    }
+
+    func testStrongsSearchFromTheSearchBarResetsSearchState() async throws {
+        let fixture = try makeFixture()
+        let app = makeApp(fixture)
+        app.searchTranslation = "KJV"
+
+        app.searchQuery = "love"
+        app.runSearch()
+        await waitForSearch(app)
+
+        app.searchQuery = "G26"
+        app.runSearch()
+        XCTAssertEqual(app.section, .wordStudy)
+        XCTAssertEqual(app.wordStudyQuery, "G26")
+        XCTAssertEqual(app.wordStudyResults.first?.id, "G26")
+        XCTAssertTrue(app.searchQuery.isEmpty)
+        XCTAssertFalse(app.hasSearched)
+        XCTAssertFalse(app.isSearching)
+        XCTAssertTrue(app.searchResults.isEmpty)
+    }
+
+    func testClearSearchResetsEverythingAndNewSearchWorks() async throws {
+        let fixture = try makeFixture()
+        let app = makeApp(fixture)
+        app.searchTranslation = "KJV"
+
+        app.searchQuery = "love"
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertFalse(app.searchResults.isEmpty)
+        XCTAssertFalse(app.commentaryHits.isEmpty)
+        XCTAssertFalse(app.dictionaryHits.isEmpty)
+
+        app.clearSearch()
+        XCTAssertTrue(app.searchQuery.isEmpty)
+        XCTAssertFalse(app.hasSearched)
+        XCTAssertFalse(app.isSearching)
+        XCTAssertNil(app.searchError)
+        XCTAssertTrue(app.searchResults.isEmpty)
+        XCTAssertTrue(app.noteHits.isEmpty)
+        XCTAssertTrue(app.commentaryHits.isEmpty)
+        XCTAssertTrue(app.dictionaryHits.isEmpty)
+
+        app.searchQuery = "shepherd"
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertTrue(app.hasSearched)
+        XCTAssertEqual(app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" }, ["19:23:1"])
+    }
 }
