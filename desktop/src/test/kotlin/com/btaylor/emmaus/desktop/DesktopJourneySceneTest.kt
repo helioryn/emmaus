@@ -169,6 +169,88 @@ class DesktopJourneySceneTest {
     }
 
     @Test
+    fun plantsStayClearOfNeighbouringLanterns() {
+        val model = DesktopJourneyScene.build(days((0 until 14).toSet()), readingDaysThisYear = 0)
+        for (slot in model.lanterns) {
+            val plant = assertNotNull(slot.plant, "slot ${slot.index} should have a plant")
+            for (other in model.lanterns) {
+                if (other.index == slot.index) continue
+                val plantGap = abs(plant.x - other.x)
+                val ownGap = abs(slot.x - other.x)
+                val wanted = minOf(ownGap, DesktopJourneyScene.PLANT_LANTERN_CLEARANCE * other.size)
+                assertTrue(
+                    plantGap >= wanted - 1e-4f,
+                    "slot ${slot.index} plant ${plant.x} too close to lantern ${other.index} at ${other.x}"
+                )
+            }
+        }
+        // Slot 9's plant no longer lands on the mid lantern (slot 10), and slot
+        // 10's plant uses the open side to the right instead of crowding slot 9.
+        val slot9 = model.lanterns[9]
+        val slot10 = model.lanterns[10]
+        val plant9 = assertNotNull(slot9.plant, "slot 9 should have a plant")
+        val plant10 = assertNotNull(slot10.plant, "slot 10 should have a plant")
+        assertTrue(plant9.x < slot9.x, "slot 9 plant should sit on the left of its lantern, was ${plant9.x}")
+        assertTrue(plant10.x > slot10.x, "slot 10 plant should sit on the right of its lantern, was ${plant10.x}")
+        assertTrue(
+            abs(plant9.x - slot10.x) > abs(slot9.x - slot10.x),
+            "slot 9 plant ${plant9.x} should be further from lantern 10 than slot 9 (${slot9.x})"
+        )
+        // Side selection and clearance are deterministic across rebuilds.
+        val again = DesktopJourneyScene.build(days((0 until 14).toSet()), readingDaysThisYear = 0)
+        assertEquals(model.plants, again.plants)
+        assertEquals(plant9, again.lanterns[9].plant)
+        assertEquals(plant10, again.lanterns[10].plant)
+        for (slot in model.lanterns) {
+            val plant = slot.plant ?: continue
+            val side = if (plant.x < slot.x) "left" else "right"
+            assertEquals(side, if (again.lanterns[slot.index].plant!!.x < again.lanterns[slot.index].x) "left" else "right")
+        }
+    }
+
+    @Test
+    fun proceduralLanternPostsStayInsideTheBanner() {
+        val scene = DesktopJourneyScene
+        // Slot 12's post used to clip a couple of pixels at the bottom (PR #60 review).
+        val width = 1100f
+        val height = 176f
+        val band = scene.visibleBand(width, height)
+        val slot = scene.slots[12]
+        val cy = band.screenY(slot.y, height)
+        val core = scene.coreRadiusPx(slot.size, height)
+        val rawEnd = cy + core * scene.POST_LENGTH_RATIO
+        assertTrue(rawEnd > height, "expected slot 12 post to exceed the banner before clamping, was $rawEnd")
+
+        // Mirrors drawJourneyScene's 4% overscan + worst-case hover parallax.
+        fun worstCaseScreenY(y: Float, h: Float): Float =
+            h / 2f + (y - h / 2f) * 1.04f + 0.018f * 1.04f * h
+
+        for (w in listOf(320f, 360f, 600f, 1100f, 1280f, 1440f, 2400f, 4000f)) {
+            val h = scene.bannerHeightDp(w)
+            val b = scene.visibleBand(w, h)
+            for (s in scene.slots) {
+                val screenY = b.screenY(s.y, h)
+                val radius = scene.coreRadiusPx(s.size, h)
+                // The shared clamp never passes the banner bottom.
+                val end = scene.proceduralPostEndY(screenY, radius, h)
+                assertTrue(end <= h * 0.992f + 1e-3f, "post end $end past banner $h at w=$w")
+                assertTrue(end <= h, "post end $end at w=$w")
+                // With the UI's overscan inset, the post also stays on screen after the transform.
+                val clampedForScene = scene.proceduralPostEndY(
+                    screenY, radius, h * scene.POST_VISIBLE_HEIGHT_RATIO
+                )
+                val onScreen = worstCaseScreenY(clampedForScene, h)
+                assertTrue(onScreen <= h + 1e-3f, "post on-screen end $onScreen past banner $h at w=$w")
+                // The clamp still leaves a post below the lantern body.
+                assertTrue(
+                    clampedForScene > screenY + radius * 1.15f,
+                    "post too short at w=$w slot x=${s.x}: $clampedForScene"
+                )
+            }
+        }
+    }
+
+    @Test
     fun glowPhasesAreDeterministicAndSpreadOut() {
         val model = DesktopJourneyScene.build(days(emptySet()), readingDaysThisYear = 0)
         val phases = model.lanterns.map { it.glowPhase }
@@ -414,7 +496,10 @@ class DesktopJourneySceneTest {
         assertEquals(false, scene.parseMacReduceMotion("0"))
         assertNull(scene.parseMacReduceMotion("nope"))
 
-        val detected = scene.detectPlatformReduceMotion()
-        assertTrue(detected || !detected)
+        // OS detection itself spawns gsettings/defaults, so only its pure
+        // helpers are asserted here; whitespace and unknown values stay safe.
+        assertEquals(true, scene.parseOptionalFlag(" TRUE "))
+        assertEquals(false, scene.parseOptionalFlag("0"))
+        assertNull(scene.parseOptionalFlag("maybe"))
     }
 }

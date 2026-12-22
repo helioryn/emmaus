@@ -272,7 +272,11 @@ internal fun DrawScope.drawJourneyScene(
                 val cy = band.screenY(slot.y, h)
                 val core = DesktopJourneyScene.coreRadiusPx(slot.size, h)
                 // Painted lanterns are dimmed; interpolated slots get their own dark lantern.
-                if (slot.painted) drawUnlitDim(cx, cy, core) else drawProceduralLantern(cx, cy, core, lit = false)
+                if (slot.painted) {
+                    drawUnlitDim(cx, cy, core)
+                } else {
+                    drawProceduralLantern(cx, cy, core, lit = false, bannerHeight = h)
+                }
             }
         }
 
@@ -291,7 +295,7 @@ internal fun DrawScope.drawJourneyScene(
             val cx = band.screenX(slot.x, w)
             val cy = band.screenY(slot.y, h)
             val core = DesktopJourneyScene.coreRadiusPx(slot.size, h)
-            drawProceduralLantern(cx, cy, core, lit = true)
+            drawProceduralLantern(cx, cy, core, lit = true, bannerHeight = h)
         }
 
         model.lanterns.fastForEach { slot ->
@@ -396,19 +400,35 @@ private fun DrawScope.drawAtmosphere(w: Float, h: Float) {
 }
 
 /** A small lantern for interpolated slots the art does not paint itself. */
-private fun DrawScope.drawProceduralLantern(cx: Float, cy: Float, core: Float, lit: Boolean) {
+private fun DrawScope.drawProceduralLantern(
+    cx: Float,
+    cy: Float,
+    core: Float,
+    lit: Boolean,
+    bannerHeight: Float
+) {
     val frame = Color(0xFF4A3322).copy(alpha = 0.92f)
     val glass = if (lit) Color(0xFFFFD57C).copy(alpha = 0.96f) else Color(0xFF7A5B37).copy(alpha = 0.88f)
     val edge = (core * 0.14f).coerceAtLeast(1f)
 
-    // Post down to the flowerbed.
-    drawLine(
-        frame,
-        Offset(cx, cy + core * 1.15f),
-        Offset(cx, cy + core * 4.4f),
-        strokeWidth = (core * 0.22f).coerceAtLeast(1.2f),
-        cap = StrokeCap.Round
+    // Post down to the flowerbed, clamped inside the visible banner so it never
+    // clips at the bottom edge. The 4% overscan/parallax transform scales and
+    // shifts the post, so the clamp uses the inset [POST_VISIBLE_HEIGHT_RATIO].
+    val postTop = cy + core * 1.15f
+    val postBottom = DesktopJourneyScene.proceduralPostEndY(
+        cy,
+        core,
+        bannerHeight * DesktopJourneyScene.POST_VISIBLE_HEIGHT_RATIO
     )
+    if (postBottom > postTop) {
+        drawLine(
+            frame,
+            Offset(cx, postTop),
+            Offset(cx, postBottom),
+            strokeWidth = (core * 0.22f).coerceAtLeast(1.2f),
+            cap = StrokeCap.Round
+        )
+    }
 
     // Tapered glass pane.
     val glassPath = Path().apply {
