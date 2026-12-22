@@ -175,31 +175,35 @@
     <string name="home_tip_study_verse">"Tap a verse number to open cross-references and commentary."</string>
     <string name="home_tip_study_word">"Open Library, then Word study, to explore a Hebrew or Greek word directly."</string>
     <string name="home_verse_for_today">"Verse for today"</string>
-    <string name="journey_14_days">"14 days"</string>
     <plurals name="journey_backfill_added">
         <item quantity="one">"Quietly added: %1$d mark you had already earned from your earlier reading."</item>
         <item quantity="other">"Quietly added: %1$d marks you had already earned from your earlier reading."</item>
     </plurals>
     <string name="journey_best_streak">"best streak"</string>
-    <string name="journey_chapters">"chapters"</string>
     <string name="journey_day_streak">"day streak"</string>
     <string name="journey_days_of_year">"%1$d of %2$d days this year"</string>
     <string name="journey_days_read">"days read"</string>
-    <string name="journey_days_this_year">"%1$d days this year"</string>
+    <string name="journey_days_this_year_label">"days this year"</string>
     <string name="journey_earned">"Earned"</string>
-    <string name="journey_garden_empty">"Open a chapter and the first sprout appears."</string>
-    <string name="journey_garden_growing">"Every day you read plants something. Nothing ever wilts."</string>
-    <string name="journey_lantern_hint">"Each lantern is a day you opened the Word."</string>
     <string name="journey_mark_progress">"%1$d of %2$d · %3$d to go"</string>
     <string name="journey_milestone_remaining">"%1$s · %2$d to go"</string>
-    <string name="journey_more_days_growing">"+ %1$d more days growing this year"</string>
     <string name="journey_next_mark">"Next mark"</string>
+    <plurals name="journey_scene_a11y_all">
+        <item quantity="one">"Garden path with %1$d lantern, all %1$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
+        <item quantity="other">"Garden path with %1$d lanterns, all %1$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
+    </plurals>
+    <plurals name="journey_scene_a11y_none">
+        <item quantity="one">"Garden path with %1$d lantern, none lit yet; each day you open the Word lights one and grows a flower beside it."</item>
+        <item quantity="other">"Garden path with %1$d lanterns, none lit yet; each day you open the Word lights one and grows a flower beside it."</item>
+    </plurals>
+    <plurals name="journey_scene_a11y_some">
+        <item quantity="one">"Garden path with %1$d lantern, %2$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
+        <item quantity="other">"Garden path with %1$d lanterns, %2$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
+    </plurals>
+    <string name="journey_scene_hint">"14 days · each lantern is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the path."</string>
     <string name="journey_share_card">"Share as card"</string>
     <string name="journey_subtitle">"Your rhythm, your garden, and the marks along the way."</string>
-    <string name="journey_the_garden">"The garden"</string>
-    <string name="journey_the_road">"The road"</string>
-    <string name="journey_view_garden">"Garden"</string>
-    <string name="journey_view_road">"Road"</string>
+    <string name="journey_the_garden_path">"The garden path"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock and Nave's, searchable"</string>
     <string name="library_follow_subtitle">"Threads through Scripture and guided reading paths"</string>
     <string name="library_follow_title">"Follow"</string>

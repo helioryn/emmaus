@@ -702,9 +702,6 @@
     "home_verse_for_today": {
       "text": "Verse for today"
     },
-    "journey_14_days": {
-      "text": "14 days"
-    },
     "journey_backfill_added": {
       "plural": {
         "one": "Quietly added: {count} mark you had already earned from your earlier reading.",
@@ -719,9 +716,6 @@
     },
     "journey_best_streak": {
       "text": "best streak"
-    },
-    "journey_chapters": {
-      "text": "chapters"
     },
     "journey_day_streak": {
       "text": "day streak"
@@ -742,26 +736,11 @@
     "journey_days_read": {
       "text": "days read"
     },
-    "journey_days_this_year": {
-      "text": "{count} days this year",
-      "args": [
-        {
-          "name": "count",
-          "type": "int"
-        }
-      ]
+    "journey_days_this_year_label": {
+      "text": "days this year"
     },
     "journey_earned": {
       "text": "Earned"
-    },
-    "journey_garden_empty": {
-      "text": "Open a chapter and the first sprout appears."
-    },
-    "journey_garden_growing": {
-      "text": "Every day you read plants something. Nothing ever wilts."
-    },
-    "journey_lantern_hint": {
-      "text": "Each lantern is a day you opened the Word."
     },
     "journey_mark_progress": {
       "text": "{current} of {target} · {remaining} to go",
@@ -793,8 +772,14 @@
         }
       ]
     },
-    "journey_more_days_growing": {
-      "text": "+ {count} more days growing this year",
+    "journey_next_mark": {
+      "text": "Next mark"
+    },
+    "journey_scene_a11y_all": {
+      "plural": {
+        "one": "Garden path with {count} lantern, all {count} lit for days you opened the Word; small flowers grow beside each lit lantern.",
+        "other": "Garden path with {count} lanterns, all {count} lit for days you opened the Word; small flowers grow beside each lit lantern."
+      },
       "args": [
         {
           "name": "count",
@@ -802,26 +787,45 @@
         }
       ]
     },
-    "journey_next_mark": {
-      "text": "Next mark"
+    "journey_scene_a11y_none": {
+      "plural": {
+        "one": "Garden path with {count} lantern, none lit yet; each day you open the Word lights one and grows a flower beside it.",
+        "other": "Garden path with {count} lanterns, none lit yet; each day you open the Word lights one and grows a flower beside it."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "journey_scene_a11y_some": {
+      "plural": {
+        "one": "Garden path with {count} lantern, {lit} lit for days you opened the Word; small flowers grow beside each lit lantern.",
+        "other": "Garden path with {count} lanterns, {lit} lit for days you opened the Word; small flowers grow beside each lit lantern."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "lit",
+          "type": "int"
+        }
+      ]
+    },
+    "journey_scene_hint": {
+      "text": "14 days · each lantern is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the path."
+    },
+    "journey_the_garden_path": {
+      "text": "The garden path"
     },
     "journey_share_card": {
       "text": "Share as card"
     },
     "journey_subtitle": {
       "text": "Your rhythm, your garden, and the marks along the way."
-    },
-    "journey_the_garden": {
-      "text": "The garden"
-    },
-    "journey_the_road": {
-      "text": "The road"
-    },
-    "journey_view_garden": {
-      "text": "Garden"
-    },
-    "journey_view_road": {
-      "text": "Road"
     },
     "library_dictionary_subtitle": {
       "text": "Easton, Smith, Hitchcock and Nave's, searchable"
