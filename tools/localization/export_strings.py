@@ -681,10 +681,14 @@ def main() -> int:
             return 0
 
         if args.locale != "en":
-            # Per-locale export targets Android resources (desktop/Swift locales
-            # are emitted from every localization/<locale>.json by the default
-            # platform export). Exporting a partial locale is allowed; --check
-            # requires full coverage unless --allow-missing is passed.
+            # Per-locale export targets Android resources; desktop and Swift
+            # locale outputs are regenerated from every localization/<locale>.json
+            # by the default platform export.
+            if platforms != {"android"}:
+                raise StringTableError(
+                    "--locale <locale> exports Android resources only; pass --platform android "
+                    "(desktop/Swift locale outputs come from the default export)"
+                )
             table = load_table(args.locale)
             compare_tables(table, english, allow_missing=True if not args.check else args.allow_missing)
             content = render_android(table)
@@ -695,6 +699,12 @@ def main() -> int:
                 if not args.allow_missing:
                     check_references(table, desktop_keys=refs)
                 existing = out.read_text(encoding="utf-8") if out.exists() else None
+                if existing is None and args.allow_missing:
+                    print(
+                        f"note: {out.relative_to(ROOT)} is not exported yet; "
+                        "skipping drift check for partial locale"
+                    )
+                    return 0
                 if existing != content:
                     raise StringTableError(f"drift: {out.relative_to(ROOT)} does not match localization source")
                 print(f"ok: {out.relative_to(ROOT)} matches localization/{args.locale}.json and references resolve")

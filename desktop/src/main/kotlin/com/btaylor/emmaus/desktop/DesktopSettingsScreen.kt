@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -737,11 +738,6 @@ private fun LanguageSettingsCard(store: DesktopUserStore) {
     val c = Emmaus.colors
     val current = DesktopSettings.loadLocale(store)
     val strings = DesktopStrings.state
-    val currentLabel = if (strings.pseudo) {
-        DesktopLocales.PSEUDO_NAME
-    } else {
-        DesktopLocales.optionLabel(current, strings)
-    }
     SettingsCard(
         DesktopStrings.text(DesktopStringKeys.desktop_settings_language_title),
         subtitle = DesktopStrings.text(DesktopStringKeys.desktop_settings_language_subtitle)
@@ -749,13 +745,7 @@ private fun LanguageSettingsCard(store: DesktopUserStore) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .selectableGroup()
-                .semantics {
-                    contentDescription = DesktopStrings.text(
-                        DesktopStringKeys.desktop_settings_language_a11y,
-                        currentLabel
-                    )
-                },
+                .selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             DesktopLocales.options.forEach { option ->
@@ -764,6 +754,7 @@ private fun LanguageSettingsCard(store: DesktopUserStore) {
                 Row(
                     Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 44.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .controlFocusRing(RoundedCornerShape(10.dp))
                         .selectable(

@@ -63,7 +63,6 @@
     "desktop_settings_import_title": {"text": "¿Importar copia de seguridad?"},
     "desktop_settings_keyboard_shortcuts": {"text": "Atajos de teclado"},
     "desktop_settings_keyboard_subtitle": {"text": "Teclas de {platform} para navegar, leer y obtener ayuda. Los atajos nunca interceptan la escritura ni Ctrl+C/V/X/A/Z.", "args": [{"name": "platform", "type": "string"}]},
-    "desktop_settings_language_a11y": {"text": "Idioma: {language}", "args": [{"name": "language", "type": "string"}]},
     "desktop_settings_language_note": {"text": "Los cambios se aplican al instante. Las traducciones siguen en curso: el texto sin traducir permanece en inglés."},
     "desktop_settings_language_subtitle": {"text": "Elige el idioma de Emmaus. Pronto habrá más idiomas."},
     "desktop_settings_language_system": {"text": "Idioma del sistema"},

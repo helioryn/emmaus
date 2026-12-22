@@ -150,7 +150,6 @@ internal object DesktopStringKeys {
     const val desktop_settings_import_title = "desktop_settings_import_title"
     const val desktop_settings_keyboard_shortcuts = "desktop_settings_keyboard_shortcuts"
     const val desktop_settings_keyboard_subtitle = "desktop_settings_keyboard_subtitle"
-    const val desktop_settings_language_a11y = "desktop_settings_language_a11y"
     const val desktop_settings_language_note = "desktop_settings_language_note"
     const val desktop_settings_language_subtitle = "desktop_settings_language_subtitle"
     const val desktop_settings_language_system = "desktop_settings_language_system"
@@ -819,7 +818,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(808)
+        val map = LinkedHashMap<String, DesktopString>(807)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -965,7 +964,6 @@ internal object DesktopStringsGenerated {
         map["desktop_settings_import_title"] = DesktopString(text = "Import backup?")
         map["desktop_settings_keyboard_shortcuts"] = DesktopString(text = "Keyboard shortcuts")
         map["desktop_settings_keyboard_subtitle"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "{platform} keys for navigation, reading and help. Shortcuts never intercept typing or Ctrl+C/V/X/A/Z.")
-        map["desktop_settings_language_a11y"] = DesktopString(args = listOf(DesktopArg("language", "string")), text = "Language: {language}")
         map["desktop_settings_language_note"] = DesktopString(text = "Changes apply immediately. Translations are still in progress — untranslated text stays in English.")
         map["desktop_settings_language_subtitle"] = DesktopString(text = "Choose the language for Emmaus. More languages are on the way.")
         map["desktop_settings_language_system"] = DesktopString(text = "System default")

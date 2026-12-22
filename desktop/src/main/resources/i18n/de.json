@@ -268,15 +268,6 @@
       ],
       "text": "{platform}-Tasten für Navigation, Lesen und Hilfe. Kürzel fangen niemals Tippen oder Ctrl+C/V/X/A/Z ab."
     },
-    "desktop_settings_language_a11y": {
-      "args": [
-        {
-          "name": "language",
-          "type": "string"
-        }
-      ],
-      "text": "Sprache: {language}"
-    },
     "desktop_settings_language_note": {
       "text": "Änderungen werden sofort angewendet. Übersetzungen sind noch in Arbeit — nicht übersetzter Text bleibt auf Englisch."
     },

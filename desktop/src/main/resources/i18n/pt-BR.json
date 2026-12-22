@@ -268,15 +268,6 @@
       ],
       "text": "Teclas do {platform} para navegar, ler e obter ajuda. Os atalhos nunca interferem na digitação nem em Ctrl+C/V/X/A/Z."
     },
-    "desktop_settings_language_a11y": {
-      "args": [
-        {
-          "name": "language",
-          "type": "string"
-        }
-      ],
-      "text": "Idioma: {language}"
-    },
     "desktop_settings_language_note": {
       "text": "As alterações são aplicadas na hora. As traduções ainda estão em andamento — o texto não traduzido continua em inglês."
     },

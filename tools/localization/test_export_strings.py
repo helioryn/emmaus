@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -151,6 +152,40 @@ class EmitterDeterminismTests(unittest.TestCase):
         self.assertEqual("values", exporter.output_path("en").parent.name)
         self.assertEqual("values-pt-rBR", exporter.output_path("pt-BR").parent.name)
         self.assertEqual("values-b+zh+Hans", exporter.output_path("zh-Hans").parent.name)
+
+    def test_cli_rejects_non_android_platform_for_non_english_locale(self):
+        for platform in ("desktop", "swift", "all", None):
+            command = [sys.executable, str(SCRIPT), "--locale", "es"]
+            if platform is not None:
+                command += ["--platform", platform]
+            result = subprocess.run(command, cwd=str(ROOT), capture_output=True, text=True)
+            self.assertEqual(1, result.returncode, (platform, result.stdout, result.stderr))
+            self.assertIn("--platform android", result.stderr)
+            self.assertNotIn("wrote:", result.stdout)
+        # The documented per-locale Android export still parses (dry --check avoids writes).
+        ok = subprocess.run(
+            [sys.executable, str(SCRIPT), "--platform", "android", "--check", "--locale", "es", "--allow-missing"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(0, ok.returncode, (ok.stdout, ok.stderr))
+        self.assertNotIn("drift", ok.stderr)
+
+    def test_android_locale_check_allow_missing_tolerates_unexported_resource(self):
+        # A partial locale has no committed values-xx/strings.xml yet; --check
+        # --allow-missing must not fail on the missing resource in a clean checkout.
+        out = exporter.output_path("es")
+        if out.exists():
+            self.skipTest("values-es/strings.xml exists locally")
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "--platform", "android", "--check", "--locale", "es", "--allow-missing"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(0, result.returncode, (result.stdout, result.stderr))
+        self.assertIn("skipping drift check for partial locale", result.stdout)
 
     def test_write_if_changed_is_idempotent(self):
         build_dir = ROOT / "desktop" / "build"

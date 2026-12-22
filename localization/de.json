@@ -63,7 +63,6 @@
     "desktop_settings_import_title": {"text": "Sicherung importieren?"},
     "desktop_settings_keyboard_shortcuts": {"text": "Tastenkürzel"},
     "desktop_settings_keyboard_subtitle": {"text": "{platform}-Tasten für Navigation, Lesen und Hilfe. Kürzel fangen niemals Tippen oder Ctrl+C/V/X/A/Z ab.", "args": [{"name": "platform", "type": "string"}]},
-    "desktop_settings_language_a11y": {"text": "Sprache: {language}", "args": [{"name": "language", "type": "string"}]},
     "desktop_settings_language_note": {"text": "Änderungen werden sofort angewendet. Übersetzungen sind noch in Arbeit — nicht übersetzter Text bleibt auf Englisch."},
     "desktop_settings_language_subtitle": {"text": "Wähle die Sprache für Emmaus. Weitere Sprachen sind unterwegs."},
     "desktop_settings_language_system": {"text": "Systemstandard"},

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.LayoutDirection
 import org.json.JSONObject
+import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
@@ -245,7 +246,10 @@ internal class DesktopStringsState(
     fun formatDecimal(value: Double, fractionDigits: Int = 1): String {
         val digits = fractionDigits.coerceIn(0, 6)
         val pattern = if (digits == 0) "0" else "0." + "0".repeat(digits)
-        return DecimalFormat(pattern, DecimalFormatSymbols(javaLocale)).format(value)
+        val format = DecimalFormat(pattern, DecimalFormatSymbols(javaLocale))
+        // Match the previous String.format("%.1f") HALF_UP rounding, not DecimalFormat's default HALF_EVEN.
+        format.roundingMode = RoundingMode.HALF_UP
+        return format.format(value)
     }
 
     fun megabytes(bytes: Long, fractionDigits: Int = 1): String =

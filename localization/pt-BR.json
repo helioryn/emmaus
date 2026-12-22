@@ -63,7 +63,6 @@
     "desktop_settings_import_title": {"text": "Importar backup?"},
     "desktop_settings_keyboard_shortcuts": {"text": "Atalhos de teclado"},
     "desktop_settings_keyboard_subtitle": {"text": "Teclas do {platform} para navegar, ler e obter ajuda. Os atalhos nunca interferem na digitação nem em Ctrl+C/V/X/A/Z.", "args": [{"name": "platform", "type": "string"}]},
-    "desktop_settings_language_a11y": {"text": "Idioma: {language}", "args": [{"name": "language", "type": "string"}]},
     "desktop_settings_language_note": {"text": "As alterações são aplicadas na hora. As traduções ainda estão em andamento — o texto não traduzido continua em inglês."},
     "desktop_settings_language_subtitle": {"text": "Escolha o idioma do Emmaus. Mais idiomas estão a caminho."},
     "desktop_settings_language_system": {"text": "Padrão do sistema"},
