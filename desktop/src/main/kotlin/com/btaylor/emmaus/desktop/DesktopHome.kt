@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -497,7 +495,7 @@ fun DesktopHomeScreen(
 }
 
 @Composable
-private fun DesktopStat(value: String, label: String, modifier: Modifier = Modifier) {
+internal fun DesktopStat(value: String, label: String, modifier: Modifier = Modifier) {
     val c = Emmaus.colors
     Column(modifier) {
         Text(value, color = c.ink, fontFamily = ReadingFont, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
@@ -509,7 +507,6 @@ private fun DesktopStat(value: String, label: String, modifier: Modifier = Modif
 @Composable
 fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: () -> Unit) {
     val c = Emmaus.colors
-    var view by remember { mutableStateOf(store.setting("journeyView", "road").let { if (it == "garden") "garden" else "road" }) }
     var selected by remember { mutableStateOf<MilestoneProgress?>(null) }
     var sharingCard by remember { mutableStateOf<Milestone?>(null) }
     val showBackfill = remember { store.backfillCount > 0 && store.setting("milestonesBackfillSeen") != "1" }
@@ -539,154 +536,7 @@ fun DesktopJourneyScreen(store: DesktopUserStore, bible: DesktopBible, onBack: (
             }
         }
         item {
-            Row(
-                Modifier.clip(RoundedCornerShape(99.dp)).background(c.surfaceAlt)
-                    .selectableGroup()
-                    .padding(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                listOf("road" to "Road", "garden" to "Garden").forEach { (id, label) ->
-                    val active = view == id
-                    Text(
-                        label,
-                        color = if (active) c.background else c.muted,
-                        fontSize = DesktopType.label,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(99.dp))
-                            .background(if (active) c.accent else Color.Transparent)
-                            .controlFocusRing()
-                            .selectable(
-                                selected = active,
-                                role = Role.Tab,
-                                onClick = {
-                                    view = id
-                                    store.setSetting("journeyView", id)
-                                }
-                            )
-                            .semantics {
-                                role = Role.Tab
-                                this.selected = active
-                                contentDescription = "$label view"
-                            }
-                            .padding(horizontal = 22.dp, vertical = 9.dp)
-                    )
-                }
-            }
-        }
-        item {
-            if (view == "road") {
-                val recent = store.recentActivityDays(14)
-                val daysThisYear = store.readingDaysThisYear
-                val elapsed = java.time.LocalDate.now().dayOfYear
-                val fraction = if (elapsed > 0) (daysThisYear.toFloat() / elapsed).coerceIn(0f, 1f) else 0f
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(DesktopMetrics.cardRadius)).background(c.surface)
-                        .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(DesktopMetrics.cardRadius)).padding(22.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionLabel("The road")
-                        Spacer(Modifier.weight(1f))
-                        Text("$daysThisYear of $elapsed days this year", color = c.muted, fontSize = DesktopType.caption)
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Canvas(Modifier.fillMaxWidth().height(64.dp)) {
-                        val count = recent.size
-                        if (count > 1) {
-                            val step = size.width / (count - 1)
-                            val mid = size.height * 0.58f
-                            val path = Path()
-                            for (i in 0 until count) {
-                                val wave = if (i == 0) 0f else (if (i % 2 == 0) 1f else -1f) * size.height * 0.16f
-                                if (i == 0) path.moveTo(i * step, mid + wave) else path.lineTo(i * step, mid + wave)
-                            }
-                            drawPath(path, color = c.border.copy(alpha = 0.8f), style = Stroke(width = 1.3.dp.toPx(), cap = StrokeCap.Round))
-                        }
-                        if (count > 0) {
-                            val step = size.width / (count - 1).coerceAtLeast(1)
-                            val mid = size.height * 0.58f
-                            for (i in 0 until count) {
-                                val wave = if (i == 0) 0f else (if (i % 2 == 0) 1f else -1f) * size.height * 0.16f
-                                val x = i * step
-                                val y = mid + wave
-                                if (recent[i].read) {
-                                    drawCircle(c.accent.copy(alpha = 0.16f), radius = 11.dp.toPx(), center = Offset(x, y - 7.dp.toPx()))
-                                    drawCircle(c.accent, radius = 3.5.dp.toPx(), center = Offset(x, y - 7.dp.toPx()))
-                                } else {
-                                    drawCircle(c.surface, radius = 3.dp.toPx(), center = Offset(x, y))
-                                    drawCircle(c.border, radius = 3.dp.toPx(), center = Offset(x, y), style = Stroke(width = 1.dp.toPx()))
-                                }
-                            }
-                        }
-                    }
-                    Text("14 days · each lantern is a day you opened the Word.", color = c.muted, fontSize = DesktopType.caption)
-                    Spacer(Modifier.height(10.dp))
-                    LinearProgressIndicator(
-                        progress = { fraction },
-                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
-                        color = c.accent, trackColor = c.border.copy(alpha = 0.6f)
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DesktopStat("${store.streak}", "day streak", Modifier.weight(1f))
-                        DesktopStat("${rhythm.bestStreak}", "best streak", Modifier.weight(1f))
-                        DesktopStat("${store.readingDaysTotal}", "days read", Modifier.weight(1f))
-                    }
-                    next?.let { item ->
-                        Spacer(Modifier.height(12.dp))
-                        Text("Next mark: ${item.milestone.title} · ${item.remaining} to go", color = c.muted, fontSize = DesktopType.label)
-                    }
-                }
-            } else {
-                val daysThisYear = store.readingDaysThisYear
-                val shown = min(daysThisYear, 60)
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(DesktopMetrics.cardRadius)).background(c.surface)
-                        .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(DesktopMetrics.cardRadius)).padding(22.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionLabel("The garden")
-                        Spacer(Modifier.weight(1f))
-                        Text("$daysThisYear days this year", color = c.muted, fontSize = DesktopType.caption)
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        if (daysThisYear == 0) "Open a chapter and the first sprout appears."
-                        else "Every day you read plants something. Nothing ever wilts.",
-                        color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Canvas(Modifier.fillMaxWidth().height(180.dp)) {
-                        val baseY = size.height * 0.86f
-                        if (shown == 0) {
-                            drawLine(c.border.copy(alpha = 0.7f), Offset(size.width * 0.08f, baseY), Offset(size.width * 0.92f, baseY), 1.4.dp.toPx(), StrokeCap.Round)
-                            return@Canvas
-                        }
-                        val cols = 12
-                        val rows = ((shown + cols - 1) / cols).coerceAtLeast(1)
-                        val rowGap = size.height * 0.62f / rows.coerceAtLeast(1)
-                        val colGap = size.width * 0.84f / (cols - 1)
-                        for (i in 0 until shown) {
-                            val row = i / cols
-                            val col = i % cols
-                            val x = size.width * 0.08f + col * colGap + if (row % 2 == 1) colGap * 0.35f else 0f
-                            if (x > size.width * 0.95f) continue
-                            val y = baseY - row * rowGap
-                            val height = 16.dp.toPx() + (i % 3) * 3.dp.toPx()
-                            val sway = ((i * 37) % 11 - 5) * 0.7f
-                            drawLine(c.accent.copy(alpha = 0.55f), Offset(x, y), Offset(x + sway, y - height), 1.4.dp.toPx(), StrokeCap.Round)
-                            drawOval(c.accent.copy(alpha = 0.6f), Offset(x - 6.dp.toPx(), y - height * 0.72f), Size(7.dp.toPx(), 3.6.dp.toPx()))
-                            drawOval(c.accent.copy(alpha = 0.45f), Offset(x + sway - 1.dp.toPx(), y - height * 0.9f), Size(7.dp.toPx(), 3.6.dp.toPx()))
-                            if (i % 5 == 0) drawCircle(c.accent.copy(alpha = 0.9f), 1.6.dp.toPx(), Offset(x + sway, y - height - 1.dp.toPx()))
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DesktopStat("${store.streak}", "day streak", Modifier.weight(1f))
-                        DesktopStat("${store.readingDaysTotal}", "days read", Modifier.weight(1f))
-                        DesktopStat("${store.chaptersRead}", "chapters", Modifier.weight(1f))
-                    }
-                }
-            }
+            JourneySceneCard(store = store, rhythm = rhythm, next = next)
         }
         if (showBackfill && store.backfillCount > 0) {
             item {

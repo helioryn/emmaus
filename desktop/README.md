@@ -198,7 +198,25 @@ the same app with the Windows paths and the TTS difference noted above.
   **Background** to cycle palettes and **Save card…** to write the PNG locally;
   after saving, **Open folder** shows the file. Working titles are sanitised
   like the other exports (`Emmaus Verse - John 3 16.png` by default).
-- Journey marks: the Journey screen lists earned and in-progress milestones;
+- Journey: **one merged living garden-path scene** (the old Road/Garden
+  toggle is gone; the `journeyView` setting is left stored but unused). A wide
+  golden-hour banner (`src/main/resources/journey-scene.webp`, 2016×864 WebP,
+  about 450 KB) shows fourteen lanterns for the last fourteen days along the
+  winding path, six on the painted lanterns and eight interpolated between
+  them. Each lantern is lit when that day was read: lit lanterns carry a warm
+  flickering glow, today's lantern breathes with a slower blink, and a small
+  plant (daisy, poppy, lavender sprig or leaf shoot) sprouts beside each lit
+  lantern; days read this year add up to 20 tiny extra blooms along the path,
+  with slow drifting dust motes, a soft vignette and a small hover parallax.
+  The banner is about 180dp tall at wide widths and scales with the content
+  width (112–360dp) while keeping the same art band, so lantern glows and
+  plants stay aligned with the painting. Reduced motion (GNOME animations off,
+  macOS Reduce Motion, `EMMAUS_REDUCE_MOTION`, or a stored `reduceMotion`
+  setting) renders the finished scene statically (no flicker, blink, growth
+  sway or parallax), and the banner exposes an accessible summary such as
+  "Garden path with 14 lanterns, 4 lit for days you opened the Word; small
+  flowers grow beside each lit lantern." The Journey screen also lists earned
+  and in-progress milestones;
   an earned mark's detail dialog offers **Share card** to preview and save a
   1200×1500 PNG in Android's `MarkCard` style (palette 0, title that shrinks
   to fit, wrapped detail, formatted date and wordmark) with the same preview,
@@ -291,9 +309,10 @@ the same app with the Windows paths and the TTS difference noted above.
   Night), reader defaults, default translation, data/library/packs locations,
   generated app version, licence/data attribution, Support links, Verse for
   today, Jump Back In, Today's Reading and quick actions. Theme, reading
-  appearance, translation, reading position, panel scale, search scope, journey
-  view, red letters, reading speed and reading-plan progress persist in
-  `~/.local/share/Emmaus/user.json`.
+  appearance, translation, reading position, panel scale, search scope, red
+  letters, reading speed and reading-plan progress persist in
+  `~/.local/share/Emmaus/user.json` (the legacy `journeyView` key is still
+  preserved when present).
 - Read-aloud (TTS) and reading speed: the reader toolbar and the verse action
   bar offer **Read aloud** / **Stop reading**. Read-aloud is offline and only
   starts on a user action (never auto-plays). It uses an installed local
