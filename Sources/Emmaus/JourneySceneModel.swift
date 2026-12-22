@@ -50,9 +50,12 @@ enum JourneySceneModel {
     /// The 4% overscan hides the edges during the small hover parallax.
     static let bannerOverscan: CGFloat = 1.04
 
-    /// Procedural lantern posts stop short of the bottom edge so the overscan
-    /// zoom and parallax never clip them.
-    static let postBottomFraction: CGFloat = 0.96
+    /// Procedural lantern posts stop short of the bottom edge so the 4% overscan
+    /// zoom, worst-case 1.8% hover parallax and round line cap never clip them.
+    /// Mirrors the desktop/Android inset: `POST_VISIBLE_HEIGHT_RATIO (0.965) ×
+    /// POST_MAX_BOTTOM_RATIO (0.992)`, which keeps the worst-case on-screen post
+    /// end including the round cap just under the banner height.
+    static let postBottomFraction: CGFloat = 0.965 * 0.992
 
     /// Minimum horizontal gap between a planted flower and another lantern, and
     /// between two planted flowers, in normalized source-x coordinates.
@@ -478,7 +481,8 @@ enum JourneySceneModel {
     }
 
     /// Lower end of a procedural lantern's post, clamped inside the banner so
-    /// the 4% overscan zoom and hover parallax cannot clip it at the bottom.
+    /// the 4% overscan zoom and hover parallax (including the round cap) cannot
+    /// clip it at the bottom edge.
     static func postBottomY(centerY: CGFloat, core: CGFloat, bannerHeight: CGFloat) -> CGFloat {
         min(centerY + core * 4.4, bannerHeight * postBottomFraction)
     }

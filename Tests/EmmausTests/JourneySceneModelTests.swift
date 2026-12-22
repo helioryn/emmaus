@@ -444,7 +444,13 @@ final class JourneySceneModelTests: XCTestCase {
     func testProceduralPostsStayInsideBannerAndAreNotClipped() {
         let scene = JourneySceneModel.self
         let model = scene.build(days: days(read: []), readingDaysThisYear: 0)
-        for width in [CGFloat(390), 772, 820, 1100, 1440, 2400, 4000] {
+        var worstRatio: CGFloat = 0
+        var worstWidth: CGFloat = 0
+        var worstSlot: Int?
+        var minPostBelowBody = CGFloat.greatestFiniteMagnitude
+
+        // Cover phone width through ultrawide, including the height-capped bands.
+        for width in stride(from: CGFloat(320), through: 4000, by: 1) {
             let height = scene.bannerHeight(width: width)
             let band = scene.visibleBand(width: width, height: height)
             var drewAtLeastOne = false
@@ -453,21 +459,37 @@ final class JourneySceneModelTests: XCTestCase {
                 let core = scene.coreRadiusPx(size: slot.size, bannerHeight: height)
                 let start = cy + core * 1.15
                 let bottom = scene.postBottomY(centerY: cy, core: core, bannerHeight: height)
-                XCTAssertLessThanOrEqual(bottom, height * scene.postBottomFraction + 0.001,
+                XCTAssertLessThanOrEqual(bottom, height * scene.postBottomFraction + 0.0001,
                                          "post bottom \(bottom) beyond clamp at w=\(width)")
                 if bottom > start {
                     drewAtLeastOne = true
-                    // Apply the renderer's 4% overscan plus worst-case parallax:
-                    // the post end must still land inside the banner's bottom edge.
-                    let transformed = scene.bannerOverscan * bottom
-                        - (scene.bannerOverscan - 1) * height / 2
+                    minPostBelowBody = min(minPostBelowBody, bottom - start)
+                    // Renderer transform: 4% overscan about the banner centre,
+                    // plus worst-case 1.8% hover parallax, plus the round line
+                    // cap extending half the stroke width past the endpoint.
+                    let strokeWidth = max(core * 0.22, 1.2)
+                    let onScreen = height / 2
+                        + (bottom - height / 2) * scene.bannerOverscan
                         + height * 0.018 * scene.bannerOverscan
-                    XCTAssertLessThanOrEqual(transformed, height + 0.001,
-                                             "post transforms outside banner at w=\(width) slot \(slot.index)")
+                        + strokeWidth / 2 * scene.bannerOverscan
+                    XCTAssertLessThan(onScreen, height,
+                                      "post incl. cap clips at w=\(width) slot \(slot.index): \(onScreen) > \(height)")
+                    let ratio = onScreen / height
+                    if ratio > worstRatio {
+                        worstRatio = ratio
+                        worstWidth = width
+                        worstSlot = slot.index
+                    }
                 }
             }
             XCTAssertTrue(drewAtLeastOne, "expected procedural posts to draw at w=\(width)")
         }
+        // Matches the desktop/Android inset safety (≈0.9999 of the banner).
+        XCTAssertLessThan(worstRatio, 0.99995,
+                          "worst post ratio \(worstRatio) at w=\(worstWidth) slot \(String(describing: worstSlot))")
+        // The clamp never shortens a post above the lantern body at any width.
+        XCTAssertGreaterThan(minPostBelowBody, 0, "post must extend below the lantern body")
+
         // Slot 12 (procedural, right before painted lantern 13) used to clip at
         // the banner bottom; with the clamp it still draws a visible post.
         let height = scene.bannerHeight(width: 1100)
@@ -476,9 +498,15 @@ final class JourneySceneModelTests: XCTestCase {
         let cy = band.screenY(slot.y, height: height)
         let core = scene.coreRadiusPx(size: slot.size, bannerHeight: height)
         let start = cy + core * 1.15
+        XCTAssertGreaterThan(cy + core * 4.4, height, "slot 12 should need the clamp at 1100")
         let clamped = scene.postBottomY(centerY: cy, core: core, bannerHeight: height)
         XCTAssertGreaterThan(clamped, start)
-        XCTAssertLessThanOrEqual(clamped, height * scene.postBottomFraction + 0.001)
+        XCTAssertLessThanOrEqual(clamped, height * scene.postBottomFraction + 0.0001)
+        let capEnd = height / 2
+            + (clamped - height / 2) * scene.bannerOverscan
+            + height * 0.018 * scene.bannerOverscan
+            + max(core * 0.22, 1.2) / 2 * scene.bannerOverscan
+        XCTAssertLessThan(capEnd, height, "slot 12 post plus cap must stay inside the banner")
     }
 
     func testAccessibilitySummaryAndHintDescribeTheScene() {
