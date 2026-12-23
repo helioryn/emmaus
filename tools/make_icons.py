@@ -61,7 +61,7 @@ CROP_Y1 = 976  # exclusive
 
 CANVAS = 1024
 TILE_INSET = 44  # transparent margin around the rounded tile in 1024 units
-TILE_RADIUS = 140  # corner radius on the 936px tile (source radius ~141/1024)
+TILE_RADIUS = 190  # corner radius on the 936px tile (fitted source tile radius ~186/1024)
 
 # iOS/Android legacy use the same tile; iOS composites it on this opaque dark
 # espresso tone matching the tile edge (so the rounded corners blend in).
@@ -69,15 +69,16 @@ IOS_BG = (0x27, 0x14, 0x0B)
 
 # Android adaptive foreground: 744x744 of the tile interior, edge-clamped
 # outwards to fill the full 108dp layer (seamless background, no seams).  The
-# modern emblem sits inside x/y 158..865 of the 1024 master, so the 140..884
-# inner square contains it fully; scaling the 1132px edge-clamped square to the
-# layer keeps the emblem within ~34dp radius of centre (inside the 33-36dp
-# visible mask).
+# modern emblem solid bbox in the 1024 master is x 156..866, y 153..834, so the
+# 140..884 inner square contains it fully.  The emblem's farthest pixel is
+# ~472px from centre in master coords; scaling the 1500px edge-clamped square
+# to the 108dp layer keeps it within ~34dp radius (inside the 33-36dp visible
+# mask / 66dp safe circle).
 INNER_X0 = 140
 INNER_Y0 = 140
 INNER_X1 = 884  # exclusive
 INNER_Y1 = 884  # exclusive
-ADAPTIVE_EXTENT = 1132  # 744 + 2 * 194 of edge-clamped background
+ADAPTIVE_EXTENT = 1500  # 744 + 2 * 378 of edge-clamped background
 
 # Android legacy launcher margin: 8/192 = 44/1024 (~4.2%).
 # macOS/Linux/Windows/Play icon: same rounded-tile composition as before.
