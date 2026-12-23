@@ -14,7 +14,7 @@ dl() {
   local url="$1" dest="$2" min="${3:-1000}"
   local size=0
   if [ -f "$dest" ]; then
-    size=$(stat -c%s "$dest")
+    size=$(wc -c < "$dest" | tr -d '[:space:]')
   fi
   if [ "$size" -ge "$min" ]; then
     echo "KEEP $dest"
