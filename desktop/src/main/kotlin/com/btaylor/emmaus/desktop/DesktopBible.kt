@@ -37,14 +37,10 @@ import java.sql.SQLException
  * turn a failed SQL statement into an honest empty/null result.
  */
 class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore()) : AutoCloseable {
-    private val connection: Connection = DriverManager.getConnection("jdbc:sqlite:$path")
+    private val connection: Connection = openCoreConnection(path)
     private val coreLock = Any()
     private val plainLock = Any()
     private val plainCorpora = HashMap<String, List<PlainVerse>>()
-
-    init {
-        connection.createStatement().use { it.execute("PRAGMA query_only=ON") }
-    }
 
     private fun <T> withCore(block: (Connection) -> T): T =
         synchronized(coreLock) { block(connection) }
@@ -952,6 +948,37 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
     }
 
     companion object {
+        /**
+         * Opens the core library read-only through a SQLite `mode=ro` URI so
+         * it can never write and SQLite does not create `-wal`/`-shm` sidecars
+         * beside the installed library. `trusted_schema=OFF` keeps schema
+         * objects from invoking application-defined functions; `query_only`
+         * is kept as a second read-only layer.
+         */
+        internal fun openCoreConnection(path: String): Connection {
+            val url = if (path == ":memory:") {
+                "jdbc:sqlite::memory:"
+            } else {
+                val uri = java.io.File(path).absoluteFile.toURI().toString()
+                "jdbc:sqlite:$uri?mode=ro"
+            }
+            val connection = DriverManager.getConnection(url)
+            try {
+                connection.createStatement().use {
+                    it.execute("PRAGMA trusted_schema=OFF")
+                    it.execute("PRAGMA query_only=ON")
+                }
+            } catch (e: Exception) {
+                try {
+                    connection.close()
+                } catch (_: Exception) {
+                    // Keep the original failure.
+                }
+                throw e
+            }
+            return connection
+        }
+
         private fun escapeLike(value: String): String = buildString(value.length) {
             for (ch in value) {
                 if (ch == '\\' || ch == '%' || ch == '_') append('\\')

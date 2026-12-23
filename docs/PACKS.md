@@ -117,9 +117,8 @@ to 1.1.x; a future pack set gets a new tag (`packs-v3`); the manifest URL is the
 only constant the apps need.
 
 Publish `packs-v2` as a **prerelease**, so `/releases/latest` stays on the app
-release (the Android updater and `releases/latest/download/bible.db` keep
-working) and include the rebuilt compact `bible.db` (204 MB) so the release
-workflow can fetch it:
+release (the Android updater keeps working) and include the rebuilt compact
+`bible.db` (204 MB) so the release workflow can fetch it:
 
 ```bash
 cp Resources/bible.db dist/bible.db
@@ -145,8 +144,28 @@ publishes the DMG, APK, four Linux packages, `bible.db` and
 `SHA256SUMS-X.Y.Z.txt`; the checksum file lists bare asset filenames (no `./`
 prefix) so the website asset checker can match them.
 
-The apps do not download the core database: it ships inside the app, or is
-produced locally by `tools/build_packs.py` for a core-only build.
+The Android, macOS and iOS apps bundle the core database inside the app (or use
+the core produced locally by `tools/build_packs.py` for a core-only build) and
+never download it. The desktop first-run flow is the only core downloader: it
+fetches the versioned `releases/download/v1.1.3/bible.db` asset and verifies it
+against `DesktopLibrary.BIBLE_DB_SHA256` (failing closed on a missing pin or a
+mismatch).
+
+### Release checklist: update the `bible.db` pin
+
+Whenever `bible.db` is rebuilt or republished, update both constants in
+`desktop/src/main/kotlin/com/btaylor/emmaus/desktop/DesktopLibrary.kt` in the
+same change, before releasing:
+
+1. `DOWNLOAD_URL` — point at the new versioned release asset
+   (`https://github.com/helioryn/emmaus/releases/download/vX.Y.Z/bible.db`);
+   never use `/releases/latest/`.
+2. `BIBLE_DB_SHA256` — copy the asset's 64-character SHA-256 from
+   `SHA256SUMS-X.Y.Z.txt` (or the GitHub release asset digest) so the desktop
+   downloader fails closed if the asset changes unexpectedly.
+
+The desktop tests assert the URL and pin shape; a stale pin makes first-run
+downloads fail with a checksum error instead of installing a different library.
 
 ## Runtime plan
 

@@ -23,6 +23,15 @@ object DatabaseSchema {
     const val BASELINE = 1
 
     /**
+     * Every opened library/pack connection disables `trusted_schema`, so a
+     * crafted database cannot invoke application-defined functions from its
+     * schema (views, triggers, CHECK constraints, expression indexes).
+     */
+    fun disableTrustedSchema(db: SQLiteDatabase) {
+        runCatching { db.rawQuery("PRAGMA trusted_schema=OFF", null).close() }
+    }
+
+    /**
      * Target version -> migration. Example for a future change:
      *
      *     2 to { db -> db.execSQL("ALTER TABLE verses ADD COLUMN section TEXT") }

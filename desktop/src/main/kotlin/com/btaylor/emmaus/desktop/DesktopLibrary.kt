@@ -7,18 +7,33 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
 import java.time.Duration
 
 /**
  * Finds and downloads the Emmaus Bible library (`bible.db`).
  *
  * The path/lookup logic is pure and unit-tested; [download] is a small HTTPS
- * GET with redirects, progress reported as bytes arrive, and a SQLite header
- * check before the file is moved into place.
+ * GET with redirects, progress reported as bytes arrive, a pinned SHA-256 check
+ * and a SQLite header check before the file is moved into place.
  */
 object DesktopLibrary {
-    const val DOWNLOAD_URL = "https://github.com/helioryn/emmaus/releases/latest/download/bible.db"
+    const val DOWNLOAD_URL =
+        "https://github.com/helioryn/emmaus/releases/download/v1.1.3/bible.db"
     const val FILE_NAME = "bible.db"
+
+    /**
+     * SHA-256 of the official v1.1.3 `bible.db` asset (213,872,640 bytes; from
+     * the release's `SHA256SUMS-1.1.3.txt` and GitHub asset digest).
+     *
+     * The core library is downloaded over the network, so like packs it fails
+     * closed when this pin is missing or does not match. When `bible.db` is
+     * rebuilt and published on a new release, update both [DOWNLOAD_URL] and
+     * this pin in the same change (see `docs/PACKS.md`, Release checklist).
+     */
+    const val BIBLE_DB_SHA256 =
+        "f523e924010000d5627a1676c410e670a20fa59e86fbf155356b0ebe43cf12c7"
+    private val SHA256_PATTERN = Regex("^[0-9a-fA-F]{64}$")
     // v1.1.2's published library is 238,071,808 bytes (227 MB); the compact
     // core rebuilt for packs-v2 is 213,872,640 bytes (204 MB).
     const val APPROX_BYTES: Long = 238_000_000L
@@ -143,14 +158,20 @@ object DesktopLibrary {
     /**
      * Stream [url] (the official release's `bible.db`) into [target] via a
      * temporary sibling file. The target is replaced only after the download
-     * completes and starts with the SQLite header. Returns the target path, or
-     * failure with a human-readable message.
+     * completes, matches [expectedSha256] and starts with the SQLite header.
+     * A missing or malformed pin fails closed before any network request.
+     * Returns the target path, or failure with a human-readable message.
      */
     fun download(
         target: File,
         url: String = DOWNLOAD_URL,
+        expectedSha256: String = BIBLE_DB_SHA256,
         onProgress: (DownloadProgress) -> Unit = {}
     ): Result<File> = runCatching {
+        val expected = expectedSha256.trim()
+        if (!SHA256_PATTERN.matches(expected)) {
+            throw IllegalStateException("The Bible library checksum pin is missing; refusing to download.")
+        }
         val destination = target.absoluteFile
         val directory = destination.parentFile ?: throw IllegalStateException("No folder for $destination")
         if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
@@ -175,6 +196,7 @@ object DesktopLibrary {
             }
             val total = response.headers().firstValueAsLong("Content-Length").orElse(-1L)
             var downloaded = 0L
+            val digest = MessageDigest.getInstance("SHA-256")
             response.body().use { input ->
                 temp.outputStream().use { output ->
                     val buffer = ByteArray(64 * 1024)
@@ -182,12 +204,17 @@ object DesktopLibrary {
                         val read = input.read(buffer)
                         if (read < 0) break
                         output.write(buffer, 0, read)
+                        digest.update(buffer, 0, read)
                         downloaded += read
                         onProgress(DownloadProgress(downloaded, total))
                     }
                 }
             }
             if (downloaded == 0L) throw IllegalStateException("The download was empty.")
+            val actual = digest.digest().joinToString("") { "%02x".format(it) }
+            if (!actual.equals(expected, ignoreCase = true)) {
+                throw IllegalStateException("The downloaded Bible library did not match its checksum.")
+            }
             if (!isSqliteDatabase(temp)) {
                 throw IllegalStateException("The downloaded file is not an Emmaus Bible library.")
             }

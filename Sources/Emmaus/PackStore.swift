@@ -70,12 +70,22 @@ final class PackStore: @unchecked Sendable {
         packs = found
     }
 
+    private static let codeRegex = try? NSRegularExpression(pattern: "^[A-Z0-9]{2,8}$")
+
+    /// Pack codes become filename stems under the packs directory, so they use
+    /// the same restricted shape as the desktop and Android stores.
+    static func isValidCode(_ code: String) -> Bool {
+        guard let regex = codeRegex else { return false }
+        let range = NSRange(code.startIndex..., in: code)
+        return regex.firstMatch(in: code, range: range)?.range == range
+    }
+
     static func open(_ url: URL, requireNameMatch: Bool = true) -> TranslationPack? {
         guard let db = try? Database(path: url.path, readonly: true) else { return nil }
         guard let schema = db.scalarString("SELECT value FROM meta WHERE key='schema'"),
               schema == "1",
               let code = db.scalarString("SELECT value FROM meta WHERE key='translation'"),
-              !code.isEmpty
+              Self.isValidCode(code)
         else { return nil }
 
         // The filename is not authoritative, but a mismatch is worth refusing.
@@ -92,9 +102,11 @@ final class PackStore: @unchecked Sendable {
         return TranslationPack(code: code, name: name, url: url, db: db)
     }
 
-    /// Copies a downloaded pack into the directory after validating it.
+    /// Copies a downloaded or imported pack into the directory after validating
+    /// it. Downloads pass [expectedCode] so `meta.translation` must match the
+    /// catalogue entry; the resolved target must stay inside the packs folder.
     @discardableResult
-    func install(from source: URL) throws -> String {
+    func install(from source: URL, expectedCode: String? = nil) throws -> String {
         lock.lock()
         defer { lock.unlock() }
         guard source.pathExtension.lowercased() == "db" else {
@@ -106,8 +118,16 @@ final class PackStore: @unchecked Sendable {
         do {
             try FileManager.default.copyItem(at: source, to: staging)
             guard let pack = Self.open(staging, requireNameMatch: false) else { throw PackError.invalidPack }
+            if let expectedCode, pack.code != expectedCode {
+                throw PackError.unexpectedCode(expected: expectedCode, actual: pack.code)
+            }
             // Installed packs must be named by code so the next scan finds them.
-            let target = directory.appendingPathComponent("\(pack.code).db")
+            // Defence in depth: the canonical target must be strictly inside
+            // the packs directory (no `../`, separators or absolute paths).
+            let target = directory.appendingPathComponent("\(pack.code).db").standardizedFileURL
+            let base = directory.standardizedFileURL.resolvingSymlinksInPath()
+            let parent = target.deletingLastPathComponent().resolvingSymlinksInPath()
+            guard parent.path == base.path else { throw PackError.invalidPack }
             // Renaming after validation keeps a half-copied file out of the pack set.
             if FileManager.default.fileExists(atPath: target.path) {
                 try FileManager.default.removeItem(at: target)
@@ -133,11 +153,14 @@ final class PackStore: @unchecked Sendable {
 enum PackError: LocalizedError {
     case notADatabase
     case invalidPack
+    case unexpectedCode(expected: String, actual: String)
 
     var errorDescription: String? {
         switch self {
         case .notADatabase: return "That file is not a database."
         case .invalidPack: return "That file is not an Emmaus translation pack."
+        case .unexpectedCode(let expected, let actual):
+            return "That file contains the \(actual) translation, but \(expected) was expected."
         }
     }
 }

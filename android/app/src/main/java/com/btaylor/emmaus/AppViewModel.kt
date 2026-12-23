@@ -501,7 +501,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 return@launch
             }
             val installed = withContext(Dispatchers.IO) {
-                runCatching { bible.installPack(downloaded, pack.name) }
+                runCatching { bible.installPack(downloaded, pack.name, expectedCode = pack.code) }
             }
             downloaded.delete()
             synchronized(downloadLock) { downloadProgress = downloadProgress - pack.code }

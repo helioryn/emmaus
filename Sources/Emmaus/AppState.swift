@@ -941,7 +941,7 @@ final class AppState: ObservableObject {
                 let file = try await PackCatalog.download(pack)
                 defer { try? FileManager.default.removeItem(at: file) }
                 _ = try await Task.detached(priority: .userInitiated) {
-                    try packs.install(from: file)
+                    try packs.install(from: file, expectedCode: pack.code)
                 }.value
                 bible.reloadPacks()
                 objectWillChange.send()

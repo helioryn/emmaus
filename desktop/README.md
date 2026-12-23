@@ -39,15 +39,18 @@ EMMAUS_DB=/path/to/bible.db emmaus
 
 The packages do not include `bible.db`. When no library is found, Emmaus opens a
 first-run screen instead of failing: it explains that the app needs the Bible
-library (`bible.db`, about 204–227 MB depending on the release; v1.1.2 is
-227 MB), offers **Download** from the official release
-(`https://github.com/helioryn/emmaus/releases/latest/download/bible.db`) with
+library (`bible.db`, about 204–227 MB depending on the release; v1.1.3 is
+204 MB), offers **Download** from the official versioned release
+(`https://github.com/helioryn/emmaus/releases/download/v1.1.3/bible.db`,
+verified against the pinned SHA-256 in `DesktopLibrary.BIBLE_DB_SHA256`) with
 progress and error states, and offers **Choose file…** for an existing
 `bible.db`. A downloaded library is saved to the app-data directory
 (`~/.local/share/Emmaus/bible.db` on Linux, `%LOCALAPPDATA%\Emmaus\bible.db` on
 Windows); a chosen file is remembered in `library-path` beside it. If the
 download fails, the screen shows the URL and the save path so it can be fetched
-in a browser. The desktop launcher uses the same flow.
+in a browser. The desktop launcher uses the same flow. When `bible.db` is rebuilt
+and published, update the URL and SHA-256 pin together — see
+`../docs/PACKS.md` (Release checklist).
 
 ## Localization
 

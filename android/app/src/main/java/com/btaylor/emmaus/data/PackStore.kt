@@ -6,6 +6,38 @@ import android.net.Uri
 import java.io.File
 
 /**
+ * Validation shared by pack installs. The pack's `meta.translation` becomes a
+ * filename stem under the packs folder, so it is restricted to the same
+ * uppercase code shape as the desktop store and the resolved target must stay
+ * strictly inside the packs directory.
+ */
+internal object PackInstallPolicy {
+    private val CODE_PATTERN = Regex("^[A-Z0-9]{2,8}$")
+
+    fun isValidCode(code: String): Boolean = CODE_PATTERN.matches(code)
+
+    /**
+     * Resolves `<directory>/<code>.db`, or returns null when [code] is invalid
+     * or the canonical target would leave [directory] (for example `../bible`).
+     */
+    fun destinationFor(directory: File, code: String): File? {
+        if (!isValidCode(code)) return null
+        val base = directory.canonicalFile
+        val target = File(base, "$code.db").canonicalFile
+        return target.takeIf { it.parentFile == base }
+    }
+
+    /** Downloads must match the catalogue entry they were requested for. */
+    fun requireExpectedCode(expectedCode: String?, actualCode: String, label: String) {
+        if (expectedCode != null && actualCode != expectedCode) {
+            throw IllegalArgumentException(
+                "$label contains the $actualCode translation, but $expectedCode was expected."
+            )
+        }
+    }
+}
+
+/**
  * Translation packs stored in `filesDir/packs`. A pack is a SQLite file with the
  * same `verses` and `search` schema as the core, plus a `meta` table declaring
  * `schema=1` and its translation code. Packs are data only.
@@ -47,6 +79,7 @@ class PackStore(private val context: Context) {
         val pack = packs[code] ?: return null
         return runCatching {
             SQLiteDatabase.openDatabase(pack.file.path, null, SQLiteDatabase.OPEN_READONLY).also { db ->
+                DatabaseSchema.disableTrustedSchema(db)
                 runCatching { db.rawQuery("PRAGMA cache_size=-16384", null).close() }
                 runCatching { db.rawQuery("PRAGMA mmap_size=134217728", null).close() }
             }
@@ -64,14 +97,14 @@ class PackStore(private val context: Context) {
 
     /** Copies a pack chosen through the system file picker, validating before use. */
     @Synchronized
-    fun install(uri: Uri, displayName: String?): String {
+    fun install(uri: Uri, displayName: String?, expectedCode: String? = null): String {
         directory.mkdirs()
         val temp = File(directory, ".incoming-${System.nanoTime()}.db")
         try {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 temp.outputStream().use { output -> input.copyTo(output, 1 shl 20) }
             } ?: throw IllegalStateException("Could not read the selected file.")
-            return finishInstall(temp, displayName)
+            return finishInstall(temp, displayName, expectedCode)
         } catch (e: Exception) {
             temp.delete()
             throw e
@@ -80,23 +113,25 @@ class PackStore(private val context: Context) {
 
     /** Installs a pack already on disk, e.g. one downloaded by PackCatalog. */
     @Synchronized
-    fun install(file: File, displayName: String?): String {
+    fun install(file: File, displayName: String?, expectedCode: String? = null): String {
         directory.mkdirs()
         val temp = File(directory, ".incoming-${System.nanoTime()}.db")
         try {
             file.copyTo(temp, overwrite = true)
-            return finishInstall(temp, displayName)
+            return finishInstall(temp, displayName, expectedCode)
         } catch (e: Exception) {
             temp.delete()
             throw e
         }
     }
 
-    private fun finishInstall(temp: File, displayName: String?): String {
-        val pack = inspect(temp, requireNameMatch = false) ?: throw IllegalArgumentException(
-            "${displayName ?: "That file"} is not an Emmaus translation pack."
-        )
-        val target = File(directory, "${pack.code}.db")
+    private fun finishInstall(temp: File, displayName: String?, expectedCode: String? = null): String {
+        val label = displayName ?: "That file"
+        val pack = inspect(temp, requireNameMatch = false)
+            ?: throw IllegalArgumentException("$label is not an Emmaus translation pack.")
+        PackInstallPolicy.requireExpectedCode(expectedCode, pack.code, label)
+        val target = PackInstallPolicy.destinationFor(directory, pack.code)
+            ?: throw IllegalArgumentException("$label would be installed outside the packs folder.")
         if (target.exists()) target.delete()
         if (!temp.renameTo(target)) {
             temp.copyTo(target, overwrite = true)
@@ -116,17 +151,22 @@ class PackStore(private val context: Context) {
 
     private fun inspect(file: File, requireNameMatch: Boolean = true): Pack? {
         val db = runCatching {
-            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).also {
+                DatabaseSchema.disableTrustedSchema(it)
+            }
         }.getOrNull() ?: return null
 
         return try {
             val schema = queryMeta(db, "schema")
             val code = queryMeta(db, "translation")
             // Installed packs are <CODE>.db; imports can arrive with any name.
+            // Restrict the code so a hostile pack cannot pick a path outside
+            // the packs folder.
             val stem = file.nameWithoutExtension
-            if (schema != "1" || code.isNullOrEmpty() || (requireNameMatch && stem != code)) {
+            if (schema != "1" || code.isNullOrEmpty() || !PackInstallPolicy.isValidCode(code)) {
                 return null
             }
+            if (requireNameMatch && stem != code) return null
 
             val name = runCatching {
                 db.rawQuery("SELECT name FROM translations WHERE code=? LIMIT 1", arrayOf(code)).use { c ->
