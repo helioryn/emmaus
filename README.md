@@ -188,7 +188,7 @@ still hardcoded.
 | **Linux** | Preview 1.1.3. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook from the same library, with red-letter words of Christ and verse share-card PNG export. On `main` for the next release: Settings, About/Support, persistent settings, Home cards (Verse for today, Jump Back In, quick actions), reading plans with Today's Reading, the sermon desk (templates, outline, Markdown export), notes Markdown export, chapter handouts (Markdown and PDF), JSON backup/import, read-aloud/TTS, an update check (manual or optional daily; opens GitHub Releases, never auto-installs), a welcome tour, Journey mark-card PNG export, and a menu bar with keyboard shortcuts and accessibility semantics (manual screen-reader check pending). |
 | **Windows** | Preview 1.1.3 (early, unsigned). `Emmaus-1.1.3.msi` is attached to the 1.1.3 release and built from newer desktop code than the 1.1.3 Linux packages: the shared Compose desktop app with reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings. Per-machine MSI install (`C:\Program Files\Emmaus`) with app data in `%LOCALAPPDATA%\Emmaus`; the Bible library is fetched or chosen on first run (not bundled); read-aloud/TTS is not available yet and there is no in-app update install. Unsigned, so SmartScreen warns. Installs and launches on Windows 10/11; expect early rough edges. |
 | **iOS** | Preview scaffold (not released): reader with word study, Journey and Follow, sharing the Mac core. Simulator build; see `ios/README.md`. |
-| **Sync** | Not built. Personal data is local-only, exportable as JSON and Markdown. |
+| **Sync** | Not built (planned): cross-device sync of notes, highlights and bookmarks between desktop and mobile — opt-in, end-to-end encrypted, never a required account. |
 
 Emmaus is maintained by one developer. That is the honest reason features arrive
 in order rather than all at once — and the reason contributions are genuinely
@@ -203,7 +203,7 @@ useful, not ceremonial.
 - [x] Signed Android sideload with in-app updates
 - [ ] iOS app (preview scaffold in `ios/`; Simulator build works, not released)
 - [x] Full-text search across all 42 translations on macOS
-- [ ] Opt-in, end-to-end encrypted sync (never a required account)
+- [ ] Opt-in, end-to-end encrypted sync between desktop and mobile (notes, highlights, bookmarks) — never a required account.
 - [ ] VoiceOver and TalkBack pass
 - [x] Shrink the install: a compact core (204 MB in the packs-v2 rebuild) plus on-demand translation packs
 - [ ] More public-domain translations, as licenses allow
