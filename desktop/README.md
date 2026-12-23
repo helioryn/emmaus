@@ -228,24 +228,31 @@ the same app with the Windows paths and the TTS difference noted above.
   **Background** to cycle palettes and **Save card…** to write the PNG locally;
   after saving, **Open folder** shows the file. Working titles are sanitised
   like the other exports (`Emmaus Verse - John 3 16.png` by default).
-- Journey: **one merged living garden-path scene** (the old Road/Garden
-  toggle is gone; the `journeyView` setting is left stored but unused). A wide
-  golden-hour banner (`src/main/resources/journey-scene.webp`, 2016×864 WebP,
-  about 450 KB) shows fourteen lanterns for the last fourteen days along the
-  winding path, six on the painted lanterns and eight interpolated between
-  them. Each lantern is lit when that day was read: lit lanterns carry a warm
-  flickering glow, today's lantern breathes with a slower blink, and a small
-  plant (daisy, poppy, lavender sprig or leaf shoot) sprouts beside each lit
-  lantern; days read this year add up to 20 tiny extra blooms along the path,
-  with slow drifting dust motes, a soft vignette and a small hover parallax.
-  The banner is about 180dp tall at wide widths and scales with the content
-  width (112–360dp) while keeping the same art band, so lantern glows and
-  plants stay aligned with the painting. Reduced motion (GNOME animations off,
-  macOS Reduce Motion, `EMMAUS_REDUCE_MOTION`, or a stored `reduceMotion`
-  setting) renders the finished scene statically (no flicker, blink, growth
-  sway or parallax), and the banner exposes an accessible summary such as
-  "Garden path with 14 lanterns, 4 lit for days you opened the Word; small
-  flowers grow beside each lit lantern." The Journey screen also lists earned
+- Journey: **one merged living scene** (the old Road/Garden toggle is gone;
+  the `journeyView` setting is left stored but unused). A tall, display-sized
+  Galilee shore-trail card (`src/main/resources/journey-scene-v2.webp`,
+  1920×1440 WebP, about 650 KB) fills the card width edge to edge; the card
+  height is `clamp(width × 0.45, 280, 520)dp` (495dp at the default 1100dp
+  content width), and the pure height helper also accepts an optional 55%
+  window-height cap. Fourteen lanterns follow the oil lamps along the trail
+  from foreground to background (oldest day → today), twelve on lamps painted
+  into the art on both sides of the path and two interpolated between
+  bracketing anchors. Each lantern is lit when that day was read: lit lanterns
+  carry a warm flickering glow, today's lantern breathes with a slower blink,
+  and a small plant (daisy, poppy, lavender sprig or leaf shoot), scaled to
+  the lantern's apparent size, sprouts beside each lit lantern; days read this
+  year add up to 20 tiny extra blooms along the lower trail, with drifting dust
+  motes, a soft vignette and a small hover parallax. A subtle progress camera
+  eases from the full-width view (zoom 1.0) to a 1.15× crop panned toward the
+  boats and the path's end as `readingDaysThisYear / 60` grows; the painting
+  and every overlay share one viewport mapping, so glows, plants and blooms
+  stay on the painted lamps at any card aspect. Reduced motion (GNOME
+  animations off, macOS Reduce Motion, `EMMAUS_REDUCE_MOTION`, or a stored
+  `reduceMotion` setting) renders the finished scene statically at the
+  end-state framing (no flicker, blink, growth sway or parallax), and the
+  card exposes an accessible summary such as "Garden path with 14 lanterns, 4
+  lit for days you opened the Word; small flowers grow beside each lit
+  lantern." The Journey screen also lists earned
   and in-progress milestones;
   an earned mark's detail dialog offers **Share card** to preview and save a
   1200×1500 PNG in Android's `MarkCard` style (palette 0, title that shrinks

@@ -55,11 +55,12 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The merged Journey card: one golden-hour garden-path banner with fourteen
- * lanterns (one per recent day), lit lantern glows, small plants that sprout
- * beside each lit lantern, extra blooms for the year's reading days and
- * drifting dust motes. Data comes from the existing store; the pure model
- * lives in [DesktopJourneyScene].
+ * The Journey card: one tall, display-sized Galilee shore-trail scene with
+ * fourteen lanterns (one per recent day), lit lantern glows, small plants that
+ * sprout beside each lit lantern, extra blooms for the year's reading days,
+ * drifting dust motes and a gentle progress camera toward the boats and the
+ * path's end. Data comes from the existing store; the pure model lives in
+ * [DesktopJourneyScene].
  */
 @Composable
 internal fun JourneySceneCard(
@@ -74,6 +75,9 @@ internal fun JourneySceneCard(
     val model = DesktopJourneyScene.build(recent, daysThisYear)
     val elapsed = LocalDate.now().dayOfYear
     val fraction = if (elapsed > 0) (daysThisYear.toFloat() / elapsed).coerceIn(0f, 1f) else 0f
+    // Camera progress is the same "days read this year" signal the card
+    // already reads: clamp(days / 60), see DesktopJourneyScene.cameraProgress.
+    val cameraProgress = DesktopJourneyScene.cameraProgress(daysThisYear)
     val image = rememberJourneySceneBitmap()
     val detectedReduceMotion = rememberJourneyReduceMotion(store)
     val reduceMotion = reduceMotionOverride ?: detectedReduceMotion
@@ -87,14 +91,18 @@ internal fun JourneySceneCard(
             .border(0.7.dp, c.accent.copy(alpha = 0.25f), shape)
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val bannerHeight = DesktopJourneyScene.bannerHeightDp(maxWidth.value).dp
+            // The LazyColumn item has unbounded height, so the height is the
+            // pure width clamp (0.45 × width, 280–520dp); the 520dp cap keeps
+            // the card under ~55% of a typical desktop window height.
+            val sceneHeight = DesktopJourneyScene.sceneHeightDp(maxWidth.value).dp
             JourneySceneBanner(
                 model = model,
                 image = image,
                 reduceMotion = reduceMotion,
+                progressFraction = cameraProgress,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(bannerHeight)
+                    .height(sceneHeight)
             )
         }
         Column(Modifier.padding(horizontal = 22.dp, vertical = 16.dp)) {
@@ -143,13 +151,13 @@ internal fun JourneySceneCard(
     }
 }
 
-/** Loads `journey-scene.webp` once; null (with a painted gradient fallback) if missing. */
+/** Loads `journey-scene-v2.webp` once; null (with a painted gradient fallback) if missing. */
 @Composable
 internal fun rememberJourneySceneBitmap(): ImageBitmap? = remember {
     runCatching<ImageBitmap?> {
         val loader = Thread.currentThread().contextClassLoader
             ?: DesktopJourneyScene::class.java.classLoader
-        val bytes = loader.getResourceAsStream("journey-scene.webp")?.use { it.readBytes() }
+        val bytes = loader.getResourceAsStream("journey-scene-v2.webp")?.use { it.readBytes() }
             ?: return@runCatching null
         org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap()
     }.getOrNull()
@@ -172,6 +180,7 @@ private fun JourneySceneBanner(
     model: SceneModel,
     image: ImageBitmap?,
     reduceMotion: Boolean,
+    progressFraction: Float,
     modifier: Modifier = Modifier
 ) {
     val time = remember { mutableFloatStateOf(0f) }
@@ -230,6 +239,7 @@ private fun JourneySceneBanner(
             model = model,
             timeSeconds = time.floatValue,
             reduceMotion = reduceMotion,
+            progressFraction = progressFraction,
             hoverX = smoothX.floatValue,
             hoverY = smoothY.floatValue
         )
@@ -237,8 +247,8 @@ private fun JourneySceneBanner(
 }
 
 /**
- * Draws the whole scene in one pass so the panorama and every overlay share
- * the exact same band mapping ([DesktopJourneyScene.visibleBand]). Kept as a
+ * Draws the whole scene in one pass so the painting and every overlay share
+ * the exact same viewport mapping ([DesktopJourneyScene.viewport]). Kept as a
  * plain [DrawScope] function (no state) so headless preview tests can render
  * it without a window.
  */
@@ -247,13 +257,14 @@ internal fun DrawScope.drawJourneyScene(
     model: SceneModel,
     timeSeconds: Float,
     reduceMotion: Boolean,
+    progressFraction: Float = 0f,
     hoverX: Float = 0f,
     hoverY: Float = 0f
 ) {
     val w = size.width
     val h = size.height
     if (w <= 0f || h <= 0f) return
-    val band = DesktopJourneyScene.visibleBand(w, h)
+    val band = DesktopJourneyScene.viewport(w, h, progressFraction, reduceMotion)
     val (parallaxX, parallaxY) = DesktopJourneyScene.parallaxShift(hoverX, hoverY, reduceMotion)
 
     // Art and lantern/plant overlays share one transform, so a glow or flower
@@ -270,12 +281,12 @@ internal fun DrawScope.drawJourneyScene(
             if (!slot.lit) {
                 val cx = band.screenX(slot.x, w)
                 val cy = band.screenY(slot.y, h)
-                val core = DesktopJourneyScene.coreRadiusPx(slot.size, h)
+                val core = DesktopJourneyScene.coreRadiusPx(slot.size, w)
                 // Painted lanterns are dimmed; interpolated slots get their own dark lantern.
                 if (slot.painted) {
                     drawUnlitDim(cx, cy, core)
                 } else {
-                    drawProceduralLantern(cx, cy, core, lit = false, bannerHeight = h)
+                    drawProceduralLantern(cx, cy, core, lit = false, cardHeight = h)
                 }
             }
         }
@@ -285,7 +296,7 @@ internal fun DrawScope.drawJourneyScene(
             if (!slot.lit) return@fastForEach
             val cx = band.screenX(slot.x, w)
             val cy = band.screenY(slot.y, h)
-            val core = DesktopJourneyScene.coreRadiusPx(slot.size, h)
+            val core = DesktopJourneyScene.coreRadiusPx(slot.size, w)
             val intensity = DesktopJourneyScene.glowIntensity(slot, timeSeconds, reduceMotion)
             drawLanternHalo(cx, cy, core, intensity)
         }
@@ -294,15 +305,15 @@ internal fun DrawScope.drawJourneyScene(
             if (!slot.lit || slot.painted) return@fastForEach
             val cx = band.screenX(slot.x, w)
             val cy = band.screenY(slot.y, h)
-            val core = DesktopJourneyScene.coreRadiusPx(slot.size, h)
-            drawProceduralLantern(cx, cy, core, lit = true, bannerHeight = h)
+            val core = DesktopJourneyScene.coreRadiusPx(slot.size, w)
+            drawProceduralLantern(cx, cy, core, lit = true, cardHeight = h)
         }
 
         model.lanterns.fastForEach { slot ->
             if (!slot.lit) return@fastForEach
             val cx = band.screenX(slot.x, w)
             val cy = band.screenY(slot.y, h)
-            val core = DesktopJourneyScene.coreRadiusPx(slot.size, h)
+            val core = DesktopJourneyScene.coreRadiusPx(slot.size, w)
             val intensity = DesktopJourneyScene.glowIntensity(slot, timeSeconds, reduceMotion)
             drawLanternCore(cx, cy, core, intensity)
         }
@@ -316,7 +327,7 @@ internal fun DrawScope.drawJourneyScene(
                 kind = plant.kind,
                 baseX = band.screenX(plant.x, w),
                 baseY = band.screenY(plant.y, h),
-                height = h * 0.155f * plant.scale * grow,
+                height = h * 0.100f * plant.scale * grow,
                 rotationDegrees = plant.lean + sway,
                 alpha = 1f
             )
@@ -331,7 +342,7 @@ internal fun DrawScope.drawJourneyScene(
                 kind = bloom.kind,
                 baseX = band.screenX(bloom.x, w),
                 baseY = band.screenY(bloom.y, h),
-                height = h * 0.105f * bloom.scale * grow,
+                height = h * 0.065f * bloom.scale * grow,
                 rotationDegrees = lean + sway,
                 alpha = 0.94f
             )
@@ -357,13 +368,16 @@ private fun DrawScope.drawSceneImage(
         )
         return
     }
+    val imgW = image.width
     val imgH = image.height
+    val srcLeft = (band.left * imgW).roundToInt().coerceIn(0, imgW - 1)
+    val srcRight = (band.right * imgW).roundToInt().coerceIn(srcLeft + 1, imgW)
     val srcTop = (band.top * imgH).roundToInt().coerceIn(0, imgH - 1)
     val srcBottom = (band.bottom * imgH).roundToInt().coerceIn(srcTop + 1, imgH)
     drawImage(
         image = image,
-        srcOffset = IntOffset(0, srcTop),
-        srcSize = IntSize(image.width, srcBottom - srcTop),
+        srcOffset = IntOffset(srcLeft, srcTop),
+        srcSize = IntSize(srcRight - srcLeft, srcBottom - srcTop),
         dstOffset = IntOffset.Zero,
         dstSize = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)),
         filterQuality = FilterQuality.Medium
@@ -405,20 +419,20 @@ private fun DrawScope.drawProceduralLantern(
     cy: Float,
     core: Float,
     lit: Boolean,
-    bannerHeight: Float
+    cardHeight: Float
 ) {
     val frame = Color(0xFF4A3322).copy(alpha = 0.92f)
     val glass = if (lit) Color(0xFFFFD57C).copy(alpha = 0.96f) else Color(0xFF7A5B37).copy(alpha = 0.88f)
     val edge = (core * 0.14f).coerceAtLeast(1f)
 
-    // Post down to the flowerbed, clamped inside the visible banner so it never
+    // Post down to the flowerbed, clamped inside the visible card so it never
     // clips at the bottom edge. The 4% overscan/parallax transform scales and
     // shifts the post, so the clamp uses the inset [POST_VISIBLE_HEIGHT_RATIO].
     val postTop = cy + core * 1.15f
     val postBottom = DesktopJourneyScene.proceduralPostEndY(
         cy,
         core,
-        bannerHeight * DesktopJourneyScene.POST_VISIBLE_HEIGHT_RATIO
+        cardHeight * DesktopJourneyScene.POST_VISIBLE_HEIGHT_RATIO
     )
     if (postBottom > postTop) {
         drawLine(
@@ -472,7 +486,7 @@ private fun DrawScope.drawProceduralLantern(
 
 /** Dark, soft overlay so an unlit lantern clearly reads as out. */
 private fun DrawScope.drawUnlitDim(cx: Float, cy: Float, core: Float) {
-    val r = (core * 2.0f).coerceAtLeast(5.dp.toPx())
+    val r = (core * 2.0f).coerceAtLeast(3.dp.toPx())
     drawCircle(
         brush = Brush.radialGradient(
             colorStops = arrayOf(
@@ -490,7 +504,7 @@ private fun DrawScope.drawUnlitDim(cx: Float, cy: Float, core: Float) {
 
 private fun DrawScope.drawLanternHalo(cx: Float, cy: Float, core: Float, intensity: Float) {
     if (intensity <= 0f) return
-    val haloR = (core * 3.4f).coerceAtLeast(14.dp.toPx()) * (0.88f + 0.12f * intensity)
+    val haloR = (core * 3.4f).coerceAtLeast(6.dp.toPx()) * (0.88f + 0.12f * intensity)
     drawCircle(
         brush = Brush.radialGradient(
             colorStops = arrayOf(
@@ -510,7 +524,7 @@ private fun DrawScope.drawLanternHalo(cx: Float, cy: Float, core: Float, intensi
 
 private fun DrawScope.drawLanternCore(cx: Float, cy: Float, core: Float, intensity: Float) {
     if (intensity <= 0f) return
-    val coreR = (core * 1.35f).coerceAtLeast(6.dp.toPx())
+    val coreR = (core * 1.35f).coerceAtLeast(2.5.dp.toPx())
     drawCircle(
         brush = Brush.radialGradient(
             colorStops = arrayOf(

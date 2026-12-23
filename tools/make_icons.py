@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Generate every Emmaus app-icon asset from tools/icon-master.png.
 
-The artwork is the owner-approved "Book-path emblem" (mockup 3): a cream
-parchment rounded tile with a gold border, an open book whose page becomes a
-winding path, and a fine gold lantern/flame outline.  The master artwork is
-kept at tools/icon-master.png (1024x1024, opaque, white outside the tile).
+The artwork (revised 2026-12-22, owner-chosen modern direction) is a deep
+espresso-brown rounded tile with a cream open Bible (subtle page lines) and a
+golden winding path rising from the spine to a bright golden flame.  The master
+artwork is kept at tools/icon-master.png (1024x1024, opaque, white outside the
+tile).
 This script crops the tile out of the master, applies the rounded tile mask
 (matching the macOS/Linux/Windows rounded-tile convention with a transparent
 margin) and derives every platform asset with no third-party dependencies
@@ -18,7 +19,7 @@ macOS:
   Resources/AppIcon-1024.png                  local 1024 master (gitignored)
 iOS:
   ios/Emmaus/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
-                                              opaque 1024 RGB, parchment bg
+                                              opaque 1024 RGB, espresso bg
 Android:
   android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/
       ic_launcher.png                          48/72/96/144/192 legacy
@@ -49,34 +50,35 @@ ROOT = Path(__file__).resolve().parent.parent
 MASTER_PATH = ROOT / "tools" / "icon-master.png"
 
 # --- Geometry in 1024-unit master coordinates ------------------------------
-# The master is a 1024x1024 opaque render: white background, drop shadow and a
-# rounded parchment tile with a gold border.  These bounds sit just inside the
-# tile's outer edge (measured from the master) so no white halo or shadow is
-# ever included.
-CROP_X0 = 34
-CROP_Y0 = 34
-CROP_X1 = 989  # exclusive
-CROP_Y1 = 989  # exclusive
+# The master is a 1024x1024 opaque render: white background, soft shadow and a
+# rounded espresso-brown tile (tile bounds ~37..986).  These bounds sit just
+# inside the tile's outer edge (measured from the master) so no white halo or
+# shadow is ever included.
+CROP_X0 = 48
+CROP_Y0 = 48
+CROP_X1 = 976  # exclusive
+CROP_Y1 = 976  # exclusive
 
 CANVAS = 1024
 TILE_INSET = 44  # transparent margin around the rounded tile in 1024 units
-TILE_RADIUS = 200  # corner radius on the 936px tile (source radius ~196)
+TILE_RADIUS = 190  # corner radius on the 936px tile (fitted source tile radius ~186/1024)
 
-# iOS/Android legacy use the same tile; iOS composites it on this opaque
-# parchment (the existing iOS icon background colour).
-IOS_BG = (0xF4, 0xEF, 0xE5)
+# iOS/Android legacy use the same tile; iOS composites it on this opaque dark
+# espresso tone matching the tile edge (so the rounded corners blend in).
+IOS_BG = (0x27, 0x14, 0x0B)
 
-# Android adaptive foreground: 744x744 of the tile interior (inside the gold
-# border), edge-clamped outwards to fill the full 108dp layer (seamless
-# parchment, no border, no seams).  In the master, the emblem's farthest dark
-# pixel from the tile centre is 392 px away (book lower-left corner); scaling
-# the 1132px edge-clamped square to the layer keeps that at 0.346 * layer =
-# 37.4dp radius, the same extent as the previous adaptive foreground.
+# Android adaptive foreground: 744x744 of the tile interior, edge-clamped
+# outwards to fill the full 108dp layer (seamless background, no seams).  The
+# modern emblem solid bbox in the 1024 master is x 156..866, y 153..834, so the
+# 140..884 inner square contains it fully.  The emblem's farthest pixel is
+# ~472px from centre in master coords; scaling the 1500px edge-clamped square
+# to the 108dp layer keeps it within ~34dp radius (inside the 33-36dp visible
+# mask / 66dp safe circle).
 INNER_X0 = 140
 INNER_Y0 = 140
 INNER_X1 = 884  # exclusive
 INNER_Y1 = 884  # exclusive
-ADAPTIVE_EXTENT = 1132  # 744 + 2 * 194 of edge-clamped parchment
+ADAPTIVE_EXTENT = 1500  # 744 + 2 * 378 of edge-clamped background
 
 # Android legacy launcher margin: 8/192 = 44/1024 (~4.2%).
 # macOS/Linux/Windows/Play icon: same rounded-tile composition as before.
@@ -376,7 +378,7 @@ def _mask_rounded(content, size: int, radius: float):
 
 
 def make_tile(src, src_w: int, src_h: int, size: int):
-    """Rounded parchment tile on a transparent size x size canvas."""
+    """Rounded tile on a transparent size x size canvas."""
     scale = size / CANVAS
     inset = int(round(TILE_INSET * scale))
     if size <= 32:
@@ -398,7 +400,7 @@ def make_tile(src, src_w: int, src_h: int, size: int):
 
 
 def _adaptive_extended(src):
-    """Edge-clamp the inner parchment square out to ADAPTIVE_EXTENT."""
+    """Edge-clamp the inner square out to ADAPTIVE_EXTENT."""
     inner_w = INNER_X1 - INNER_X0
     pad = (ADAPTIVE_EXTENT - inner_w) // 2
     ext = []
@@ -416,7 +418,7 @@ def _adaptive_extended(src):
 
 
 def make_adaptive(ext, size: int):
-    """Opaque full-bleed adaptive foreground: parchment + emblem, mirrored."""
+    """Opaque full-bleed adaptive foreground: tile background + emblem."""
     full = resize_rgb(ext, ADAPTIVE_EXTENT, ADAPTIVE_EXTENT, size, size)
     return [[(p[0], p[1], p[2], 255) for p in row] for row in full]
 
@@ -480,7 +482,7 @@ def main() -> int:
         (MAC_ICONSET / name).write_bytes(png_rgba(size))
     MAC_PNG_1024.write_bytes(png_rgba(1024))
 
-    # iOS: opaque 1024 square, parchment background, no alpha.
+    # iOS: opaque 1024 square, espresso tile background, no alpha.
     tile1024 = tile_rgba(1024)
     ios_rows = []
     bg = IOS_BG

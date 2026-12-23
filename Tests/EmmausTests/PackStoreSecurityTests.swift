@@ -25,6 +25,18 @@ final class PackStoreSecurityTests: XCTestCase {
         if verses > 0 {
             try db.run("INSERT INTO verses VALUES(?,1,1,1,'test verse')", [translation])
         }
+        // Real packs ship as single self-contained files (built with
+        // journal_mode=OFF). `Database` opens read-write in WAL mode, whose
+        // committed rows can stay in a `-wal` sidecar that `install` does not
+        // copy, so leave the fixture in rollback-journal mode and sidecar-free.
+        XCTAssertTrue(
+            db.exec("PRAGMA journal_mode=DELETE;"),
+            "fixture should checkpoint out of WAL mode"
+        )
+        XCTAssertFalse(
+            FileManager.default.fileExists(atPath: file.path + "-wal"),
+            "fixture should not need a WAL sidecar"
+        )
         return file
     }
 
