@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.btaylor.emmaus"
-version = "1.1.3"
+version = "1.2.0"
 
 val appVersion = version.toString()
 
