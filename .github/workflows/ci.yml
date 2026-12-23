@@ -10,10 +10,19 @@ on:
 permissions:
   contents: read
 
+# One CI run per ref: a new push cancels the superseded run instead of queueing
+# behind it — important now that the macOS job uses a single self-hosted Mac.
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
 jobs:
   macos:
     name: macOS build
-    runs-on: macos-latest
+    # Self-hosted Apple-silicon Mac: GitHub's macos-latest pool was cancelling
+    # arm64 jobs for capacity. Labels match the runner registered by the owner.
+    runs-on: [self-hosted, macOS, ARM64, emmaus-mac]
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
@@ -21,6 +30,12 @@ jobs:
         run: |
           swift --version
           xcrun --sdk macosx --show-sdk-path
+
+      - name: Keep the Mac awake
+        run: |
+          # The runner is a desktop Mac, not a hosted VM: keep it from sleeping
+          # through the build/tests. macOS-only job, so caffeinate is available.
+          caffeinate -dimsu &
 
       - name: Build
         run: bash build_app.sh --no-db
