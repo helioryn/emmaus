@@ -96,6 +96,18 @@ for i, b in enumerate(BOOKS):
     ALIAS[b[2].lower()] = i
     ALIAS[f"book{i+1}"] = i
 
+def book_index(name):
+    """0-based Protestant index, or -1 when the name is not one of the 66 books.
+
+    Scrollmapper labels books with Roman numerals ("I Samuel", "III John").
+    Those spellings are already in ALIAS. Genesis is 0, so a missing name has
+    to be -1 rather than a false result.
+    """
+    if not name:
+        return -1
+    idx = ALIAS.get(name.strip().lower())
+    return idx if idx is not None else -1
+
 # STEPBible / USFM code -> 0-based book index
 STEP_CODES = {
  "Gen":0,"Exo":1,"Lev":2,"Num":3,"Deu":4,"Jos":5,"Jdg":6,"Rut":7,"1Sa":8,"2Sa":9,
@@ -309,8 +321,163 @@ def insert_verse(con, tr, b, ch, v, text, tokens=None, has_red=0, fts=True):
                     (tr, b, ch, v, text))
 
 # ---------------------------------------------------------------- main
+# A failed run used to leave this file in place with an empty schema. The next
+# run then stopped on "table already exists", and import_free_bibles treated
+# the empty file as a finished library. Build beside the real file and replace
+# it only after the load finishes.
+PARTIAL_PATH = OUT / "bible.db.partial"
+
+REQUIRED_SOURCES = [
+    RAW / "KJV.json",
+    RAW / "KJV-osis.json",
+    RAW / "ASV.json",
+    RAW / "BSB.json",
+    RAW / "YLT.json",
+    RAW / "VulgClementine.json",
+    RAW / "WLC.json",
+    RAW / "arabic.json",
+    RAW / "TR.json",
+    RAW / "Byz.json",
+    RAW / "cross_references.txt",
+    RAW / "Hitchcock.json",
+    RAW / "Naves.json",
+    RAW / "strongs-hebrew.js",
+    RAW / "strongs-greek.js",
+    RAW / "stepbible" / "TAHOT-Gen-Deu.txt",
+    RAW / "stepbible" / "TAHOT-Jos-Est.txt",
+    RAW / "stepbible" / "TAHOT-Job-Sng.txt",
+    RAW / "stepbible" / "TAHOT-Isa-Mal.txt",
+    RAW / "stepbible" / "TAGNT-Mat-Jhn.txt",
+    RAW / "stepbible" / "TAGNT-Act-Rev.txt",
+    RAW / "stepbible" / "TBESH.txt",
+    RAW / "stepbible" / "TBESG.txt",
+    RAW / "stepbible" / "TEHMC.txt",
+    RAW / "stepbible" / "TEGMC.txt",
+]
+
+
+def require_sources():
+    missing = []
+    for path in REQUIRED_SOURCES:
+        if not path.is_file() or path.stat().st_size < 1000:
+            missing.append(path)
+    if not list((RAW / "web" / "usfm").glob("*eng-web*.usfm")):
+        missing.append(RAW / "web" / "usfm" / "*eng-web*.usfm")
+    if not missing:
+        return
+    log("Refusing to build. These source files are missing or empty:")
+    for path in missing:
+        try:
+            shown = path.relative_to(ROOT)
+        except ValueError:
+            shown = path
+        log(" ", shown)
+    log("Run: bash tools_download.sh")
+    log("Then run this importer again. No database was written.")
+    sys.exit(1)
+
+
+def iter_arabic_verses(data):
+    """Yield (book index, chapter, verse, text) from the layouts this file has shipped in."""
+    if isinstance(data, dict) and data.get("books"):
+        first = data["books"][0]["chapters"][0]
+        nested = isinstance(first, dict) and isinstance(first.get("chapter"), dict)
+        for bi, book in enumerate(data["books"]):
+            if bi >= 66:
+                break
+            for chapter in book.get("chapters", []):
+                if nested:
+                    body = chapter.get("chapter", {})
+                    chn = body.get("number", 1)
+                    for item in body.get("content", []):
+                        if item.get("type") != "verse":
+                            continue
+                        parts = []
+                        for piece in item.get("content", []):
+                            if isinstance(piece, str):
+                                parts.append(piece)
+                            elif isinstance(piece, dict) and piece.get("type") == "text":
+                                parts.append(piece.get("content", ""))
+                        yield bi, chn, int(item.get("number")), " ".join(parts)
+                else:
+                    chn = chapter.get("chapter", 1)
+                    for verse in chapter.get("verses", []):
+                        yield bi, chn, int(verse.get("verse")), verse.get("text") or ""
+        return
+    if isinstance(data, list):
+        for bi, book in enumerate(data):
+            if bi >= 66:
+                break
+            for ci, verses in enumerate(book.get("chapters", []), start=1):
+                for vi, text in enumerate(verses, start=1):
+                    if isinstance(text, str):
+                        yield bi, ci, vi, text
+
+
+def assert_core(con):
+    """Refuse to publish a library that stopped early or filed a book in the wrong slot."""
+    problems = []
+    expect_books = {
+        "KJV": 66, "WEB": 66, "ASV": 66, "BSB": 66, "YLT": 66,
+        "HEB": 39, "GRK": 27, "ARB": 66, "VUL": 66, "TR": 27, "BYZ": 27,
+    }
+    expect_verses = {
+        "KJV": 30000, "WEB": 30000, "ASV": 30000, "BSB": 30000, "YLT": 30000,
+        "HEB": 20000, "GRK": 7000, "ARB": 30000, "VUL": 30000, "TR": 7000, "BYZ": 7000,
+    }
+    for code, books in expect_books.items():
+        n = con.execute("SELECT COUNT(*) FROM verses WHERE translation=?", (code,)).fetchone()[0]
+        got = con.execute(
+            "SELECT COUNT(DISTINCT book) FROM verses WHERE translation=?", (code,)
+        ).fetchone()[0]
+        log(f"check {code} verses {n} books {got}")
+        if n < expect_verses[code] or got != books:
+            problems.append(f"{code} has {n} verses in {got} books")
+    ruth = con.execute(
+        "SELECT COUNT(DISTINCT chapter) FROM verses WHERE translation='HEB' AND book=8"
+    ).fetchone()[0]
+    samuel = con.execute(
+        "SELECT MAX(chapter) FROM verses WHERE translation='HEB' AND book=9"
+    ).fetchone()[0]
+    psalms = con.execute(
+        "SELECT MAX(chapter) FROM verses WHERE translation='HEB' AND book=19"
+    ).fetchone()[0]
+    if ruth != 4 or samuel != 31 or psalms != 150:
+        problems.append(
+            f"HEB book check failed (Ruth chapters {ruth}, 1 Samuel chapters {samuel}, Psalms chapters {psalms})"
+        )
+    gen = con.execute(
+        "SELECT text FROM verses WHERE translation='HEB' AND book=1 AND chapter=1 AND verse=1"
+    ).fetchone()
+    if gen is None or not any("\u0590" <= ch <= "\u05FF" for ch in gen[0]):
+        problems.append("HEB Genesis 1:1 is not Hebrew")
+    if problems:
+        for problem in problems:
+            log("NOT REPLACING:", problem)
+        raise RuntimeError("library failed its checks and was not published")
+
 def main():
-    con = sqlite3.connect(DB_PATH)
+    require_sources()
+    if PARTIAL_PATH.exists():
+        PARTIAL_PATH.unlink()
+    con = None
+    try:
+        con = sqlite3.connect(PARTIAL_PATH)
+        build(con)
+        assert_core(con)
+        con.close()
+        con = None
+        os.replace(PARTIAL_PATH, DB_PATH)
+    except BaseException:
+        if con is not None:
+            con.close()
+        if PARTIAL_PATH.exists():
+            PARTIAL_PATH.unlink()
+        raise
+    log("DONE", DB_PATH, f"{DB_PATH.stat().st_size/1e6:.0f} MB")
+
+
+def build(con):
     create_schema(con)
     c = con.cursor()
 
@@ -373,17 +540,25 @@ def main():
     log("occurrences inserted")
 
     # ---------------- plain scrollmapper translations
-    def load_scroll(code, out_code, name_map=None, skip_apoc=False):
+    def load_scroll(code, out_code, name_map=None, skip_apoc=False, by_name=False):
         path = RAW/f"{code}.json"
         if not path.exists():
             log("missing", path); return
         d = json.load(open(path))
         n = 0
+        skipped = []
         for bi, b in enumerate(d["books"]):
-            if name_map is None and bi >= 66: break
-            idx = bi
-            if name_map: idx = name_map.get(b["name"], -1)
-            if idx is None or idx < 0: continue
+            if by_name or name_map is not None:
+                if name_map is not None:
+                    idx = name_map.get(b["name"], -1)
+                else:
+                    idx = book_index(b.get("name", ""))
+                if idx is None or idx < 0:
+                    skipped.append(b.get("name"))
+                    continue
+            else:
+                if bi >= 66: break
+                idx = bi
             if b["name"].lower() in ("tobit","judith","wisdom","sirach","baruch","i maccabees","ii maccabees","prayer of manasses","i esdras","ii esdras","additional psalm","laodiceans"):
                 continue
             for ch in b["chapters"]:
@@ -394,52 +569,51 @@ def main():
                     if not txt: continue
                     insert_verse(con, out_code, idx+1, chn, vn, txt)
                     n += 1
+        if skipped:
+            log(out_code, "unmapped books", ", ".join(str(s) for s in skipped))
         con.commit()
         log(out_code, "verses", n)
 
     for code in ["ASV","BSB","YLT"]:
         load_scroll(code, code)
 
-    # Vulgate mapping
-    vulg_map = {}
-    for i, b in enumerate(BOOKS):
-        vulg_map[b[0]] = i
-    vulg_extra = {"I Samuel":8,"II Samuel":9,"I Kings":10,"II Kings":11,"I Chronicles":12,"II Chronicles":13,
-                  "Revelation of John":65,"Song of Solomon":21}
-    vulg_map.update(vulg_extra)
-    load_scroll("VulgClementine","VUL",vulg_map)
+    # Clementine adds the deuterocanon and spells "I Corinthians" rather than
+    # "1 Corinthians". Match on the name so those books are not dropped and the
+    # extra books are not filed under the next Protestant number.
+    load_scroll("VulgClementine","VUL", by_name=True)
 
-    # WLC (39 books)
+    # Westminster Leningrad Codex is in Tanakh order (Samuel follows Judges,
+    # Ruth sits with the Writings). Filing it by position would put Samuel's
+    # text under Ruth.
     wlc = json.load(open(RAW/"WLC.json"))
     n=0
-    for bi, b in enumerate(wlc["books"]):
-        if bi >= 39: break
+    seen=set()
+    for b in wlc["books"]:
+        idx = book_index(b.get("name", ""))
+        if idx < 0 or idx >= 39:
+            log("skip WLC book", b.get("name"))
+            continue
+        seen.add(idx)
         for ch in b["chapters"]:
             for v in ch["verses"]:
                 txt=re.sub(r"\s+"," ",(v.get("text") or "")).strip()
                 if not txt: continue
-                insert_verse(con,"HEB",bi+1,ch.get("chapter",1),v["verse"],txt,fts=False)
+                insert_verse(con,"HEB",idx+1,ch.get("chapter",1),v["verse"],txt,fts=False)
                 n+=1
+    if len(seen) != 39:
+        missing = [BOOKS[i][0] for i in range(39) if i not in seen]
+        raise RuntimeError("WLC did not map onto the 39 Old Testament books: " + ", ".join(missing))
     con.commit(); log("HEB verses",n)
 
-    # Arabic Van Dyck
-    ar = json.load(open(RAW/"arabic.json"))
+    # Arabic Van Dyck. The historical file nests each chapter; current downloads
+    # are either scrollmapper books/verses or a list of chapter arrays.
+    ar = json.load(open(RAW/"arabic.json", encoding="utf-8-sig"))
     n=0
-    for bi,b in enumerate(ar["books"]):
-        for chobj in b.get("chapters",[]):
-            ch=chobj.get("chapter",{})
-            chn=ch.get("number",1)
-            for item in ch.get("content",[]):
-                if item.get("type")!="verse": continue
-                vn=item.get("number")
-                parts=[]
-                for x in item.get("content",[]):
-                    if isinstance(x,str): parts.append(x)
-                    elif isinstance(x,dict) and x.get("type")=="text": parts.append(x.get("content",""))
-                txt=re.sub(r"\s+"," "," ".join(parts)).strip()
-                if not txt: continue
-                insert_verse(con,"ARB",bi+1,chn,int(vn),txt,fts=False)
-                n+=1
+    for bi, chn, vn, raw in iter_arabic_verses(ar):
+        txt=re.sub(r"\s+"," ",(raw or "")).strip()
+        if not txt: continue
+        insert_verse(con,"ARB",bi+1,chn,int(vn),txt,fts=False)
+        n+=1
     con.commit(); log("ARB verses",n)
 
     # ---------------- WEB USFM
@@ -733,8 +907,6 @@ def main():
     con.commit()
     con.execute("VACUUM")
     con.commit()
-    con.close()
-    log("DONE", DB_PATH, f"{DB_PATH.stat().st_size/1e6:.0f} MB")
 
 if __name__ == "__main__":
     main()
