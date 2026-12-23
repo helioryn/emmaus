@@ -7,9 +7,11 @@ hand, not by the app builds, unless noted.
 
 All Emmaus icon assets are generated from one source artwork:
 
-- `tools/icon-master.png` — the owner-approved **Book-path emblem** (mockup 3):
-  a cream parchment rounded tile with a gold border, an open book whose page
-  bends into a winding path, and a fine gold lantern with a glowing flame.
+- `tools/icon-master.png` — the owner-approved **Book-path emblem** (mockup 3),
+  revised 2026-12-22: a warm chestnut-brown rounded tile with subtle thin-line
+  gold mosaic linework and a gold border, an open book whose page bends into a
+  winding path, and a fine gold lantern (visible glass housing, gently wavy
+  flame).
   1024×1024 opaque render; the white margin/shadow outside the tile is cropped
   away by the generator.
 
@@ -32,9 +34,9 @@ Outputs:
 | `Resources/AppIcon.icns` | macOS bundle (`build_app.sh` copies it; `EmmausApp.swift` sets the Dock icon) | ICNS with PNG chunks `icp4`–`ic14` (16, 32, 64, 128, 256, 512, 1024 and @2x aliases) |
 | `Resources/AppIcon.iconset/icon_*.png` | Local Xcode/iconset output (gitignored, not committed) | 16–1024 PNG |
 | `Resources/AppIcon-1024.png` | Local reference render (gitignored, not committed) | 1024 PNG |
-| `ios/Emmaus/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` | iOS app icon (`CFBundleIconName` / `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`) | 1024×1024 opaque RGB, no alpha; rounded tile placed on the parchment `#F4EFE5` background (same convention as the previous iOS icon) |
+| `ios/Emmaus/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` | iOS app icon (`CFBundleIconName` / `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`) | 1024×1024 opaque RGB, no alpha; rounded tile placed on the brown `#A5491C` background that matches the tile edge |
 | `android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` | Android legacy launcher icon | 48/72/96/144/192 PNG with transparent corners |
-| `android/app/src/main/res/mipmap-{...}/ic_launcher_foreground.png` | Android adaptive-icon foreground (`mipmap-anydpi-v26/ic_launcher.xml`) | 108/162/216/324/432 opaque full-bleed parchment + emblem; the gold tile border is omitted, and the parchment inside the border is edge-clamped outwards so the 108dp layer has no seams. Emblem content stays within a 37.4dp radius of centre (same extent as the previous foreground), centred for circle/squircle masks. Background colour is `@color/ic_launcher_background` (`values/colors.xml`, `#EED9BC`) |
+| `android/app/src/main/res/mipmap-{...}/ic_launcher_foreground.png` | Android adaptive-icon foreground (`mipmap-anydpi-v26/ic_launcher.xml`) | 108/162/216/324/432 opaque full-bleed brown tile + emblem; the gold tile border is omitted, and the tile background inside the border is edge-clamped outwards so the 108dp layer has no seams. Emblem content stays within a 37.4dp radius of centre (same extent as the previous foreground), centred for circle/squircle masks. Background colour is `@color/ic_launcher_background` (`values/colors.xml`, `#A5491C`; inert because the foreground is opaque) |
 | `docs/play/icon-512.png` | Play Store listing icon and AppImage icon (`desktop/package_linux.sh` copies it to `emmaus.png`) | 512 PNG, rounded tile with transparent corners |
 | `desktop/src/main/resources/icon.png` | Linux jpackage icon (`iconFile` in `desktop/build.gradle.kts`) and the Compose window icon (`Main.kt`) | 512 PNG, rounded tile with transparent corners |
 | `desktop/src/main/resources/icon.ico` | Windows jpackage/MSI icon (`iconFile` in `desktop/build.gradle.kts`) and the Compose window icon on Windows | Multi-size ICO (16, 24, 32, 48, 64, 128, 256), PNG-compressed entries |

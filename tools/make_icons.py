@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate every Emmaus app-icon asset from tools/icon-master.png.
 
-The artwork is the owner-approved "Book-path emblem" (mockup 3): a cream
-parchment rounded tile with a gold border, an open book whose page becomes a
-winding path, and a fine gold lantern/flame outline.  The master artwork is
+The artwork is the owner-approved "Book-path emblem" (mockup 3), revised
+2026-12-22: a warm chestnut-brown rounded tile with subtle thin-line gold
+mosaic and a gold border, an open book whose page becomes a winding path, and a
+fine gold lantern whose glass housing and gently wavy flame glow on top.  The master artwork is
 kept at tools/icon-master.png (1024x1024, opaque, white outside the tile).
 This script crops the tile out of the master, applies the rounded tile mask
 (matching the macOS/Linux/Windows rounded-tile convention with a transparent
@@ -18,7 +19,7 @@ macOS:
   Resources/AppIcon-1024.png                  local 1024 master (gitignored)
 iOS:
   ios/Emmaus/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
-                                              opaque 1024 RGB, parchment bg
+                                              opaque 1024 RGB, brown tile bg
 Android:
   android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/
       ic_launcher.png                          48/72/96/144/192 legacy
@@ -63,8 +64,8 @@ TILE_INSET = 44  # transparent margin around the rounded tile in 1024 units
 TILE_RADIUS = 200  # corner radius on the 936px tile (source radius ~196)
 
 # iOS/Android legacy use the same tile; iOS composites it on this opaque
-# parchment (the existing iOS icon background colour).
-IOS_BG = (0xF4, 0xEF, 0xE5)
+# brown tone matching the mosaic tile edge (so the rounded corners blend in).
+IOS_BG = (0xA5, 0x49, 0x1C)
 
 # Android adaptive foreground: 744x744 of the tile interior (inside the gold
 # border), edge-clamped outwards to fill the full 108dp layer (seamless
@@ -480,7 +481,7 @@ def main() -> int:
         (MAC_ICONSET / name).write_bytes(png_rgba(size))
     MAC_PNG_1024.write_bytes(png_rgba(1024))
 
-    # iOS: opaque 1024 square, parchment background, no alpha.
+    # iOS: opaque 1024 square, brown tile background, no alpha.
     tile1024 = tile_rgba(1024)
     ios_rows = []
     bg = IOS_BG
