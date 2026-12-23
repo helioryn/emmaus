@@ -1,5 +1,4 @@
 import XCTest
-import SQLite3
 @testable import Emmaus
 
 /// Path and catalogue validation for pack installs.
@@ -96,47 +95,6 @@ final class PackStoreSecurityTests: XCTestCase {
         XCTAssertTrue(
             FileManager.default.fileExists(atPath: packsDir.appendingPathComponent("ZZV.db").path)
         )
-    }
-
-    // TEMPORARY diagnostic — remove before final commit.
-    func testZZDiagnostic() throws {
-        let sqlite = String(cString: sqlite3_libversion())
-        let packsDir = root.appendingPathComponent("packs", isDirectory: true)
-        _ = PackStore(directory: packsDir)
-        let source = try makePack(named: "WEB-download.db", translation: "WEB", verses: 2)
-        let rootFiles = (try? FileManager.default.contentsOfDirectory(atPath: root.path))?.sorted() ?? []
-        let srcAttrs = try? FileManager.default.attributesOfItem(atPath: source.path)
-        let srcSize = (srcAttrs?[.size] as? NSNumber)?.intValue ?? -1
-        let staging = packsDir.appendingPathComponent(".incoming-diag.db")
-        try FileManager.default.copyItem(at: source, to: staging)
-        let packsFiles = (try? FileManager.default.contentsOfDirectory(atPath: packsDir.path))?.sorted() ?? []
-        let stgAttrs = try? FileManager.default.attributesOfItem(atPath: staging.path)
-        let stgSize = (stgAttrs?[.size] as? NSNumber)?.intValue ?? -1
-        let validWEB = PackStore.isValidCode("WEB")
-        let validZZV = PackStore.isValidCode("ZZV")
-        let validBad = PackStore.isValidCode("../bible")
-        let openSource = PackStore.open(source, requireNameMatch: false) != nil
-        let openStaging = PackStore.open(staging, requireNameMatch: false) != nil
-        XCTFail("DIAG1 sqlite=\(sqlite) root=\(root.path) rootFiles=\(rootFiles) srcSize=\(srcSize) stgSize=\(stgSize) packsFiles=\(packsFiles) validWEB=\(validWEB) validZZV=\(validZZV) validBad=\(validBad) openSource=\(openSource) openStaging=\(openStaging)")
-        do {
-            let ro = try Database(path: staging.path, readonly: true)
-            let schema = ro.scalarString("SELECT value FROM meta WHERE key='schema'")
-            let code = ro.scalarString("SELECT value FROM meta WHERE key='translation'")
-            let verses = ro.scalarInt("SELECT COUNT(*) FROM verses WHERE translation=?", [code ?? "WEB"])
-            let tables = ro.rows("SELECT name FROM sqlite_master WHERE type='table'").compactMap { $0["name"] as? String }
-            XCTFail("DIAG2 schema=\(String(describing: schema)) code=\(String(describing: code)) verses=\(verses) tables=\(tables) lastError=\(String(describing: ro.lastError))")
-        } catch {
-            XCTFail("DIAG2 staging ro open threw: \(error)")
-        }
-        do {
-            let ro = try Database(path: source.path, readonly: true)
-            let schema = ro.scalarString("SELECT value FROM meta WHERE key='schema'")
-            let code = ro.scalarString("SELECT value FROM meta WHERE key='translation'")
-            let verses = ro.scalarInt("SELECT COUNT(*) FROM verses WHERE translation=?", [code ?? "WEB"])
-            XCTFail("DIAG3 source ro: schema=\(String(describing: schema)) code=\(String(describing: code)) verses=\(verses) lastError=\(String(describing: ro.lastError))")
-        } catch {
-            XCTFail("DIAG3 source ro open threw: \(error)")
-        }
     }
 }
 
