@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 
 IDENTITY="${EMMAUS_SIGN_IDENTITY:-}"
 PROFILE="${EMMAUS_NOTARY_PROFILE:-}"
-VERSION="${EMMAUS_VERSION:-1.1.3}"
+VERSION="${EMMAUS_VERSION:-1.2.0}"
 
 bash build_app.sh
 
