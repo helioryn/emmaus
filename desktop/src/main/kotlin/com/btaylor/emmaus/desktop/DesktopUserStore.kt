@@ -17,6 +17,8 @@ import com.btaylor.emmaus.data.ReadingLocation
 import com.btaylor.emmaus.data.SavedThread
 import com.btaylor.emmaus.data.Sermon
 import com.btaylor.emmaus.data.SermonBuilder
+import com.btaylor.emmaus.data.SermonNote
+import com.btaylor.emmaus.data.SermonNotes
 import com.btaylor.emmaus.data.Threads
 import com.btaylor.emmaus.data.Trail
 import com.btaylor.emmaus.data.TrailLocation
@@ -66,6 +68,8 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     val searchHistory = mutableStateListOf<String>()
     /** Sermons, newest edit first, using Android's `sermons` JSON array shape. */
     val sermons = mutableStateListOf<Sermon>()
+    /** During-service sermon notes, newest edit first (`sermonNotes` array). */
+    val sermonNotes = mutableStateListOf<SermonNote>()
     /** Verses saved for memory practice, keyed by verse key (see [DesktopMemory]). */
     val memoryVerses = mutableStateMapOf<String, MemoryVerse>()
     /** Days on which at least one memory review was completed ("yyyy-MM-dd" -> millis). */
@@ -102,7 +106,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             "notes", "noteTimes", "highlights", "bookmarks", "noteTags",
             "history", "activityDays", "translationsUsed", "planDays",
             "threads", "activeThreadId", "milestones", "milestoneSeen",
-            "pathProgress", "settings", "searchHistory", "sermons",
+            "pathProgress", "settings", "searchHistory", "sermons", "sermonNotes",
             "memoryVerses", "memoryReviewDays", "readingLog"
         )
 
@@ -135,6 +139,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         val settings: Map<String, String>,
         val searchHistory: List<String>,
         val sermons: List<Sermon>,
+        val sermonNotes: List<SermonNote>,
         val memoryVerses: Map<String, MemoryVerse>,
         val memoryReviewDays: Map<String, Long>,
         val readingLog: List<ReadingLogEntry>,
@@ -149,6 +154,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
                 milestones.isNotEmpty() || milestoneSeen.isNotEmpty() ||
                 pathProgress.isNotEmpty() || settings.isNotEmpty() ||
                 searchHistory.isNotEmpty() || sermons.isNotEmpty() ||
+                sermonNotes.isNotEmpty() ||
                 memoryVerses.isNotEmpty() || memoryReviewDays.isNotEmpty() ||
                 readingLog.isNotEmpty() ||
                 preservedKeys.isNotEmpty()
@@ -255,6 +261,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             settings = parsedSettings,
             searchHistory = parsedSearchHistory,
             sermons = parseSermons(root.optJSONArray("sermons")),
+            sermonNotes = SermonNotes.parseArray(root.optJSONArray("sermonNotes")),
             memoryVerses = DesktopMemory.parseVerses(root.optJSONObject("memoryVerses")),
             memoryReviewDays = DesktopMemory.parseReviewDays(root.optJSONObject("memoryReviewDays")),
             readingLog = DesktopReadingLog.parse(root.optJSONArray("readingLog")),
@@ -311,6 +318,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         settings = settings.toMap(),
         searchHistory = searchHistory.toList(),
         sermons = sermons.toList(),
+        sermonNotes = sermonNotes.toList(),
         memoryVerses = memoryVerses.toMap(),
         memoryReviewDays = memoryReviewDays.toMap(),
         readingLog = readingLog.toList(),
@@ -337,6 +345,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         settings.clear(); settings.putAll(state.settings)
         searchHistory.clear(); searchHistory.addAll(state.searchHistory)
         sermons.clear(); sermons.addAll(state.sermons)
+        sermonNotes.clear(); sermonNotes.addAll(state.sermonNotes)
         memoryVerses.clear(); memoryVerses.putAll(state.memoryVerses)
         memoryReviewDays.clear(); memoryReviewDays.putAll(state.memoryReviewDays)
         readingLog.clear(); readingLog.addAll(state.readingLog)
@@ -370,6 +379,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         root.put("settings", JSONObject(outSettings as Map<*, *>))
         root.put("searchHistory", JSONArray().apply { state.searchHistory.forEach { put(it) } })
         root.put("sermons", JSONArray(state.sermons.map { SermonBuilder.toJson(it) }))
+        root.put("sermonNotes", SermonNotes.toJsonArray(state.sermonNotes))
         root.put(DesktopMemory.KEY_VERSES, DesktopMemory.toJsonObject(state.memoryVerses.values))
         root.put(DesktopMemory.KEY_REVIEW_DAYS, DesktopMemory.toReviewDaysJson(state.memoryReviewDays))
         root.put("readingLog", DesktopReadingLog.toJsonArray(state.readingLog))
@@ -1201,6 +1211,25 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         val original = sermon(id) ?: return null
         return saveSermon(DesktopSermons.duplicate(original))
     }
+
+    // Sermon notes (during-service notes), same `sermonNotes` array shape as Android
+
+    /** Saves a sermon note, stamping its edit time. Returns the stored copy. */
+    fun saveSermonNote(note: SermonNote): SermonNote {
+        val saved = note.copy(updated = System.currentTimeMillis() / 1000.0)
+        val next = (sermonNotes.filter { it.id != saved.id } + saved)
+            .sortedByDescending { it.updated }
+        sermonNotes.clear()
+        sermonNotes.addAll(next)
+        save()
+        return saved
+    }
+
+    fun deleteSermonNote(id: String) {
+        if (sermonNotes.removeAll { it.id == id }) save()
+    }
+
+    fun sermonNote(id: String): SermonNote? = sermonNotes.firstOrNull { it.id == id }
 
     // Milestones
 

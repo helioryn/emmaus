@@ -137,6 +137,7 @@ fun HomeScreen(vm: AppViewModel) {
 
             item { HomePlanCard(vm) }
             item { HomeSermonsCard(vm) }
+            item { HomeSermonNotesCard(vm) }
 
             if (recentReads.isNotEmpty()) {
                 item {
@@ -733,6 +734,51 @@ private fun HomeSermonsCard(vm: AppViewModel) {
                     sermonStatusLabel(context, it.status)
                 )
             } ?: stringResource(R.string.home_sermons_hint),
+            color = c.muted,
+            fontSize = 10.5.sp,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+    }
+}
+
+@Composable
+private fun HomeSermonNotesCard(vm: AppViewModel) {
+    val c = Emmaus.colors
+    val latest = vm.user.sermonNotes.firstOrNull()
+    val notes = vm.user.sermonNotes
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.surface)
+            .clickable { vm.screen = Screen.SERMON_NOTES }
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel(stringResource(R.string.sermon_notes_title))
+            Spacer(Modifier.weight(1f))
+            if (notes.isNotEmpty()) {
+                Text(
+                    pluralStringResource(R.plurals.sermon_notes_count, notes.size, notes.size),
+                    color = c.muted,
+                    fontSize = 9.5.sp
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            latest?.let {
+                it.title.trim().ifBlank { stringResource(R.string.sermon_notes_untitled) }
+            } ?: stringResource(R.string.sermon_notes_home_hint),
+            color = c.ink,
+            fontFamily = ReadingFont,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            latest?.let {
+                pluralStringResource(R.plurals.sermon_notes_entry_count, it.entries.size, it.entries.size)
+            } ?: stringResource(R.string.sermon_notes_empty_body),
             color = c.muted,
             fontSize = 10.5.sp,
             modifier = Modifier.padding(top = 2.dp)

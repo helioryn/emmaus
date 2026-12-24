@@ -463,7 +463,8 @@ class DesktopLocalizationTest {
             )
             assertEquals(
                 "3 notas, 2 resaltados, 1 marcador, 5 días de plan, 0 sermones, 1 hilo, " +
-                    "10 capítulos leídos, 2 versículos para memorizar, 3 entradas de lectura, 4 ajustes",
+                    "10 capítulos leídos, 2 versículos para memorizar, 3 entradas de lectura, 4 ajustes, " +
+                    "0 notas de sermón",
                 BackupSummary(3, 2, 1, 5, 0, 1, 4, 10, 2, 3).line()
             )
             assertEquals("Notas de Emmaus.md", DesktopExports.notesFileName())

@@ -181,6 +181,7 @@ struct NotebookView: View {
     @ViewBuilder
     private var notesView: some View {
         let t = app.theme
+        let sermonLinks = SermonNotes.backlinks(user.sermonNotes)
         if user.notes.isEmpty {
             EmptyState(icon: "note.text", title: "No notes yet",
                        message: "Select a verse, open the Study panel, and write what you see. Your notes stay on this Mac.",
@@ -207,6 +208,13 @@ struct NotebookView: View {
                                         .foregroundColor(t.secondary)
                                         .lineLimit(2)
                                         .multilineTextAlignment(.leading)
+                                    let titles = sermonLinks["\(note.book)-\(note.chapter)-\(note.verse)"] ?? []
+                                    if !titles.isEmpty {
+                                        Text("Also in sermon notes: \(titles.joined(separator: ", "))")
+                                            .font(.system(size: 9.5))
+                                            .foregroundColor(t.accent)
+                                            .lineLimit(1)
+                                    }
                                 }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
@@ -233,6 +241,12 @@ struct NotebookView: View {
                                         .font(Typography.reading(size: 12, serif: true, italic: true))
                                         .foregroundColor(t.secondary)
                                         .lineLimit(2)
+                                }
+                                let titles = sermonLinks["\(note.book)-\(note.chapter)-\(note.verse)"] ?? []
+                                if !titles.isEmpty {
+                                    Text("Also in sermon notes: \(titles.joined(separator: ", "))")
+                                        .font(.system(size: 9.5))
+                                        .foregroundColor(t.accent)
                                 }
                             }
                             Spacer()

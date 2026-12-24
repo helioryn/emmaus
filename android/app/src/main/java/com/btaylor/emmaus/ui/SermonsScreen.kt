@@ -216,6 +216,17 @@ private fun SermonList(
                 Text(stringResource(R.string.library_sermons_title), color = c.ink, fontFamily = ReadingFont, fontSize = 27.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.sermons_subtitle), color = c.muted, fontSize = 10.5.sp)
             }
+            Text(
+                stringResource(R.string.sermon_notes_title),
+                color = c.accent,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .clickable { vm.screen = Screen.SERMON_NOTES }
+                    .padding(horizontal = 8.dp, vertical = 14.dp)
+            )
             IconButton(onClick = onNew) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.sermons_new), tint = c.accent)
             }

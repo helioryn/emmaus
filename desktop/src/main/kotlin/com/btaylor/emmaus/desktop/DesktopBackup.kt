@@ -16,7 +16,8 @@ data class BackupSummary(
     val settings: Int,
     val history: Int,
     val memoryVerses: Int = 0,
-    val readingLog: Int = 0
+    val readingLog: Int = 0,
+    val sermonNotes: Int = 0
 ) {
     fun line(): String = listOf(
         DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_notes, notes),
@@ -28,7 +29,8 @@ data class BackupSummary(
         DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_history, history),
         DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_memory, memoryVerses),
         DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_reading_log, readingLog),
-        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_settings, settings)
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_settings, settings),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_sermon_notes, sermonNotes)
     ).joinToString(", ")
 }
 
@@ -58,7 +60,7 @@ object DesktopBackup {
         "milestones", "milestoneSeen", "pathProgress", "settings",
         "memoryVerses", "memoryReviewDays"
     )
-    private val ARRAY_KEYS = setOf("threads", "searchHistory", "sermons", "readingLog")
+    private val ARRAY_KEYS = setOf("threads", "searchHistory", "sermons", "sermonNotes", "readingLog")
     private const val STRING_KEY = "activeThreadId"
     private val KNOWN_KEYS = OBJECT_KEYS + ARRAY_KEYS + STRING_KEY
     private val SECRET_PARTS = listOf("apikey", "secret", "token", "password")
@@ -109,7 +111,8 @@ object DesktopBackup {
         settings = root.optJSONObject("settings")?.length() ?: 0,
         history = root.optJSONObject("history")?.length() ?: 0,
         memoryVerses = root.optJSONObject("memoryVerses")?.length() ?: 0,
-        readingLog = root.optJSONArray("readingLog")?.length() ?: 0
+        readingLog = root.optJSONArray("readingLog")?.length() ?: 0,
+        sermonNotes = root.optJSONArray("sermonNotes")?.length() ?: 0
     )
 
     /** Matches Android's export rule: never write secret-shaped settings to a backup. */
