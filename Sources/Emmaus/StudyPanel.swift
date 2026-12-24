@@ -284,6 +284,7 @@ struct StudyPanel: View {
                 .menuStyle(.borderlessButton)
                 .fixedSize()
             }
+            studyDeskLink(theme: t)
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(entries) { e in
                     VStack(alignment: .leading, spacing: 5) {
@@ -1000,10 +1001,40 @@ struct StudyPanel: View {
 
     // MARK: - Commentary
 
+    /// Link from the reader's Study panel into the Study desk at this verse.
+    private func studyDeskLink(theme t: Theme) -> some View {
+        let verse = app.selectedVerse ?? 1
+        let reference = ReferenceParser.label(book: app.bookId, chapter: app.chapter, verse: verse)
+        return Button {
+            app.openStudyDesk(book: app.bookId, chapter: app.chapter, verse: verse)
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "book.pages")
+                    .panelFont(11.5)
+                    .foregroundColor(t.accent)
+                Text("Study desk")
+                    .panelFont(11.5, weight: .medium)
+                    .foregroundColor(t.ink)
+                Spacer()
+                Image(systemName: "arrow.right")
+                    .panelFont(9)
+                    .foregroundColor(t.secondary)
+            }
+            .padding(.horizontal, 10)
+            .frame(minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 8).fill(t.card))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Open the Study desk at \(reference)")
+        .accessibilityLabel("Open Study desk at \(reference)")
+    }
+
     private var commentaryTab: some View {
         let t = app.theme
         return VStack(alignment: .leading, spacing: 14) {
             if commentary.isEmpty {
+                studyDeskLink(theme: t)
                 EmptyState(icon: "book.pages", title: "No commentary here",
                            message: "This verse is not covered by the installed commentary modules.", theme: t)
                     .frame(height: 220)

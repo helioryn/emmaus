@@ -272,6 +272,13 @@ struct SermonsView: View {
                     Button("Add commentary") { insertCommentary(sermon) }
                         .buttonStyle(SoftButtonStyle(theme: t))
                         .disabled(commentary.isEmpty)
+                    if let ref = ReferenceParser.parse(loadedReference) {
+                        Button("Study desk") {
+                            app.openStudyDesk(book: ref.book, chapter: ref.chapter, verse: ref.verse ?? 1)
+                        }
+                        .buttonStyle(SoftButtonStyle(theme: t))
+                        .accessibilityLabel("Open the Study desk at \(ReferenceParser.label(book: ref.book, chapter: ref.chapter, verse: ref.verse))")
+                    }
                     Spacer()
                     Text("\(passage.count) verses · \(app.activeTranslation.short)")
                         .font(.system(size: 9.5))

@@ -151,9 +151,15 @@ struct CommandPaletteView: View {
         var out: [Item] = []
 
         if q.isEmpty {
-            for s in [AppSection.search, .wordStudy, .dictionary, .topics, .plans, .memory, .notebook, .sermonNotes, .home] {
+            for s in [AppSection.search, .study, .chapterGuides, .wordStudy, .dictionary, .topics, .plans, .memory, .notebook, .sermonNotes, .home] {
                 out.append(Item(id: "section-\(s.rawValue)", icon: s.icon, title: s.title,
-                                subtitle: sectionSubtitle(s), action: { app.section = s }))
+                                subtitle: sectionSubtitle(s), action: {
+                    if s == .study {
+                        app.openStudyDesk()
+                    } else {
+                        app.section = s
+                    }
+                }))
             }
             if let last = user.lastReading, let b = app.bible.book(last.book) {
                 out.insert(Item(id: "continue", icon: "arrow.right.circle",
@@ -224,6 +230,8 @@ struct CommandPaletteView: View {
     private func sectionSubtitle(_ s: AppSection) -> String {
         switch s {
         case .search: return "Full-text search across offline translations"
+        case .study: return "Commentaries grouped by era, with search"
+        case .chapterGuides: return "What happens, questions and connections for a chapter"
         case .wordStudy: return "Strong's, morphology and concordance"
         case .dictionary: return "Easton, Smith and Hitchcock"
         case .topics: return "Nave's Topical Bible"

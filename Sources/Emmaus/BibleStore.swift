@@ -390,6 +390,7 @@ final class BibleStore {
         "geneva": "Geneva Bible Notes",
         "scofield": "Scofield Reference Notes",
         "john-gill": "John Gill",
+        "adam-clarke": "Adam Clarke",
         "lightfoot": "John Lightfoot",
     ]
 
@@ -417,17 +418,25 @@ final class BibleStore {
     }
 
     /// Commentary entries whose body mentions every term in `query`, for the
-    /// single search box. Uses the same tokenizing AND semantics as the verse
-    /// literal fallback, with LIKE wildcards escaped.
-    func searchCommentary(_ query: String, limit: Int = 12) -> [CommentaryEntry] {
+    /// single search box and the Study desk. Uses the same tokenizing AND
+    /// semantics as the verse literal fallback, with LIKE wildcards escaped.
+    /// Pass `work` to search inside one commentary work only.
+    func searchCommentary(_ query: String, limit: Int = 12, work: String? = nil) -> [CommentaryEntry] {
         let terms = Array(SearchQuery.likeTerms(query).prefix(8))
         guard !terms.isEmpty, limit > 0 else { return [] }
         let predicates = terms.map { _ in "body LIKE ? ESCAPE '\\'" }.joined(separator: " AND ")
-        var params: [Any?] = terms.map { "%\(Self.escapeLike($0))%" }
+        var filters: [String] = []
+        var params: [Any?] = []
+        if let work, !work.isEmpty {
+            filters.append("work = ?")
+            params.append(work)
+        }
+        filters.append(predicates)
+        for term in terms { params.append("%\(Self.escapeLike(term))%") }
         params.append(limit)
         return db.rows("""
             SELECT work,book,chapter,verse_start,verse_end,body FROM commentaries
-            WHERE \(predicates) ORDER BY book,chapter,verse_start LIMIT ?
+            WHERE \(filters.joined(separator: " AND ")) ORDER BY book,chapter,verse_start LIMIT ?
             """, params).map { row in
             CommentaryEntry(
                 id: "\(row["work"] as? String ?? "")-\(row["book"] as? Int ?? 0)-\(row["chapter"] as? Int ?? 0)-\(row["verse_start"] as? Int ?? 0)",
@@ -444,6 +453,185 @@ final class BibleStore {
     func commentaryWorks() -> [String] {
         let rows = db.rows("SELECT DISTINCT work FROM commentaries ORDER BY work")
         return rows.compactMap { $0["work"] as? String }
+    }
+
+    /// Entry count per commentary work, for the Study desk library rows.
+    func commentaryWorkCounts() -> [String: Int] {
+        var out: [String: Int] = [:]
+        for row in db.rows("SELECT work, COUNT(*) AS n FROM commentaries GROUP BY work") {
+            guard let work = row["work"] as? String, !work.isEmpty else { continue }
+            out[work] = row["n"] as? Int ?? 0
+        }
+        return out
+    }
+
+    /// One work's entries covering `verse`.
+    func commentaryForWork(_ work: String, book: Int, chapter: Int, verse: Int) -> [CommentaryEntry] {
+        let rows = db.rows("""
+            SELECT work,verse_start,verse_end,body FROM commentaries
+            WHERE work=? AND book=? AND chapter=? AND verse_start<=? AND verse_end>=?
+            ORDER BY verse_start
+            """, [work, book, chapter, verse, verse])
+        return rows.map { row in
+            CommentaryEntry(
+                id: "\(work)-\(book)-\(chapter)-\(row["verse_start"] as? Int ?? 0)-\(row["verse_end"] as? Int ?? 0)",
+                work: row["work"] as? String ?? work,
+                book: book,
+                chapter: chapter,
+                verseStart: row["verse_start"] as? Int ?? 0,
+                verseEnd: row["verse_end"] as? Int ?? 0,
+                body: row["body"] as? String ?? ""
+            )
+        }
+    }
+
+    /// All entries of one work in a chapter, for the chapter overview.
+    func commentaryChapterForWork(_ work: String, book: Int, chapter: Int) -> [CommentaryEntry] {
+        let rows = db.rows("""
+            SELECT work,verse_start,verse_end,body FROM commentaries
+            WHERE work=? AND book=? AND chapter=? ORDER BY verse_start
+            """, [work, book, chapter])
+        return rows.map { row in
+            CommentaryEntry(
+                id: "\(work)-\(book)-\(chapter)-\(row["verse_start"] as? Int ?? 0)-\(row["verse_end"] as? Int ?? 0)",
+                work: row["work"] as? String ?? work,
+                book: book,
+                chapter: chapter,
+                verseStart: row["verse_start"] as? Int ?? 0,
+                verseEnd: row["verse_end"] as? Int ?? 0,
+                body: row["body"] as? String ?? ""
+            )
+        }
+    }
+
+    /**
+     Previous and next commentary entries of `work` around `verse`. When an
+     entry's range covers `verse`, navigation moves to the entry before/after
+     that one; otherwise to the nearest entry before/after the verse. This is
+     the "previous/next verse with commentary" step across gaps, chapters and
+     books.
+     */
+    func commentaryNeighbors(_ work: String, book: Int, chapter: Int, verse: Int) -> CommentaryNeighbors {
+        let anchorRows = db.rows("""
+            SELECT verse_start FROM commentaries
+            WHERE work=? AND book=? AND chapter=? AND verse_start<=? AND verse_end>=?
+            ORDER BY verse_start LIMIT 1
+            """, [work, book, chapter, verse, verse])
+        let anchor = anchorRows.first?["verse_start"] as? Int ?? verse
+
+        func pick(descending: Bool) -> CommentaryRangeRef? {
+            let comparator = descending ? "<" : ">"
+            let order = descending ? "DESC" : "ASC"
+            let sql = """
+                SELECT book,chapter,verse_start,verse_end FROM commentaries
+                WHERE work=? AND (book \(comparator) ? OR (book = ? AND (chapter \(comparator) ? OR (chapter = ? AND verse_start \(comparator) ?))))
+                ORDER BY book \(order), chapter \(order), verse_start \(order) LIMIT 1
+                """
+            guard let row = db.rows(sql, [work, book, book, chapter, chapter, anchor]).first,
+                  let b = row["book"] as? Int,
+                  let c = row["chapter"] as? Int,
+                  let start = row["verse_start"] as? Int,
+                  let end = row["verse_end"] as? Int else { return nil }
+            return CommentaryRangeRef(book: b, chapter: c, verseStart: start, verseEnd: end)
+        }
+
+        return CommentaryNeighbors(previous: pick(descending: true), next: pick(descending: false))
+    }
+
+    // MARK: - Chapter guides
+
+    /// True when the library has a table; older libraries without the
+    /// chapter-guide tables return empty results instead of an error.
+    private func libraryTableExists(_ name: String) -> Bool {
+        db.scalarInt("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?", [name]) > 0
+    }
+
+    /**
+     Chapter-level guide rows (What happens, Outline, Questions) for one
+     chapter. Missing tables on an older library return an empty list so the
+     screen can show its honest empty state.
+     */
+    func chapterGuides(book: Int, chapter: Int) -> [GuideRow] {
+        guard libraryTableExists("chapter_guides") else { return [] }
+        let rows = db.rows("""
+            SELECT book,chapter,section,position,body,detail,source FROM chapter_guides
+            WHERE book=? AND chapter=? ORDER BY section,position
+            """, [book, chapter])
+        return rows.map { row in
+            GuideRow(
+                book: row["book"] as? Int ?? book,
+                chapter: row["chapter"] as? Int ?? chapter,
+                section: row["section"] as? String ?? "",
+                position: row["position"] as? Int ?? 0,
+                body: row["body"] as? String ?? "",
+                detail: row["detail"] as? String,
+                source: row["source"] as? String ?? ""
+            )
+        }
+    }
+
+    /// Book-level guide rows (Christ in this book, Timeline).
+    func bookGuides(book: Int) -> [BookGuideRow] {
+        guard libraryTableExists("book_guides") else { return [] }
+        let rows = db.rows("""
+            SELECT book,section,position,body,detail,source FROM book_guides
+            WHERE book=? ORDER BY section,position
+            """, [book])
+        return rows.map { row in
+            BookGuideRow(
+                book: row["book"] as? Int ?? book,
+                section: row["section"] as? String ?? "",
+                position: row["position"] as? Int ?? 0,
+                body: row["body"] as? String ?? "",
+                detail: row["detail"] as? String,
+                source: row["source"] as? String ?? ""
+            )
+        }
+    }
+
+    /// Attribution rows for the chapter-guide sources.
+    func guideSources() -> [String: GuideSource] {
+        guard libraryTableExists("guide_sources") else { return [:] }
+        var out: [String: GuideSource] = [:]
+        let rows = db.rows("SELECT id,title,author,edition,licence,attribution,url FROM guide_sources ORDER BY id")
+        for row in rows {
+            guard let id = row["id"] as? String, !id.isEmpty else { continue }
+            out[id] = GuideSource(
+                id: id,
+                title: row["title"] as? String ?? "",
+                author: row["author"] as? String ?? "",
+                edition: row["edition"] as? String ?? "",
+                licence: row["licence"] as? String ?? "",
+                attribution: row["attribution"] as? String ?? "",
+                url: row["url"] as? String ?? ""
+            )
+        }
+        return out
+    }
+
+    /**
+     Top cross-reference targets for a chapter (Connections), excluding targets
+     inside the chapter itself. Ordered by summed votes, then reference.
+     */
+    func chapterConnections(book: Int, chapter: Int, limit: Int = ChapterGuides.maxConnections) -> [GuideConnection] {
+        guard libraryTableExists("cross_refs") else { return [] }
+        let capped = min(max(limit, 1), 20)
+        let rows = db.rows("""
+            SELECT to_book,to_chapter,to_verse_start,to_verse_end,SUM(votes) AS score
+            FROM cross_refs WHERE from_book=? AND from_chapter=?
+            AND NOT (to_book=? AND to_chapter=?)
+            GROUP BY to_book,to_chapter,to_verse_start,to_verse_end
+            ORDER BY score DESC, to_book, to_chapter, to_verse_start LIMIT ?
+            """, [book, chapter, book, chapter, capped])
+        return rows.map { row in
+            GuideConnection(
+                book: row["to_book"] as? Int ?? 0,
+                chapter: row["to_chapter"] as? Int ?? 0,
+                verseStart: row["to_verse_start"] as? Int ?? 0,
+                verseEnd: row["to_verse_end"] as? Int ?? 0,
+                score: row["score"] as? Int ?? 0
+            )
+        }
     }
 
     // MARK: - Dictionary
