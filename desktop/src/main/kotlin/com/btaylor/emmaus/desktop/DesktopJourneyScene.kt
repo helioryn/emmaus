@@ -477,21 +477,17 @@ object DesktopJourneyScene {
     }
 
     /** One narration for screen readers: lantern count, lit days and how plants follow. */
-    fun accessibilitySummary(lanternCount: Int, litCount: Int): String {
-        val lanterns = if (lanternCount == 1) "1 lantern" else "$lanternCount lanterns"
-        return when {
-            litCount <= 0 ->
-                "Garden path with $lanterns, none lit yet; each day you open the Word lights one and grows a flower beside it."
-            litCount >= lanternCount ->
-                "Garden path with $lanterns, all $litCount lit for days you opened the Word; small flowers grow beside each lit lantern."
-            else ->
-                "Garden path with $lanterns, $litCount lit for days you opened the Word; small flowers grow beside each lit lantern."
-        }
+    fun accessibilitySummary(lanternCount: Int, litCount: Int): String = when {
+        litCount <= 0 ->
+            DesktopStrings.plural(DesktopStringKeys.journey_scene_a11y_none, lanternCount)
+        litCount >= lanternCount ->
+            DesktopStrings.plural(DesktopStringKeys.journey_scene_a11y_all, lanternCount)
+        else ->
+            DesktopStrings.plural(DesktopStringKeys.journey_scene_a11y_some, lanternCount, litCount)
     }
 
     /** Visible hint under the scene, matching the lanterns and blooms shown. */
-    fun hintText(): String =
-        "14 days · each lantern is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the path."
+    fun hintText(): String = DesktopStrings.text(DesktopStringKeys.journey_scene_hint)
 
     /**
      * Reduced-motion decision: an explicit app setting wins; otherwise the

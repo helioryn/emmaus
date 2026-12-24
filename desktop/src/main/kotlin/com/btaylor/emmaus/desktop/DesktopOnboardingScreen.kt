@@ -74,7 +74,7 @@ fun DesktopOnboardingScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Emmaus",
+                    DesktopStrings.text(DesktopStringKeys.app_name),
                     color = c.accent,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
@@ -86,12 +86,16 @@ fun DesktopOnboardingScreen(
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     modifier = Modifier.semantics {
-                        contentDescription = "Step ${step + 1} of ${steps.size}"
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_tour_step_a11y,
+                            step + 1,
+                            steps.size
+                        )
                     }
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "Skip",
+                    DesktopStrings.text(DesktopStringKeys.onboarding_skip),
                     color = c.muted,
                     fontSize = DesktopType.label,
                     fontWeight = FontWeight.Medium,
@@ -100,7 +104,7 @@ fun DesktopOnboardingScreen(
                         .controlFocusRing(RoundedCornerShape(8.dp))
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Skip the welcome tour"
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_tour_skip_a11y)
                         }
                         .clickable(role = Role.Button, onClick = onSkip)
                         .padding(horizontal = 8.dp, vertical = 6.dp)
@@ -158,13 +162,17 @@ fun DesktopOnboardingScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (step > 0) {
-                    DesktopActionPill("Back") { step -= 1 }
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_back)) { step -= 1 }
                 }
                 Spacer(Modifier.weight(1f))
                 if (step == last) {
-                    DesktopActionPill("Finish", primary = true, onClick = onFinish)
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.desktop_tour_finish),
+                        primary = true,
+                        onClick = onFinish
+                    )
                 } else {
-                    DesktopActionPill("Next", primary = true) { step += 1 }
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.plans_next), primary = true) { step += 1 }
                 }
             }
         }

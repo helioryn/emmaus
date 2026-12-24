@@ -133,13 +133,13 @@ fun DesktopHomeScreen(
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 26.dp)
     ) {
-        Text("Home", color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
+        Text(DesktopStrings.text(DesktopStringKeys.app_tab_home), color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
         Text(
-            "Welcome back. Your reading, rhythm and threads stay on this device.",
+            DesktopStrings.text(DesktopStringKeys.desktop_home_welcome_body),
             color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp)
         )
         Spacer(Modifier.height(20.dp))
-        val continueBookName = last?.let { bible.book(it.book)?.name } ?: "John"
+        val continueBookName = last?.let { bible.book(it.book)?.name } ?: bible.book(43)?.name ?: "John"
         val continueChapter = last?.chapter ?: 1
         Column(
             Modifier
@@ -150,7 +150,11 @@ fun DesktopHomeScreen(
                 .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
                 .semantics { role = Role.Button }
                 .clickable(
-                    onClickLabel = "Continue reading $continueBookName $continueChapter",
+                    onClickLabel = DesktopStrings.text(
+                        DesktopStringKeys.desktop_home_continue_a11y,
+                        continueBookName,
+                        continueChapter
+                    ),
                     role = Role.Button
                 ) {
                     val loc = last
@@ -158,13 +162,13 @@ fun DesktopHomeScreen(
                 }
                 .padding(22.dp)
         ) {
-            Text("CONTINUE READING", color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp)
+            Text(DesktopStrings.text(DesktopStringKeys.home_continue_reading), color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp)
             Spacer(Modifier.height(8.dp))
             val bookName = continueBookName
             val chapter = continueChapter
             Text("$bookName $chapter", color = c.ink, fontFamily = ReadingFont, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(4.dp))
-            Text("Open where you left off →", color = c.muted, fontSize = 14.5.sp)
+            Text(DesktopStrings.text(DesktopStringKeys.desktop_home_open_where_left), color = c.muted, fontSize = 14.5.sp)
         }
         Spacer(Modifier.height(16.dp))
 
@@ -188,13 +192,16 @@ fun DesktopHomeScreen(
                     .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                     .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
                     .semantics { role = Role.Button }
-                    .clickable(onClickLabel = "Open verse for today: $dailyReference", role = Role.Button) {
+                    .clickable(
+                        onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_home_verse_today_a11y, dailyReference),
+                        role = Role.Button
+                    ) {
                         onOpenReference(SearchReference(daily.book, daily.chapter, daily.verse))
                     }
                     .padding(20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("Verse for today")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.home_verse_for_today))
                     Spacer(Modifier.weight(1f))
                     Text(
                         refLabel(bible.book(daily.book), daily.chapter, daily.verse),
@@ -205,7 +212,7 @@ fun DesktopHomeScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    daily.text.ifBlank { "Open the passage to read today's verse." },
+                    daily.text.ifBlank { DesktopStrings.text(DesktopStringKeys.desktop_home_verse_today_body) },
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 17.sp,
@@ -214,7 +221,7 @@ fun DesktopHomeScreen(
                 Spacer(Modifier.height(8.dp))
                 Row {
                     Spacer(Modifier.weight(1f))
-                    Text("Open passage →", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium)
+                    Text(DesktopStrings.text(DesktopStringKeys.home_open_passage), color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium)
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -230,7 +237,7 @@ fun DesktopHomeScreen(
                     .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                     .padding(18.dp)
             ) {
-                SectionLabel("Jump back in")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.home_jump_back_in))
                 Spacer(Modifier.height(8.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -238,8 +245,9 @@ fun DesktopHomeScreen(
                 ) {
                     recentReads.forEach { location ->
                         val book = bible.book(location.book)
+                        val bookFallback = DesktopStrings.text(DesktopStringKeys.home_book_fallback)
                         Text(
-                            "${book?.short ?: "Book"} ${location.chapter}",
+                            "${book?.short ?: bookFallback} ${location.chapter}",
                             color = c.accent,
                             fontSize = DesktopType.label,
                             fontWeight = FontWeight.Medium,
@@ -248,7 +256,11 @@ fun DesktopHomeScreen(
                                 .background(c.accent.copy(alpha = 0.09f))
                                 .semantics {
                                     role = Role.Button
-                                    contentDescription = "Open ${book?.name ?: "Book"} ${location.chapter}"
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_home_open_book_a11y,
+                                        book?.name ?: bookFallback,
+                                        location.chapter
+                                    )
                                 }
                                 .clickable(role = Role.Button) {
                                     onContinue(location.book, location.chapter)
@@ -270,7 +282,7 @@ fun DesktopHomeScreen(
                 .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                 .padding(18.dp)
         ) {
-            SectionLabel("Go to reference")
+            SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_reference))
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
@@ -278,7 +290,9 @@ fun DesktopHomeScreen(
                     onValueChange = { referenceQuery = it },
                     modifier = Modifier
                         .weight(1f)
-                        .semantics { contentDescription = "Go to Bible reference" }
+                        .semantics {
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_bible_reference_a11y)
+                        }
                         .onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown && event.key == Key.Enter) {
                                 goToParsedReference()
@@ -287,7 +301,12 @@ fun DesktopHomeScreen(
                                 false
                             }
                         },
-                    placeholder = { Text("John 3:16, Ps 23…", fontSize = 15.5.sp) },
+                    placeholder = {
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.desktop_home_reference_placeholder),
+                            fontSize = 15.5.sp
+                        )
+                    },
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontSize = DesktopType.bodyLarge,
@@ -301,7 +320,11 @@ fun DesktopHomeScreen(
                     )
                 )
                 Spacer(Modifier.width(8.dp))
-                DesktopActionPill("Go", primary = true, enabled = parsedReference != null) {
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_button),
+                    primary = true,
+                    enabled = parsedReference != null
+                ) {
                     goToParsedReference()
                 }
             }
@@ -309,9 +332,12 @@ fun DesktopHomeScreen(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     if (parsedReference != null) {
-                        "Go to ${parsedReference.label(books)}"
+                        DesktopStrings.text(
+                            DesktopStringKeys.desktop_home_go_to_a11y,
+                            parsedReference.label(books)
+                        )
                     } else {
-                        "Try a book name and chapter, like John 3:16 or Ps 23."
+                        DesktopStrings.text(DesktopStringKeys.desktop_home_reference_hint)
                     },
                     color = if (parsedReference != null) c.accent else c.red,
                     fontSize = DesktopType.label,
@@ -335,13 +361,21 @@ fun DesktopHomeScreen(
                 .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(DesktopMetrics.cardRadius))
                 .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
                 .semantics { role = Role.Button }
-                .clickable(onClickLabel = "Open Journey: reading rhythm", role = Role.Button, onClick = onOpenJourney)
+                .clickable(
+                    onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_home_open_journey_a11y),
+                    role = Role.Button,
+                    onClick = onOpenJourney
+                )
                 .padding(22.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionLabel("Reading rhythm")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.home_reading_rhythm))
                 Spacer(Modifier.weight(1f))
-                Text("$daysThisYear of $elapsed days  →", color = c.muted, fontSize = DesktopType.caption)
+                Text(
+                    DesktopStrings.text(DesktopStringKeys.home_days_of_elapsed, daysThisYear, elapsed) + "  →",
+                    color = c.muted,
+                    fontSize = DesktopType.caption
+                )
             }
             Spacer(Modifier.height(12.dp))
             Canvas(Modifier.fillMaxWidth().height(56.dp)) {
@@ -383,9 +417,9 @@ fun DesktopHomeScreen(
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DesktopStat("${store.streak}", "day streak", Modifier.weight(1f))
-                DesktopStat("${rhythm.bestStreak}", "best streak", Modifier.weight(1f))
-                DesktopStat("${store.readingDaysTotal}", "days read", Modifier.weight(1f))
+                DesktopStat("${store.streak}", DesktopStrings.text(DesktopStringKeys.journey_day_streak), Modifier.weight(1f))
+                DesktopStat("${rhythm.bestStreak}", DesktopStrings.text(DesktopStringKeys.journey_best_streak), Modifier.weight(1f))
+                DesktopStat("${store.readingDaysTotal}", DesktopStrings.text(DesktopStringKeys.journey_days_read), Modifier.weight(1f))
             }
             next?.let { item ->
                 Spacer(Modifier.height(12.dp))
@@ -394,9 +428,17 @@ fun DesktopHomeScreen(
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("NEXT MARK", color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp)
+                    Text(DesktopStrings.text(DesktopStringKeys.home_next_mark), color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp)
                     Spacer(Modifier.width(9.dp))
-                    Text("${item.milestone.title} · ${item.remaining} to go", color = c.ink.copy(alpha = 0.85f), fontSize = DesktopType.label)
+                    Text(
+                        DesktopStrings.text(
+                            DesktopStringKeys.journey_milestone_remaining,
+                            milestoneTitle(item.milestone),
+                            item.remaining
+                        ),
+                        color = c.ink.copy(alpha = 0.85f),
+                        fontSize = DesktopType.label
+                    )
                 }
             }
         }
@@ -413,18 +455,25 @@ fun DesktopHomeScreen(
                 .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                 .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
                 .semantics { role = Role.Button }
-                .clickable(onClickLabel = "Open Follow: threads and guided paths", role = Role.Button, onClick = onOpenFollow)
+                .clickable(
+                    onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_home_open_follow_a11y),
+                    role = Role.Button,
+                    onClick = onOpenFollow
+                )
                 .padding(22.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionLabel("Follow")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.library_follow_title))
                 Spacer(Modifier.weight(1f))
-                val threadsLabel = if (store.threads.size == 1) "thread" else "threads"
-                Text("${store.threads.size} $threadsLabel  →", color = c.muted, fontSize = DesktopType.caption)
+                Text(
+                    DesktopStrings.plural(DesktopStringKeys.follow_threads_count, store.threads.size) + "  →",
+                    color = c.muted,
+                    fontSize = DesktopType.caption
+                )
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                active?.title ?: "Follow a thread through Scripture",
+                active?.title ?: DesktopStrings.text(DesktopStringKeys.home_follow_placeholder),
                 color = c.ink, fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(4.dp))
@@ -434,7 +483,7 @@ fun DesktopHomeScreen(
                         refLabel(bible.book(loc.book), loc.chapter, loc.verse ?: 1)
                     }
                 } else {
-                    "Click a cross-reference in Study and it is saved as you go."
+                    DesktopStrings.text(DesktopStringKeys.desktop_home_follow_hint)
                 },
                 color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
             )
@@ -446,13 +495,17 @@ fun DesktopHomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("GUIDED PATH", color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp)
+                        Text(DesktopStrings.text(DesktopStringKeys.home_guided_path), color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp)
                         Spacer(Modifier.height(2.dp))
-                        Text(item.title, color = c.ink, fontFamily = ReadingFont, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                        Text(pathTitle(item), color = c.ink, fontFamily = ReadingFont, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                     }
                     Text(
-                        if (store.isPathComplete(item)) "Complete ✓"
-                        else "${store.completedPathStops(item)} of ${item.stops.size}",
+                        if (store.isPathComplete(item)) DesktopStrings.text(DesktopStringKeys.home_path_complete)
+                        else DesktopStrings.text(
+                            DesktopStringKeys.desktop_path_progress,
+                            store.completedPathStops(item),
+                            item.stops.size
+                        ),
                         color = c.muted, fontSize = DesktopType.caption
                     )
                 }
@@ -470,24 +523,21 @@ fun DesktopHomeScreen(
                 .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                 .padding(18.dp)
         ) {
-            SectionLabel("Quick actions")
+            SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_home_quick_actions))
             Spacer(Modifier.height(8.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                DesktopActionPill("Go to reference") { showGoTo = true }
-                DesktopActionPill("Search", onClick = onOpenSearch)
-                DesktopActionPill("Plans", onClick = onOpenPlans)
-                DesktopActionPill("Sermons", onClick = onOpenSermons)
-                DesktopActionPill(
-                    DesktopStrings.text(DesktopStringKeys.sermon_notes_title),
-                    onClick = onOpenSermonNotes
-                )
-                DesktopActionPill("Memory", onClick = onOpenMemory)
-                DesktopActionPill("Notes", onClick = onOpenNotes)
-                DesktopActionPill("Packs", onClick = onOpenPacks)
-                DesktopActionPill("Settings", onClick = onOpenSettings)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_reference)) { showGoTo = true }
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.app_tab_search), onClick = onOpenSearch)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.desktop_home_quick_plans), onClick = onOpenPlans)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.library_sermons_title), onClick = onOpenSermons)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.sermon_notes_title), onClick = onOpenSermonNotes)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.desktop_nav_memory), onClick = onOpenMemory)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.app_tab_notes), onClick = onOpenNotes)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.desktop_home_quick_packs), onClick = onOpenPacks)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.settings_title), onClick = onOpenSettings)
             }
         }
         Spacer(Modifier.height(20.dp))
@@ -546,15 +596,18 @@ fun DesktopJourneyScreen(
     ) {
         item {
             Column {
-                Text("← Home", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                Text(DesktopStrings.text(DesktopStringKeys.common_back_home), color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp))
                         .controlFocusRing(RoundedCornerShape(8.dp))
-                        .semantics { role = Role.Button; contentDescription = "Back to Home" }
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_back_home_a11y)
+                        }
                         .clickable(role = Role.Button, onClick = onBack)
                         .padding(vertical = 6.dp))
                 Spacer(Modifier.height(4.dp))
-                Text("Journey", color = c.ink, fontFamily = ReadingFont, fontSize = 31.sp, fontWeight = FontWeight.SemiBold)
-                Text("Your rhythm, your garden, and the marks along the way.", color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
+                Text(DesktopStrings.text(DesktopStringKeys.library_journey_title), color = c.ink, fontFamily = ReadingFont, fontSize = 31.sp, fontWeight = FontWeight.SemiBold)
+                Text(DesktopStrings.text(DesktopStringKeys.journey_subtitle), color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
             }
         }
         item {
@@ -565,9 +618,8 @@ fun DesktopJourneyScreen(
         }
         if (showBackfill && store.backfillCount > 0) {
             item {
-                val noun = if (store.backfillCount == 1) "mark" else "marks"
                 Text(
-                    "Quietly added: ${store.backfillCount} $noun you had already earned from your earlier reading.",
+                    DesktopStrings.plural(DesktopStringKeys.journey_backfill_added, store.backfillCount),
                     color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.accent.copy(alpha = 0.08f)).padding(14.dp)
                 )
@@ -578,9 +630,17 @@ fun DesktopJourneyScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionLabel(category.label)
+                        SectionLabel(milestoneCategoryLabel(category))
                         Spacer(Modifier.weight(1f))
-                        Text("${items.count { it.earned }} of ${items.size}", color = c.muted, fontSize = DesktopType.caption)
+                        Text(
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_journey_marks_progress,
+                                items.count { it.earned },
+                                items.size
+                            ),
+                            color = c.muted,
+                            fontSize = DesktopType.caption
+                        )
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items.forEach { item ->
@@ -592,7 +652,10 @@ fun DesktopJourneyScreen(
                                     .controlFocusRing(RoundedCornerShape(14.dp))
                                     .semantics { role = Role.Button }
                                     .clickable(
-                                        onClickLabel = "Open ${item.milestone.title}",
+                                        onClickLabel = DesktopStrings.text(
+                                            DesktopStringKeys.desktop_open_milestone_a11y,
+                                            milestoneTitle(item.milestone)
+                                        ),
                                         role = Role.Button
                                     ) { selected = item }
                                     .padding(horizontal = 10.dp, vertical = 12.dp),
@@ -605,14 +668,14 @@ fun DesktopJourneyScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        item.milestone.title.take(1).uppercase(),
+                                        milestoneTitle(item.milestone).take(1).uppercase(),
                                         color = if (earned) c.accent else c.muted,
                                         fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold
                                     )
                                 }
                                 Spacer(Modifier.height(7.dp))
                                 Text(
-                                    item.milestone.title,
+                                    milestoneTitle(item.milestone),
                                     color = if (earned) c.ink else c.muted,
                                     fontSize = 13.sp, fontWeight = FontWeight.Medium,
                                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -620,7 +683,12 @@ fun DesktopJourneyScreen(
                                 )
                                 Spacer(Modifier.height(5.dp))
                                 Text(
-                                    if (earned) "Earned" else "${item.current} / ${item.target}",
+                                    if (earned) DesktopStrings.text(DesktopStringKeys.journey_earned)
+                                    else DesktopStrings.text(
+                                        DesktopStringKeys.desktop_journey_mark_counter,
+                                        item.current,
+                                        item.target
+                                    ),
                                     color = if (earned) c.accent else c.muted,
                                     fontSize = DesktopType.eyebrow, fontWeight = if (earned) FontWeight.SemiBold else FontWeight.Normal
                                 )
@@ -635,7 +703,14 @@ fun DesktopJourneyScreen(
         Dialog(onDismissRequest = { selected = null }) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                    .semantics { paneTitle = DesktopA11y.dialogTitle("Milestone: ${item.milestone.title}") }
+                    .semantics {
+                        paneTitle = DesktopA11y.dialogTitle(
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_milestone_a11y,
+                                milestoneTitle(item.milestone)
+                            )
+                        )
+                    }
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(20.dp))
                     .padding(26.dp),
@@ -646,11 +721,11 @@ fun DesktopJourneyScreen(
                         .border(1.2.dp, c.accent.copy(alpha = 0.5f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(item.milestone.title.take(1).uppercase(), color = c.accent, fontFamily = ReadingFont, fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
+                    Text(milestoneTitle(item.milestone).take(1).uppercase(), color = c.accent, fontFamily = ReadingFont, fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    item.milestone.title,
+                    milestoneTitle(item.milestone),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 24.sp,
@@ -659,10 +734,19 @@ fun DesktopJourneyScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(item.milestone.detail, color = c.muted, fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
+                Text(milestoneDetail(item.milestone), color = c.muted, fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
                 if (!item.earned) {
                     Spacer(Modifier.height(10.dp))
-                    Text("${item.current} of ${item.target} · ${item.remaining} to go", color = c.muted, fontSize = DesktopType.label)
+                    Text(
+                        DesktopStrings.text(
+                            DesktopStringKeys.journey_mark_progress,
+                            item.current,
+                            item.target,
+                            item.remaining
+                        ),
+                        color = c.muted,
+                        fontSize = DesktopType.label
+                    )
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(
@@ -670,18 +754,21 @@ fun DesktopJourneyScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (item.earned) {
-                        DesktopActionPill("Share card", primary = true) {
+                        DesktopActionPill(
+                            DesktopStrings.text(DesktopStringKeys.desktop_share_card),
+                            primary = true
+                        ) {
                             selected = null
                             sharingCard = item.milestone
                         }
                     }
-                    Text("Close", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold,
+                    Text(DesktopStrings.text(DesktopStringKeys.common_action_close), color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(99.dp))
                             .controlFocusRing()
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Close milestone details"
+                                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_close_milestone_a11y)
                             }
                             .clickable(role = Role.Button) { selected = null }
                             .padding(horizontal = 16.dp, vertical = 8.dp))
@@ -709,28 +796,34 @@ fun DesktopFollowScreen(
     var renaming by remember { mutableStateOf<com.btaylor.emmaus.data.SavedThread?>(null) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 24.dp)) {
-        Text("← Home", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+        Text(DesktopStrings.text(DesktopStringKeys.common_back_home), color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
             modifier = Modifier.clip(RoundedCornerShape(8.dp))
                 .controlFocusRing(RoundedCornerShape(8.dp))
-                .semantics { role = Role.Button; contentDescription = "Back to Home" }
+                .semantics {
+                    role = Role.Button
+                    contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_back_home_a11y)
+                }
                 .clickable(role = Role.Button, onClick = onBack)
                 .padding(vertical = 6.dp))
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Follow", color = c.ink, fontFamily = ReadingFont, fontSize = 31.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
-                Text("Follow a thread through Scripture, or walk a guided path.", color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp)
+                Text(DesktopStrings.text(DesktopStringKeys.library_follow_title), color = c.ink, fontFamily = ReadingFont, fontSize = 31.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+                Text(DesktopStrings.text(DesktopStringKeys.follow_subtitle), color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp)
             }
             Spacer(Modifier.width(16.dp))
             Text(
-                "Add current passage to thread",
+                DesktopStrings.text(DesktopStringKeys.desktop_follow_add_current),
                 color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
                 modifier = Modifier.clip(RoundedCornerShape(99.dp))
                     .background(c.accent.copy(alpha = 0.10f))
                     .controlFocusRing()
                     .semantics {
                         role = Role.Button
-                        contentDescription = "Add current passage ${refLabel(bible.book(currentBook), currentChapter, 1)} to thread"
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_follow_add_current_a11y,
+                            refLabel(bible.book(currentBook), currentChapter, 1)
+                        )
                     }
                     .clickable(role = Role.Button) {
                         store.followLocation(TrailLocation(currentBook, currentChapter))
@@ -744,10 +837,13 @@ fun DesktopFollowScreen(
         if (path != null) {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
-                    Text("← All paths", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                    Text(DesktopStrings.text(DesktopStringKeys.follow_all_paths), color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp))
                             .controlFocusRing(RoundedCornerShape(8.dp))
-                            .semantics { role = Role.Button; contentDescription = "Back to all guided paths" }
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_follow_back_paths_a11y)
+                            }
                             .clickable(role = Role.Button) { selectedPath = null }
                             .padding(vertical = 6.dp))
                 }
@@ -758,11 +854,11 @@ fun DesktopFollowScreen(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(DesktopMetrics.cardRadius)).background(c.surface)
                             .border(0.7.dp, c.accent.copy(alpha = 0.25f), RoundedCornerShape(DesktopMetrics.cardRadius)).padding(22.dp)
                     ) {
-                        Text(path.title, color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                        Text(pathTitle(path), color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(4.dp))
-                        Text(path.subtitle, color = c.accent, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                        Text(pathSubtitle(path), color = c.accent, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
                         Spacer(Modifier.height(10.dp))
-                        Text(path.intro, color = c.muted, fontSize = DesktopType.body, lineHeight = 23.sp)
+                        Text(pathIntro(path), color = c.muted, fontSize = DesktopType.body, lineHeight = 23.sp)
                         Spacer(Modifier.height(12.dp))
                         LinearProgressIndicator(
                             progress = { if (total == 0) 0f else done.toFloat() / total },
@@ -770,11 +866,15 @@ fun DesktopFollowScreen(
                             color = c.accent, trackColor = c.border.copy(alpha = 0.55f)
                         )
                         Spacer(Modifier.height(6.dp))
-                        Text("$done of $total stops", color = c.muted, fontSize = DesktopType.caption)
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.follow_stops_progress, done, total),
+                            color = c.muted,
+                            fontSize = DesktopType.caption
+                        )
                         if (store.isPathComplete(path)) {
                             Spacer(Modifier.height(10.dp))
-                            Text(path.completionTitle, color = c.accent, fontFamily = ReadingFont, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-                            Text(path.completionLine, color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
+                            Text(pathCompletionTitle(path), color = c.accent, fontFamily = ReadingFont, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                            Text(pathCompletionLine(path), color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
                         }
                     }
                 }
@@ -802,7 +902,11 @@ fun DesktopFollowScreen(
                                 )
                                 .semantics {
                                     role = Role.Checkbox
-                                    contentDescription = "Stop ${index + 1}, ${refLabel(bible.book(stop.book), stop.chapter, stop.verse ?: 1)}"
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_follow_stop_a11y,
+                                        index + 1,
+                                        refLabel(bible.book(stop.book), stop.chapter, stop.verse ?: 1)
+                                    )
                                 },
                             contentAlignment = Alignment.Center
                         ) {
@@ -823,20 +927,24 @@ fun DesktopFollowScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(refLabel(bible.book(stop.book), stop.chapter, stop.verse ?: 1), color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold)
-                            if (stop.prompt.isNotBlank()) {
+                            val stopPrompt = pathStopPrompt(path, index)
+                            if (stopPrompt.isNotBlank()) {
                                 Spacer(Modifier.height(2.dp))
-                                Text(stop.prompt, color = c.ink, fontFamily = ReadingFont, fontSize = 15.5.sp, lineHeight = 22.sp)
+                                Text(stopPrompt, color = c.ink, fontFamily = ReadingFont, fontSize = 15.5.sp, lineHeight = 22.sp)
                             }
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "Open →",
+                            DesktopStrings.text(DesktopStringKeys.follow_open),
                             color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
                             modifier = Modifier.clip(RoundedCornerShape(8.dp))
                                 .controlFocusRing(RoundedCornerShape(8.dp))
                                 .semantics {
                                     role = Role.Button
-                                    contentDescription = "Open ${refLabel(bible.book(stop.book), stop.chapter, stop.verse ?: 1)}"
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_follow_open_ref_a11y,
+                                        refLabel(bible.book(stop.book), stop.chapter, stop.verse ?: 1)
+                                    )
                                 }
                                 .clickable(role = Role.Button) {
                                     store.setPathStop(path.id, index, true)
@@ -851,13 +959,16 @@ fun DesktopFollowScreen(
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionLabel("Threads")
+                        SectionLabel(DesktopStrings.text(DesktopStringKeys.follow_threads))
                         Spacer(Modifier.weight(1f))
                         if (store.activeThread != null) {
-                            Text("New thread", color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
+                            Text(DesktopStrings.text(DesktopStringKeys.follow_new_thread), color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
                                 modifier = Modifier.clip(RoundedCornerShape(8.dp))
                                     .controlFocusRing(RoundedCornerShape(8.dp))
-                                    .semantics { role = Role.Button; contentDescription = "Start a new thread" }
+                                    .semantics {
+                                        role = Role.Button
+                                        contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_follow_new_thread_a11y)
+                                    }
                                     .clickable(role = Role.Button) { store.endActiveThread() }
                                     .padding(horizontal = 10.dp, vertical = 6.dp))
                         }
@@ -867,7 +978,7 @@ fun DesktopFollowScreen(
                 if (active == null) {
                     item {
                         Text(
-                            "Select a verse in Read, open the study panel and click a cross-reference (or Add current passage to thread above) to begin a thread. Threads save as you go.",
+                            DesktopStrings.text(DesktopStringKeys.desktop_follow_empty_text),
                             color = c.muted, fontSize = 14.5.sp, lineHeight = 21.sp,
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surface).padding(16.dp)
                         )
@@ -880,7 +991,7 @@ fun DesktopFollowScreen(
                 }
                 item {
                     Spacer(Modifier.height(4.dp))
-                    SectionLabel("Guided paths")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.follow_guided_paths))
                 }
                 items(GuidedPaths.all, key = { it.id }) { item ->
                     val done = store.completedPathStops(item)
@@ -892,16 +1003,24 @@ fun DesktopFollowScreen(
                             .controlFocusRing(RoundedCornerShape(14.dp))
                             .semantics { role = Role.Button }
                             .clickable(
-                                onClickLabel = "Open guided path ${item.title}",
+                                onClickLabel = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_follow_open_path_a11y,
+                                    pathTitle(item)
+                                ),
                                 role = Role.Button
                             ) { selectedPath = item }.padding(horizontal = 16.dp, vertical = 14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(item.title, color = c.ink, fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            Text(if (complete) "✓" else "$done / $total", color = if (complete) c.accent else c.muted, fontSize = DesktopType.caption)
+                            Text(pathTitle(item), color = c.ink, fontFamily = ReadingFont, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text(
+                                if (complete) "✓"
+                                else DesktopStrings.text(DesktopStringKeys.desktop_follow_path_count, done, total),
+                                color = if (complete) c.accent else c.muted,
+                                fontSize = DesktopType.caption
+                            )
                         }
                         Spacer(Modifier.height(3.dp))
-                        Text(item.subtitle, color = c.muted, fontSize = DesktopType.caption)
+                        Text(pathSubtitle(item), color = c.muted, fontSize = DesktopType.caption)
                         Spacer(Modifier.height(10.dp))
                         LinearProgressIndicator(
                             progress = { if (total == 0) 0f else done.toFloat() / total },
@@ -920,12 +1039,16 @@ fun DesktopFollowScreen(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .semantics { paneTitle = DesktopA11y.dialogTitle("Rename thread") }
+                    .semantics {
+                        paneTitle = DesktopA11y.dialogTitle(
+                            DesktopStrings.text(DesktopStringKeys.follow_rename_thread)
+                        )
+                    }
                     .background(c.surface)
                     .padding(24.dp)
             ) {
                 Text(
-                    "Rename thread",
+                    DesktopStrings.text(DesktopStringKeys.follow_rename_thread),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
@@ -939,22 +1062,30 @@ fun DesktopFollowScreen(
                         focusedContainerColor = c.surfaceAlt, unfocusedContainerColor = c.surfaceAlt,
                         focusedTextColor = c.ink, unfocusedTextColor = c.ink, cursorColor = c.accent
                     ),
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Thread name" }
+                    modifier = Modifier.fillMaxWidth().semantics {
+                        contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_follow_thread_name)
+                    }
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Spacer(Modifier.weight(1f))
-                    Text("Cancel", color = c.muted, fontSize = DesktopType.label,
+                    Text(DesktopStrings.text(DesktopStringKeys.common_action_cancel), color = c.muted, fontSize = DesktopType.label,
                         modifier = Modifier.clip(RoundedCornerShape(99.dp))
                             .controlFocusRing()
-                            .semantics { role = Role.Button; contentDescription = "Cancel renaming thread" }
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_follow_cancel_rename_a11y)
+                            }
                             .clickable(role = Role.Button) { renaming = null }
                             .padding(horizontal = 14.dp, vertical = 9.dp))
-                    Text("Save", color = c.background, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold,
+                    Text(DesktopStrings.text(DesktopStringKeys.common_action_save), color = c.background, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clip(RoundedCornerShape(99.dp))
                             .background(c.accent)
                             .controlFocusRing()
-                            .semantics { role = Role.Button; contentDescription = "Save thread name" }
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_follow_save_name_a11y)
+                            }
                             .clickable(role = Role.Button) {
                                 store.renameThread(thread.id, title)
                                 renaming = null
@@ -985,7 +1116,11 @@ private fun DesktopThreadCard(
             }
             .clickable(
                 enabled = !active,
-                onClickLabel = if (active) "Following thread" else "Activate thread ${thread.title}",
+                onClickLabel = if (active) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_follow_following_thread_a11y)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_follow_activate_thread_a11y, thread.title)
+                },
                 role = Role.Button
             ) { store.activateThread(thread.id) }
             .padding(16.dp)
@@ -993,25 +1128,37 @@ private fun DesktopThreadCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(thread.title, color = c.ink, fontFamily = ReadingFont, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (active) {
-                Text("Following", color = c.accent, fontSize = DesktopType.caption, fontWeight = FontWeight.SemiBold)
+                Text(DesktopStrings.text(DesktopStringKeys.follow_following), color = c.accent, fontSize = DesktopType.caption, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.width(8.dp))
             }
-            Text("Rename", color = c.muted, fontSize = DesktopType.caption,
+            Text(DesktopStrings.text(DesktopStringKeys.follow_rename), color = c.muted, fontSize = DesktopType.caption,
                 modifier = Modifier.clip(RoundedCornerShape(7.dp))
                     .controlFocusRing(RoundedCornerShape(7.dp))
-                    .semantics { role = Role.Button; contentDescription = "Rename thread ${thread.title}" }
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_follow_rename_thread_a11y,
+                            thread.title
+                        )
+                    }
                     .clickable(role = Role.Button, onClick = onRename)
                     .padding(horizontal = 8.dp, vertical = 6.dp))
-            Text("Delete", color = c.muted, fontSize = DesktopType.caption,
+            Text(DesktopStrings.text(DesktopStringKeys.common_action_delete), color = c.muted, fontSize = DesktopType.caption,
                 modifier = Modifier.clip(RoundedCornerShape(7.dp))
                     .controlFocusRing(RoundedCornerShape(7.dp))
-                    .semantics { role = Role.Button; contentDescription = "Delete thread ${thread.title}" }
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_follow_delete_thread_a11y,
+                            thread.title
+                        )
+                    }
                     .clickable(role = Role.Button) { store.deleteThread(thread.id) }
                     .padding(horizontal = 8.dp, vertical = 6.dp))
         }
         Spacer(Modifier.height(10.dp))
         if (thread.stops.isEmpty()) {
-            Text("No stops yet", color = c.muted, fontSize = DesktopType.label)
+            Text(DesktopStrings.text(DesktopStringKeys.follow_no_stops), color = c.muted, fontSize = DesktopType.label)
         } else {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 thread.stops.forEachIndexed { index, location ->
@@ -1021,7 +1168,11 @@ private fun DesktopThreadCard(
                             .controlFocusRing(CircleShape)
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Open thread ${thread.title} at $stopRef"
+                                contentDescription = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_follow_open_thread_a11y,
+                                    thread.title,
+                                    stopRef
+                                )
                             }
                             .clickable(role = Role.Button) { store.activateThread(thread.id) }
                             .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -1058,12 +1209,13 @@ fun DesktopMilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
             .background(Color.Black.copy(alpha = 0.32f))
             .semantics { role = Role.Button }
             .clickable(
-                onClickLabel = "Dismiss milestone celebration",
+                onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_milestone_dismiss_a11y),
                 role = Role.Button,
                 onClick = onDismiss
             ),
         contentAlignment = Alignment.Center
     ) {
+        val titleText = milestoneTitle(milestone)
         Canvas(Modifier.fillMaxSize()) {
             val t = progress.value
             if (t <= 0f || t >= 1f) return@Canvas
@@ -1099,16 +1251,16 @@ fun DesktopMilestoneCelebration(milestone: Milestone, onDismiss: () -> Unit) {
                     .border(1.4.dp, c.accent.copy(alpha = 0.55f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(milestone.title.take(1).uppercase(), color = c.accent, fontFamily = ReadingFont, fontSize = 44.sp, fontWeight = FontWeight.SemiBold)
+                Text(titleText.take(1).uppercase(), color = c.accent, fontFamily = ReadingFont, fontSize = 44.sp, fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.height(18.dp))
-            Text("A NEW MARK", color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp)
+            Text(DesktopStrings.text(DesktopStringKeys.milestone_celebration_new_mark), color = c.accent, fontSize = DesktopType.eyebrow, fontWeight = FontWeight.SemiBold, letterSpacing = 1.6.sp)
             Spacer(Modifier.height(8.dp))
-            Text(milestone.title, color = c.ink, fontFamily = ReadingFont, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Text(titleText, color = c.ink, fontFamily = ReadingFont, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
-            Text(milestone.detail, color = c.muted, fontSize = 15.5.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
+            Text(milestoneDetail(milestone), color = c.muted, fontSize = 15.5.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(18.dp))
-            Text("Click anywhere to continue", color = c.muted, fontSize = DesktopType.caption)
+            Text(DesktopStrings.text(DesktopStringKeys.desktop_milestone_tap_continue), color = c.muted, fontSize = DesktopType.caption)
         }
     }
 }
