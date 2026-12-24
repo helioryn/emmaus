@@ -5,7 +5,7 @@
 # half-fetched tree.
 set -u
 cd "$(dirname "$0")"
-mkdir -p data/raw/stepbible data/raw/web/usfm data/raw/dict
+mkdir -p data/raw/stepbible data/raw/web/usfm data/raw/dict data/raw/ebible
 
 fail=0
 pids=()
@@ -56,6 +56,11 @@ launch "$BASE/Morphology%20codes/TEHMC%20-%20Translators%20Expansion%20of%20Hebr
 launch "https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js" data/raw/strongs-hebrew.js 100000
 launch "https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js" data/raw/strongs-greek.js 100000
 launch "https://ebible.org/Scriptures/eng-web_usfm.zip" data/raw/web/eng-web_usfm.zip 1000000
+# eBible.org public-domain Greek USFM: Textus Receptus (grctr) and
+# Robinson-Pierpont Byzantine Textform (grcmt). Replaces scrollmapper's
+# TR.json / Byz.json, whose READMEs labelled them CC BY-NC-SA 4.0.
+launch "https://ebible.org/Scriptures/grctr_usfm.zip" data/raw/ebible/grctr_usfm.zip 100000
+launch "https://ebible.org/Scriptures/grcmt_usfm.zip" data/raw/ebible/grcmt_usfm.zip 100000
 
 # Plain texts and the KJV OSIS file. import_bible.py reads these paths directly.
 # The first build failed because KJV.json was never fetched, then the empty
@@ -67,8 +72,6 @@ launch "$SM/formats/json/BSB.json" data/raw/BSB.json 1000000
 launch "$SM/formats/json/YLT.json" data/raw/YLT.json 1000000
 launch "$SM/formats/json/VulgClementine.json" data/raw/VulgClementine.json 1000000
 launch "$SM/formats/json/WLC.json" data/raw/WLC.json 1000000
-launch "$SM/formats/json/TR.json" data/raw/TR.json 1000000
-launch "$SM/formats/json/Byz.json" data/raw/Byz.json 1000000
 launch "$SM/sources/extras/cross_references.txt" data/raw/cross_references.txt 1000000
 launch "https://raw.githubusercontent.com/bradystephenson/bible-data/main/HitchcocksBibleNamesDictionary.csv" data/raw/Hitchcock.json 10000
 launch "https://raw.githubusercontent.com/bradystephenson/bible-data/main/NavesTopicalDictionary.csv" data/raw/Naves.json 10000

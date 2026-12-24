@@ -336,8 +336,8 @@ REQUIRED_SOURCES = [
     RAW / "VulgClementine.json",
     RAW / "WLC.json",
     RAW / "arabic.json",
-    RAW / "TR.json",
-    RAW / "Byz.json",
+    RAW / "ebible" / "grctr_usfm.zip",
+    RAW / "ebible" / "grcmt_usfm.zip",
     RAW / "cross_references.txt",
     RAW / "Hitchcock.json",
     RAW / "Naves.json",
@@ -375,6 +375,116 @@ def require_sources():
     log("Run: bash tools_download.sh")
     log("Then run this importer again. No database was written.")
     sys.exit(1)
+
+
+GREEK_FOOTNOTE_RE = re.compile(r"\\f\b.*?\\f\*", re.S)
+GREEK_XREF_RE = re.compile(r"\\x\b.*?\\x\*", re.S)
+GREEK_FIG_RE = re.compile(r"\\fig\b.*?\\fig\*", re.S)
+GREEK_WORD_RE = re.compile(r"\\(?:\+)?w\s+([^|]*)\|[^\\]*\\(?:\+)?w\*")
+GREEK_WORD_PLAIN_RE = re.compile(r"\\(?:\+)?w\s+([^|]*?)\\(?:\+)?w\*")
+GREEK_TAG_RE = re.compile(r"\\[a-zA-Z0-9+\-]+\*?")
+GREEK_NON_LETTER_RE = re.compile(r"[^\u03b1-\u03c9\u03c2]+")
+
+
+def strip_ebible_markup(s):
+    """Remove USFM markup from eBible Greek USFM, keeping only verse words."""
+    s = GREEK_FOOTNOTE_RE.sub(" ", s)
+    s = GREEK_XREF_RE.sub(" ", s)
+    s = GREEK_FIG_RE.sub(" ", s)
+    s = GREEK_WORD_RE.sub(r"\1 ", s)
+    s = GREEK_WORD_PLAIN_RE.sub(r"\1 ", s)
+    s = GREEK_TAG_RE.sub(" ", s)
+    s = s.replace("~", " ")
+    return html.unescape(s)
+
+
+def normalise_greek_text(s):
+    """Plain accentless lowercase Greek, matching the library's existing TR/BYZ text.
+
+    Strips combining marks (accents, breathings, iota subscript), lowercases,
+    drops punctuation and inline annotation tokens (e.g. bare lemma numbers and
+    morphology codes in grcmt), collapses whitespace, and normalises sigma to
+    final ς at word end (eBible grcmt writes σ everywhere).
+    """
+    s = unicodedata.normalize("NFD", s)
+    s = "".join(ch for ch in s if unicodedata.category(ch)[0] != "M")
+    s = s.lower()
+    s = GREEK_NON_LETTER_RE.sub(" ", s)
+    words = []
+    for word in s.split():
+        chars = list(word)
+        last = len(chars) - 1
+        for i, ch in enumerate(chars):
+            if ch in ("\u03c3", "\u03c2"):
+                chars[i] = "\u03c2" if i == last else "\u03c3"
+        words.append("".join(chars))
+    return " ".join(words)
+
+
+def _greek_verse_continuation(marker):
+    return (marker in {"p", "m", "b", "nb", "pc", "qc", "qr", "qm", "qs"}
+            or re.fullmatch(r"(?:q|li|pi)\d", marker) is not None)
+
+
+def iter_ebible_greek_verses(path):
+    """Yield (book, chapter, verse, text) from an eBible Greek USFM zip.
+
+    Reads grctr / grcmt zips (grctr has accents, Strong's word markup and
+    manuscript-comparison footnotes; grcmt has unaccented text, Strong's /
+    morphology word markup and occasional empty omitted verses). Returns the
+    same plain accentless Greek representation as the rest of the library; an
+    empty verse is skipped, never filled with invented text. Epistle
+    subscriptions (\\d) and footnotes/variant apparatus are not verse text.
+    """
+    with zipfile.ZipFile(path) as z:
+        names = sorted(n for n in z.namelist() if n.lower().endswith(".usfm"))
+        for name in names:
+            raw = z.read(name).decode("utf-8-sig", errors="replace")
+            idm = re.search(r"^\\id\s+([A-Z0-9]{3})", raw, flags=re.M)
+            if not idm:
+                continue
+            bi = USFM_CODES.get(idm.group(1))
+            if bi is None:
+                continue
+            chapter = 0
+            verse = None
+            buf = []
+
+            def flush():
+                nonlocal verse, buf
+                if verse is not None:
+                    text = normalise_greek_text(strip_ebible_markup(" ".join(buf)))
+                    if text:
+                        yield bi + 1, chapter, verse, text
+                verse = None
+                buf = []
+
+            for line in raw.splitlines():
+                cm = re.match(r"^\\c\s+(\d+)", line)
+                if cm:
+                    yield from flush()
+                    chapter = int(cm.group(1))
+                    continue
+                vm = re.match(r"^\\v\s+(\d+)(?:-(\d+))?[a-z]?\s*(.*)$", line)
+                if vm:
+                    yield from flush()
+                    verse = int(vm.group(1))
+                    buf = [vm.group(3)]
+                    continue
+                if line.startswith("\\"):
+                    m = re.match(r"^\\([a-zA-Z0-9+\-]+)\s*(.*)$", line)
+                    if not m:
+                        continue
+                    marker, rest = m.group(1), m.group(2)
+                    if marker == "d":
+                        continue
+                    if verse is not None and _greek_verse_continuation(marker):
+                        if rest.strip():
+                            buf.append(rest)
+                    continue
+                if verse is not None:
+                    buf.append(line)
+            yield from flush()
 
 
 def iter_arabic_verses(data):
@@ -502,8 +612,8 @@ def build(con):
       ("YLT","Young's Literal Translation","YLT","English","en","1898","Public Domain","Young's Literal Translation (1898), public domain.",0,0,0,"local","",50,"ltr"),
       ("HEB","Hebrew Bible — Westminster Leningrad Codex","WLC","Hebrew","he","1008","Public Domain / CC BY","Westminster Leningrad Codex, vowel-pointed. Digital text via Open Scriptures and STEPBible.",1,0,0,"local","",60,"rtl"),
       ("GRK","Greek New Testament","GNT","Greek","grc","2017","CC BY 4.0","Greek New Testament text from STEPBible TAGNT (Tyndale House Cambridge), CC BY 4.0.",1,0,1,"local","",61,"ltr"),
-      ("TR","Textus Receptus","TR","Greek","grc","1633","Public Domain","Textus Receptus (Scrivener 1894 family), public domain.",0,0,0,"local","",62,"ltr"),
-      ("BYZ","Byzantine Textform","Byz","Greek","grc","2013","Public Domain","The New Testament in the Original Greek: Byzantine Textform 2013.",0,0,0,"local","",63,"ltr"),
+      ("TR","Textus Receptus","TR","Greek","grc","1633","Public Domain","Textus Receptus (Stephanus 1550 / Elzevir 1624 / Scrivener 1881 collation, ed. Robert Adam Boyd), courtesy of eBible.org (grctr). Public domain.",0,0,0,"local","",62,"ltr"),
+      ("BYZ","Byzantine Textform","Byz","Greek","grc","2018","Public Domain","The Greek New Testament according to the Byzantine Textform, Robinson–Pierpont 2018 edition, courtesy of eBible.org (grcmt). Public domain.",0,0,0,"local","",63,"ltr"),
       ("VUL","Latin Vulgate — Clementine","VUL","Latin","la","1592","Public Domain","Biblia Sacra Vulgata, Clementine edition, public domain.",0,0,0,"local","",64,"ltr"),
       ("ARB","Arabic Van Dyck Bible","VDV","Arabic","ar","1865","Public Domain","الكتاب المقدس باللغة العربية، فان دايك — Arabic Van Dyck Bible, public domain.",0,0,0,"local","",65,"rtl"),
     ]
@@ -753,9 +863,18 @@ def build(con):
             n+=1
     con.commit(); log("GRK verses",n)
 
-    # TR / BYZ plain (accentless, useful for apparatus)
-    load_scroll("TR","TR")
-    load_scroll("Byz","BYZ")
+    # TR / BYZ plain (accentless, useful for apparatus) from eBible.org
+    # public-domain USFM (grctr / grcmt), not scrollmapper's NC-SA-labelled files.
+    def load_ebible_greek(path, out_code):
+        n = 0
+        for bi, chn, vn, txt in iter_ebible_greek_verses(path):
+            insert_verse(con, out_code, bi, chn, vn, txt)
+            n += 1
+        con.commit()
+        log(out_code, "verses", n)
+
+    load_ebible_greek(RAW / "ebible" / "grctr_usfm.zip", "TR")
+    load_ebible_greek(RAW / "ebible" / "grcmt_usfm.zip", "BYZ")
 
     # ---------------- Strong's lexicons
     log("loading Strong's lexicons")
@@ -899,7 +1018,7 @@ def build(con):
     # ---------------- meta
     c.executemany("INSERT OR REPLACE INTO meta VALUES(?,?)",[
         ("schema","1"),("built",time.strftime("%Y-%m-%d")),
-        ("sources","KJV OSIS (CrossWire KJV module, via scrollmapper), scrollmapper translations, STEPBible (CC BY 4.0), openbible.info (CC BY 4.0), Open Scriptures Strong's (CC BY-SA), NEUU Bible Dictionary Dataset (CC BY 4.0, © 2026 NEUU), Brady Stephenson BibleData (CC BY 4.0, © 2021–2026)"),
+        ("sources","KJV OSIS (CrossWire KJV module, via scrollmapper), scrollmapper translations, eBible.org grctr/grcmt (TR/BYZ, public domain), STEPBible (CC BY 4.0), openbible.info (CC BY 4.0), Open Scriptures Strong's (CC BY-SA), NEUU Bible Dictionary Dataset (CC BY 4.0, © 2026 NEUU), Brady Stephenson BibleData (CC BY 4.0, © 2021–2026)"),
     ])
     con.commit()
     log("analyzing")
