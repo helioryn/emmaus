@@ -532,6 +532,41 @@ class DesktopLocalizationTest {
     }
 
     @Test
+    fun plansKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals(
+                "La Biblia en un año",
+                DesktopPlans.builtInPlans(emptyList()).first { it.id == "bible-year" }.name
+            )
+            val blank = DesktopPlans.validateCustomPlan("", emptyList(), emptyList())
+            assertEquals("Ponle un nombre a tu plan.", blank.nameError)
+            assertEquals("Añade al menos un día.", blank.generalError)
+            val badToken = DesktopPlans.validateCustomPlan("Plan", listOf("nope"), emptyList())
+            assertEquals(
+                "No se pudo leer \"nope\". Prueba con \"John 3:16\" o \"Psalms 23-25\".",
+                badToken.dayErrors[1]
+            )
+            assertEquals(
+                "Tus propias lecturas, 3 días",
+                DesktopStrings.plural(DesktopStringKeys.desktop_plans_custom_subtitle, 3)
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals(
+                "Gib deinem Plan einen Namen.",
+                DesktopPlans.validateCustomPlan("", emptyList(), emptyList()).nameError
+            )
+            assertEquals(
+                "Tag 2 von 30",
+                DesktopStrings.text(DesktopStringKeys.desktop_plans_day_of, 2, 30)
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
     fun pseudoLocaleAccentsTextKeepsPlaceholdersAndSupportsPlurals() {
         assertEquals("[Ĥî {name}]", pseudoText("Hi {name}"))
         assertEquals("[Šéţţîñĝš]", pseudoText("Settings"))

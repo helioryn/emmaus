@@ -2128,6 +2128,331 @@
       ],
       "text": "{done} de {total}"
     },
+    "desktop_plans_action_create": {
+      "text": "Criar plano"
+    },
+    "desktop_plans_action_delete": {
+      "text": "Excluir plano"
+    },
+    "desktop_plans_action_delete_custom": {
+      "text": "Excluir plano personalizado"
+    },
+    "desktop_plans_action_edit": {
+      "text": "Editar plano"
+    },
+    "desktop_plans_action_edit_custom": {
+      "text": "Editar plano personalizado"
+    },
+    "desktop_plans_action_mark_complete": {
+      "text": "Marcar dia como concluído"
+    },
+    "desktop_plans_action_open_reading": {
+      "text": "Abrir leitura"
+    },
+    "desktop_plans_action_restart": {
+      "text": "Reiniciar"
+    },
+    "desktop_plans_action_restart_day": {
+      "text": "Reiniciar do dia 1"
+    },
+    "desktop_plans_action_resume": {
+      "text": "Retomar plano"
+    },
+    "desktop_plans_action_save": {
+      "text": "Salvar plano"
+    },
+    "desktop_plans_action_start": {
+      "text": "Começar plano"
+    },
+    "desktop_plans_action_start_again": {
+      "text": "Começar de novo"
+    },
+    "desktop_plans_action_stop": {
+      "text": "Parar plano"
+    },
+    "desktop_plans_add_day": {
+      "text": "Adicionar dia"
+    },
+    "desktop_plans_add_seven_days": {
+      "text": "Adicionar 7 dias"
+    },
+    "desktop_plans_all_days": {
+      "text": "Todos os dias"
+    },
+    "desktop_plans_back": {
+      "text": "← Planos de leitura"
+    },
+    "desktop_plans_back_a11y": {
+      "text": "Voltar aos planos de leitura"
+    },
+    "desktop_plans_builder_hint": {
+      "text": "Em cada dia, separe as passagens por vírgulas. Exemplos: Genesis 1-3, Psalms 23, John 3:16-18."
+    },
+    "desktop_plans_builder_subtitle_new": {
+      "text": "Dê um nome ao seu plano e liste as passagens de cada dia. Ao salvar, ele começa hoje no dia 1 neste dispositivo."
+    },
+    "desktop_plans_builder_subtitle_replace": {
+      "text": "Ao salvar, este plano personalizado é substituído e começa hoje no dia 1."
+    },
+    "desktop_plans_builder_subtitle_replace_progress": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Ao salvar, este plano personalizado é substituído, seu {count} dia concluído é apagado e ele recomeça no dia 1 hoje.",
+        "other": "Ao salvar, este plano personalizado é substituído, seus {count} dias concluídos são apagados e ele recomeça no dia 1 hoje."
+      }
+    },
+    "desktop_plans_choose_plan": {
+      "text": "Escolher um plano de leitura"
+    },
+    "desktop_plans_choose_plan_button": {
+      "text": "Escolher plano"
+    },
+    "desktop_plans_complete_banner": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Plano concluído ✓ — você terminou os {total} dias. Comece de novo quando quiser."
+    },
+    "desktop_plans_complete_count": {
+      "args": [
+        {
+          "name": "completed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{completed} de {total} dias concluídos"
+    },
+    "desktop_plans_complete_ok": {
+      "text": "Plano concluído ✓"
+    },
+    "desktop_plans_complete_short": {
+      "args": [
+        {
+          "name": "completed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{completed} de {total} concluídos"
+    },
+    "desktop_plans_completed": {
+      "text": "Concluído ✓"
+    },
+    "desktop_plans_continue_reading": {
+      "text": "Continuar lendo"
+    },
+    "desktop_plans_current_day": {
+      "text": "Dia atual"
+    },
+    "desktop_plans_custom_subtitle": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Suas próprias leituras, {count} dia",
+        "other": "Suas próprias leituras, {count} dias"
+      }
+    },
+    "desktop_plans_day_counter": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "text": "{current} de {max} dias"
+    },
+    "desktop_plans_day_of": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Dia {day} de {total}"
+    },
+    "desktop_plans_day_passages_a11y": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "text": "Passagens do dia {day}"
+    },
+    "desktop_plans_day_placeholder": {
+      "text": "Genesis 1-3, Psalms 23"
+    },
+    "desktop_plans_delete_body": {
+      "text": "As leituras e o progresso salvo serão removidos. Os planos integrados e o progresso deles não são afetados."
+    },
+    "desktop_plans_delete_title": {
+      "text": "Excluir seu plano personalizado?"
+    },
+    "desktop_plans_err_max_days": {
+      "args": [
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "text": "Um plano pode ter no máximo {max} dias."
+    },
+    "desktop_plans_err_name": {
+      "text": "Dê um nome ao seu plano."
+    },
+    "desktop_plans_err_no_days": {
+      "text": "Adicione pelo menos um dia."
+    },
+    "desktop_plans_err_no_passage": {
+      "text": "Adicione pelo menos uma passagem."
+    },
+    "desktop_plans_err_token": {
+      "args": [
+        {
+          "name": "token",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível ler \"{token}\". Tente \"John 3:16\" ou \"Psalms 23-25\"."
+    },
+    "desktop_plans_finished_all": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Você terminou os {total} dias."
+    },
+    "desktop_plans_fix_fields": {
+      "text": "Corrija os campos destacados antes de salvar."
+    },
+    "desktop_plans_in_progress": {
+      "text": "Em andamento"
+    },
+    "desktop_plans_list_hint": {
+      "text": "Os seis planos integrados estão prontos para começar, ou monte um com suas próprias passagens."
+    },
+    "desktop_plans_mark_complete": {
+      "text": "Marcar concluído"
+    },
+    "desktop_plans_no_readings": {
+      "text": "Sem leituras"
+    },
+    "desktop_plans_not_started": {
+      "text": "Não iniciado"
+    },
+    "desktop_plans_open_a11y": {
+      "args": [
+        {
+          "name": "plan",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {plan}"
+    },
+    "desktop_plans_open_arrow": {
+      "text": "Abrir →"
+    },
+    "desktop_plans_open_day_a11y": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "text": "Abrir a leitura do dia {day}"
+    },
+    "desktop_plans_open_plans_a11y": {
+      "text": "Abrir planos de leitura"
+    },
+    "desktop_plans_pill_custom": {
+      "text": "Personalizado"
+    },
+    "desktop_plans_plan_name": {
+      "text": "Nome do plano"
+    },
+    "desktop_plans_progress": {
+      "text": "Progresso"
+    },
+    "desktop_plans_remove_day_a11y": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "text": "Remover dia {day}"
+    },
+    "desktop_plans_restart_body": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Isso apaga {count} dia concluído deste plano e começa de novo no dia 1 neste dispositivo.",
+        "other": "Isso apaga {count} dias concluídos deste plano e começa de novo no dia 1 neste dispositivo."
+      }
+    },
+    "desktop_plans_restart_title": {
+      "args": [
+        {
+          "name": "plan",
+          "type": "string"
+        }
+      ],
+      "text": "Reiniciar {plan}?"
+    },
+    "desktop_plans_subtitle_preview": {
+      "args": [
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ],
+      "text": "Escolha um ritmo e mantenha o passo. O progresso fica só neste dispositivo; os lembretes do sistema ainda não estão disponíveis em {platform}."
+    },
+    "desktop_plans_today_empty": {
+      "text": "Escolha um plano e as passagens de hoje aparecerão aqui."
+    },
+    "desktop_plans_today_reading": {
+      "text": "Leitura de hoje"
+    },
+    "desktop_plans_view_plan": {
+      "text": "Ver plano →"
+    },
+    "desktop_plans_view_plan_short": {
+      "text": "Ver plano"
+    },
     "desktop_platform_preview": {
       "args": [
         {

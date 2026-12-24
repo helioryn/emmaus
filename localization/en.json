@@ -2130,6 +2130,331 @@
         }
       ]
     },
+    "desktop_plans_action_create": {
+      "text": "Create plan"
+    },
+    "desktop_plans_action_delete": {
+      "text": "Delete plan"
+    },
+    "desktop_plans_action_delete_custom": {
+      "text": "Delete custom plan"
+    },
+    "desktop_plans_action_edit": {
+      "text": "Edit plan"
+    },
+    "desktop_plans_action_edit_custom": {
+      "text": "Edit custom plan"
+    },
+    "desktop_plans_action_mark_complete": {
+      "text": "Mark day complete"
+    },
+    "desktop_plans_action_open_reading": {
+      "text": "Open reading"
+    },
+    "desktop_plans_action_restart": {
+      "text": "Restart"
+    },
+    "desktop_plans_action_restart_day": {
+      "text": "Restart from day 1"
+    },
+    "desktop_plans_action_resume": {
+      "text": "Resume plan"
+    },
+    "desktop_plans_action_save": {
+      "text": "Save plan"
+    },
+    "desktop_plans_action_start": {
+      "text": "Start plan"
+    },
+    "desktop_plans_action_start_again": {
+      "text": "Start again"
+    },
+    "desktop_plans_action_stop": {
+      "text": "Stop plan"
+    },
+    "desktop_plans_add_day": {
+      "text": "Add day"
+    },
+    "desktop_plans_add_seven_days": {
+      "text": "Add 7 days"
+    },
+    "desktop_plans_all_days": {
+      "text": "All days"
+    },
+    "desktop_plans_back": {
+      "text": "← Reading plans"
+    },
+    "desktop_plans_back_a11y": {
+      "text": "Back to reading plans"
+    },
+    "desktop_plans_builder_hint": {
+      "text": "On each day, separate passages with commas. Examples: Genesis 1-3, Psalms 23, John 3:16-18."
+    },
+    "desktop_plans_builder_subtitle_new": {
+      "text": "Name your plan and list each day's passages. Saving starts it today from day 1 on this device."
+    },
+    "desktop_plans_builder_subtitle_replace": {
+      "text": "Saving replaces this custom plan and starts it today from day 1."
+    },
+    "desktop_plans_builder_subtitle_replace_progress": {
+      "plural": {
+        "one": "Saving replaces this custom plan, clears its {count} completed day and starts again at day 1 today.",
+        "other": "Saving replaces this custom plan, clears its {count} completed days and starts again at day 1 today."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_choose_plan": {
+      "text": "Choose a reading plan"
+    },
+    "desktop_plans_choose_plan_button": {
+      "text": "Choose a plan"
+    },
+    "desktop_plans_complete_banner": {
+      "text": "Plan complete ✓ — you finished all {total} days. Start again whenever you are ready.",
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_complete_count": {
+      "text": "{completed} of {total} days complete",
+      "args": [
+        {
+          "name": "completed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_complete_ok": {
+      "text": "Plan complete ✓"
+    },
+    "desktop_plans_complete_short": {
+      "text": "{completed} of {total} complete",
+      "args": [
+        {
+          "name": "completed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_completed": {
+      "text": "Completed ✓"
+    },
+    "desktop_plans_continue_reading": {
+      "text": "Continue reading"
+    },
+    "desktop_plans_current_day": {
+      "text": "Current day"
+    },
+    "desktop_plans_custom_subtitle": {
+      "plural": {
+        "one": "Your own readings, {count} day",
+        "other": "Your own readings, {count} days"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_day_counter": {
+      "text": "{current} of {max} days",
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_day_of": {
+      "text": "Day {day} of {total}",
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_day_passages_a11y": {
+      "text": "Day {day} passages",
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_day_placeholder": {
+      "text": "Genesis 1-3, Psalms 23"
+    },
+    "desktop_plans_delete_body": {
+      "text": "Its readings and saved progress will be removed. The built-in plans and their progress are not affected."
+    },
+    "desktop_plans_delete_title": {
+      "text": "Delete your custom plan?"
+    },
+    "desktop_plans_err_max_days": {
+      "text": "A plan can have at most {max} days.",
+      "args": [
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_err_name": {
+      "text": "Give your plan a name."
+    },
+    "desktop_plans_err_no_days": {
+      "text": "Add at least one day."
+    },
+    "desktop_plans_err_no_passage": {
+      "text": "Add at least one passage."
+    },
+    "desktop_plans_err_token": {
+      "text": "Could not read \"{token}\". Try \"John 3:16\" or \"Psalms 23-25\".",
+      "args": [
+        {
+          "name": "token",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_plans_finished_all": {
+      "text": "You finished all {total} days.",
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_fix_fields": {
+      "text": "Fix the highlighted fields before saving."
+    },
+    "desktop_plans_in_progress": {
+      "text": "In progress"
+    },
+    "desktop_plans_list_hint": {
+      "text": "The six built-in plans are ready to start, or build one from your own passages."
+    },
+    "desktop_plans_mark_complete": {
+      "text": "Mark complete"
+    },
+    "desktop_plans_no_readings": {
+      "text": "No readings"
+    },
+    "desktop_plans_not_started": {
+      "text": "Not started"
+    },
+    "desktop_plans_open_a11y": {
+      "text": "Open {plan}",
+      "args": [
+        {
+          "name": "plan",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_plans_open_arrow": {
+      "text": "Open →"
+    },
+    "desktop_plans_open_day_a11y": {
+      "text": "Open day {day} reading",
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_open_plans_a11y": {
+      "text": "Open reading plans"
+    },
+    "desktop_plans_pill_custom": {
+      "text": "Custom"
+    },
+    "desktop_plans_plan_name": {
+      "text": "Plan name"
+    },
+    "desktop_plans_progress": {
+      "text": "Progress"
+    },
+    "desktop_plans_remove_day_a11y": {
+      "text": "Remove day {day}",
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_restart_body": {
+      "plural": {
+        "one": "This clears {count} completed day for this plan and starts again at day 1 on this device.",
+        "other": "This clears {count} completed days for this plan and starts again at day 1 on this device."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_plans_restart_title": {
+      "text": "Restart {plan}?",
+      "args": [
+        {
+          "name": "plan",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_plans_subtitle_preview": {
+      "text": "Pick a pace and keep the step. Progress stays on this device only; OS reminders are not available in the {platform} yet.",
+      "args": [
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_plans_today_empty": {
+      "text": "Pick a plan and today's passages will appear here."
+    },
+    "desktop_plans_today_reading": {
+      "text": "Today's Reading"
+    },
+    "desktop_plans_view_plan": {
+      "text": "View plan →"
+    },
+    "desktop_plans_view_plan_short": {
+      "text": "View plan"
+    },
     "desktop_platform_preview": {
       "text": "{platform} preview",
       "args": [

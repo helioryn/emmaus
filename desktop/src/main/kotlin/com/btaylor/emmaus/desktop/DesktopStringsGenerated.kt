@@ -351,6 +351,72 @@ internal object DesktopStringKeys {
     const val desktop_packs_remove_failed = "desktop_packs_remove_failed"
     const val desktop_packs_remove_failed_file = "desktop_packs_remove_failed_file"
     const val desktop_path_progress = "desktop_path_progress"
+    const val desktop_plans_action_create = "desktop_plans_action_create"
+    const val desktop_plans_action_delete = "desktop_plans_action_delete"
+    const val desktop_plans_action_delete_custom = "desktop_plans_action_delete_custom"
+    const val desktop_plans_action_edit = "desktop_plans_action_edit"
+    const val desktop_plans_action_edit_custom = "desktop_plans_action_edit_custom"
+    const val desktop_plans_action_mark_complete = "desktop_plans_action_mark_complete"
+    const val desktop_plans_action_open_reading = "desktop_plans_action_open_reading"
+    const val desktop_plans_action_restart = "desktop_plans_action_restart"
+    const val desktop_plans_action_restart_day = "desktop_plans_action_restart_day"
+    const val desktop_plans_action_resume = "desktop_plans_action_resume"
+    const val desktop_plans_action_save = "desktop_plans_action_save"
+    const val desktop_plans_action_start = "desktop_plans_action_start"
+    const val desktop_plans_action_start_again = "desktop_plans_action_start_again"
+    const val desktop_plans_action_stop = "desktop_plans_action_stop"
+    const val desktop_plans_add_day = "desktop_plans_add_day"
+    const val desktop_plans_add_seven_days = "desktop_plans_add_seven_days"
+    const val desktop_plans_all_days = "desktop_plans_all_days"
+    const val desktop_plans_back = "desktop_plans_back"
+    const val desktop_plans_back_a11y = "desktop_plans_back_a11y"
+    const val desktop_plans_builder_hint = "desktop_plans_builder_hint"
+    const val desktop_plans_builder_subtitle_new = "desktop_plans_builder_subtitle_new"
+    const val desktop_plans_builder_subtitle_replace = "desktop_plans_builder_subtitle_replace"
+    const val desktop_plans_builder_subtitle_replace_progress = "desktop_plans_builder_subtitle_replace_progress"
+    const val desktop_plans_choose_plan = "desktop_plans_choose_plan"
+    const val desktop_plans_choose_plan_button = "desktop_plans_choose_plan_button"
+    const val desktop_plans_complete_banner = "desktop_plans_complete_banner"
+    const val desktop_plans_complete_count = "desktop_plans_complete_count"
+    const val desktop_plans_complete_ok = "desktop_plans_complete_ok"
+    const val desktop_plans_complete_short = "desktop_plans_complete_short"
+    const val desktop_plans_completed = "desktop_plans_completed"
+    const val desktop_plans_continue_reading = "desktop_plans_continue_reading"
+    const val desktop_plans_current_day = "desktop_plans_current_day"
+    const val desktop_plans_custom_subtitle = "desktop_plans_custom_subtitle"
+    const val desktop_plans_day_counter = "desktop_plans_day_counter"
+    const val desktop_plans_day_of = "desktop_plans_day_of"
+    const val desktop_plans_day_passages_a11y = "desktop_plans_day_passages_a11y"
+    const val desktop_plans_day_placeholder = "desktop_plans_day_placeholder"
+    const val desktop_plans_delete_body = "desktop_plans_delete_body"
+    const val desktop_plans_delete_title = "desktop_plans_delete_title"
+    const val desktop_plans_err_max_days = "desktop_plans_err_max_days"
+    const val desktop_plans_err_name = "desktop_plans_err_name"
+    const val desktop_plans_err_no_days = "desktop_plans_err_no_days"
+    const val desktop_plans_err_no_passage = "desktop_plans_err_no_passage"
+    const val desktop_plans_err_token = "desktop_plans_err_token"
+    const val desktop_plans_finished_all = "desktop_plans_finished_all"
+    const val desktop_plans_fix_fields = "desktop_plans_fix_fields"
+    const val desktop_plans_in_progress = "desktop_plans_in_progress"
+    const val desktop_plans_list_hint = "desktop_plans_list_hint"
+    const val desktop_plans_mark_complete = "desktop_plans_mark_complete"
+    const val desktop_plans_no_readings = "desktop_plans_no_readings"
+    const val desktop_plans_not_started = "desktop_plans_not_started"
+    const val desktop_plans_open_a11y = "desktop_plans_open_a11y"
+    const val desktop_plans_open_arrow = "desktop_plans_open_arrow"
+    const val desktop_plans_open_day_a11y = "desktop_plans_open_day_a11y"
+    const val desktop_plans_open_plans_a11y = "desktop_plans_open_plans_a11y"
+    const val desktop_plans_pill_custom = "desktop_plans_pill_custom"
+    const val desktop_plans_plan_name = "desktop_plans_plan_name"
+    const val desktop_plans_progress = "desktop_plans_progress"
+    const val desktop_plans_remove_day_a11y = "desktop_plans_remove_day_a11y"
+    const val desktop_plans_restart_body = "desktop_plans_restart_body"
+    const val desktop_plans_restart_title = "desktop_plans_restart_title"
+    const val desktop_plans_subtitle_preview = "desktop_plans_subtitle_preview"
+    const val desktop_plans_today_empty = "desktop_plans_today_empty"
+    const val desktop_plans_today_reading = "desktop_plans_today_reading"
+    const val desktop_plans_view_plan = "desktop_plans_view_plan"
+    const val desktop_plans_view_plan_short = "desktop_plans_view_plan_short"
     const val desktop_platform_preview = "desktop_platform_preview"
     const val desktop_reading_log_add_dialog_title = "desktop_reading_log_add_dialog_title"
     const val desktop_reading_log_back_a11y = "desktop_reading_log_back_a11y"
@@ -1354,7 +1420,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1343)
+        val map = LinkedHashMap<String, DesktopString>(1409)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1701,6 +1767,72 @@ internal object DesktopStringsGenerated {
         map["desktop_packs_remove_failed"] = DesktopString(args = listOf(DesktopArg("code", "string"), DesktopArg("detail", "string")), text = "Could not remove {code}: {detail}")
         map["desktop_packs_remove_failed_file"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Could not remove {code}: the pack file could not be deleted.")
         map["desktop_path_progress"] = DesktopString(args = listOf(DesktopArg("done", "int"), DesktopArg("total", "int")), text = "{done} of {total}")
+        map["desktop_plans_action_create"] = DesktopString(text = "Create plan")
+        map["desktop_plans_action_delete"] = DesktopString(text = "Delete plan")
+        map["desktop_plans_action_delete_custom"] = DesktopString(text = "Delete custom plan")
+        map["desktop_plans_action_edit"] = DesktopString(text = "Edit plan")
+        map["desktop_plans_action_edit_custom"] = DesktopString(text = "Edit custom plan")
+        map["desktop_plans_action_mark_complete"] = DesktopString(text = "Mark day complete")
+        map["desktop_plans_action_open_reading"] = DesktopString(text = "Open reading")
+        map["desktop_plans_action_restart"] = DesktopString(text = "Restart")
+        map["desktop_plans_action_restart_day"] = DesktopString(text = "Restart from day 1")
+        map["desktop_plans_action_resume"] = DesktopString(text = "Resume plan")
+        map["desktop_plans_action_save"] = DesktopString(text = "Save plan")
+        map["desktop_plans_action_start"] = DesktopString(text = "Start plan")
+        map["desktop_plans_action_start_again"] = DesktopString(text = "Start again")
+        map["desktop_plans_action_stop"] = DesktopString(text = "Stop plan")
+        map["desktop_plans_add_day"] = DesktopString(text = "Add day")
+        map["desktop_plans_add_seven_days"] = DesktopString(text = "Add 7 days")
+        map["desktop_plans_all_days"] = DesktopString(text = "All days")
+        map["desktop_plans_back"] = DesktopString(text = "← Reading plans")
+        map["desktop_plans_back_a11y"] = DesktopString(text = "Back to reading plans")
+        map["desktop_plans_builder_hint"] = DesktopString(text = "On each day, separate passages with commas. Examples: Genesis 1-3, Psalms 23, John 3:16-18.")
+        map["desktop_plans_builder_subtitle_new"] = DesktopString(text = "Name your plan and list each day's passages. Saving starts it today from day 1 on this device.")
+        map["desktop_plans_builder_subtitle_replace"] = DesktopString(text = "Saving replaces this custom plan and starts it today from day 1.")
+        map["desktop_plans_builder_subtitle_replace_progress"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "Saving replaces this custom plan, clears its {count} completed day and starts again at day 1 today.", "other" to "Saving replaces this custom plan, clears its {count} completed days and starts again at day 1 today."))
+        map["desktop_plans_choose_plan"] = DesktopString(text = "Choose a reading plan")
+        map["desktop_plans_choose_plan_button"] = DesktopString(text = "Choose a plan")
+        map["desktop_plans_complete_banner"] = DesktopString(args = listOf(DesktopArg("total", "int")), text = "Plan complete ✓ — you finished all {total} days. Start again whenever you are ready.")
+        map["desktop_plans_complete_count"] = DesktopString(args = listOf(DesktopArg("completed", "int"), DesktopArg("total", "int")), text = "{completed} of {total} days complete")
+        map["desktop_plans_complete_ok"] = DesktopString(text = "Plan complete ✓")
+        map["desktop_plans_complete_short"] = DesktopString(args = listOf(DesktopArg("completed", "int"), DesktopArg("total", "int")), text = "{completed} of {total} complete")
+        map["desktop_plans_completed"] = DesktopString(text = "Completed ✓")
+        map["desktop_plans_continue_reading"] = DesktopString(text = "Continue reading")
+        map["desktop_plans_current_day"] = DesktopString(text = "Current day")
+        map["desktop_plans_custom_subtitle"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "Your own readings, {count} day", "other" to "Your own readings, {count} days"))
+        map["desktop_plans_day_counter"] = DesktopString(args = listOf(DesktopArg("current", "int"), DesktopArg("max", "int")), text = "{current} of {max} days")
+        map["desktop_plans_day_of"] = DesktopString(args = listOf(DesktopArg("day", "int"), DesktopArg("total", "int")), text = "Day {day} of {total}")
+        map["desktop_plans_day_passages_a11y"] = DesktopString(args = listOf(DesktopArg("day", "int")), text = "Day {day} passages")
+        map["desktop_plans_day_placeholder"] = DesktopString(text = "Genesis 1-3, Psalms 23")
+        map["desktop_plans_delete_body"] = DesktopString(text = "Its readings and saved progress will be removed. The built-in plans and their progress are not affected.")
+        map["desktop_plans_delete_title"] = DesktopString(text = "Delete your custom plan?")
+        map["desktop_plans_err_max_days"] = DesktopString(args = listOf(DesktopArg("max", "int")), text = "A plan can have at most {max} days.")
+        map["desktop_plans_err_name"] = DesktopString(text = "Give your plan a name.")
+        map["desktop_plans_err_no_days"] = DesktopString(text = "Add at least one day.")
+        map["desktop_plans_err_no_passage"] = DesktopString(text = "Add at least one passage.")
+        map["desktop_plans_err_token"] = DesktopString(args = listOf(DesktopArg("token", "string")), text = "Could not read \"{token}\". Try \"John 3:16\" or \"Psalms 23-25\".")
+        map["desktop_plans_finished_all"] = DesktopString(args = listOf(DesktopArg("total", "int")), text = "You finished all {total} days.")
+        map["desktop_plans_fix_fields"] = DesktopString(text = "Fix the highlighted fields before saving.")
+        map["desktop_plans_in_progress"] = DesktopString(text = "In progress")
+        map["desktop_plans_list_hint"] = DesktopString(text = "The six built-in plans are ready to start, or build one from your own passages.")
+        map["desktop_plans_mark_complete"] = DesktopString(text = "Mark complete")
+        map["desktop_plans_no_readings"] = DesktopString(text = "No readings")
+        map["desktop_plans_not_started"] = DesktopString(text = "Not started")
+        map["desktop_plans_open_a11y"] = DesktopString(args = listOf(DesktopArg("plan", "string")), text = "Open {plan}")
+        map["desktop_plans_open_arrow"] = DesktopString(text = "Open →")
+        map["desktop_plans_open_day_a11y"] = DesktopString(args = listOf(DesktopArg("day", "int")), text = "Open day {day} reading")
+        map["desktop_plans_open_plans_a11y"] = DesktopString(text = "Open reading plans")
+        map["desktop_plans_pill_custom"] = DesktopString(text = "Custom")
+        map["desktop_plans_plan_name"] = DesktopString(text = "Plan name")
+        map["desktop_plans_progress"] = DesktopString(text = "Progress")
+        map["desktop_plans_remove_day_a11y"] = DesktopString(args = listOf(DesktopArg("day", "int")), text = "Remove day {day}")
+        map["desktop_plans_restart_body"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "This clears {count} completed day for this plan and starts again at day 1 on this device.", "other" to "This clears {count} completed days for this plan and starts again at day 1 on this device."))
+        map["desktop_plans_restart_title"] = DesktopString(args = listOf(DesktopArg("plan", "string")), text = "Restart {plan}?")
+        map["desktop_plans_subtitle_preview"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "Pick a pace and keep the step. Progress stays on this device only; OS reminders are not available in the {platform} yet.")
+        map["desktop_plans_today_empty"] = DesktopString(text = "Pick a plan and today's passages will appear here.")
+        map["desktop_plans_today_reading"] = DesktopString(text = "Today's Reading")
+        map["desktop_plans_view_plan"] = DesktopString(text = "View plan →")
+        map["desktop_plans_view_plan_short"] = DesktopString(text = "View plan")
         map["desktop_platform_preview"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "{platform} preview")
         map["desktop_reading_log_add_dialog_title"] = DesktopString(text = "Add reading")
         map["desktop_reading_log_back_a11y"] = DesktopString(text = "Back to Journey")

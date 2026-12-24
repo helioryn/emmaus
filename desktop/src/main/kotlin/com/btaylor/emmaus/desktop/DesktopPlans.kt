@@ -75,8 +75,6 @@ object DesktopPlans {
     const val KEY_CUSTOM_ENTRIES = "customPlan.entries"
     const val MAX_CUSTOM_DAYS = 730
 
-    private const val DEFAULT_CUSTOM_NAME = "Your plan"
-
     private val MAC_SCOPES = mapOf(
         "bible" to 1..66,
         "nt" to 40..66,
@@ -173,13 +171,17 @@ object DesktopPlans {
         val storedName = store.setting(KEY_CUSTOM_NAME).trim()
         val detailed = decodeEntries(store.setting(KEY_CUSTOM_ENTRIES), books)
         if (detailed != null) {
-            val name = storedName.ifBlank { DEFAULT_CUSTOM_NAME }
+            val name = storedName.ifBlank {
+                DesktopStrings.text(DesktopStringKeys.plans_custom_name)
+            }
             val count = detailed.size
-            val noun = if (count == 1) "day" else "days"
             return PlanView(
                 id = PlanLibrary.CUSTOM_PLAN_ID,
                 name = name,
-                subtitle = "Your own readings, $count $noun",
+                subtitle = DesktopStrings.plural(
+                    DesktopStringKeys.desktop_plans_custom_subtitle,
+                    count
+                ),
                 days = detailed,
                 custom = true,
                 bookRange = spanOf(detailed)
@@ -190,16 +192,26 @@ object DesktopPlans {
         if (days <= 0) return null
         val definition = PlanLibrary.customDefinition(scope, days)
         val plan = PlanLibrary.plan(definition, books)
-        val name = storedName.ifBlank { definition.name }
-        return fromLibraryPlan(plan, custom = true, bookRange = scope).copy(name = name)
+        val name = storedName.ifBlank {
+            DesktopStrings.text(DesktopStringKeys.plans_custom_name)
+        }
+        return fromLibraryPlan(plan, custom = true, bookRange = scope)
+            .copy(name = name, subtitle = planScopeLabel(scope))
     }
 
     fun validateCustomPlan(name: String, rawDays: List<String>, books: List<Book>): CustomPlanValidation {
         val cleanName = name.trim()
-        val nameError = if (cleanName.isEmpty()) "Give your plan a name." else null
+        val nameError = if (cleanName.isEmpty()) {
+            DesktopStrings.text(DesktopStringKeys.desktop_plans_err_name)
+        } else {
+            null
+        }
         val generalError = when {
-            rawDays.isEmpty() -> "Add at least one day."
-            rawDays.size > MAX_CUSTOM_DAYS -> "A plan can have at most $MAX_CUSTOM_DAYS days."
+            rawDays.isEmpty() -> DesktopStrings.text(DesktopStringKeys.desktop_plans_err_no_days)
+            rawDays.size > MAX_CUSTOM_DAYS -> DesktopStrings.text(
+                DesktopStringKeys.desktop_plans_err_max_days,
+                MAX_CUSTOM_DAYS
+            )
             else -> null
         }
         if (generalError != null) {
@@ -211,7 +223,7 @@ object DesktopPlans {
             val dayNumber = index + 1
             val split = splitDayTokens(raw)
             if (split.isEmpty()) {
-                errors[dayNumber] = "Add at least one passage."
+                errors[dayNumber] = DesktopStrings.text(DesktopStringKeys.desktop_plans_err_no_passage)
                 return@forEachIndexed
             }
             val readings = mutableListOf<PlanReading>()
@@ -219,7 +231,7 @@ object DesktopPlans {
             for (token in split) {
                 val reading = parseReading(token, books)
                 if (reading == null) {
-                    error = "Could not read \"$token\". Try \"John 3:16\" or \"Psalms 23-25\"."
+                    error = DesktopStrings.text(DesktopStringKeys.desktop_plans_err_token, token)
                     break
                 }
                 readings += reading
@@ -271,7 +283,8 @@ object DesktopPlans {
         plan.days.map { day -> day.readings.joinToString(", ") { readingInput(it, books) } }
 
     fun readingInput(reading: PlanReading, books: List<Book>): String {
-        val name = books.firstOrNull { it.id == reading.book }?.name ?: "Book ${reading.book}"
+        val name = books.firstOrNull { it.id == reading.book }?.name
+            ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, reading.book)
         return when {
             reading.verse != null -> {
                 val end = reading.endVerse?.takeIf { it != reading.verse }?.let { "-$it" } ?: ""
@@ -345,7 +358,11 @@ object DesktopPlans {
                 ) {
                     end++
                 }
-                val bookName = books.firstOrNull { it.id == reading.book }?.name ?: "Book ${reading.book}"
+                val bookName = books.firstOrNull { it.id == reading.book }?.name
+                    ?: DesktopStrings.text(
+                        DesktopStringKeys.desktop_notebook_book_fallback,
+                        reading.book
+                    )
                 parts += if (end > index) {
                     "$bookName ${reading.chapter}–${readings[end].chapter}"
                 } else {
@@ -361,7 +378,8 @@ object DesktopPlans {
     }
 
     fun readingLabel(reading: PlanReading, books: List<Book>): String {
-        val bookName = books.firstOrNull { it.id == reading.book }?.name ?: "Book ${reading.book}"
+        val bookName = books.firstOrNull { it.id == reading.book }?.name
+            ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, reading.book)
         return when {
             reading.verse != null -> {
                 val end = reading.endVerse?.takeIf { it != reading.verse }?.let { "–$it" } ?: ""
@@ -383,15 +401,17 @@ object DesktopPlans {
 
     // Internals
 
-    private fun fromLibraryPlan(plan: ReadingPlan, custom: Boolean, bookRange: IntRange?): PlanView =
-        PlanView(
+    private fun fromLibraryPlan(plan: ReadingPlan, custom: Boolean, bookRange: IntRange?): PlanView {
+        val definition = PlanLibrary.definition(plan.id)
+        return PlanView(
             id = plan.id,
-            name = plan.name,
-            subtitle = plan.subtitle,
+            name = definition?.let { planName(it) } ?: plan.name,
+            subtitle = definition?.let { planSubtitle(it) } ?: plan.subtitle,
             days = plan.days.map { day -> convertDay(day) },
             custom = custom,
             bookRange = bookRange
         )
+    }
 
     private fun convertDay(day: PlanDay): PlanDayView = PlanDayView(
         day = day.day,
