@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
 import com.btaylor.emmaus.R
 import com.btaylor.emmaus.SheetTab
+import com.btaylor.emmaus.data.CommentaryCatalog
 import com.btaylor.emmaus.data.CommentaryEntry
 import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.InterlinearWord
@@ -411,14 +412,7 @@ private fun CrossRefRow(vm: AppViewModel, ref: CrossRef, onClick: () -> Unit) {
     }
 }
 
-private fun workName(work: String): String = when (work) {
-    "matthew-henry" -> "Matthew Henry"
-    "jamieson-fausset-brown" -> "Jamieson–Fausset–Brown"
-    "tyndale" -> "Tyndale Open Study Notes"
-    "geneva" -> "Geneva Bible Notes"
-    "scofield" -> "Scofield Reference Notes"
-    else -> work
-}
+private fun workName(work: String): String = CommentaryCatalog.shortName(work)
 
 @Composable
 private fun CommentaryBlock(vm: AppViewModel, entry: CommentaryEntry, ink: Color, muted: Color, surface: Color) {

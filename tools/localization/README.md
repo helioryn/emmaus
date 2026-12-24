@@ -7,11 +7,11 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`, 1129 keys) |
-| Spanish | `localization/es.json` | AI-drafted full table (1129/1129 keys), **pending native review** |
-| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1129/1129 keys), **pending native review** |
-| French | `localization/fr.json` | AI-drafted full table (1129/1129 keys), **pending native review** |
-| German | `localization/de.json` | AI-drafted full table (1129/1129 keys), **pending native review** |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 1231 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (1231/1231 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1231/1231 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (1231/1231 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (1231/1231 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
 Translations are AI-drafted from `en.json` against the biblical-term glossary
@@ -251,7 +251,7 @@ translation codes, licence names or attribution URLs.
   (`DesktopVerseActions.kt` — note/highlight/bookmark/memorise/copy/share/read-
   aloud chips with states/a11y, highlight palette names, note dialog, tags and
   mentions) — pass 4.
-- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1129).
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1231).
 - **Still hardcoded English (next slices):** desktop Reader
   (`DesktopApp.kt`/`DesktopReading.kt` and reader helpers),
   Reading plans (`DesktopPlans.kt`/`DesktopPlansScreen.kt`,

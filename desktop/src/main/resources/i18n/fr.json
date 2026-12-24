@@ -329,6 +329,9 @@
     "common_back_home": {
       "text": "← Accueil"
     },
+    "common_back_library": {
+      "text": "← Bibliothèque"
+    },
     "common_chapters": {
       "text": "Chapitres"
     },
@@ -1072,6 +1075,9 @@
     },
     "desktop_nav_memory": {
       "text": "Mémorisation"
+    },
+    "desktop_nav_study": {
+      "text": "Bureau d’étude"
     },
     "desktop_note_add_tag": {
       "text": "Ajouter une étiquette"
@@ -3056,6 +3062,39 @@
     "journey_next_mark": {
       "text": "Prochaine marque"
     },
+    "journey_reading_log_counts": {
+      "args": [
+        {
+          "name": "chaptersRead",
+          "type": "int"
+        },
+        {
+          "name": "totalChapters",
+          "type": "int"
+        },
+        {
+          "name": "booksFinished",
+          "type": "int"
+        },
+        {
+          "name": "booksTotal",
+          "type": "int"
+        }
+      ],
+      "text": "{chaptersRead} sur {totalChapters} chapitres · {booksFinished} sur {booksTotal} livres terminés"
+    },
+    "journey_reading_log_hint": {
+      "text": "Journal jour par jour, totaux du mois et de l'année, et une carte à compléter des 66 livres. Ajoutez aussi les lectures faites ailleurs. D'après ce qui est enregistré sur cet appareil."
+    },
+    "journey_reading_log_progress": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "string"
+        }
+      ],
+      "text": "Bible lue jusqu'ici : {percent} →"
+    },
     "journey_scene_a11y_all": {
       "args": [
         {
@@ -3123,6 +3162,12 @@
     "library_journey_title": {
       "text": "Chemin"
     },
+    "library_memory_subtitle": {
+      "text": "Des versets à mémoriser, avec une révision espacée douce et un entraînement à partir des premières lettres"
+    },
+    "library_memory_title": {
+      "text": "Mémorisation"
+    },
     "library_packs_subtitle": {
       "text": "Installez d’autres Bibles ou retirez celles dont vous n’avez plus besoin"
     },
@@ -3161,6 +3206,316 @@
     },
     "mark_card_share": {
       "text": "Partager la marque"
+    },
+    "memory_a11y_hide": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Masquer {reference}"
+    },
+    "memory_a11y_show": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Afficher {reference}"
+    },
+    "memory_add_verse": {
+      "text": "Ajouter un verset"
+    },
+    "memory_again_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} reste dans la file d'aujourd'hui."
+    },
+    "memory_all_clear": {
+      "text": "Tout est à jour"
+    },
+    "memory_already_saved": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} est déjà enregistré."
+    },
+    "memory_check": {
+      "text": "Vérifier"
+    },
+    "memory_due_today": {
+      "text": "à revoir aujourd'hui"
+    },
+    "memory_full_verse_note": {
+      "text": "Voici le verset entier. Masquez-le à nouveau quand vous voulez essayer de mémoire."
+    },
+    "memory_grade_hint": {
+      "text": "Évaluez à quel point vous vous en souvenez. « Encore » le ramène plus tard aujourd'hui ; il n'y a aucune pénalité."
+    },
+    "memory_hide_verse": {
+      "text": "Masquer le verset"
+    },
+    "memory_missing_body": {
+      "text": "La référence est peut-être hors limites pour cette traduction, ou le verset manque dans la bibliothèque. Supprimez-le pour que la file d'aujourd'hui puisse continuer."
+    },
+    "memory_missing_practice_body": {
+      "text": "Supprimez-le si la référence est erronée ou si le verset manque dans votre bibliothèque."
+    },
+    "memory_missing_title": {
+      "text": "Le texte du verset n'est pas disponible pour cette référence."
+    },
+    "memory_next_due_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} : à revoir le {date}."
+    },
+    "memory_next_hint": {
+      "text": "Indice suivant"
+    },
+    "memory_practice": {
+      "text": "Entraînement"
+    },
+    "memory_practice_empty": {
+      "text": "Enregistrez un verset ci-dessous et il apparaîtra ici pour l'entraînement aux premières lettres."
+    },
+    "memory_practise": {
+      "text": "S'entraîner"
+    },
+    "memory_prompt_a11y_first": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Indice des premières lettres pour {reference}"
+    },
+    "memory_prompt_a11y_full": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Verset complet pour {reference}"
+    },
+    "memory_prompt_a11y_peek": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Indices de mots pour {reference}"
+    },
+    "memory_queue_empty_done": {
+      "text": "Rien à réviser aujourd'hui. Revenez demain, ou entraînez-vous avec un verset enregistré ci-dessous."
+    },
+    "memory_queue_empty_new": {
+      "text": "Rien à réviser pour l'instant. Enregistrez un verset ci-dessous pour commencer."
+    },
+    "memory_reference": {
+      "text": "Référence"
+    },
+    "memory_reference_a11y": {
+      "text": "Référence du verset à enregistrer pour l'entraînement à la mémorisation"
+    },
+    "memory_reference_hint_empty": {
+      "text": "Saisissez un verset comme John 3:16 ou Psalm 23:1."
+    },
+    "memory_reference_hint_save": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Enregistrera {reference} ({translation}) pour l'entraînement à la mémorisation."
+    },
+    "memory_reference_hint_try": {
+      "text": "Essayez un livre, un chapitre et un verset — par exemple John 3:16, Romans 8:28 ou Ps 23:1."
+    },
+    "memory_reference_placeholder": {
+      "text": "John 3:16 ou Psalm 23:1"
+    },
+    "memory_remove": {
+      "text": "Retirer"
+    },
+    "memory_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Retirer {reference} de l'entraînement à la mémorisation"
+    },
+    "memory_remove_from_practice": {
+      "text": "Retirer de l'entraînement à la mémorisation"
+    },
+    "memory_removed_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} a été retiré de l'entraînement à la mémorisation."
+    },
+    "memory_review_streak": {
+      "text": "série de révision"
+    },
+    "memory_reviewed_times": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "révisé {count}×"
+    },
+    "memory_reviewed_today": {
+      "text": "révisés aujourd'hui"
+    },
+    "memory_save_a11y": {
+      "text": "Enregistrer le verset pour l'entraînement à la mémorisation"
+    },
+    "memory_save_verse": {
+      "text": "Enregistrer le verset"
+    },
+    "memory_saved": {
+      "text": "enregistrés"
+    },
+    "memory_saved_empty": {
+      "text": "Aucun verset enregistré pour l'instant. Ajoutez-en un ci-dessus, choisissez un verset de départ, ou appuyez sur Mémoriser sur n'importe quel verset du lecteur."
+    },
+    "memory_saved_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} ({translation}) enregistré pour l'entraînement à la mémorisation."
+    },
+    "memory_saved_verses": {
+      "text": "Versets enregistrés"
+    },
+    "memory_show_verse": {
+      "text": "Afficher le verset"
+    },
+    "memory_stage_first_letters": {
+      "text": "Premières lettres"
+    },
+    "memory_stage_full": {
+      "text": "Verset complet"
+    },
+    "memory_stage_peek_words": {
+      "text": "Voir des mots"
+    },
+    "memory_starter_not_available": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Non disponible en {translation}."
+    },
+    "memory_starter_saved": {
+      "text": "Enregistré ✓"
+    },
+    "memory_starter_verses": {
+      "text": "Versets de départ"
+    },
+    "memory_starters_body": {
+      "text": "Facultatif. Le texte du verset provient de votre bibliothèque installée, dans la traduction choisie ci-dessus."
+    },
+    "memory_subtitle": {
+      "text": "Masquez les mots petit à petit et laissez-les s'imprimer. Rien n'est noté et tout reste sur cet appareil."
+    },
+    "memory_to_review": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} à réviser",
+        "other": "{count} à réviser"
+      }
+    },
+    "memory_translation_a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "Traduction pour les nouveaux versets à mémoriser : {name}. Changer de traduction"
+    },
+    "memory_translation_fallback": {
+      "args": [
+        {
+          "name": "shown",
+          "type": "string"
+        },
+        {
+          "name": "stored",
+          "type": "string"
+        }
+      ],
+      "text": "{shown} (solution de repli ; {stored} indisponible)"
+    },
+    "memory_translation_picker": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Traduction : {translation}"
+    },
+    "memory_type_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Tapez de mémoire pour {reference}"
+    },
+    "memory_type_label": {
+      "text": "Tapez de mémoire (auto-vérification facultative)"
+    },
+    "memory_type_placeholder": {
+      "text": "Commencez à taper le verset tel que vous vous en souvenez"
     },
     "milestone_category_paths": {
       "text": "Parcours"
@@ -4256,6 +4611,171 @@
       ],
       "text": "Verset {number}, {text}. {code} : {parallel}"
     },
+    "reading_log_add_reading": {
+      "text": "Ajouter une lecture…"
+    },
+    "reading_log_added_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} ajouté le {date}."
+    },
+    "reading_log_already_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} est déjà dans votre journal pour le {date}."
+    },
+    "reading_log_back": {
+      "text": "← Chemin"
+    },
+    "reading_log_best_streak": {
+      "text": "meilleure série"
+    },
+    "reading_log_bible_so_far": {
+      "text": "Bible lue jusqu'ici"
+    },
+    "reading_log_book_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "read",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{book} : {read} chapitres lus sur {total}"
+    },
+    "reading_log_chapters_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} chapitre",
+        "other": "{count} chapitres"
+      }
+    },
+    "reading_log_chapters_this_month": {
+      "text": "chapitres ce mois-ci"
+    },
+    "reading_log_chapters_this_year": {
+      "text": "chapitres cette année"
+    },
+    "reading_log_current_streak": {
+      "text": "série actuelle"
+    },
+    "reading_log_date_a11y": {
+      "text": "Date de lecture au format YYYY-MM-DD"
+    },
+    "reading_log_date_error": {
+      "text": "Saisissez une date au format YYYY-MM-DD."
+    },
+    "reading_log_date_future": {
+      "text": "Choisissez aujourd'hui ou une date antérieure."
+    },
+    "reading_log_date_label": {
+      "text": "Date (YYYY-MM-DD)"
+    },
+    "reading_log_day_by_day": {
+      "text": "Jour après jour"
+    },
+    "reading_log_days_this_month": {
+      "text": "jours ce mois-ci"
+    },
+    "reading_log_days_this_year": {
+      "text": "jours cette année"
+    },
+    "reading_log_dialog_body": {
+      "text": "Enregistrez un chapitre lu sur papier ou dans une autre application. Il compte pour votre journal, votre série et la Bible lue jusqu'ici."
+    },
+    "reading_log_earlier_hint": {
+      "text": "Les chapitres plus anciens sont datés de la dernière fois que chacun a été ouvert dans Emmaus."
+    },
+    "reading_log_elsewhere_body": {
+      "text": "Lu sur papier ou dans une autre application ? Ajoutez le chapitre pour que votre journal, votre série et la Bible lue jusqu'ici l'incluent."
+    },
+    "reading_log_elsewhere_title": {
+      "text": "Lectures faites ailleurs"
+    },
+    "reading_log_empty": {
+      "text": "Rien d'enregistré pour l'instant. Ouvrez un chapitre dans Emmaus pour commencer votre journal, ou ajoutez une lecture faite ailleurs."
+    },
+    "reading_log_logs_preview": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "Enregistre {reference} le {date}."
+    },
+    "reading_log_progress_hint": {
+      "text": "D'après les chapitres enregistrés dans votre historique et votre journal de lecture. Les livres pleins sont terminés ; les livres teintés sont commencés. Sélectionnez un livre pour l'ouvrir."
+    },
+    "reading_log_ref_error": {
+      "text": "Essayez un livre et un chapitre, comme John 3, Ps 23 ou 1 Cor 13."
+    },
+    "reading_log_reference_a11y": {
+      "text": "Référence lue, comme John 3"
+    },
+    "reading_log_reference_hint": {
+      "text": "Saisissez un livre et un chapitre, comme John 3 ou Ps 23."
+    },
+    "reading_log_reference_placeholder": {
+      "text": "John 3 ou Ps 23"
+    },
+    "reading_log_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "Retirer {reference} du {date}"
+    },
+    "reading_log_rhythm": {
+      "text": "Rythme"
+    },
+    "reading_log_rhythm_hint": {
+      "text": "Les comptes viennent des chapitres de votre journal et des jours où vous avez lu dans Emmaus (y compris les lectures ajoutées à la main)."
+    },
+    "reading_log_subtitle": {
+      "text": "Ce que vous avez lu, jour après jour — chapitres ouverts dans Emmaus et lectures que vous ajoutez vous-même. Conservé sur cet appareil."
+    },
+    "reading_log_title": {
+      "text": "Journal de lecture"
+    },
     "reminder_channel_description": {
       "text": "Un rappel de plan de lecture et un verset du jour."
     },
@@ -4611,7 +5131,7 @@
           "type": "string"
         }
       ],
-      "text": "Emmaus {version} · une Bible d’étude pour Android.\n\n42 Bibles hors ligne : KJV avec Strong et lettres rouges, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, ainsi que le chinois, l’espagnol, le français, l’allemand, le portugais, le russe, le coréen, le japonais, le turc, le vietnamien, le thaï et d’autres. WLC hébreu, Nouveau Testament grec, Vulgate et arabe Van Dyck. Textes du domaine public avec l’aimable autorisation d’eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). Lexiques et interlinéaire STEPBible (CC BY 4.0). Références croisées de openbible.info (CC BY). Commentaires et dictionnaires du domaine public."
+      "text": "Emmaus {version} · une Bible d’étude pour Android.\n\n42 Bibles hors ligne : KJV avec Strong et lettres rouges, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, ainsi que le chinois, l’espagnol, le français, l’allemand, le portugais, le russe, le coréen, le japonais, le turc, le vietnamien, le thaï et d’autres. WLC hébreu, Nouveau Testament grec, Vulgate et arabe Van Dyck. Textes du domaine public avec l’aimable autorisation d’eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). Lexiques et interlinéaire STEPBible (CC BY 4.0). Références croisées de openbible.info (CC BY). Commentaires : Matthew Henry, Jamieson–Fausset–Brown, notes de Genève, John Gill et John Lightfoot (domaine public) ; Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/) ; Scofield Reference Notes (domaine public). Dictionnaires du domaine public."
     },
     "settings_about_licence": {
       "text": "Code disponible sous la PolyForm Noncommercial License 1.0.0. Gratuit pour un usage personnel, d’église, scolaire, caritatif et gouvernemental ; l’usage commercial exige une licence payante."
@@ -5113,11 +5633,17 @@
     "verse_actions_highlight": {
       "text": "Surligner"
     },
+    "verse_actions_memorise": {
+      "text": "Mémoriser"
+    },
     "verse_actions_remove_bookmark": {
       "text": "Retirer le marque-page"
     },
     "verse_actions_remove_highlight": {
       "text": "Retirer le surlignage"
+    },
+    "verse_actions_remove_memorise": {
+      "text": "Retirer de l'entraînement à la mémorisation"
     },
     "verse_actions_study": {
       "text": "Étudier ce verset"

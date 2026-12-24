@@ -389,6 +389,8 @@ final class BibleStore {
         "tyndale": "Tyndale Open Study Notes",
         "geneva": "Geneva Bible Notes",
         "scofield": "Scofield Reference Notes",
+        "john-gill": "John Gill",
+        "lightfoot": "John Lightfoot",
     ]
 
     func commentary(book: Int, chapter: Int, verse: Int) -> [CommentaryEntry] {

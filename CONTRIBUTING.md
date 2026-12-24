@@ -189,8 +189,9 @@ Open a **translation request** issue first, with:
 ## Doctrine
 
 Emmaus ships historical commentary — Matthew Henry, Jamieson-Fausset-Brown,
-Geneva, Scofield, Tyndale Open Study Notes — because those works are public
-domain or openly licensed. Their presence is not an endorsement of every note.
+Geneva, John Gill, John Lightfoot, Scofield, Tyndale Open Study Notes —
+because those works are public domain or openly licensed. Their presence is
+not an endorsement of every note.
 They disagree with each other, and with the maintainer, and that is fine.
 
 Therefore:
