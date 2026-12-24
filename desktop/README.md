@@ -128,10 +128,12 @@ jpackage if set), from `desktop`:
 
 ```powershell
 .\package_windows.ps1            # version from build.gradle.kts
-.\package_windows.ps1 1.1.3      # explicit version
+.\package_windows.ps1 1.2.0      # explicit version (must match build.gradle.kts)
 ```
 
-The script runs `gradlew.bat test packageMsi --no-daemon --stacktrace`, copies
+The script reads the version from `build.gradle.kts`; an explicit `-Version`
+that does not match it fails before Gradle runs, so the copied MSI can never be
+misnamed. It then runs `gradlew.bat test packageMsi --no-daemon --stacktrace`, copies
 `build\compose\binaries\main\msi\Emmaus-<version>.msi` to
 `..\dist\Emmaus-<version>.msi` (or `$env:EMMAUS_DIST`) and prints the path,
 size and SHA-256. The underlying Gradle tasks are `packageMsi` (and `test`);
@@ -161,12 +163,13 @@ What the Windows preview is:
   library; `--db=` and `EMMAUS_DB` work as on Linux.
 - **Read aloud / TTS is not available in the Windows preview yet.** There are no
   Linux speech-engine install hints on Windows; Settings shows that read-aloud
-  is not available yet (the reading-speed setting is kept). No cloud voice is
-  used.
+  is not available yet (the reading-speed setting is kept), and its card
+  subtitle says so instead of promising offline speech. No cloud voice is used.
 - **No in-app update install:** the update check still reads the latest GitHub
-  release and offers only the Linux downloads (AppImage, then `.deb`, `.rpm` or
-  tarball). The release also carries `Emmaus-<version>.msi` from v1.1.3, but
-  Windows has no in-app update install yet; new MSIs are installed by hand.
+  release. On Windows it offers the release page and, when the release carries
+  `Emmaus-<version>.msi`, a **Download Windows MSI** link — never the Linux
+  package; a release without an MSI links only the release page. Windows has no
+  in-app update install yet; new MSIs are installed by hand.
 - **Published preview:** the early, unsigned `Emmaus-<version>.msi` is attached
   to releases from v1.1.3 (the website lists it as an unsigned preview). Windows
   SmartScreen may warn on install; choose **More info → Run anyway**. The MSI

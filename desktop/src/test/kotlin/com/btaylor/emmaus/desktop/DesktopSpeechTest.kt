@@ -439,6 +439,22 @@ class DesktopSpeechTest {
     }
 
     @Test
+    fun readAloudSettingsSubtitleIsHonestOnWindowsAndUnchangedOnLinux() {
+        val linuxSubtitle = "Offline local speech on this computer. Nothing is sent to a cloud voice."
+        assertEquals(
+            linuxSubtitle,
+            DesktopSpeech.settingsSubtitle(isWindows = false, linuxSubtitle = linuxSubtitle)
+        )
+        val windowsSubtitle = DesktopSpeech.settingsSubtitle(isWindows = true, linuxSubtitle = linuxSubtitle)
+        assertEquals(DesktopSpeech.WINDOWS_SETTINGS_SUBTITLE, windowsSubtitle)
+        assertTrue(windowsSubtitle.contains("not available in the Windows preview yet", ignoreCase = true))
+        assertTrue(windowsSubtitle.contains("reading speed", ignoreCase = true))
+        assertFalse(windowsSubtitle.contains("Offline local speech"))
+        assertFalse(windowsSubtitle.contains("Speech Dispatcher"))
+        assertFalse(windowsSubtitle.contains("espeak"))
+    }
+
+    @Test
     fun windowsSpeechCleanlyReportsUnavailableWithoutAptInstructions() {
         // Even if Linux commands appear on PATH, the Windows preview does not probe them.
         val runtime = runtimeWith("spd-say", "espeak-ng", "espeak")

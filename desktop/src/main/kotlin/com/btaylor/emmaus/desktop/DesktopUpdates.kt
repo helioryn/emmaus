@@ -16,7 +16,12 @@ import java.time.Duration
 /** One downloadable file attached to a GitHub release. */
 data class UpdateAsset(val name: String, val url: String, val size: Long = 0L)
 
-/** A stable GitHub release that has a Linux package available. */
+/**
+ * A stable GitHub release that has a package available for the desktop
+ * platform. [download] is the package for that platform: the Linux package on
+ * Linux, the Windows preview MSI on Windows, or null when the release has none
+ * for the platform (the card then links only the release page).
+ */
 data class AvailableUpdate(
     val version: String,
     val tag: String,
@@ -92,7 +97,8 @@ object DesktopUpdates {
 
     fun check(
         currentVersion: String,
-        client: UpdateHttpClient = JdkUpdateHttpClient
+        client: UpdateHttpClient = JdkUpdateHttpClient,
+        isWindows: Boolean = DesktopPlatform.isWindows()
     ): UpdateCheckResult {
         val response = try {
             client.get(RELEASES_API, REQUEST_HEADERS)
@@ -102,11 +108,19 @@ object DesktopUpdates {
         } catch (error: Exception) {
             return UpdateCheckResult.Failed(networkFailureMessage(error))
         }
-        return mapResponse(response, currentVersion)
+        return mapResponse(response, currentVersion, isWindows)
     }
 
-    /** Maps one HTTP response to an update state with plain, non-technical messages. */
-    fun mapResponse(response: UpdateHttpResponse, currentVersion: String): UpdateCheckResult {
+    /**
+     * Maps one HTTP response to an update state with plain, non-technical
+     * messages. [isWindows] selects Windows preview rules (MSI download, no
+     * Linux download pill); it defaults to false so tests stay deterministic.
+     */
+    fun mapResponse(
+        response: UpdateHttpResponse,
+        currentVersion: String,
+        isWindows: Boolean = false
+    ): UpdateCheckResult {
         val status = response.status
         if (status == 200) {
             val root = runCatching { JSONObject(response.body) }.getOrNull()
@@ -114,8 +128,8 @@ object DesktopUpdates {
                     "GitHub returned an update response this app could not read. Try again later."
                 )
             // Drafts, prereleases, non-version tags (packs-v2) and releases without
-            // a Linux package are ignored, not treated as an update.
-            val update = parseReleaseObject(root) ?: return UpdateCheckResult.UpToDate(currentVersion)
+            // a desktop package for this platform are ignored, not treated as an update.
+            val update = parseReleaseObject(root, isWindows) ?: return UpdateCheckResult.UpToDate(currentVersion)
             return if (isNewer(update.version, currentVersion)) {
                 UpdateCheckResult.Available(update, currentVersion)
             } else {
@@ -160,17 +174,31 @@ object DesktopUpdates {
             ?.value
             ?.trim()
 
-    /** Parses one release JSON payload; returns null for anything not usable on Linux. */
-    fun parseRelease(json: String): AvailableUpdate? =
-        runCatching { JSONObject(json) }.getOrNull()?.let(::parseReleaseObject)
+    /**
+     * Parses one release JSON payload; returns null for anything not usable on
+     * the desktop platform. [isWindows] selects the Windows preview MSI and
+     * accepts a release that ships only the MSI; Linux stays unchanged.
+     */
+    fun parseRelease(json: String, isWindows: Boolean = false): AvailableUpdate? =
+        runCatching { JSONObject(json) }.getOrNull()?.let { parseReleaseObject(it, isWindows) }
 
-    private fun parseReleaseObject(root: JSONObject): AvailableUpdate? {
+    private fun parseReleaseObject(root: JSONObject, isWindows: Boolean): AvailableUpdate? {
         if (root.optBoolean("draft", false) || root.optBoolean("prerelease", false)) return null
         if (!root.has("tag_name") || root.isNull("tag_name")) return null
         val tag = root.optString("tag_name").trim()
         val version = parseStableTag(tag) ?: return null
         val assets = parseAssets(root.optJSONArray("assets"))
-        val download = selectLinuxDownload(assets, version) ?: return null
+        val linuxDownload = selectLinuxDownload(assets, version)
+        val windowsDownload = selectWindowsDownload(assets, version)
+        // Linux keeps requiring a Linux package. Windows reports a newer release
+        // when it carries either desktop package, but only ever links the MSI.
+        val hasPackage = if (isWindows) {
+            windowsDownload != null || linuxDownload != null
+        } else {
+            linuxDownload != null
+        }
+        if (!hasPackage) return null
+        val download = if (isWindows) windowsDownload else linuxDownload
         val html = if (!root.isNull("html_url")) root.optString("html_url").trim() else ""
         val releasePageUrl = html.takeIf { it.startsWith("https://") } ?: (RELEASE_TAG_BASE + tag)
         val notes = if (root.isNull("body")) "" else root.optString("body")
@@ -234,19 +262,47 @@ object DesktopUpdates {
     }
 
     /**
-     * Plain hint under an available update. Releases carry Linux packages and a
-     * Windows preview MSI; the check only links to the release page and never
-     * installs updates on any platform.
+     * Picks the Windows preview MSI from a release's assets: prefer one whose
+     * name matches [version], then any `.msi`. HTTPS only, matching
+     * [selectLinuxDownload].
      */
-    fun installHint(isWindows: Boolean): String =
+    fun selectWindowsDownload(assets: List<UpdateAsset>, version: String): UpdateAsset? {
+        val cleanVersion = version.trim().removePrefix("v").removePrefix("V")
+        val candidates = assets.filter { asset ->
+            asset.url.startsWith("https://") && asset.name.lowercase().endsWith(".msi")
+        }
+        if (candidates.isEmpty()) return null
+        val matching = if (cleanVersion.isBlank()) {
+            emptyList()
+        } else {
+            candidates.filter { it.name.contains(cleanVersion) }
+        }
+        return (if (matching.isNotEmpty()) matching else candidates).sortedBy { it.name }.firstOrNull()
+    }
+
+    /**
+     * Plain hint under an available update. Releases carry Linux packages and a
+     * Windows preview MSI; the check only links to the release page (and the
+     * package for this platform) and never installs updates on any platform.
+     * [windowsMsi] says whether this release attached the Windows MSI.
+     */
+    fun installHint(isWindows: Boolean, windowsMsi: Boolean = true): String =
         if (isWindows) {
-            "Emmaus does not replace itself. The download button above is for the Linux preview; " +
-                "the Windows preview MSI is on the GitHub Releases page. There is no in-app update " +
-                "install on Windows yet."
+            val msiNote = if (windowsMsi) {
+                "The Windows preview MSI is on the GitHub Releases page; download it and install it by hand."
+            } else {
+                "This release has no Windows preview MSI attached yet; follow the GitHub Releases page " +
+                    "for a newer build."
+            }
+            "Emmaus does not replace itself. $msiNote There is no in-app update install on Windows yet."
         } else {
             "Emmaus does not replace itself. Download the package for your Linux " +
                 "distribution from GitHub Releases and install it normally."
         }
+
+    /** Label for the download link in the Updates card. */
+    fun downloadLabel(asset: UpdateAsset, isWindows: Boolean): String =
+        if (isWindows) "Download Windows MSI" else "Download ${asset.name}"
 
     /** True when [candidate] is a newer semver than [current]; invalid tags are never newer. */
     fun isNewer(candidate: String, current: String): Boolean {

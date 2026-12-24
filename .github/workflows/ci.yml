@@ -193,6 +193,26 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $wixDir
           Add-Content -Path $env:GITHUB_ENV -Value "WIX=$wixDir"
 
+      - name: Check package_windows.ps1
+        shell: pwsh
+        run: |
+          $script = Join-Path (Get-Location) "package_windows.ps1"
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host $_ }
+            throw "package_windows.ps1 has $($errors.Count) parse error(s)"
+          }
+          # A mismatched -Version must fail before Gradle runs: cheap check that
+          # the script's version guard is wired up without a full build.
+          $rejected = $false
+          try { & $script -Version "0.0.0-ci-mismatch" } catch { $rejected = $true }
+          if (-not $rejected) {
+            throw "package_windows.ps1 accepted a -Version that does not match build.gradle.kts"
+          }
+          Write-Host "package_windows.ps1 parses and rejects a mismatched -Version."
+
       - name: Unit tests
         run: .\gradlew.bat test --no-daemon --console=plain
 
