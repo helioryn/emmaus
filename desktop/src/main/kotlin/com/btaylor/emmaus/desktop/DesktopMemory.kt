@@ -34,7 +34,7 @@ data class MemoryVerse(
     fun label(books: List<Book>): String {
         val name = books.firstOrNull { it.id == book }?.name
             ?: com.btaylor.emmaus.data.ComicBookNames[book]
-            ?: "Book $book"
+            ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, book)
         val end = endVerse
         return if (end != null && end != verse) {
             "$name $chapter:$verse–$end"
@@ -45,10 +45,22 @@ data class MemoryVerse(
 }
 
 /** Three gentle choices; none of them is a failure. */
-enum class MemoryGrade(val label: String, val detail: String) {
-    AGAIN("Again", "Show it again today"),
-    GOOD("Good", "See it a little later"),
-    EASY("Easy", "See it much later")
+enum class MemoryGrade {
+    AGAIN, GOOD, EASY;
+
+    val label: String
+        get() = when (this) {
+            AGAIN -> DesktopStrings.text(DesktopStringKeys.desktop_memory_grade_again)
+            GOOD -> DesktopStrings.text(DesktopStringKeys.desktop_memory_grade_good)
+            EASY -> DesktopStrings.text(DesktopStringKeys.desktop_memory_grade_easy)
+        }
+
+    val detail: String
+        get() = when (this) {
+            AGAIN -> DesktopStrings.text(DesktopStringKeys.desktop_memory_grade_again_detail)
+            GOOD -> DesktopStrings.text(DesktopStringKeys.desktop_memory_grade_good_detail)
+            EASY -> DesktopStrings.text(DesktopStringKeys.desktop_memory_grade_easy_detail)
+        }
 }
 
 /**
@@ -161,25 +173,31 @@ object MemorySchedule {
         val days = java.time.temporal.ChronoUnit.DAYS.between(today, verse.due)
         return when {
             days < 0L -> when (days) {
-                -1L -> "Due yesterday"
-                else -> "Due ${-days} days ago"
+                -1L -> DesktopStrings.text(DesktopStringKeys.desktop_memory_due_yesterday)
+                else -> DesktopStrings.text(DesktopStringKeys.desktop_memory_due_days_ago, (-days).toInt())
             }
             days == 0L -> when {
-                verse.isNew -> "New · due today"
-                verse.lastReviewed == today -> "Reviewed today"
-                else -> "Due today"
+                verse.isNew -> DesktopStrings.text(DesktopStringKeys.desktop_memory_new_due_today)
+                verse.lastReviewed == today ->
+                    DesktopStrings.text(DesktopStringKeys.desktop_memory_reviewed_today_due)
+                else -> DesktopStrings.text(DesktopStringKeys.desktop_memory_due_today)
             }
-            days == 1L -> "Due tomorrow"
-            else -> "Due in $days days"
+            days == 1L -> DesktopStrings.text(DesktopStringKeys.desktop_memory_due_tomorrow)
+            else -> DesktopStrings.text(DesktopStringKeys.desktop_memory_due_in_days, days.toInt())
         }
     }
 }
 
 /** Assist levels for memory practice, from least to most help. */
-enum class RevealStage(val label: String) {
-    FIRST_LETTERS("First letters"),
-    PEEK_WORDS("Peek words"),
-    FULL("Full verse")
+enum class RevealStage {
+    FIRST_LETTERS, PEEK_WORDS, FULL;
+
+    val label: String
+        get() = when (this) {
+            FIRST_LETTERS -> DesktopStrings.text(DesktopStringKeys.memory_stage_first_letters)
+            PEEK_WORDS -> DesktopStrings.text(DesktopStringKeys.memory_stage_peek_words)
+            FULL -> DesktopStrings.text(DesktopStringKeys.memory_stage_full)
+        }
 }
 
 /**
@@ -237,9 +255,9 @@ object MemoryPrompt {
     }
 
     fun accessibilityLabel(reference: String, stage: RevealStage): String = when (stage) {
-        RevealStage.FIRST_LETTERS -> "First-letter prompt for $reference"
-        RevealStage.PEEK_WORDS -> "Word hints for $reference"
-        RevealStage.FULL -> "Full verse for $reference"
+        RevealStage.FIRST_LETTERS -> DesktopStrings.text(DesktopStringKeys.memory_prompt_a11y_first, reference)
+        RevealStage.PEEK_WORDS -> DesktopStrings.text(DesktopStringKeys.memory_prompt_a11y_peek, reference)
+        RevealStage.FULL -> DesktopStrings.text(DesktopStringKeys.memory_prompt_a11y_full, reference)
     }
 }
 
@@ -270,7 +288,10 @@ object MemoryRecall {
         val expected = normalizeWords(actual)
         val given = normalizeWords(typed)
         if (expected.isEmpty()) {
-            return RecallResult(0, 0, false, null, "This verse text is not available yet.")
+            return RecallResult(
+                0, 0, false, null,
+                DesktopStrings.text(DesktopStringKeys.desktop_memory_recall_unavailable)
+            )
         }
         val matched = (0 until minOf(expected.size, given.size))
             .count { expected[it] == given[it] }
@@ -283,10 +304,13 @@ object MemoryRecall {
             }
         }
         val message = when {
-            given.isEmpty() -> "Type what you remember, then check. Nothing is scored."
-            perfect -> "Matches the verse — well done."
-            else -> "You recalled $matched of ${expected.size} words in place. " +
-                "Peek at the verse again whenever you like; nothing is scored."
+            given.isEmpty() -> DesktopStrings.text(DesktopStringKeys.desktop_memory_recall_empty)
+            perfect -> DesktopStrings.text(DesktopStringKeys.desktop_memory_recall_perfect)
+            else -> DesktopStrings.text(
+                DesktopStringKeys.desktop_memory_recall_partial,
+                matched,
+                expected.size
+            )
         }
         return RecallResult(
             totalWords = expected.size,
@@ -371,25 +395,42 @@ object DesktopMemory {
         translationInstalled: Boolean,
         hasVerse: (Int) -> Boolean
     ): String? {
-        if (book == null) return "That book isn't in your library."
+        if (book == null) return DesktopStrings.text(DesktopStringKeys.desktop_memory_err_no_book)
         if (chapter < 1 || chapter > book.chapters) {
-            return "${book.name} has ${book.chapters} ${if (book.chapters == 1) "chapter" else "chapters"}."
+            return DesktopStrings.plural(
+                DesktopStringKeys.desktop_memory_err_chapters,
+                book.chapters,
+                book.name
+            )
         }
-        if (verse < 1) return "Add a verse number, like ${book.name} $chapter:1."
+        if (verse < 1) {
+            return DesktopStrings.text(
+                DesktopStringKeys.desktop_memory_err_add_verse,
+                "${book.name} $chapter:1"
+            )
+        }
         val end = endVerse ?: verse
-        if (end < verse) return "The range ends before it starts."
+        if (end < verse) return DesktopStrings.text(DesktopStringKeys.desktop_memory_err_range_order)
         if (end - verse + 1 > MAX_RANGE_VERSES) {
-            return "Choose a shorter range (up to $MAX_RANGE_VERSES verses)."
+            return DesktopStrings.text(DesktopStringKeys.desktop_memory_err_range_long, MAX_RANGE_VERSES)
         }
         if (!translationInstalled) {
-            return "$translation isn't installed. Install it or pick another translation before saving."
+            return DesktopStrings.text(DesktopStringKeys.desktop_memory_err_not_installed, translation)
         }
         for (number in verse..end) {
             if (!hasVerse(number)) {
                 return if (end == verse) {
-                    "${book.name} $chapter:$verse isn't in $translation. Check the verse number."
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_memory_err_verse_missing,
+                        "${book.name} $chapter:$verse",
+                        translation
+                    )
                 } else {
-                    "${book.name} $chapter:$verse–$end isn't fully in $translation. Check the verse numbers."
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_memory_err_range_missing,
+                        "${book.name} $chapter:$verse–$end",
+                        translation
+                    )
                 }
             }
         }

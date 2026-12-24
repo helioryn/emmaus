@@ -492,6 +492,46 @@ class DesktopLocalizationTest {
     }
 
     @Test
+    fun memoryAndShareCardKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals("Otra vez", MemoryGrade.AGAIN.label)
+            assertEquals("Muéstralo otra vez hoy", MemoryGrade.AGAIN.detail)
+            assertEquals("Primeras letras", RevealStage.FIRST_LETTERS.label)
+            assertEquals(
+                "El texto de este versículo aún no está disponible.",
+                MemoryRecall.check("", "").message
+            )
+            assertEquals(
+                "Ese libro no está en tu biblioteca.",
+                DesktopMemory.validateReference(null, 1, 1, null, "KJV", true) { true }
+            )
+            assertEquals(
+                "Elige dónde guardar: PNG de tarjeta de versículo.",
+                DesktopShareCards.verseCardExportError(null)
+            )
+            assertEquals(
+                "No se pudo renderizar tarjeta de versículo: boom",
+                DesktopStrings.text(
+                    DesktopStringKeys.desktop_share_render_failed,
+                    DesktopStrings.text(DesktopStringKeys.desktop_share_verse_kind),
+                    "boom"
+                )
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals("Nochmal", MemoryGrade.AGAIN.label)
+            assertEquals("Gut", MemoryGrade.GOOD.label)
+            assertEquals(
+                "Dieser Verstext ist noch nicht verfügbar.",
+                MemoryRecall.check("", "").message
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
     fun pseudoLocaleAccentsTextKeepsPlaceholdersAndSupportsPlurals() {
         assertEquals("[Ĥî {name}]", pseudoText("Hi {name}"))
         assertEquals("[Šéţţîñĝš]", pseudoText("Settings"))

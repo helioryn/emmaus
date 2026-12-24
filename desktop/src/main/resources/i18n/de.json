@@ -1292,6 +1292,281 @@
       ],
       "text": "{url} konnte nicht geöffnet werden. Kopiere die Adresse in deinen Browser."
     },
+    "desktop_memory_add_starter_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} zur Merkpraxis hinzufügen"
+    },
+    "desktop_memory_check_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Deine Eingabe mit {reference} vergleichen"
+    },
+    "desktop_memory_clear_check_a11y": {
+      "text": "Selbstprüfung leeren und zu den ersten Buchstaben zurückkehren"
+    },
+    "desktop_memory_due_days_ago": {
+      "args": [
+        {
+          "name": "days",
+          "type": "int"
+        }
+      ],
+      "text": "Vor {days} Tagen fällig"
+    },
+    "desktop_memory_due_heading": {
+      "text": "Heute fällig"
+    },
+    "desktop_memory_due_in_days": {
+      "args": [
+        {
+          "name": "days",
+          "type": "int"
+        }
+      ],
+      "text": "In {days} Tagen fällig"
+    },
+    "desktop_memory_due_today": {
+      "text": "Heute fällig"
+    },
+    "desktop_memory_due_tomorrow": {
+      "text": "Morgen fällig"
+    },
+    "desktop_memory_due_yesterday": {
+      "text": "Gestern fällig"
+    },
+    "desktop_memory_err_add_verse": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Füge eine Versnummer hinzu, wie {reference}."
+    },
+    "desktop_memory_err_chapters": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "plural": {
+        "one": "{book} hat {count} Kapitel.",
+        "other": "{book} hat {count} Kapitel."
+      }
+    },
+    "desktop_memory_err_no_book": {
+      "text": "Dieses Buch ist nicht in deiner Bibliothek."
+    },
+    "desktop_memory_err_not_installed": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{translation} ist nicht installiert. Installiere sie oder wähle eine andere Übersetzung, bevor du speicherst."
+    },
+    "desktop_memory_err_range_long": {
+      "args": [
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "text": "Wähle einen kürzeren Bereich (bis zu {max} Verse)."
+    },
+    "desktop_memory_err_range_missing": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} ist nicht vollständig in {translation}. Prüfe die Versnummern."
+    },
+    "desktop_memory_err_range_order": {
+      "text": "Der Bereich endet vor seinem Anfang."
+    },
+    "desktop_memory_err_verse_missing": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} ist nicht in {translation}. Prüfe die Versnummer."
+    },
+    "desktop_memory_grade_a11y": {
+      "args": [
+        {
+          "name": "grade",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "{grade} für {reference}: {detail}"
+    },
+    "desktop_memory_grade_again": {
+      "text": "Nochmal"
+    },
+    "desktop_memory_grade_again_detail": {
+      "text": "Heute noch einmal zeigen"
+    },
+    "desktop_memory_grade_easy": {
+      "text": "Leicht"
+    },
+    "desktop_memory_grade_easy_detail": {
+      "text": "Viel später wieder sehen"
+    },
+    "desktop_memory_grade_good": {
+      "text": "Gut"
+    },
+    "desktop_memory_grade_good_detail": {
+      "text": "Etwas später wieder sehen"
+    },
+    "desktop_memory_loading_text": {
+      "text": "Verstext wird geladen…"
+    },
+    "desktop_memory_missing_title_ref": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Der Verstext ist für {reference} nicht verfügbar"
+    },
+    "desktop_memory_new_due_today": {
+      "text": "Neu · heute fällig"
+    },
+    "desktop_memory_practise_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} üben"
+    },
+    "desktop_memory_prompt_a11y_verse": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Vers für {reference}"
+    },
+    "desktop_memory_recall_empty": {
+      "text": "Tippe, was du erinnerst, und prüfe dann. Nichts wird bewertet."
+    },
+    "desktop_memory_recall_partial": {
+      "args": [
+        {
+          "name": "matched",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Du hast {matched} von {total} Wörtern an der richtigen Stelle erinnert. Schau dir den Vers ruhig noch einmal an; nichts wird bewertet."
+    },
+    "desktop_memory_recall_perfect": {
+      "text": "Stimmt mit dem Vers überein — gut gemacht."
+    },
+    "desktop_memory_recall_unavailable": {
+      "text": "Dieser Verstext ist noch nicht verfügbar."
+    },
+    "desktop_memory_reveal_hint_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Nächsten Hinweis für {reference} aufdecken"
+    },
+    "desktop_memory_reviewed_today_due": {
+      "text": "Heute wiederholt"
+    },
+    "desktop_memory_show_full_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Den ganzen Vers für {reference} anzeigen"
+    },
+    "desktop_memory_show_stage_a11y": {
+      "args": [
+        {
+          "name": "stage",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{stage} für {reference} anzeigen"
+    },
+    "desktop_memory_showing_fallback": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        },
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ],
+      "text": "{translation} wird angezeigt; {fallback} ist hier nicht verfügbar."
+    },
+    "desktop_memory_shown_state": {
+      "text": "Angezeigt"
+    },
+    "desktop_memory_starter_already_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} ist bereits gespeichert"
+    },
     "desktop_menu_check_updates": {
       "text": "Nach Updates suchen…"
     },
@@ -2480,6 +2755,45 @@
       ],
       "text": "Vorschau von {kind} schließen"
     },
+    "desktop_share_example_mark_png": {
+      "text": "Emmaus-Markenkarte.png"
+    },
+    "desktop_share_example_verse_png": {
+      "text": "Emmaus-Verskarte.png"
+    },
+    "desktop_share_filename_card": {
+      "text": "Karte"
+    },
+    "desktop_share_filename_mark": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus-Marke - {label}"
+    },
+    "desktop_share_filename_mark_fallback": {
+      "text": "Emmaus-Markenkarte"
+    },
+    "desktop_share_filename_verse": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus-Vers - {label}"
+    },
+    "desktop_share_filename_verse_fallback": {
+      "text": "Emmaus-Verskarte"
+    },
+    "desktop_share_kind_mark_png": {
+      "text": "Markenkarten-PNG"
+    },
+    "desktop_share_kind_verse_png": {
+      "text": "Verskarten-PNG"
+    },
     "desktop_share_local_only": {
       "text": "Nur auf diesem Computer gespeichert. Nichts wird hochgeladen."
     },
@@ -2497,6 +2811,22 @@
     },
     "desktop_share_mark_title": {
       "text": "Markenkarte"
+    },
+    "desktop_share_no_png_writer": {
+      "text": "Kein PNG-Schreiber verfügbar"
+    },
+    "desktop_share_render_failed": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "text": "{kind} konnte nicht dargestellt werden: {reason}"
     },
     "desktop_share_save_card": {
       "text": "Karte speichern…"
