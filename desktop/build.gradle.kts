@@ -24,7 +24,7 @@ dependencies {
     implementation("org.json:json:20260814")
     // Apache PDFBox 2.0.x (Apache-2.0): headless PDF writing for chapter handouts.
     // 2.0 avoids the optional BouncyCastle jars 3.x requires (about 4.4 MB total).
-    implementation("org.apache.pdfbox:pdfbox:2.0.37")
+    implementation("org.apache.pdfbox:pdfbox:3.0.8")
     testImplementation(kotlin("test"))
 }
 
