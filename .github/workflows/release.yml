@@ -232,6 +232,12 @@ jobs:
         run: |
           set -euo pipefail
           bash tools/release_macos.sh
+          # The shipped DMG must contain a universal (arm64 + x86_64) app;
+          # build_app.sh checks this too, re-assert it on the final bundle.
+          ARCHS=$(lipo -archs dist/Emmaus.app/Contents/MacOS/Emmaus)
+          echo "Emmaus archs: $ARCHS"
+          case " $ARCHS " in *" arm64 "*) ;; *) echo "error: DMG app is missing arm64 (lipo -archs: $ARCHS)" >&2; exit 1 ;; esac
+          case " $ARCHS " in *" x86_64 "*) ;; *) echo "error: DMG app is missing x86_64 (lipo -archs: $ARCHS)" >&2; exit 1 ;; esac
           hdiutil verify "dist/Emmaus-${EMMAUS_VERSION}.dmg"
           ls -lh "dist/Emmaus-${EMMAUS_VERSION}.dmg"
 

@@ -68,6 +68,10 @@ daily. Updates are EdDSA-signed; the public key is in `Info.plist`
 
 - The Sparkle release zip is downloaded and checksum-verified by
   `tools/ensure_sparkle.sh`, then embedded by `build_app.sh`.
+- The app is built universal (`--arch arm64 --arch x86_64`); `build_app.sh`,
+  CI and the release DMG job fail unless `lipo -archs` reports both `arm64` and
+  `x86_64` for Emmaus and Sparkle. Release copy must say “macOS 14+ (Apple
+  Silicon and Intel)”.
 - The appcast is generated with Sparkle’s `generate_appcast` from the DMG and
   published at `https://helioryn.com/appcast.xml` (the `public/appcast.xml` file
   in the website repo). The feed carries one signed item per published release.

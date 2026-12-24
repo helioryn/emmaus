@@ -149,10 +149,12 @@ library stays in `Resources/bible-full.db`; it is the input for
 `tools/build_packs.py` and the test suite. `python3 tools/verify_vpl.py` verifies
 the `TUR` rows against eBible.org's VPL export.
 
-macOS needs the Xcode Command Line Tools and macOS 14+. The build script probes
-the installed SDKs and picks one whose SwiftUI macros the toolchain can load; set
-`EMMAUS_SDK=/path/to/SDK.sdk` to force one. To make a signed, notarized DMG,
-run `bash tools/release_macos.sh`.
+macOS 14+ on both Apple Silicon and Intel. Building needs the Xcode Command Line
+Tools; `build_app.sh` compiles a universal binary (`--arch arm64 --arch x86_64`)
+and fails if either slice is missing from `dist/Emmaus.app` or its Sparkle
+framework. The build script probes the installed SDKs and picks one whose
+SwiftUI macros the toolchain can load; set `EMMAUS_SDK=/path/to/SDK.sdk` to force
+one. To make a signed, notarized DMG, run `bash tools/release_macos.sh`.
 
 For Android, one command copies the library into the app and verifies it:
 

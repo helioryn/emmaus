@@ -53,11 +53,33 @@ else
   echo "Using SDK: $SDK"
 fi
 SPARKLE_DIR="$(bash tools/ensure_sparkle.sh)"
-SDKROOT="$SDK" swift build -c release \
+# Universal build (Apple Silicon + Intel): a single-slice arm64 app fails on
+# Intel Macs with "You can't open the application 'Emmaus' because it's not
+# supported on this system." SwiftPM writes multi-arch products under
+# .build/apple/Products/Release instead of .build/release.
+SDKROOT="$SDK" swift build -c release --arch arm64 --arch x86_64 \
   -Xswiftc -F -Xswiftc "$SPARKLE_DIR" \
   -Xlinker -F -Xlinker "$SPARKLE_DIR" \
   -Xlinker -framework -Xlinker Sparkle \
   -Xlinker -rpath -Xlinker "@executable_path/../Frameworks"
+BIN=".build/apple/Products/Release/Emmaus"
+[ -x "$BIN" ] || BIN=".build/release/Emmaus"
+[ -x "$BIN" ] || { echo "missing build product: Emmaus" >&2; exit 1; }
+
+# Fail the build if either slice is absent: the DMG must run on both Apple
+# Silicon and Intel Macs.
+require_universal() {
+  local bin="$1" label="$2" archs
+  [ -e "$bin" ] || { echo "missing binary: $label ($bin)" >&2; exit 1; }
+  archs="$(lipo -archs "$bin")"
+  case " $archs " in *" arm64 "*) ;; *)
+    echo "error: $label is not universal — missing arm64 slice (lipo -archs: $archs)" >&2; exit 1 ;;
+  esac
+  case " $archs " in *" x86_64 "*) ;; *)
+    echo "error: $label is not universal — missing x86_64 slice (lipo -archs: $archs)" >&2; exit 1 ;;
+  esac
+  echo "$label archs: $archs"
+}
 
 APP="dist/Emmaus.app"
 BUNDLE_ID="com.btaylor.emmaus"
@@ -74,10 +96,16 @@ if [ "$NO_DB" = "1" ]; then
 fi
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 rm -f "$APP/Contents/Resources/bible.db"
-cp .build/release/Emmaus "$APP/Contents/MacOS/Emmaus"
+cp "$BIN" "$APP/Contents/MacOS/Emmaus"
+require_universal "$APP/Contents/MacOS/Emmaus" "Emmaus"
 mkdir -p "$APP/Contents/Frameworks"
 rm -rf "$APP/Contents/Frameworks/Sparkle.framework"
 cp -R "$SPARKLE_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+SPARKLE_BIN="$APP/Contents/Frameworks/Sparkle.framework/Sparkle"
+[ -e "$SPARKLE_BIN" ] || SPARKLE_BIN="$APP/Contents/Frameworks/Sparkle.framework/Versions/Current/Sparkle"
+if [ -e "$SPARKLE_BIN" ]; then
+  require_universal "$SPARKLE_BIN" "Sparkle"
+fi
 if [ "$NO_DB" = "1" ]; then
   echo "Skipping bible.db (--no-db). This build is for inspection only."
 else
