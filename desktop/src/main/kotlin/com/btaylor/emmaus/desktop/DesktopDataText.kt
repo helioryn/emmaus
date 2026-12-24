@@ -5,6 +5,8 @@ import com.btaylor.emmaus.data.GuidedPath
 import com.btaylor.emmaus.data.Milestone
 import com.btaylor.emmaus.data.MilestoneCategory
 import com.btaylor.emmaus.data.PlanDefinition
+import com.btaylor.emmaus.data.SearchScope
+import com.btaylor.emmaus.data.SearchScopeKind
 
 /**
  * Display text for the shared data models, mirroring Android's `ui/DataText.kt`.
@@ -238,6 +240,24 @@ internal fun sermonStatusLabel(status: String): String = when (status) {
 
 internal fun sermonDisplayTitle(title: String): String =
     title.ifBlank { DesktopStrings.text(DesktopStringKeys.sermons_untitled) }
+
+/** Localized label for a search scope chip/summary, mirroring the shared model text. */
+internal fun searchScopeLabel(scope: SearchScope, bookName: String?): String = when (scope.kind) {
+    SearchScopeKind.ALL -> DesktopStrings.text(DesktopStringKeys.common_action_all)
+    SearchScopeKind.OLD -> DesktopStrings.text(DesktopStringKeys.testament_old)
+    SearchScopeKind.NEW -> DesktopStrings.text(DesktopStringKeys.testament_new)
+    SearchScopeKind.BOOK -> bookName ?: DesktopStrings.text(DesktopStringKeys.home_book_fallback)
+}
+
+/** Localized label for a highlight palette index (stored values stay numeric). */
+internal fun highlightColourName(index: Int): String = when (index) {
+    0 -> DesktopStrings.text(DesktopStringKeys.study_color_amber)
+    1 -> DesktopStrings.text(DesktopStringKeys.study_color_rose)
+    2 -> DesktopStrings.text(DesktopStringKeys.study_color_sage)
+    3 -> DesktopStrings.text(DesktopStringKeys.study_color_sky)
+    4 -> DesktopStrings.text(DesktopStringKeys.study_color_lilac)
+    else -> (index + 1).toString()
+}
 
 /** Localized display name for one of the shared read-aloud speed presets. */
 internal fun readingSpeedPresetName(preset: ReadingSpeed.Preset): String = when (preset.multiplier) {

@@ -110,7 +110,7 @@ object DesktopReferenceParser {
     }
 
     fun label(book: Book?, chapter: Int, verse: Int? = null): String {
-        val name = book?.name ?: "Book"
+        val name = book?.name ?: DesktopStrings.text(DesktopStringKeys.home_book_fallback)
         return if (verse != null) "$name $chapter:$verse" else "$name $chapter"
     }
 }
@@ -216,9 +216,13 @@ object DesktopSearchEngine {
             val error = when (mode) {
                 is SearchTranslationMode.Only -> {
                     val short = bible.translation(mode.code)?.short ?: mode.code
-                    "$short is not installed. Install its pack from Translations & packs, or search all installed translations."
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_search_translation_not_installed,
+                        short
+                    )
                 }
-                SearchTranslationMode.AllInstalled -> "No translations are installed."
+                SearchTranslationMode.AllInstalled ->
+                    DesktopStrings.text(DesktopStringKeys.desktop_search_no_translations)
             }
             return DesktopSearchResults(query = trimmed, error = error)
         }
@@ -240,7 +244,10 @@ object DesktopSearchEngine {
         }
         if (failure != null && merged.isEmpty()) {
             val message = failure.message?.takeIf { it.isNotBlank() }
-                ?: "The library could not be searched (${failure.javaClass.simpleName})."
+                ?: DesktopStrings.text(
+                    DesktopStringKeys.desktop_search_library_failed,
+                    failure.javaClass.simpleName
+                )
             return DesktopSearchResults(query = trimmed, error = message)
         }
         checkActive(isActive)

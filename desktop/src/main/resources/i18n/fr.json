@@ -864,6 +864,21 @@
         "other": "Remarque : {count} points de code distincts d’écritures non prises en charge ({scripts}) n’ont pas pu être rendus avec la police intégrée et ont été remplacés par \"?\" (ex. {sample})."
       }
     },
+    "desktop_highlight_colour_a11y": {
+      "args": [
+        {
+          "name": "color",
+          "type": "string"
+        }
+      ],
+      "text": "Couleur de surlignage {color}"
+    },
+    "desktop_highlight_removed_feedback": {
+      "text": "Surlignage retiré"
+    },
+    "desktop_highlight_saved_feedback": {
+      "text": "Surlignage enregistré"
+    },
     "desktop_home_continue_a11y": {
       "args": [
         {
@@ -1058,6 +1073,81 @@
     "desktop_nav_memory": {
       "text": "Mémorisation"
     },
+    "desktop_note_add_tag": {
+      "text": "Ajouter une étiquette"
+    },
+    "desktop_note_add_tag_button": {
+      "text": "Ajouter l’étiquette"
+    },
+    "desktop_note_add_tag_placeholder": {
+      "text": "Ajouter une étiquette…"
+    },
+    "desktop_note_cancel_a11y": {
+      "text": "Annuler la modification de la note"
+    },
+    "desktop_note_close_a11y": {
+      "text": "Fermer l’éditeur de notes"
+    },
+    "desktop_note_delete": {
+      "text": "Supprimer la note"
+    },
+    "desktop_note_delete_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Supprimer la note sur {reference}"
+    },
+    "desktop_note_dialog_title": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Note sur {reference}"
+    },
+    "desktop_note_local_only": {
+      "text": "Enregistré sur cet appareil uniquement. Rien n’est envoyé."
+    },
+    "desktop_note_placeholder": {
+      "text": "Écrivez votre note…"
+    },
+    "desktop_note_remove_tag_a11y": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        }
+      ],
+      "text": "Retirer l’étiquette {tag}"
+    },
+    "desktop_note_save": {
+      "text": "Enregistrer la note"
+    },
+    "desktop_note_save_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Enregistrer la note sur {reference}"
+    },
+    "desktop_note_tags_note": {
+      "text": "Les étiquettes restent avec le verset même si le corps de la note est effacé."
+    },
+    "desktop_note_text_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Texte de la note pour {reference}"
+    },
     "desktop_notebook_action_edit": {
       "text": "Modifier"
     },
@@ -1241,6 +1331,15 @@
       ],
       "text": "Filtre d’étiquette {label}"
     },
+    "desktop_open_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir {title}"
+    },
     "desktop_open_milestone_a11y": {
       "args": [
         {
@@ -1249,6 +1348,51 @@
         }
       ],
       "text": "Ouvrir {title}"
+    },
+    "desktop_pack_prompt_also": {
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ],
+      "text": " Vous pouvez aussi l’ouvrir dans {fallback} maintenant."
+    },
+    "desktop_pack_prompt_install": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "installez le pack de traduction {code} (gratuit, en un clic)."
+    },
+    "desktop_pack_prompt_not_installed": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{translation} n’est pas installée"
+    },
+    "desktop_pack_prompt_to_open": {
+      "args": [
+        {
+          "name": "target",
+          "type": "string"
+        }
+      ],
+      "text": "Pour ouvrir {target}, "
+    },
+    "desktop_pack_prompt_use": {
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ],
+      "text": "Utiliser {fallback}"
     },
     "desktop_packs_available": {
       "text": "Packs disponibles"
@@ -1465,6 +1609,266 @@
     },
     "desktop_script_thai": {
       "text": "Thaï"
+    },
+    "desktop_search_all_installed_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Toutes les installées ({count})"
+    },
+    "desktop_search_all_installed_lower": {
+      "text": "toutes les traductions installées"
+    },
+    "desktop_search_all_translations_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Toutes les traductions installées ({count})"
+    },
+    "desktop_search_bible_reference_a11y": {
+      "text": "Référence biblique"
+    },
+    "desktop_search_clear_history": {
+      "text": "Effacer l’historique"
+    },
+    "desktop_search_empty_body": {
+      "text": "Essayez moins de mots, une autre portée ou une autre traduction."
+    },
+    "desktop_search_go_to_reference_eyebrow": {
+      "text": "ALLER À UNE RÉFÉRENCE"
+    },
+    "desktop_search_input_a11y": {
+      "text": "Rechercher dans la Bible un mot, une phrase, un numéro Strong ou une référence"
+    },
+    "desktop_search_kjv_usage": {
+      "args": [
+        {
+          "name": "usage",
+          "type": "string"
+        }
+      ],
+      "text": "Usage dans la KJV : {usage}"
+    },
+    "desktop_search_library_failed": {
+      "args": [
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible de rechercher dans la bibliothèque ({error})."
+    },
+    "desktop_search_load_more": {
+      "text": "Charger plus"
+    },
+    "desktop_search_loading_more": {
+      "text": "Chargement de plus de résultats…"
+    },
+    "desktop_search_loading_more_a11y": {
+      "text": "Chargement de plus de résultats"
+    },
+    "desktop_search_manage_packs": {
+      "text": "Gérer les packs…"
+    },
+    "desktop_search_mode_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Traduction de recherche : {label}. Changer de traduction de recherche"
+    },
+    "desktop_search_mode_menu": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{label}  ▾"
+    },
+    "desktop_search_more_matches": {
+      "text": "D’autres correspondances peuvent exister."
+    },
+    "desktop_search_no_text": {
+      "text": "Pas de texte disponible."
+    },
+    "desktop_search_no_translations": {
+      "text": "Aucune traduction n’est installée."
+    },
+    "desktop_search_open_hit_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir {reference}, {translation}"
+    },
+    "desktop_search_placeholder": {
+      "text": "Mot, phrase, numéro Strong ou référence…"
+    },
+    "desktop_search_press_enter": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Appuyez sur Entrée ou cliquez pour ouvrir dans {translation}."
+    },
+    "desktop_search_recent_searches": {
+      "text": "Recherches récentes"
+    },
+    "desktop_search_reference_hint": {
+      "text": "Tapez un livre et un chapitre, avec un verset facultatif."
+    },
+    "desktop_search_results_for": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "text": " pour « {query} »"
+    },
+    "desktop_search_scope_line": {
+      "args": [
+        {
+          "name": "scope",
+          "type": "string"
+        },
+        {
+          "name": "target",
+          "type": "string"
+        }
+      ],
+      "text": "Portée : {scope} · {target}"
+    },
+    "desktop_search_searching": {
+      "text": "Recherche…"
+    },
+    "desktop_search_section_strongs": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Strong · {count}"
+    },
+    "desktop_search_show_all": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Afficher les {count}"
+    },
+    "desktop_search_show_fewer": {
+      "text": "Afficher moins"
+    },
+    "desktop_search_showing_first": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Premiers {count} versets affichés"
+    },
+    "desktop_search_subtitle_all": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Rechercher dans {count} traductions installées, plus commentaire, dictionnaire et Strong."
+    },
+    "desktop_search_subtitle_single": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Recherche dans {label}, plus commentaire, dictionnaire et Strong."
+    },
+    "desktop_search_suggest_grace": {
+      "text": "Grâce"
+    },
+    "desktop_search_suggest_in_the_beginning": {
+      "text": "\"au commencement\""
+    },
+    "desktop_search_suggest_love": {
+      "text": "Amour"
+    },
+    "desktop_search_suggest_shepherd": {
+      "text": "Berger"
+    },
+    "desktop_search_tip_accents_example": {
+      "text": "אלהים finds אֱלֹהִים"
+    },
+    "desktop_search_tip_accents_title": {
+      "text": "Les points et accents sont facultatifs"
+    },
+    "desktop_search_tip_and_or_example": {
+      "text": "faith AND works"
+    },
+    "desktop_search_tip_and_or_title": {
+      "text": "Combinez des mots avec AND / OR"
+    },
+    "desktop_search_tip_quotes_example": {
+      "text": "\"the Lord is my shepherd\""
+    },
+    "desktop_search_tip_quotes_title": {
+      "text": "Les guillemets cherchent une phrase exacte"
+    },
+    "desktop_search_tip_reference_example": {
+      "text": "John 3:16 or Ps 23"
+    },
+    "desktop_search_tip_reference_title": {
+      "text": "Allez directement à un verset"
+    },
+    "desktop_search_tip_stem_example": {
+      "text": "lov* finds love, loved, loving"
+    },
+    "desktop_search_tip_stem_title": {
+      "text": "Mettez un astérisque après une racine"
+    },
+    "desktop_search_tip_strongs_example": {
+      "text": "G26 or H430"
+    },
+    "desktop_search_tip_strongs_title": {
+      "text": "Recherchez un numéro Strong"
+    },
+    "desktop_search_tips": {
+      "text": "Astuces"
+    },
+    "desktop_search_translation_not_installed": {
+      "args": [
+        {
+          "name": "short",
+          "type": "string"
+        }
+      ],
+      "text": "{short} n’est pas installée. Installez son pack depuis Traductions et packs, ou cherchez dans toutes les traductions installées."
+    },
+    "desktop_search_updating_results": {
+      "text": "Mise à jour des résultats"
     },
     "desktop_settings_about_licences": {
       "text": "À propos, licences et soutien"
@@ -2069,6 +2473,183 @@
         }
       ],
       "text": "Emmaus {version} est à jour."
+    },
+    "desktop_verse_bookmark": {
+      "text": "Marquer"
+    },
+    "desktop_verse_bookmark_add_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ajouter un marque-page à {reference}"
+    },
+    "desktop_verse_bookmark_added_feedback": {
+      "text": "Marque-page ajouté"
+    },
+    "desktop_verse_bookmark_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Retirer le marque-page de {reference}"
+    },
+    "desktop_verse_bookmarked_active": {
+      "text": "Marqué ✓"
+    },
+    "desktop_verse_bookmarked_state": {
+      "text": "Ajouté aux marque-pages"
+    },
+    "desktop_verse_choosing_colour_state": {
+      "text": "Choix d’une couleur"
+    },
+    "desktop_verse_close_colours_a11y": {
+      "text": "Fermer les couleurs de surlignage"
+    },
+    "desktop_verse_copy_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Copier le texte de {reference}"
+    },
+    "desktop_verse_copy_failed": {
+      "text": "Impossible de copier"
+    },
+    "desktop_verse_highlight": {
+      "text": "Surligner"
+    },
+    "desktop_verse_highlight_active": {
+      "text": "Surligné ✓"
+    },
+    "desktop_verse_highlight_add_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Surligner {reference}"
+    },
+    "desktop_verse_highlight_change_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Modifier ou retirer le surlignage sur {reference}"
+    },
+    "desktop_verse_highlighted_state": {
+      "text": "Surligné"
+    },
+    "desktop_verse_memorise": {
+      "text": "Mémoriser"
+    },
+    "desktop_verse_memorise_active": {
+      "text": "Mémorisé ✓"
+    },
+    "desktop_verse_memorise_not_saved_state": {
+      "text": "Non enregistré pour la mémorisation"
+    },
+    "desktop_verse_memorise_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Retirer {reference} de la pratique de mémorisation"
+    },
+    "desktop_verse_memorise_removed_feedback": {
+      "text": "Retiré de la pratique de mémorisation"
+    },
+    "desktop_verse_memorise_save_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Enregistrer {reference} pour la mémorisation"
+    },
+    "desktop_verse_memorise_saved_state": {
+      "text": "Enregistré pour la mémorisation"
+    },
+    "desktop_verse_no_highlight": {
+      "text": "Aucun surlignage"
+    },
+    "desktop_verse_no_text": {
+      "text": "Le texte du verset n’est pas disponible"
+    },
+    "desktop_verse_not_bookmarked_state": {
+      "text": "Pas de marque-page"
+    },
+    "desktop_verse_not_highlighted_state": {
+      "text": "Non surligné"
+    },
+    "desktop_verse_not_reading_state": {
+      "text": "Pas de lecture à voix haute"
+    },
+    "desktop_verse_note_add": {
+      "text": "Ajouter une note"
+    },
+    "desktop_verse_note_add_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ajouter une note à {reference}"
+    },
+    "desktop_verse_note_edit": {
+      "text": "Modifier la note"
+    },
+    "desktop_verse_note_edit_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Modifier la note sur {reference}"
+    },
+    "desktop_verse_read_aloud_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Lire {reference} à voix haute"
+    },
+    "desktop_verse_reading_state": {
+      "text": "Lecture à voix haute"
+    },
+    "desktop_verse_remove_highlight_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Retirer le surlignage de {reference}"
+    },
+    "desktop_verse_share_card_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Aperçu et enregistrement d’une carte à partager pour {reference}"
     },
     "desktop_version_line": {
       "args": [
