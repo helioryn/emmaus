@@ -216,6 +216,14 @@ internal object DesktopStringKeys {
     const val desktop_journey_mark_counter = "desktop_journey_mark_counter"
     const val desktop_journey_marks_progress = "desktop_journey_marks_progress"
     const val desktop_journey_next_mark_line = "desktop_journey_next_mark_line"
+    const val desktop_library_err_checksum = "desktop_library_err_checksum"
+    const val desktop_library_err_checksum_pin = "desktop_library_err_checksum_pin"
+    const val desktop_library_err_create_dir = "desktop_library_err_create_dir"
+    const val desktop_library_err_empty = "desktop_library_err_empty"
+    const val desktop_library_err_http = "desktop_library_err_http"
+    const val desktop_library_err_no_folder = "desktop_library_err_no_folder"
+    const val desktop_library_err_not_library = "desktop_library_err_not_library"
+    const val desktop_library_err_too_large = "desktop_library_err_too_large"
     const val desktop_link_open_failed = "desktop_link_open_failed"
     const val desktop_memory_add_starter_a11y = "desktop_memory_add_starter_a11y"
     const val desktop_memory_check_a11y = "desktop_memory_check_a11y"
@@ -332,6 +340,18 @@ internal object DesktopStringKeys {
     const val desktop_packs_download_cancelled = "desktop_packs_download_cancelled"
     const val desktop_packs_download_failed = "desktop_packs_download_failed"
     const val desktop_packs_downloading_a11y = "desktop_packs_downloading_a11y"
+    const val desktop_packs_err_checksum_mismatch = "desktop_packs_err_checksum_mismatch"
+    const val desktop_packs_err_download_too_large = "desktop_packs_err_download_too_large"
+    const val desktop_packs_err_empty = "desktop_packs_err_empty"
+    const val desktop_packs_err_http = "desktop_packs_err_http"
+    const val desktop_packs_err_manifest_checksum = "desktop_packs_err_manifest_checksum"
+    const val desktop_packs_err_not_db = "desktop_packs_err_not_db"
+    const val desktop_packs_err_not_pack = "desktop_packs_err_not_pack"
+    const val desktop_packs_err_read = "desktop_packs_err_read"
+    const val desktop_packs_err_replace = "desktop_packs_err_replace"
+    const val desktop_packs_err_size_mismatch = "desktop_packs_err_size_mismatch"
+    const val desktop_packs_err_too_large = "desktop_packs_err_too_large"
+    const val desktop_packs_err_wrong_code = "desktop_packs_err_wrong_code"
     const val desktop_packs_error_connect = "desktop_packs_error_connect"
     const val desktop_packs_error_generic = "desktop_packs_error_generic"
     const val desktop_packs_error_timeout = "desktop_packs_error_timeout"
@@ -1470,7 +1490,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1459)
+        val map = LinkedHashMap<String, DesktopString>(1479)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1682,6 +1702,14 @@ internal object DesktopStringsGenerated {
         map["desktop_journey_mark_counter"] = DesktopString(args = listOf(DesktopArg("current", "int"), DesktopArg("target", "int")), text = "{current} / {target}")
         map["desktop_journey_marks_progress"] = DesktopString(args = listOf(DesktopArg("earned", "int"), DesktopArg("total", "int")), text = "{earned} of {total}")
         map["desktop_journey_next_mark_line"] = DesktopString(args = listOf(DesktopArg("title", "string"), DesktopArg("remaining", "int")), text = "Next mark: {title} · {remaining} to go")
+        map["desktop_library_err_checksum"] = DesktopString(text = "The downloaded Bible library did not match its checksum.")
+        map["desktop_library_err_checksum_pin"] = DesktopString(text = "The Bible library checksum pin is missing; refusing to download.")
+        map["desktop_library_err_create_dir"] = DesktopString(args = listOf(DesktopArg("directory", "string")), text = "Could not create {directory}")
+        map["desktop_library_err_empty"] = DesktopString(text = "The download was empty.")
+        map["desktop_library_err_http"] = DesktopString(args = listOf(DesktopArg("status", "int")), text = "Download failed: the server answered HTTP {status}.")
+        map["desktop_library_err_no_folder"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "No folder for {path}")
+        map["desktop_library_err_not_library"] = DesktopString(text = "The downloaded file is not an Emmaus Bible library.")
+        map["desktop_library_err_too_large"] = DesktopString(text = "The Bible library download is larger than the allowed size.")
         map["desktop_link_open_failed"] = DesktopString(args = listOf(DesktopArg("url", "string")), text = "Could not open {url}. Copy the address into your browser.")
         map["desktop_memory_add_starter_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Add {reference} to memory practice")
         map["desktop_memory_check_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Compare what you typed with {reference}")
@@ -1798,6 +1826,18 @@ internal object DesktopStringsGenerated {
         map["desktop_packs_download_cancelled"] = DesktopString(text = "Download cancelled.")
         map["desktop_packs_download_failed"] = DesktopString(text = "Download failed")
         map["desktop_packs_downloading_a11y"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Downloading {code}")
+        map["desktop_packs_err_checksum_mismatch"] = DesktopString(text = "The download did not match its checksum.")
+        map["desktop_packs_err_download_too_large"] = DesktopString(text = "The download is larger than the allowed size.")
+        map["desktop_packs_err_empty"] = DesktopString(text = "The download was empty.")
+        map["desktop_packs_err_http"] = DesktopString(args = listOf(DesktopArg("status", "int")), text = "Download failed (HTTP {status}).")
+        map["desktop_packs_err_manifest_checksum"] = DesktopString(text = "The pack manifest is missing its checksum.")
+        map["desktop_packs_err_not_db"] = DesktopString(text = "That file is not a database.")
+        map["desktop_packs_err_not_pack"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "{label} is not an Emmaus translation pack.")
+        map["desktop_packs_err_read"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Could not read {label}.")
+        map["desktop_packs_err_replace"] = DesktopString(args = listOf(DesktopArg("file", "string")), text = "Could not replace {file}.")
+        map["desktop_packs_err_size_mismatch"] = DesktopString(text = "The download size did not match the pack manifest.")
+        map["desktop_packs_err_too_large"] = DesktopString(text = "That pack is too large.")
+        map["desktop_packs_err_wrong_code"] = DesktopString(args = listOf(DesktopArg("label", "string"), DesktopArg("code", "string"), DesktopArg("expected", "string")), text = "{label} contains the {code} translation, but {expected} was expected.")
         map["desktop_packs_error_connect"] = DesktopString(args = listOf(DesktopArg("fallback", "string")), text = "{fallback}: could not connect to GitHub. Check that you are online and try again.")
         map["desktop_packs_error_generic"] = DesktopString(args = listOf(DesktopArg("fallback", "string"), DesktopArg("error", "string")), text = "{fallback} ({error}).")
         map["desktop_packs_error_timeout"] = DesktopString(args = listOf(DesktopArg("fallback", "string")), text = "{fallback}: the connection timed out. Check that you are online and try again.")

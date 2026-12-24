@@ -1285,6 +1285,48 @@
         }
       ]
     },
+    "desktop_library_err_checksum": {
+      "text": "The downloaded Bible library did not match its checksum."
+    },
+    "desktop_library_err_checksum_pin": {
+      "text": "The Bible library checksum pin is missing; refusing to download."
+    },
+    "desktop_library_err_create_dir": {
+      "text": "Could not create {directory}",
+      "args": [
+        {
+          "name": "directory",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_library_err_empty": {
+      "text": "The download was empty."
+    },
+    "desktop_library_err_http": {
+      "text": "Download failed: the server answered HTTP {status}.",
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_library_err_no_folder": {
+      "text": "No folder for {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_library_err_not_library": {
+      "text": "The downloaded file is not an Emmaus Bible library."
+    },
+    "desktop_library_err_too_large": {
+      "text": "The Bible library download is larger than the allowed size."
+    },
     "desktop_link_open_failed": {
       "text": "Could not open {url}. Copy the address into your browser.",
       "args": [
@@ -1991,6 +2033,80 @@
       "args": [
         {
           "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_err_checksum_mismatch": {
+      "text": "The download did not match its checksum."
+    },
+    "desktop_packs_err_download_too_large": {
+      "text": "The download is larger than the allowed size."
+    },
+    "desktop_packs_err_empty": {
+      "text": "The download was empty."
+    },
+    "desktop_packs_err_http": {
+      "text": "Download failed (HTTP {status}).",
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_packs_err_manifest_checksum": {
+      "text": "The pack manifest is missing its checksum."
+    },
+    "desktop_packs_err_not_db": {
+      "text": "That file is not a database."
+    },
+    "desktop_packs_err_not_pack": {
+      "text": "{label} is not an Emmaus translation pack.",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_err_read": {
+      "text": "Could not read {label}.",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_err_replace": {
+      "text": "Could not replace {file}.",
+      "args": [
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_err_size_mismatch": {
+      "text": "The download size did not match the pack manifest."
+    },
+    "desktop_packs_err_too_large": {
+      "text": "That pack is too large."
+    },
+    "desktop_packs_err_wrong_code": {
+      "text": "{label} contains the {code} translation, but {expected} was expected.",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "code",
+          "type": "string"
+        },
+        {
+          "name": "expected",
           "type": "string"
         }
       ]

@@ -7,11 +7,11 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`, 1459 keys) |
-| Spanish | `localization/es.json` | AI-drafted full table (1459/1459 keys), **pending native review** |
-| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1459/1459 keys), **pending native review** |
-| French | `localization/fr.json` | AI-drafted full table (1459/1459 keys), **pending native review** |
-| German | `localization/de.json` | AI-drafted full table (1459/1459 keys), **pending native review** |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 1479 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (1479/1479 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1479/1479 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (1479/1479 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (1479/1479 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
 Translations are AI-drafted from `en.json` against the biblical-term glossary
@@ -275,12 +275,14 @@ translation codes, licence names or attribution URLs.
   Markdown export headings/filename/errors, autosave/export notices) — pass 7.
   Shared `SermonTemplate` titles/summaries/prompts and outline point scaffolds
   are still English data pending a shared-data slice.
-- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1459).
+- **Library/pack store errors** (`DesktopLibrary.kt`/`DesktopPackStore.kt` —
+  library download/checksum/size errors, pack import/validation/download/
+  checksum errors) — pass 7.
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1479).
 - **Still hardcoded English (next slices):** desktop Reader
   (`DesktopApp.kt`/`DesktopReading.kt` and reader helpers),
   shared Markdown export headings/body layout (`NoteExport`/`Handout` data
-  models), library/pack store download errors (`DesktopLibrary.kt`/
-  `DesktopPackStore.kt`), and the remaining reader/help menus and widgets in
+  models), and the remaining reader/help menus and widgets in
   `DesktopApp.kt`/`DesktopDailyVerse.kt` (`DesktopKeybindings.kt` holds key
   names/symbols, not prose).
 - On macOS/iOS only the generated `L10nGenerated.swift` table and `L10n.swift`

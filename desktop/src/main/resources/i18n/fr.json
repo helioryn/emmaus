@@ -1283,6 +1283,48 @@
       ],
       "text": "Prochaine marque : {title} · encore {remaining}"
     },
+    "desktop_library_err_checksum": {
+      "text": "La bibliothèque de la Bible téléchargée ne correspond pas à son empreinte."
+    },
+    "desktop_library_err_checksum_pin": {
+      "text": "L’empreinte de vérification de la bibliothèque de la Bible est absente ; téléchargement refusé."
+    },
+    "desktop_library_err_create_dir": {
+      "args": [
+        {
+          "name": "directory",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible de créer {directory}"
+    },
+    "desktop_library_err_empty": {
+      "text": "Le téléchargement était vide."
+    },
+    "desktop_library_err_http": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "text": "Échec du téléchargement : le serveur a répondu HTTP {status}."
+    },
+    "desktop_library_err_no_folder": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Aucun dossier pour {path}"
+    },
+    "desktop_library_err_not_library": {
+      "text": "Le fichier téléchargé n’est pas une bibliothèque de la Bible Emmaus."
+    },
+    "desktop_library_err_too_large": {
+      "text": "Le téléchargement de la bibliothèque de la Bible dépasse la taille autorisée."
+    },
     "desktop_link_open_failed": {
       "args": [
         {
@@ -1992,6 +2034,80 @@
         }
       ],
       "text": "Téléchargement de {code}"
+    },
+    "desktop_packs_err_checksum_mismatch": {
+      "text": "Le téléchargement ne correspond pas à son empreinte."
+    },
+    "desktop_packs_err_download_too_large": {
+      "text": "Le téléchargement dépasse la taille autorisée."
+    },
+    "desktop_packs_err_empty": {
+      "text": "Le téléchargement était vide."
+    },
+    "desktop_packs_err_http": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "text": "Échec du téléchargement (HTTP {status})."
+    },
+    "desktop_packs_err_manifest_checksum": {
+      "text": "L’empreinte manque dans le manifeste du pack."
+    },
+    "desktop_packs_err_not_db": {
+      "text": "Ce fichier n’est pas une base de données."
+    },
+    "desktop_packs_err_not_pack": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{label} n’est pas un pack de traduction Emmaus."
+    },
+    "desktop_packs_err_read": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible de lire {label}."
+    },
+    "desktop_packs_err_replace": {
+      "args": [
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible de remplacer {file}."
+    },
+    "desktop_packs_err_size_mismatch": {
+      "text": "La taille du téléchargement ne correspond pas au manifeste du pack."
+    },
+    "desktop_packs_err_too_large": {
+      "text": "Ce pack est trop volumineux."
+    },
+    "desktop_packs_err_wrong_code": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "code",
+          "type": "string"
+        },
+        {
+          "name": "expected",
+          "type": "string"
+        }
+      ],
+      "text": "{label} contient la traduction {code}, mais {expected} était attendu."
     },
     "desktop_packs_error_connect": {
       "args": [

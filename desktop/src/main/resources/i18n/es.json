@@ -1283,6 +1283,48 @@
       ],
       "text": "Próxima marca: {title} · faltan {remaining}"
     },
+    "desktop_library_err_checksum": {
+      "text": "La biblioteca de la Biblia descargada no coincide con su suma de comprobación."
+    },
+    "desktop_library_err_checksum_pin": {
+      "text": "Falta el pin de suma de comprobación de la biblioteca de la Biblia; se niega a descargar."
+    },
+    "desktop_library_err_create_dir": {
+      "args": [
+        {
+          "name": "directory",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo crear {directory}"
+    },
+    "desktop_library_err_empty": {
+      "text": "La descarga estaba vacía."
+    },
+    "desktop_library_err_http": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "text": "Falló la descarga: el servidor respondió HTTP {status}."
+    },
+    "desktop_library_err_no_folder": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "No hay carpeta para {path}"
+    },
+    "desktop_library_err_not_library": {
+      "text": "El archivo descargado no es una biblioteca de la Biblia de Emmaus."
+    },
+    "desktop_library_err_too_large": {
+      "text": "La descarga de la biblioteca de la Biblia supera el tamaño permitido."
+    },
     "desktop_link_open_failed": {
       "args": [
         {
@@ -1992,6 +2034,80 @@
         }
       ],
       "text": "Descargando {code}"
+    },
+    "desktop_packs_err_checksum_mismatch": {
+      "text": "La descarga no coincide con su suma de comprobación."
+    },
+    "desktop_packs_err_download_too_large": {
+      "text": "La descarga supera el tamaño permitido."
+    },
+    "desktop_packs_err_empty": {
+      "text": "La descarga estaba vacía."
+    },
+    "desktop_packs_err_http": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "text": "Falló la descarga (HTTP {status})."
+    },
+    "desktop_packs_err_manifest_checksum": {
+      "text": "Al manifiesto del paquete le falta su suma de comprobación."
+    },
+    "desktop_packs_err_not_db": {
+      "text": "Ese archivo no es una base de datos."
+    },
+    "desktop_packs_err_not_pack": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{label} no es un paquete de traducción de Emmaus."
+    },
+    "desktop_packs_err_read": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo leer {label}."
+    },
+    "desktop_packs_err_replace": {
+      "args": [
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo reemplazar {file}."
+    },
+    "desktop_packs_err_size_mismatch": {
+      "text": "El tamaño de la descarga no coincide con el manifiesto del paquete."
+    },
+    "desktop_packs_err_too_large": {
+      "text": "Ese paquete es demasiado grande."
+    },
+    "desktop_packs_err_wrong_code": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "code",
+          "type": "string"
+        },
+        {
+          "name": "expected",
+          "type": "string"
+        }
+      ],
+      "text": "{label} contiene la traducción {code}, pero se esperaba {expected}."
     },
     "desktop_packs_error_connect": {
       "args": [

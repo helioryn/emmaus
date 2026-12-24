@@ -600,6 +600,39 @@ class DesktopLocalizationTest {
     }
 
     @Test
+    fun libraryAndPackErrorsFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            val dir = Files.createTempDirectory("emmaus-desktop-i18n-pack").toFile()
+                .also { tempDirs += it }
+            val missing = File(dir, "missing.db")
+            DesktopPackStore(File(dir, "packs")).use { store ->
+                val readError = runCatching { store.install(missing, "missing.db") }.exceptionOrNull()
+                assertEquals("No se pudo leer missing.db.", readError?.message)
+                val textFile = File(dir, "notes.txt").apply { writeText("hello") }
+                val notDb = runCatching { store.install(textFile) }.exceptionOrNull()
+                assertEquals("Ese archivo no es una base de datos.", notDb?.message)
+            }
+            val failed = DesktopLibrary.download(
+                File(dir, "library.db"),
+                expectedSha256 = "not-a-sha"
+            )
+            assertEquals(
+                "Falta el pin de suma de comprobación de la biblioteca de la Biblia; se niega a descargar.",
+                failed.exceptionOrNull()?.message
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals(
+                "Download fehlgeschlagen (HTTP 404).",
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_err_http, 404)
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
     fun pseudoLocaleAccentsTextKeepsPlaceholdersAndSupportsPlurals() {
         assertEquals("[Ĥî {name}]", pseudoText("Hi {name}"))
         assertEquals("[Šéţţîñĝš]", pseudoText("Settings"))
