@@ -329,6 +329,9 @@
     "common_back_home": {
       "text": "← Início"
     },
+    "common_back_library": {
+      "text": "← Biblioteca"
+    },
     "common_chapters": {
       "text": "Capítulos"
     },
@@ -1898,6 +1901,39 @@
     "journey_next_mark": {
       "text": "Próxima marca"
     },
+    "journey_reading_log_counts": {
+      "args": [
+        {
+          "name": "chaptersRead",
+          "type": "int"
+        },
+        {
+          "name": "totalChapters",
+          "type": "int"
+        },
+        {
+          "name": "booksFinished",
+          "type": "int"
+        },
+        {
+          "name": "booksTotal",
+          "type": "int"
+        }
+      ],
+      "text": "{chaptersRead} de {totalChapters} capítulos · {booksFinished} de {booksTotal} livros concluídos"
+    },
+    "journey_reading_log_hint": {
+      "text": "Registro dia a dia, totais do mês e do ano, e um mapa para preencher os 66 livros. Adicione também o que você leu em outros lugares. Baseado no que está registrado neste dispositivo."
+    },
+    "journey_reading_log_progress": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "string"
+        }
+      ],
+      "text": "Bíblia lida até agora: {percent} →"
+    },
     "journey_scene_a11y_all": {
       "args": [
         {
@@ -1965,6 +2001,12 @@
     "library_journey_title": {
       "text": "Jornada"
     },
+    "library_memory_subtitle": {
+      "text": "Versículos para memorizar, com revisão espaçada suave e prática com as primeiras letras"
+    },
+    "library_memory_title": {
+      "text": "Memorização"
+    },
     "library_packs_subtitle": {
       "text": "Instale mais Bíblias ou remova as que não precisa mais"
     },
@@ -2003,6 +2045,316 @@
     },
     "mark_card_share": {
       "text": "Compartilhar marca"
+    },
+    "memory_a11y_hide": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ocultar {reference}"
+    },
+    "memory_a11y_show": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Mostrar {reference}"
+    },
+    "memory_add_verse": {
+      "text": "Adicionar um versículo"
+    },
+    "memory_again_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} continua na fila de hoje."
+    },
+    "memory_all_clear": {
+      "text": "Tudo em dia"
+    },
+    "memory_already_saved": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} já está salvo."
+    },
+    "memory_check": {
+      "text": "Conferir"
+    },
+    "memory_due_today": {
+      "text": "para hoje"
+    },
+    "memory_full_verse_note": {
+      "text": "Este é o versículo completo. Oculte-o de novo quando quiser tentar de memória."
+    },
+    "memory_grade_hint": {
+      "text": "Avalie como você lembrou. «De novo» traz o versículo de volta mais tarde hoje; não há penalidade."
+    },
+    "memory_hide_verse": {
+      "text": "Ocultar versículo"
+    },
+    "memory_missing_body": {
+      "text": "Pode ser que a referência esteja fora do intervalo desta tradução ou que o versículo não exista na biblioteca. Remova-o para que a fila de hoje possa continuar."
+    },
+    "memory_missing_practice_body": {
+      "text": "Remova-o se a referência estiver errada ou o versículo não existir na sua biblioteca."
+    },
+    "memory_missing_title": {
+      "text": "O texto do versículo não está disponível para esta referência."
+    },
+    "memory_next_due_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference}: próxima revisão em {date}."
+    },
+    "memory_next_hint": {
+      "text": "Próxima dica"
+    },
+    "memory_practice": {
+      "text": "Prática"
+    },
+    "memory_practice_empty": {
+      "text": "Salve um versículo abaixo e ele aparecerá aqui para praticar com as primeiras letras."
+    },
+    "memory_practise": {
+      "text": "Praticar"
+    },
+    "memory_prompt_a11y_first": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Dica de primeiras letras para {reference}"
+    },
+    "memory_prompt_a11y_full": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Versículo completo para {reference}"
+    },
+    "memory_prompt_a11y_peek": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Dicas de palavras para {reference}"
+    },
+    "memory_queue_empty_done": {
+      "text": "Nada para revisar hoje. Volte amanhã ou pratique qualquer versículo salvo abaixo."
+    },
+    "memory_queue_empty_new": {
+      "text": "Ainda não há nada para revisar. Salve um versículo abaixo para começar."
+    },
+    "memory_reference": {
+      "text": "Referência"
+    },
+    "memory_reference_a11y": {
+      "text": "Referência do versículo para salvar na prática de memorização"
+    },
+    "memory_reference_hint_empty": {
+      "text": "Digite um versículo como John 3:16 ou Psalm 23:1."
+    },
+    "memory_reference_hint_save": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Vai salvar {reference} ({translation}) para a prática de memorização."
+    },
+    "memory_reference_hint_try": {
+      "text": "Tente um livro, capítulo e versículo — por exemplo, John 3:16, Romans 8:28 ou Ps 23:1."
+    },
+    "memory_reference_placeholder": {
+      "text": "John 3:16 ou Psalm 23:1"
+    },
+    "memory_remove": {
+      "text": "Remover"
+    },
+    "memory_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Remover {reference} da prática de memorização"
+    },
+    "memory_remove_from_practice": {
+      "text": "Remover da prática de memorização"
+    },
+    "memory_removed_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} foi removido da prática de memorização."
+    },
+    "memory_review_streak": {
+      "text": "sequência de revisão"
+    },
+    "memory_reviewed_times": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "revisado {count}×"
+    },
+    "memory_reviewed_today": {
+      "text": "revisados hoje"
+    },
+    "memory_save_a11y": {
+      "text": "Salvar o versículo para a prática de memorização"
+    },
+    "memory_save_verse": {
+      "text": "Salvar versículo"
+    },
+    "memory_saved": {
+      "text": "salvos"
+    },
+    "memory_saved_empty": {
+      "text": "Ainda não há versículos salvos. Adicione um acima, escolha um versículo inicial ou toque em Memorizar em qualquer versículo do leitor."
+    },
+    "memory_saved_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} ({translation}) salvo para a prática de memorização."
+    },
+    "memory_saved_verses": {
+      "text": "Versículos salvos"
+    },
+    "memory_show_verse": {
+      "text": "Mostrar versículo"
+    },
+    "memory_stage_first_letters": {
+      "text": "Primeiras letras"
+    },
+    "memory_stage_full": {
+      "text": "Versículo completo"
+    },
+    "memory_stage_peek_words": {
+      "text": "Ver palavras"
+    },
+    "memory_starter_not_available": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Indisponível em {translation}."
+    },
+    "memory_starter_saved": {
+      "text": "Salvo ✓"
+    },
+    "memory_starter_verses": {
+      "text": "Versículos iniciais"
+    },
+    "memory_starters_body": {
+      "text": "Opcional. O texto do versículo vem da sua biblioteca instalada na tradução escolhida acima."
+    },
+    "memory_subtitle": {
+      "text": "Oculte as palavras aos poucos e deixe que elas se aprofundem. Nada é pontuado e tudo fica neste dispositivo."
+    },
+    "memory_to_review": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} para revisar",
+        "other": "{count} para revisar"
+      }
+    },
+    "memory_translation_a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "Tradução para os novos versículos de memorização: {name}. Alterar tradução"
+    },
+    "memory_translation_fallback": {
+      "args": [
+        {
+          "name": "shown",
+          "type": "string"
+        },
+        {
+          "name": "stored",
+          "type": "string"
+        }
+      ],
+      "text": "{shown} (alternativa; {stored} indisponível)"
+    },
+    "memory_translation_picker": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Tradução: {translation}"
+    },
+    "memory_type_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Digite de memória para {reference}"
+    },
+    "memory_type_label": {
+      "text": "Digite de memória (autoverificação opcional)"
+    },
+    "memory_type_placeholder": {
+      "text": "Comece a digitar o versículo como você se lembra"
     },
     "milestone_category_paths": {
       "text": "Caminhos"
@@ -3097,6 +3449,171 @@
         }
       ],
       "text": "Versículo {number}, {text}. {code}: {parallel}"
+    },
+    "reading_log_add_reading": {
+      "text": "Adicionar leitura…"
+    },
+    "reading_log_added_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} adicionado em {date}."
+    },
+    "reading_log_already_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} já está no seu registro em {date}."
+    },
+    "reading_log_back": {
+      "text": "← Jornada"
+    },
+    "reading_log_best_streak": {
+      "text": "melhor sequência"
+    },
+    "reading_log_bible_so_far": {
+      "text": "Bíblia lida até agora"
+    },
+    "reading_log_book_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "read",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{book}: {read} de {total} capítulos lidos"
+    },
+    "reading_log_chapters_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} capítulo",
+        "other": "{count} capítulos"
+      }
+    },
+    "reading_log_chapters_this_month": {
+      "text": "capítulos este mês"
+    },
+    "reading_log_chapters_this_year": {
+      "text": "capítulos este ano"
+    },
+    "reading_log_current_streak": {
+      "text": "sequência atual"
+    },
+    "reading_log_date_a11y": {
+      "text": "Data da leitura como YYYY-MM-DD"
+    },
+    "reading_log_date_error": {
+      "text": "Digite uma data como YYYY-MM-DD."
+    },
+    "reading_log_date_future": {
+      "text": "Escolha hoje ou uma data anterior."
+    },
+    "reading_log_date_label": {
+      "text": "Data (YYYY-MM-DD)"
+    },
+    "reading_log_day_by_day": {
+      "text": "Dia a dia"
+    },
+    "reading_log_days_this_month": {
+      "text": "dias este mês"
+    },
+    "reading_log_days_this_year": {
+      "text": "dias este ano"
+    },
+    "reading_log_dialog_body": {
+      "text": "Registre um capítulo que você leu no papel ou em outro app. Ele conta para o seu registro, sua sequência e a Bíblia lida até agora."
+    },
+    "reading_log_earlier_hint": {
+      "text": "Os capítulos anteriores são datados pela última vez que cada capítulo foi aberto no Emmaus."
+    },
+    "reading_log_elsewhere_body": {
+      "text": "Leu no papel ou em outro app? Adicione o capítulo para que seu registro, sua sequência e a Bíblia lida até agora o incluam."
+    },
+    "reading_log_elsewhere_title": {
+      "text": "Leitura feita em outros lugares"
+    },
+    "reading_log_empty": {
+      "text": "Ainda não há nada registrado. Abra um capítulo no Emmaus para começar seu registro ou adicione leitura feita em outros lugares."
+    },
+    "reading_log_logs_preview": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "Registra {reference} em {date}."
+    },
+    "reading_log_progress_hint": {
+      "text": "Baseado nos capítulos registrados no seu histórico e registro de leitura. Os livros preenchidos estão concluídos; os livros coloridos estão iniciados. Selecione um livro para abri-lo."
+    },
+    "reading_log_ref_error": {
+      "text": "Tente um livro e um capítulo, como John 3, Ps 23 ou 1 Cor 13."
+    },
+    "reading_log_reference_a11y": {
+      "text": "Referência lida, como John 3"
+    },
+    "reading_log_reference_hint": {
+      "text": "Digite um livro e um capítulo, como John 3 ou Ps 23."
+    },
+    "reading_log_reference_placeholder": {
+      "text": "John 3 ou Ps 23"
+    },
+    "reading_log_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "Remover {reference} de {date}"
+    },
+    "reading_log_rhythm": {
+      "text": "Ritmo"
+    },
+    "reading_log_rhythm_hint": {
+      "text": "As contagens vêm dos capítulos no seu registro e dos dias em que você leu no Emmaus (incluindo a leitura adicionada à mão)."
+    },
+    "reading_log_subtitle": {
+      "text": "O que você leu, dia a dia — capítulos abertos no Emmaus e leituras que você adiciona. Fica neste dispositivo."
+    },
+    "reading_log_title": {
+      "text": "Registro de leitura"
     },
     "reminder_channel_description": {
       "text": "Um lembrete do plano de leitura e um versículo para o dia."
@@ -4207,11 +4724,17 @@
     "verse_actions_highlight": {
       "text": "Destacar"
     },
+    "verse_actions_memorise": {
+      "text": "Memorizar"
+    },
     "verse_actions_remove_bookmark": {
       "text": "Remover marcador"
     },
     "verse_actions_remove_highlight": {
       "text": "Remover destaque"
+    },
+    "verse_actions_remove_memorise": {
+      "text": "Remover da prática de memorização"
     },
     "verse_actions_study": {
       "text": "Estudar este versículo"

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -60,6 +61,12 @@ private val libraryEntries = listOf(
         R.string.library_follow_title,
         R.string.library_follow_subtitle,
         Icons.Outlined.Explore
+    ),
+    LibraryEntry(
+        Screen.MEMORY,
+        R.string.library_memory_title,
+        R.string.library_memory_subtitle,
+        Icons.Outlined.School
     ),
     LibraryEntry(
         Screen.SERMONS,

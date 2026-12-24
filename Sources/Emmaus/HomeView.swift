@@ -544,6 +544,7 @@ struct HomeView: View {
             quick("Dictionary", "text.book.closed") { app.section = .dictionary }
             quick("Topics", "list.bullet.rectangle") { app.section = .topics }
             quick("Sermons", "text.book.closed") { app.section = .sermons }
+            quick("Memory practice", "graduationcap") { app.section = .memory }
             quick("Reading Plans", "calendar") { app.section = .plans }
         }
         .padding(16)

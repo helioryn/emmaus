@@ -101,6 +101,9 @@ fun JourneyScreen(vm: AppViewModel) {
             item {
                 JourneySceneCard(vm, rhythm, next)
             }
+            item {
+                ReadingLogSummaryCard(vm)
+            }
             if (showBackfill && backfill > 0) {
                 item {
                     Box(
