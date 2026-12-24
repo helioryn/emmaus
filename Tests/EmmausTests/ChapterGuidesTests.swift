@@ -224,10 +224,10 @@ final class ChapterGuidesTests: XCTestCase {
         XCTAssertEqual(rows.count, 5)
         let sections = ChapterGuides.chapterSections(rows)
         XCTAssertEqual(sections[ChapterGuides.whatHappens]?.count, 1)
-        XCTAssertEqual(sections[ChapterGuides.outline]?.map { $0.detail }, ["I", "II"])
+        XCTAssertEqual(sections[ChapterGuides.outline]?.map { $0.detail ?? "" }, ["I", "II"])
         XCTAssertEqual(sections[ChapterGuides.question]?.map { $0.body },
                        ["Who came to Jesus by night?", "How can a man be born again?"])
-        XCTAssertEqual(sections[ChapterGuides.question]?.map { $0.detail }, ["1-2", "3-8"])
+        XCTAssertEqual(sections[ChapterGuides.question]?.map { $0.detail ?? "" }, ["1-2", "3-8"])
         XCTAssertEqual(sections[ChapterGuides.question]?.first?.source, "kidder-questions")
         XCTAssertTrue(store.chapterGuides(book: 43, chapter: 4).isEmpty)
     }
