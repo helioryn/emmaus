@@ -57,8 +57,7 @@ daily. Updates are EdDSA-signed; the public key is in `Info.plist`
   `tools/ensure_sparkle.sh`, then embedded by `build_app.sh`.
 - The appcast is generated with Sparkle’s `generate_appcast` from the DMG and
   published at `https://helioryn.com/appcast.xml` (the `public/appcast.xml` file
-  in the website repo). The current feed is intentionally empty until the first
-  signed DMG is added.
+  in the website repo). The feed carries one signed item per published release.
 - The private signing key lives in the login keychain (Sparkle account
   `ed25519`); an exported copy must be backed up securely and never committed.
 - The DMG is ad-hoc signed today. Sparkle can deliver the update, but **new

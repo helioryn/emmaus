@@ -53,8 +53,9 @@ android {
 
     // The sideload key lives outside the repository. When it is present, debug
     // and release builds share it, so installing one over the other is an
-    // upgrade rather than a signature mismatch. CI has no keystore and falls
-    // back to Gradle's debug signing.
+    // upgrade rather than a signature mismatch. CI writes the keystore from the
+    // EMMAUS_TESTING_KEYSTORE_BASE64 secret for release builds; dry runs and
+    // local builds without the keystore fall back to Gradle's debug signing.
     val testKeystore = rootProject.file("emmaus-testing.jks")
     val hasTestKeystore = testKeystore.exists()
 

@@ -29,7 +29,7 @@ jobs:
     runs-on: [self-hosted, macOS, ARM64, emmaus-mac]
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
@@ -62,10 +62,12 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "17"
@@ -84,7 +86,7 @@ jobs:
           "$SDKM" --install "platforms;android-37.1" "build-tools;37.0.0" "platform-tools"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Localization strings in sync
         run: python3 ../tools/localization/export_strings.py --check
@@ -99,7 +101,7 @@ jobs:
         run: ./gradlew :app:bundleRelease --no-daemon
 
       - name: Upload APK
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: emmaus-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
@@ -113,16 +115,18 @@ jobs:
       run:
         working-directory: desktop
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Install Linux packaging tools
         run: |
@@ -136,7 +140,7 @@ jobs:
           ./package_linux.sh
 
       - name: Upload Linux packages
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: emmaus-linux
           path: |
@@ -154,25 +158,34 @@ jobs:
       run:
         working-directory: desktop
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Install WiX Toolset 3.14.1
         shell: pwsh
         run: |
           $wixUrl = "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip"
+          # SHA-256 of wix314-binaries.zip, pinned so a tampered download fails
+          # before anything is extracted. Computed from the upstream asset.
+          $wixSha = "6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31"
           $wixDir = Join-Path $env:RUNNER_TEMP "wix314"
           $wixZip = Join-Path $env:RUNNER_TEMP "wix314.zip"
           New-Item -ItemType Directory -Force -Path $wixDir | Out-Null
           Invoke-WebRequest -Uri $wixUrl -OutFile $wixZip
+          $actual = (Get-FileHash -LiteralPath $wixZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $wixSha) {
+            throw "WiX Toolset 3.14.1 zip checksum mismatch: expected $wixSha, got $actual"
+          }
           Expand-Archive -Path $wixZip -DestinationPath $wixDir -Force
           if (-not (Test-Path (Join-Path $wixDir "candle.exe")) -or -not (Test-Path (Join-Path $wixDir "light.exe"))) {
             throw "WiX Toolset 3.14.1 binaries were not extracted to $wixDir"
@@ -199,7 +212,7 @@ jobs:
           Write-Host "SHA-256: $($hash.Hash.ToLowerInvariant())"
 
       - name: Upload MSI
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: emmaus-windows
           path: desktop/build/compose/binaries/main/msi/*.msi

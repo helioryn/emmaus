@@ -53,8 +53,8 @@ Out of scope:
   The manifest is validated (translation code, file name, 64-hex SHA-256) and every
   pack is hashed before it is opened. A missing checksum fails closed.
 - **Android updates** must have the same package name and signing certificate as the
-  installed app and a higher `versionCode`; GitHub's SHA-256 digest is checked when
-  present.
+  installed app and a higher `versionCode`; GitHub's SHA-256 digest is required and
+  verified, so an update without a digest is refused (fail closed).
 - **macOS updates** use Sparkle 2.10.1 with EdDSA-signed archives. The app now sets
   `SURequireSignedFeed`, so an unsigned appcast item is refused. The DMG itself is
   ad-hoc signed and not notarized yet; Gatekeeper trust for the first install comes
@@ -94,7 +94,8 @@ Android and Windows checks.
 ## Supported versions
 
 The `main` branch and the latest release are supported. There are no long-term
-support branches; fixes ship forward. This policy covers 1.0.x.
+support branches; fixes ship forward. This policy covers the current release
+line (1.2.x) and later releases.
 
 ## Safe harbour
 
