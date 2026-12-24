@@ -1,7 +1,12 @@
 # KJV, TR and Byz provenance audit (pre-release)
 
 **Task:** T-20261224-188 (follow-up to T-101 / PR #95) · **Date:** 2026-12-24
-**Status:** audit and recommendation only — no data was re-sourced in this PR.
+**Status:** audit T-20261224-188; TR/Byz **resolved via re-source** in T-20261224-189 (see [Resolution](#resolution-trbyz-re-sourced-from-ebible-public-domain-t-20261224-189)); KJV still pending CrossWire written clarification.
+
+> **Update — T-20261224-189 (2026-12-24):** TR and Byz are now imported from
+> eBible.org public-domain USFM (`grctr`, `grcmt`); scrollmapper's `TR.json` /
+> `Byz.json` are no longer downloaded or read. KJV remains unresolved pending
+> CrossWire's written clarification.
 
 This note records what `tools/import_bible.py` actually reads from the three
 scrollmapper files whose per-source READMEs carry non-public-domain labels
@@ -15,8 +20,13 @@ and the safe options before the next release. The summary table is in
 |---|---|---|
 | `sources/en/KJV/KJV.json` | Book/chapter counts; plain KJV verse text when its length is within 15% of the OSIS plain text (`build()`, lines ~485–531) | `books`, and the KJV rows of `verses` / `search` |
 | `sources/en/KJV/KJV-osis.json` | OSIS markup: words (`<w lemma="strong:...">`), Strong's numbers, morphology (`morph="robinson:..."` / `strongMorph:...`), red letters (`<q who="Jesus">`), italics (`<transChange>`), headings (`<title>`), divine-name casing, and the `occurrences` rows built from the word tokens (`build()`, lines ~513–540) | `verses.tokens`, `verses.has_red` (KJV), `occurrences` |
-| `formats/json/TR.json` | Plain accentless Greek verse text only (`load_scroll("TR","TR")`, lines ~756–758) | `verses` / `search` for translation `TR` |
-| `formats/json/Byz.json` | Plain accentless Greek verse text only (`load_scroll("Byz","BYZ")`) | `verses` / `search` for translation `BYZ` |
+| `formats/json/TR.json` **(historical; before T-20261224-189)** | Plain accentless Greek verse text only (`load_scroll("TR","TR")`), no longer downloaded or read | replaced by eBible `grctr_usfm.zip` (see Resolution) |
+| `formats/json/Byz.json` **(historical; before T-20261224-189)** | Plain accentless Greek verse text only (`load_scroll("Byz","BYZ")`), no longer downloaded or read | replaced by eBible `grcmt_usfm.zip` (see Resolution) |
+
+Since T-20261224-189, `tools_download.sh` fetches
+`data/raw/ebible/grctr_usfm.zip` and `data/raw/ebible/grcmt_usfm.zip` from
+`https://ebible.org/Scriptures/`, and `tools/import_bible.py` parses those USFM
+zips for `TR` / `BYZ` instead of the two scrollmapper JSON files.
 
 `tools/import_bible.py` does not read scrollmapper's `TR-osis.json` /
 `Byz-osis.json` or any of their scripts. The scrollmapper repository `LICENSE`
@@ -97,9 +107,14 @@ not confirm. **Flagged to the owner as a real release-blocker risk.**
 
 ## TR and Byz (Greek text) — secondary finding
 
-**What is used.** Only the plain accentless verse text of `TR.json` (7,957
-non-empty verses) and `Byz.json` (7,949 non-empty verses) is imported; the app
-does not take Strong's, morphology or markup from these files.
+**Status: resolved by T-20261224-189.** The two scrollmapper files are no
+longer downloaded or imported; see Resolution below. The rest of this section
+is the original T-20261224-188 audit, kept for history.
+
+**What is used (at audit time).** Only the plain accentless verse text of
+`TR.json` (7,957 non-empty verses) and `Byz.json` (7,949 non-empty verses) is
+imported; the app does not take Strong's, morphology or markup from these
+files.
 
 **Upstream position.** The underlying editions are public domain:
 
@@ -153,6 +168,106 @@ decision explicitly. At minimum, do not describe the current downloads as
 simply "public domain" without noting the scrollmapper label (already updated
 in `DATA-LICENSES.md`).
 
+## Resolution (TR/Byz re-sourced from eBible public domain, T-20261224-189)
+
+**Sources and licence evidence (read-only checks, 2026-12-24).**
+
+- **TR — eBible `grctr`**: `https://ebible.org/grctr/`,
+  `https://ebible.org/grctr/copyright.htm`,
+  `https://ebible.org/Scriptures/grctr_usfm.zip` (787,928 bytes; zip entries
+  dated 2026-12-07; page generated 8 Dec 2026 from source files dated 7 Dec
+  2026). Metadata page: *"The Greek Textus Receptus New Testament with
+  manuscript annotations by Adam Boyd"*, **Public Domain**, *"Manuscript
+  comparison footnotes dedicated to the Public Domain by Adam Boyd. The Greek
+  Textus Receptus New Testament is firmly in the Public Domain due to its
+  age."* Embedded `copr.htm` says Public Domain; `translations.csv` row
+  `grctr`: `Redistributable=True`, `Copyright=public domain`,
+  `license=Public Domain`, `NTbooks=27`, `NTchapters=260`, `NTverses=7957`,
+  `shortTitle=Textus Receptus`, `sourceDate=2026-12-07`. The USFM introduction
+  (`01-INTgrctr.usfm`) describes the collation of Stephanus 1550, Elzevir
+  1624 and Scrivener 1881, ed. Robert Adam Boyd, September 2022.
+- **BYZ — eBible `grcmt`**: `https://ebible.org/grcmt/`,
+  `https://ebible.org/grcmt/copyright.htm`,
+  `https://ebible.org/Scriptures/grcmt_usfm.zip` (866,795 bytes; zip entries
+  dated 2026-12-07; page generated 7 Dec 2026 from source files dated 12 Dec
+  2025). Metadata page: *"The Greek New Testament according to the Byzantine
+  Text form. Robinson-Pierpont 2018 edition"*, translated by Maurice A.
+  Robinson and William G. Pierpont, **Public Domain**, *"This public domain
+  Bible translation is brought to you courtesy of eBible.org."* Embedded
+  `copr.htm` says Public Domain; `translations.csv` row `grcmt`:
+  `Redistributable=True`, `Copyright=public domain`, `license=Public Domain`,
+  `NTbooks=27`, `NTchapters=260`, `NTverses=7957`,
+  `shortTitle=Greek Majority Text NT`, `sourceDate=2024-01-11`.
+
+**eBible format quirks and deterministic handling.**
+
+- The USFM zips also carry front matter (`00-FRT`, `01-INT`), `\id`, `\h`,
+  `\toc*`, `\mt*`, intro/book abbreviations; files are read in sorted name
+  order and books mapped by their `\id` USFM code (`USFM_CODES`), never by
+  position. The NT files are 27 per zip (Matthew–Revelation; book numbers
+  40–66 in `bible.db`).
+- **grctr** has accents/punctuation, `\w ... |strong="G…"\w*` word markup,
+  `\f + \fr … \ft …\f*` manuscript-comparison footnotes (343 footnotes) and
+  `\q1`/`\p`/`\m` continuation lines (576/27/13 lines; text continues the open
+  verse). Footnotes are removed (not verse text); continuation lines are
+  appended; the 14 trailing `\d` epistle subscriptions ("written to … from
+  …") are excluded (the old scrollmapper `TR.json` had appended the Romans
+  subscription in brackets to Romans 16:27).
+- **grcmt** is unaccented and writes non-final `σ` everywhere (e.g. `υιοσ`),
+  wraps most words in `\w ... |strong=… x-morph=…\w*`, and leaves occasional
+  bare lemma/morphology tokens such as `γη 1093 N-NSF` or `OMIT`. Normalisation
+  keeps only Greek letters, so those annotation tokens are dropped rather than
+  imported. `grcmt` has no footnotes; it has 7,957 `\v` markers, four of which
+  are empty (omitted verses: **Luke 17:36, Acts 8:37, Acts 15:34, Acts 24:7**).
+  Empty verses are skipped (no invented text), giving 7,953 rows.
+- **Mapping to the existing representation.** `tools/import_bible.py`
+  (`normalise_greek_text` / `strip_ebible_markup` / `iter_ebible_greek_verses`)
+  produces the same plain accentless lowercase Greek the library used before:
+  strip USFM footnotes/cross-refs/figures, unwrap `\w` words, remove leftover
+  tags; NFD-decompose and drop combining marks (accents, breathings, iota
+  subscript), lowercase, keep only `α`–`ω`/final `ς` (punctuation, apostrophe
+  elisions, digits and Latin lemma/morph codes become spaces), collapse
+  whitespace, and normalise sigma to word-final `ς` (`σ` → `ς` at word end;
+  any non-final `ς` → `σ`). Duplicate verse keys are not expected (zero found
+  in either zip).
+- **Before/after text comparison after normalisation.**
+  - **TR:** 7,957 old and 7,957 new rows, same verse keys (27 books). 5,664
+    of 7,957 verses (71.18%) are byte-identical to the old scrollmapper text
+    (the audit's rough ~69% character estimate is consistent); 2,293 differ
+    mainly by movable-nu / orthographic forms (`εγεννησε` in eBible vs
+    `εγεννησεν` in scrollmapper) and by removing scrollmapper's inline
+    annotation artefacts (`(15:6)` parenthetical references, `OMIT`, bare
+    lemma numbers, duplicated variant words) — 48 old TR verses contained
+    non-Greek artefact text. TR text is 5,524 chars / 10,366 UTF-8 bytes
+    shorter.
+  - **BYZ:** 7,949 old → 7,953 new rows (27 books; +4 rows). All 7,949 old
+    keys are retained; 4 verses absent from old scrollmapper are added (John
+    8:10, Romans 14:24–26). 7,385 of 7,949 shared verses (92.90%) are
+    byte-identical to old (matching the audit's ~93%); remaining differences
+    remove scrollmapper's 162 artefact verses (`OMIT`, lemma numbers,
+    duplicated words) and apply the normalised spelling/sigma. Per-book counts
+    change only in John (878 → 879) and Romans (430 → 433); BYZ text is 8,595
+    chars / 14,926 UTF-8 bytes shorter.
+- **Rebuild and determinism.** Full pipeline in a task worktree
+  (`tools_download.sh` check all `KEEP`; `import_bible.py`;
+  `import_free_bibles.py`; `import_commentaries.py`): core DB 230,907,904
+  bytes with TR 7,957 / BYZ 7,953 rows and matching FTS `search` rows; full
+  library 1,227,985 verses, 476,434,432 bytes (476.4 MB) across 42
+  translations + 53,883 commentary entries. The pre-change
+  `Resources/bible-full.db` was 475,926,528 bytes (475.9 MB), 1,195,483 verses
+  and 41 translations; the +507,904-byte (+0.11%) full-DB difference includes
+  unrelated free-bible cache updates in the rebuild (TUR added 31,059 verses;
+  VUL 30,112 → 31,434; EPO 30,985 → 31,102), while TR/BYZ text itself is
+  25,292 UTF-8 bytes shorter. Two independent pipeline runs produced
+  byte-identical SQLite files: core SHA-256 `e7b528b0cdaf9839d483b28f5023293a5ead7054df9d09e09097d2f9d8009113`,
+  full library SHA-256 `a50a78b90507ba82d328df06127532bf483fddc84d9f28b348d7dca7e607d2b3`.
+- `translations` metadata for TR/BYZ now names eBible.org (`grctr` /
+  `grcmt`) and Public Domain; `meta.sources` includes
+  `eBible.org grctr/grcmt (TR/BYZ, public domain)`. Tests:
+  `tools/test_import_bible.py` (synthetic USFM normalisation/parsing, plus
+  built-library row-count/spot-verse/John 8:10/omitted-verse/source-string
+  checks) and the existing desktop tests cover the change.
+
 ## Other notes
 
 - `eastons.json` (garydavenport73, MIT) was fetched by `tools_download.sh` but
@@ -163,13 +278,16 @@ in `DATA-LICENSES.md`).
   `meta.sources`; the `cross_references.txt` header itself says
   `#www.openbible.info CC-BY`, and the site licence is CC BY 4.0.
 - A rebuilt `bible.db` records the corrected attribution/licence string in
-  `meta.sources` (`tools/import_bible.py`); the release build should be rebuilt
-  after this change so the database carries the NEUU/BibleData CC BY 4.0 notice.
+  `meta.sources` (`tools/import_bible.py`) including eBible.org for TR/BYZ; the
+  release build should be rebuilt after this change so the database carries the
+  NEUU/BibleData CC BY 4.0 and eBible TR/BYZ notices.
 
-## Owner decision required before release
+## Owner decision / status before release
 
 1. **KJV tagging (GPL label vs permissive About):** approve contacting CrossWire
    for written clarification, and/or approve re-sourcing KJV from eBible
-   `eng-kjv2006` (PD) with the loss of morphology — **release-blocker risk**.
-2. **TR/BYZ NC-SA label:** approve re-sourcing from eBible `grctr`/`grcmt` (PD)
-   or accept the documented public-domain basis for the current text.
+   `eng-kjv2006` (PD) with the loss of morphology — **still open, release-blocker
+   risk**.
+2. **TR/BYZ NC-SA label:** **resolved** in T-20261224-189 by re-sourcing from
+   eBible `grctr`/`grcmt` (both Public Domain); no scrollmapper TR/Byz text is
+   downloaded or imported.
