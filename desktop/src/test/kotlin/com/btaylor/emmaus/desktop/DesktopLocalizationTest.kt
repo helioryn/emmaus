@@ -5,6 +5,8 @@ import com.btaylor.emmaus.audio.ReadingSpeed
 import com.btaylor.emmaus.data.GuidedPaths
 import com.btaylor.emmaus.data.MilestoneCategory
 import com.btaylor.emmaus.data.Milestones
+import com.btaylor.emmaus.data.SearchScope
+import com.btaylor.emmaus.data.SearchScopeKind
 import java.io.File
 import java.nio.file.Files
 import java.time.Instant
@@ -391,6 +393,50 @@ class DesktopLocalizationTest {
             assertEquals(
                 "Seite 1 von 3",
                 DesktopStrings.text(DesktopStringKeys.desktop_handout_pdf_page, 1, 3)
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
+    fun searchAndVerseActionKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals(
+                "Palabra, frase, número de Strong o referencia…",
+                DesktopStrings.text(DesktopStringKeys.desktop_search_placeholder)
+            )
+            assertEquals(
+                "Ámbito: Antiguo Testamento · todas las traducciones instaladas",
+                DesktopStrings.text(
+                    DesktopStringKeys.desktop_search_scope_line,
+                    searchScopeLabel(SearchScope(SearchScopeKind.OLD), null),
+                    DesktopStrings.text(DesktopStringKeys.desktop_search_all_installed_lower)
+                )
+            )
+            assertEquals(
+                "Editar la nota en John 3:16",
+                DesktopStrings.text(DesktopStringKeys.desktop_verse_note_edit_a11y, "John 3:16")
+            )
+            assertEquals("salvia", highlightColourName(2))
+            assertEquals(
+                "Nota en John 3:16",
+                DesktopStrings.text(DesktopStringKeys.desktop_note_dialog_title, "John 3:16")
+            )
+            assertEquals(
+                "No se pudo buscar en la biblioteca (Boom).",
+                DesktopStrings.text(DesktopStringKeys.desktop_search_library_failed, "Boom")
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals(
+                "Wort, Phrase, Strong-Nummer oder Stelle…",
+                DesktopStrings.text(DesktopStringKeys.desktop_search_placeholder)
+            )
+            assertEquals(
+                "Notiz zu John 3:16",
+                DesktopStrings.text(DesktopStringKeys.desktop_note_dialog_title, "John 3:16")
             )
         } finally {
             DesktopStrings.reset()

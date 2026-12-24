@@ -231,7 +231,10 @@ fun DesktopSearchScreen(
             throw e
         } catch (t: Throwable) {
             val message = t.message?.takeIf { it.isNotBlank() }
-                ?: "The library could not be searched (${t.javaClass.simpleName})."
+                ?: DesktopStrings.text(
+                    DesktopStringKeys.desktop_search_library_failed,
+                    t.javaClass.simpleName
+                )
             DesktopSearchResults(query = q, error = message)
         }
         if (!context.isActive) return@LaunchedEffect
@@ -263,7 +266,8 @@ fun DesktopSearchScreen(
 
     val selectedMode = mode
     val modeLabel = when (selectedMode) {
-        SearchTranslationMode.AllInstalled -> "All installed (${installedCodes.size})"
+        SearchTranslationMode.AllInstalled ->
+            DesktopStrings.text(DesktopStringKeys.desktop_search_all_installed_count, installedCodes.size)
         is SearchTranslationMode.Only -> {
             val translation = bible.translation(selectedMode.code)
             translation?.short ?: selectedMode.code
@@ -271,17 +275,19 @@ fun DesktopSearchScreen(
     }
     val subtitle = when (selectedMode) {
         SearchTranslationMode.AllInstalled ->
-            "Search ${installedCodes.size} installed translations, plus commentary, dictionary and Strong's."
+            DesktopStrings.text(DesktopStringKeys.desktop_search_subtitle_all, installedCodes.size)
         is SearchTranslationMode.Only -> {
             val translation = bible.translation(selectedMode.code)
-            val label = translation?.let { "${it.short} — ${it.name}" } ?: selectedMode.code
-            "Searching $label, plus commentary, dictionary and Strong's."
+            val label = translation?.let {
+                DesktopStrings.text(DesktopStringKeys.reader_translation_entry, it.short, it.name)
+            } ?: selectedMode.code
+            DesktopStrings.text(DesktopStringKeys.desktop_search_subtitle_single, label)
         }
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
         Text(
-            "Search",
+            DesktopStrings.text(DesktopStringKeys.app_tab_search),
             color = c.ink,
             fontFamily = ReadingFont,
             fontSize = DesktopType.title,
@@ -308,8 +314,7 @@ fun DesktopSearchScreen(
                     .weight(1f)
                     .focusRequester(focusRequester)
                     .semantics {
-                        contentDescription =
-                            "Search the Bible for a word, phrase, Strong's number, or reference"
+                        contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_search_input_a11y)
                     }
                     .onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown && event.key == Key.Enter) {
@@ -319,7 +324,12 @@ fun DesktopSearchScreen(
                             false
                         }
                     },
-                placeholder = { Text("Word, phrase, Strong's number, or reference…", fontSize = 15.5.sp) },
+                placeholder = {
+                    Text(
+                        DesktopStrings.text(DesktopStringKeys.desktop_search_placeholder),
+                        fontSize = 15.5.sp
+                    )
+                },
                 singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontSize = DesktopType.bodyLarge,
@@ -335,7 +345,7 @@ fun DesktopSearchScreen(
             )
             if (query.isNotEmpty()) {
                 Spacer(Modifier.width(8.dp))
-                DesktopActionPill("Clear") {
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_clear)) {
                     query = ""
                     results = null
                     searching = false
@@ -350,7 +360,11 @@ fun DesktopSearchScreen(
             }
             Spacer(Modifier.width(8.dp))
             DesktopActionPill(
-                label = if (parsedReference != null) "Go" else "Search",
+                label = if (parsedReference != null) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_button)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.app_tab_search)
+                },
                 primary = true,
                 enabled = query.isNotBlank()
             ) { submit() }
@@ -370,13 +384,16 @@ fun DesktopSearchScreen(
                 searchNow.value = true
                 searchRequest.value++
             }
-            SearchChip("All", scopeSelection.kind == SearchScopeKind.ALL) { applyScope(SearchScope.All) }
             SearchChip(
-                "Old Testament",
+                DesktopStrings.text(DesktopStringKeys.common_action_all),
+                scopeSelection.kind == SearchScopeKind.ALL
+            ) { applyScope(SearchScope.All) }
+            SearchChip(
+                DesktopStrings.text(DesktopStringKeys.testament_old),
                 scopeSelection.kind == SearchScopeKind.OLD
             ) { applyScope(SearchScope(SearchScopeKind.OLD)) }
             SearchChip(
-                "New Testament",
+                DesktopStrings.text(DesktopStringKeys.testament_new),
                 scopeSelection.kind == SearchScopeKind.NEW
             ) { applyScope(SearchScope(SearchScopeKind.NEW)) }
             currentBook?.let { book ->
@@ -388,7 +405,7 @@ fun DesktopSearchScreen(
             Spacer(Modifier.width(8.dp))
             Box {
                 Text(
-                    "$modeLabel  ▾",
+                    DesktopStrings.text(DesktopStringKeys.desktop_search_mode_menu, modeLabel),
                     color = c.accent,
                     fontSize = DesktopType.label,
                     fontWeight = FontWeight.SemiBold,
@@ -400,7 +417,10 @@ fun DesktopSearchScreen(
                         .controlFocusRing()
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Search translation: $modeLabel. Change search translation"
+                            contentDescription = DesktopStrings.text(
+                                DesktopStringKeys.desktop_search_mode_a11y,
+                                modeLabel
+                            )
                         }
                         .clickable(role = Role.Button) { translationMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -413,7 +433,10 @@ fun DesktopSearchScreen(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "All installed translations (${installedCodes.size})",
+                                DesktopStrings.text(
+                                    DesktopStringKeys.desktop_search_all_translations_count,
+                                    installedCodes.size
+                                ),
                                 color = c.ink,
                                 fontSize = DesktopType.body
                             )
@@ -429,7 +452,11 @@ fun DesktopSearchScreen(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "${translation?.short ?: code} — ${translation?.name ?: code}",
+                                    DesktopStrings.text(
+                                        DesktopStringKeys.reader_translation_entry,
+                                        translation?.short ?: code,
+                                        translation?.name ?: code
+                                    ),
                                     color = c.ink,
                                     fontSize = DesktopType.body
                                 )
@@ -444,7 +471,7 @@ fun DesktopSearchScreen(
                     DropdownMenuItem(
                         text = {
                             Text(
-                                "Manage packs…",
+                                DesktopStrings.text(DesktopStringKeys.desktop_search_manage_packs),
                                 color = c.accent,
                                 fontSize = DesktopType.body,
                                 fontWeight = FontWeight.Medium
@@ -467,28 +494,31 @@ fun DesktopSearchScreen(
                     color = c.accent,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(14.dp).semantics {
-                        contentDescription = "Updating results"
+                        contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_search_updating_results)
                     }
                 )
                 Spacer(Modifier.width(8.dp))
             }
             Text(
                 when {
-                    searching && outcome == null -> "Searching…"
-                    searching -> "Loading more results…"
+                    searching && outcome == null -> DesktopStrings.text(DesktopStringKeys.desktop_search_searching)
+                    searching -> DesktopStrings.text(DesktopStringKeys.desktop_search_loading_more)
                     outcome != null && outcome.error == null ->
-                        "${outcome.totalCount} results" +
-                            (searchedQuery?.takeIf { it.isNotBlank() }?.let { " for “$it”" } ?: "")
-                    outcome?.error != null -> "Search could not finish"
+                        DesktopStrings.plural(DesktopStringKeys.search_results_count, outcome.totalCount) +
+                            (searchedQuery?.takeIf { it.isNotBlank() }?.let {
+                                DesktopStrings.text(DesktopStringKeys.desktop_search_results_for, it)
+                            } ?: "")
+                    outcome?.error != null -> DesktopStrings.text(DesktopStringKeys.search_error_title)
                     else -> {
                         val scopeBookName = scopeSelection.book?.let { bible.book(it)?.name } ?: currentBook?.name
-                        val scopeLabel = scopeSelection.label(scopeBookName)
+                        val scopeLabel = searchScopeLabel(scopeSelection, scopeBookName)
                         val target = when (selectedMode) {
-                            SearchTranslationMode.AllInstalled -> "all installed translations"
+                            SearchTranslationMode.AllInstalled ->
+                                DesktopStrings.text(DesktopStringKeys.desktop_search_all_installed_lower)
                             is SearchTranslationMode.Only ->
                                 bible.translation(selectedMode.code)?.short ?: selectedMode.code
                         }
-                        "Scope: $scopeLabel · $target"
+                        DesktopStrings.text(DesktopStringKeys.desktop_search_scope_line, scopeLabel, target)
                     }
                 },
                 color = c.muted,
@@ -497,7 +527,7 @@ fun DesktopSearchScreen(
             Spacer(Modifier.weight(1f))
             if (outcome?.truncated == true) {
                 Text(
-                    "Showing first ${outcome.hits.size} verse matches",
+                    DesktopStrings.text(DesktopStringKeys.desktop_search_showing_first, outcome.hits.size),
                     color = c.muted,
                     fontSize = DesktopType.caption
                 )
@@ -523,7 +553,11 @@ fun DesktopSearchScreen(
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(22.dp)
                         )
-                        Text("Searching…", color = c.muted, fontSize = DesktopType.body)
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.desktop_search_searching),
+                            color = c.muted,
+                            fontSize = DesktopType.body
+                        )
                     }
                 }
             }
@@ -531,7 +565,7 @@ fun DesktopSearchScreen(
                 Box(Modifier.fillMaxSize().padding(30.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            "Search could not finish",
+                            DesktopStrings.text(DesktopStringKeys.search_error_title),
                             color = c.ink,
                             fontFamily = ReadingFont,
                             fontSize = DesktopType.heading,
@@ -545,7 +579,10 @@ fun DesktopSearchScreen(
                             lineHeight = 21.sp
                         )
                         Spacer(Modifier.height(14.dp))
-                        DesktopActionPill("Try again", primary = true) { retry() }
+                        DesktopActionPill(
+                            DesktopStrings.text(DesktopStringKeys.common_action_try_again),
+                            primary = true
+                        ) { retry() }
                     }
                 }
             }
@@ -553,7 +590,7 @@ fun DesktopSearchScreen(
                 Box(Modifier.fillMaxSize().padding(30.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            "Nothing found",
+                            DesktopStrings.text(DesktopStringKeys.search_empty_title),
                             color = c.ink,
                             fontFamily = ReadingFont,
                             fontSize = DesktopType.heading,
@@ -561,7 +598,7 @@ fun DesktopSearchScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Try fewer words, a different scope or another translation.",
+                            DesktopStrings.text(DesktopStringKeys.desktop_search_empty_body),
                             color = c.muted,
                             fontSize = DesktopType.body,
                             lineHeight = 21.sp
@@ -624,7 +661,9 @@ fun DesktopSearchScreen(
             ).joinToString(" · "),
             body = listOfNotNull(
                 entry.definition.takeIf { it.isNotBlank() },
-                entry.kjvUsage.takeIf { it.isNotBlank() }?.let { "KJV usage: $it" },
+                entry.kjvUsage.takeIf { it.isNotBlank() }?.let {
+                    DesktopStrings.text(DesktopStringKeys.desktop_search_kjv_usage, it)
+                },
                 entry.extended.takeIf { it.isNotBlank() }
             ).joinToString("\n\n")
         ) { selectedStrongs = null }
@@ -647,11 +686,15 @@ private fun ReferenceCard(
             .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
             .background(c.accent.copy(alpha = 0.09f))
             .semantics { role = Role.Button }
-            .clickable(onClickLabel = "Go to $label", role = Role.Button, onClick = onGo)
+            .clickable(
+                onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_a11y, label),
+                role = Role.Button,
+                onClick = onGo
+            )
             .padding(20.dp)
     ) {
         Text(
-            "GO TO REFERENCE",
+            DesktopStrings.text(DesktopStringKeys.desktop_search_go_to_reference_eyebrow),
             color = c.accent,
             fontSize = DesktopType.eyebrow,
             fontWeight = FontWeight.SemiBold,
@@ -667,7 +710,10 @@ private fun ReferenceCard(
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "Press Enter or click to open in ${targetTranslation?.short ?: currentTranslation}.",
+            DesktopStrings.text(
+                DesktopStringKeys.desktop_search_press_enter,
+                targetTranslation?.short ?: currentTranslation
+            ),
             color = c.muted,
             fontSize = DesktopType.body
         )
@@ -703,10 +749,16 @@ private fun SearchResultsList(
                     Modifier.fillMaxWidth().padding(top = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SectionLabel("Verses · ${hits.size}")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.search_section_verses, hits.size))
                     Spacer(Modifier.weight(1f))
                     if (hits.size > DesktopSearchEngine.VISIBLE_INITIAL) {
-                        DesktopActionPill(if (showAllVerses) "Show fewer" else "Show all ${hits.size}") {
+                        DesktopActionPill(
+                            if (showAllVerses) {
+                                DesktopStrings.text(DesktopStringKeys.desktop_search_show_fewer)
+                            } else {
+                                DesktopStrings.text(DesktopStringKeys.desktop_search_show_all, hits.size)
+                            }
+                        ) {
                             if (showAllVerses) onShowFewer() else onShowAll()
                         }
                     }
@@ -732,7 +784,11 @@ private fun SearchResultsList(
                         .background(c.surface)
                         .semantics { role = Role.Button }
                         .clickable(
-                            onClickLabel = "Open $reference, $translationShort",
+                            onClickLabel = DesktopStrings.text(
+                                DesktopStringKeys.desktop_search_open_hit_a11y,
+                                reference,
+                                translationShort
+                            ),
                             role = Role.Button
                         ) {
                             onOpenHit(item.translation, hit.book, hit.chapter, hit.verse)
@@ -774,7 +830,11 @@ private fun SearchResultsList(
                 item(key = "load-more") {
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            if (loadingMore) "Loading more results…" else "More matches may exist.",
+                            if (loadingMore) {
+                                DesktopStrings.text(DesktopStringKeys.desktop_search_loading_more)
+                            } else {
+                                DesktopStrings.text(DesktopStringKeys.desktop_search_more_matches)
+                            },
                             color = c.muted,
                             fontSize = DesktopType.caption,
                             modifier = Modifier.weight(1f)
@@ -784,11 +844,15 @@ private fun SearchResultsList(
                                 color = c.accent,
                                 strokeWidth = 2.dp,
                                 modifier = Modifier.size(18.dp).semantics {
-                                    contentDescription = "Loading more results"
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_search_loading_more_a11y
+                                    )
                                 }
                             )
                         } else {
-                            DesktopActionPill("Load more") { onLoadMore() }
+                            DesktopActionPill(
+                                DesktopStrings.text(DesktopStringKeys.desktop_search_load_more)
+                            ) { onLoadMore() }
                         }
                     }
                 }
@@ -797,7 +861,9 @@ private fun SearchResultsList(
         if (outcome.commentary.isNotEmpty()) {
             item(key = "commentary-heading") {
                 Column(Modifier.padding(top = 10.dp)) {
-                    SectionLabel("Commentary · ${outcome.commentary.size}")
+                    SectionLabel(
+                        DesktopStrings.text(DesktopStringKeys.search_section_commentary, outcome.commentary.size)
+                    )
                 }
             }
             itemsIndexed(
@@ -818,7 +884,9 @@ private fun SearchResultsList(
         if (outcome.dictionary.isNotEmpty()) {
             item(key = "dictionary-heading") {
                 Column(Modifier.padding(top = 10.dp)) {
-                    SectionLabel("Dictionary · ${outcome.dictionary.size}")
+                    SectionLabel(
+                        DesktopStrings.text(DesktopStringKeys.search_section_dictionary, outcome.dictionary.size)
+                    )
                 }
             }
             itemsIndexed(
@@ -834,7 +902,9 @@ private fun SearchResultsList(
         if (outcome.strongs.isNotEmpty()) {
             item(key = "strongs-heading") {
                 Column(Modifier.padding(top = 10.dp)) {
-                    SectionLabel("Strong's · ${outcome.strongs.size}")
+                    SectionLabel(
+                        DesktopStrings.text(DesktopStringKeys.desktop_search_section_strongs, outcome.strongs.size)
+                    )
                 }
             }
             itemsIndexed(
@@ -863,7 +933,11 @@ private fun InlineHitRow(title: String, detail: String, onClick: () -> Unit) {
             .clip(RoundedCornerShape(12.dp))
             .background(c.surface)
             .semantics { role = Role.Button }
-            .clickable(onClickLabel = "Open $title", role = Role.Button, onClick = onClick)
+            .clickable(
+                onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_open_a11y, title),
+                role = Role.Button,
+                onClick = onClick
+            )
             .padding(14.dp)
     ) {
         Text(
@@ -901,16 +975,26 @@ private fun SearchIdle(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            listOf("Love", "Grace", "Shepherd", "\"in the beginning\"", "G26", "H430", "John 3:16").forEach { text ->
+            listOf(
+                DesktopStrings.text(DesktopStringKeys.desktop_search_suggest_love),
+                DesktopStrings.text(DesktopStringKeys.desktop_search_suggest_grace),
+                DesktopStrings.text(DesktopStringKeys.desktop_search_suggest_shepherd),
+                DesktopStrings.text(DesktopStringKeys.desktop_search_suggest_in_the_beginning),
+                "G26",
+                "H430",
+                "John 3:16"
+            ).forEach { text ->
                 SearchChip(text, active = false) { onSuggestion(text) }
             }
         }
         if (recent.isNotEmpty()) {
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                SectionLabel("Recent searches")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_search_recent_searches))
                 Spacer(Modifier.weight(1f))
-                DesktopActionPill("Clear history") { store.clearSearchHistory() }
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.desktop_search_clear_history)
+                ) { store.clearSearchHistory() }
             }
             Spacer(Modifier.height(8.dp))
             FlowRow(
@@ -924,16 +1008,16 @@ private fun SearchIdle(
             }
         }
         Spacer(Modifier.height(18.dp))
-        SectionLabel("Tips")
+        SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_search_tips))
         Spacer(Modifier.height(8.dp))
         listOf(
-            "Quotes search an exact phrase" to "\"the Lord is my shepherd\"",
-            "Put an asterisk after a stem" to "lov* finds love, loved, loving",
-            "Combine words with AND / OR" to "faith AND works",
-            "Search a Strong's number" to "G26 or H430",
-            "Points and accents are optional" to "אלהים finds אֱלֹהִים",
-            "Jump straight to a verse" to "John 3:16 or Ps 23"
-        ).forEach { (title, example) ->
+            DesktopStringKeys.desktop_search_tip_quotes_title to DesktopStringKeys.desktop_search_tip_quotes_example,
+            DesktopStringKeys.desktop_search_tip_stem_title to DesktopStringKeys.desktop_search_tip_stem_example,
+            DesktopStringKeys.desktop_search_tip_and_or_title to DesktopStringKeys.desktop_search_tip_and_or_example,
+            DesktopStringKeys.desktop_search_tip_strongs_title to DesktopStringKeys.desktop_search_tip_strongs_example,
+            DesktopStringKeys.desktop_search_tip_accents_title to DesktopStringKeys.desktop_search_tip_accents_example,
+            DesktopStringKeys.desktop_search_tip_reference_title to DesktopStringKeys.desktop_search_tip_reference_example
+        ).forEach { (titleKey, exampleKey) ->
             Row(
                 Modifier.padding(vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -944,9 +1028,13 @@ private fun SearchIdle(
                     color = c.accent.copy(alpha = 0.6f),
                     fontSize = DesktopType.body
                 )
-                Text(title, color = c.muted, fontSize = DesktopType.label)
                 Text(
-                    example,
+                    DesktopStrings.text(titleKey),
+                    color = c.muted,
+                    fontSize = DesktopType.label
+                )
+                Text(
+                    DesktopStrings.text(exampleKey),
                     color = c.accent.copy(alpha = 0.9f),
                     fontFamily = FontFamily.Monospace,
                     fontSize = DesktopType.caption,
@@ -992,11 +1080,11 @@ private fun SearchDetailDialog(
                         Text(subtitle, color = c.muted, fontSize = DesktopType.label)
                     }
                 }
-                DesktopActionPill("Close", onClick = onDismiss)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_close), onClick = onDismiss)
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                body.ifBlank { "No text available." },
+                body.ifBlank { DesktopStrings.text(DesktopStringKeys.desktop_search_no_text) },
                 color = c.ink.copy(alpha = 0.92f),
                 fontSize = DesktopType.bodyLarge,
                 lineHeight = 25.sp,
@@ -1038,13 +1126,17 @@ fun ReferenceJumpDialog(
             Modifier
                 .width(460.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .semantics { paneTitle = DesktopA11y.dialogTitle("Go to reference") }
+                .semantics {
+                    paneTitle = DesktopA11y.dialogTitle(
+                        DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_reference)
+                    )
+                }
                 .background(c.surface)
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                "Go to reference",
+                DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_reference),
                 color = c.ink,
                 fontFamily = ReadingFont,
                 fontSize = DesktopType.heading,
@@ -1060,7 +1152,11 @@ fun ReferenceJumpDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
-                    .semantics { contentDescription = "Bible reference" }
+                    .semantics {
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_search_bible_reference_a11y
+                        )
+                    }
                     .onPreviewKeyEvent { event ->
                         if (event.type == KeyEventType.KeyDown && event.key == Key.Enter) {
                             go()
@@ -1069,7 +1165,12 @@ fun ReferenceJumpDialog(
                             false
                         }
                     },
-                placeholder = { Text("John 3:16, Ps 23…", fontSize = 15.5.sp) },
+                placeholder = {
+                    Text(
+                        DesktopStrings.text(DesktopStringKeys.desktop_home_reference_placeholder),
+                        fontSize = 15.5.sp
+                    )
+                },
                 singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontSize = DesktopType.bodyLarge,
@@ -1085,9 +1186,11 @@ fun ReferenceJumpDialog(
             )
             Text(
                 when {
-                    text.isBlank() -> "Type a book and chapter, with an optional verse."
-                    reference != null -> "Go to ${reference.label(books)}"
-                    else -> "Try a book name and chapter, like John 3:16 or Ps 23."
+                    text.isBlank() ->
+                        DesktopStrings.text(DesktopStringKeys.desktop_search_reference_hint)
+                    reference != null ->
+                        DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_a11y, reference.label(books))
+                    else -> DesktopStrings.text(DesktopStringKeys.desktop_home_reference_hint)
                 },
                 color = when {
                     text.isBlank() -> c.muted
@@ -1102,9 +1205,13 @@ fun ReferenceJumpDialog(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DesktopActionPill("Cancel", onClick = onDismiss)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_cancel), onClick = onDismiss)
                 Spacer(Modifier.width(8.dp))
-                DesktopActionPill("Go", primary = true, enabled = reference != null) { go() }
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.desktop_home_go_to_button),
+                    primary = true,
+                    enabled = reference != null
+                ) { go() }
             }
         }
     }
@@ -1127,13 +1234,20 @@ fun PackPromptDialog(
             Modifier
                 .width(460.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .semantics { paneTitle = DesktopA11y.dialogTitle("$translationLabel is not installed") }
+                .semantics {
+                    paneTitle = DesktopA11y.dialogTitle(
+                        DesktopStrings.text(
+                            DesktopStringKeys.desktop_pack_prompt_not_installed,
+                            translationLabel
+                        )
+                    )
+                }
                 .background(c.surface)
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                "$translationLabel is not installed",
+                DesktopStrings.text(DesktopStringKeys.desktop_pack_prompt_not_installed, translationLabel),
                 color = c.ink,
                 fontFamily = ReadingFont,
                 fontSize = DesktopType.heading,
@@ -1142,10 +1256,27 @@ fun PackPromptDialog(
             )
             Text(
                 buildString {
-                    if (targetLabel.isNotBlank()) append("To open $targetLabel, ")
-                    append("install the $translationCode translation pack (free, one click).")
+                    if (targetLabel.isNotBlank()) {
+                        append(
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_pack_prompt_to_open,
+                                targetLabel
+                            )
+                        )
+                    }
+                    append(
+                        DesktopStrings.text(
+                            DesktopStringKeys.desktop_pack_prompt_install,
+                            translationCode
+                        )
+                    )
                     if (fallbackCode != null) {
-                        append(" You can also open it in ${fallbackLabel ?: fallbackCode} now.")
+                        append(
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_pack_prompt_also,
+                                fallbackLabel ?: fallbackCode
+                            )
+                        )
                     }
                 },
                 color = c.muted,
@@ -1157,13 +1288,21 @@ fun PackPromptDialog(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DesktopActionPill("Cancel", onClick = onDismiss)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_cancel), onClick = onDismiss)
                 if (fallbackCode != null) {
                     Spacer(Modifier.width(8.dp))
-                    DesktopActionPill("Use ${fallbackLabel ?: fallbackCode}") { onUseFallback() }
+                    DesktopActionPill(
+                        DesktopStrings.text(
+                            DesktopStringKeys.desktop_pack_prompt_use,
+                            fallbackLabel ?: fallbackCode
+                        )
+                    ) { onUseFallback() }
                 }
                 Spacer(Modifier.width(8.dp))
-                DesktopActionPill("Translations & packs", primary = true) { onOpenPacks() }
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.library_packs_title),
+                    primary = true
+                ) { onOpenPacks() }
             }
         }
     }
