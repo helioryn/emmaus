@@ -222,9 +222,12 @@ class DesktopUpdatesTest {
         val available = assertIs<UpdateCheckResult.Available>(windowsResult)
         assertEquals("Emmaus-1.5.0.msi", available.update.download?.name)
 
+        // Explicit isWindows = false: check() otherwise defaults to the host OS
+        // (which is Windows on the Windows CI runner).
         val linuxResult = DesktopUpdates.check(
             "1.1.3",
-            FakeClient { _, _ -> UpdateHttpResponse(200, msiOnlyJson) }
+            FakeClient { _, _ -> UpdateHttpResponse(200, msiOnlyJson) },
+            isWindows = false
         )
         assertIs<UpdateCheckResult.UpToDate>(linuxResult)
     }
