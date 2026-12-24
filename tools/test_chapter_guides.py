@@ -204,6 +204,357 @@ class KidderTests(unittest.TestCase):
             self.assertLessEqual(len(keys), imp.MAX_QUESTIONS)
 
 
+def kidder_raw(contents: dict[int, str]) -> str:
+    """Build a mini Kidder scan with all 27 titles and custom book bodies."""
+    lines = ["THE NEW TESTAMENT."]
+    for title, book in imp.KIDDER_TITLES:
+        lines.append(title)
+        lines.append(contents.get(book, "Chap. I, 1-2. A default placeholder question?"))
+    lines.append("THE END.")
+    return "\n".join(lines)
+
+
+def verse_counts(overrides: dict[tuple[int, int], int] | None = None) -> dict[tuple[int, int], int]:
+    counts = {}
+    for book, chapters in imp.KIDDER_BOOK_CHAPTERS.items():
+        for chapter in range(1, chapters + 1):
+            counts[(book, chapter)] = 60
+    if overrides:
+        counts.update(overrides)
+    return counts
+
+
+class KidderOcrRepairTests(unittest.TestCase):
+    def test_ocr_heading_variants_separate_corrupted_books(self):
+        contents = {
+            42: (
+                "Chap. XXI, 1-4. What attracted notice at the treasury? "
+                "5-28. What did he prophesy about the temple? "
+                "Uhap. XXII, 1-6. What now drew near? "
+                "7-20. What did he command Peter and John to do?"
+            ),
+            43: (
+                "Chap. XIII, 1-17. What is said of the Saviour's love? "
+                "18-26. How did he teach them humility? "
+                "Chap. XI Y, 1-7. How does the Saviour comfort his disciples? "
+                "8-14. How does he declare the Father?"
+            ),
+            47: (
+                "Chap. IX, 1-5. Why had he sent these brethren? "
+                "6-11. How does he encourage benevolence? "
+                "t.-HAP. X, 1-4. What did Paul beseech of them? "
+                "5, 6. What was the end gained by this warfare?"
+            ),
+            50: (
+                "ChAp. I, 1, 2. How does Paul introduce this Epistle? "
+                "3-6. For what did he give thanks to God?"
+            ),
+        }
+        parsed = imp.parse_kidder(kidder_raw(contents), verse_counts())
+
+        # Philippians 1 ("ChAp. I") has questions; nothing invented for chapter 2.
+        self.assertEqual(
+            [
+                (1, 2, "How does Paul introduce this Epistle?"),
+                (3, 6, "For what did he give thanks to God?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(50, 1)]],
+        )
+        self.assertNotIn((50, 2), parsed)
+
+        # Luke 22 ("Uhap. XXII") is separate from Luke 21.
+        luke21 = [q for _, q in parsed[(42, 21)]]
+        luke22 = [q for _, q in parsed[(42, 22)]]
+        self.assertEqual(
+            ["What attracted notice at the treasury?", "What did he prophesy about the temple?"],
+            luke21,
+        )
+        self.assertEqual(
+            ["What now drew near?", "What did he command Peter and John to do?"],
+            luke22,
+        )
+        self.assertNotIn("What now drew near?", luke21)
+
+        # 2 Corinthians 10 ("t.-HAP. X") is separate from chapter 9.
+        self.assertNotIn("What did Paul beseech of them?", [q for _, q in parsed[(47, 9)]])
+        self.assertEqual(
+            [
+                (1, 4, "What did Paul beseech of them?"),
+                (5, 6, "What was the end gained by this warfare?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(47, 10)]],
+        )
+
+        # "Chap. XI Y" is John 14 (XIV), not John 11; John 13 stays intact.
+        self.assertNotIn((43, 11), parsed)
+        self.assertEqual(
+            ["What is said of the Saviour's love?", "How did he teach them humility?"],
+            [q for _, q in parsed[(43, 13)]],
+        )
+        self.assertEqual(
+            [
+                (1, 7, "How does the Saviour comfort his disciples?"),
+                (8, 14, "How does he declare the Father?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(43, 14)]],
+        )
+
+    def test_duplicate_chapter_heading_never_overwrites_the_earlier_chapter(self):
+        contents = {
+            43: (
+                "Chap. XI, 1-6. Who was sick? "
+                "7-1 G. What did he say to his disciples? "
+                "Chap. XI, 1-6. Duplicate heading text without a question mark"
+            )
+        }
+        parsed = imp.parse_kidder(kidder_raw(contents), verse_counts())
+        self.assertEqual(
+            [
+                (1, 6, "Who was sick?"),
+                (7, 16, "What did he say to his disciples?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(43, 11)]],
+        )
+        self.assertNotIn("Duplicate heading text without a question mark", " ".join(q for _, q in parsed[(43, 11)]))
+
+    def test_inline_crossrefs_are_not_headings_or_ranges(self):
+        contents = {
+            44: (
+                "Chap. VI, 1-T. What was the occasion of the appointment of deacons? "
+                "8-10. Who were chosen? "
+                "What apostle was born there ? Chap, xxii, 3. "
+                "What is the meaning of suborned? "
+                "Chap. VIII, 1-4. What is said of Saul? "
+                "Who was Philip? Chap, vi, 5. "
+                "What gifts of the Holy Spirit did the apostles confer?"
+            ),
+            47: (
+                "Chap. III, 1-3. Why did not the apostle need epistles? "
+                "Exod. xxxiv, 28-35. What application does the apostle make?"
+            ),
+        }
+        parsed = imp.parse_kidder(kidder_raw(contents), verse_counts({(47, 3): 18}))
+
+        self.assertEqual(
+            [
+                (1, 7, "What was the occasion of the appointment of deacons?"),
+                (8, 10, "Who were chosen?"),
+                (8, 10, "What apostle was born there?"),
+                (8, 10, "What is the meaning of suborned?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(44, 6)]],
+        )
+        self.assertEqual(
+            [
+                (1, 4, "What is said of Saul?"),
+                (1, 4, "Who was Philip?"),
+                (1, 4, "What gifts of the Holy Spirit did the apostles confer?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(44, 8)]],
+        )
+        self.assertNotIn((44, 7), parsed)
+
+        # "Exod. xxxiv, 28-35." is a printed cross-reference, not a verse range.
+        for (lo, hi), _ in parsed[(47, 3)]:
+            self.assertLessEqual(hi, 18)
+            self.assertNotEqual((lo, hi), (28, 35))
+        self.assertEqual(
+            [
+                (1, 3, "Why did not the apostle need epistles?"),
+                (1, 3, "What application does the apostle make?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(47, 3)]],
+        )
+
+    def test_ocr_range_forms_parse_without_null_details_or_garbage_prefixes(self):
+        contents = {
+            40: (
+                "Chap. XXI, 1-1 V. As they drew near Jerusalem? "
+                "18-22. Where did he lodge at night?"
+            ),
+            43: (
+                "Chap. X, 1-6. Relate the parable of the good shepherd. "
+                "T— 18. How does Jesus explain it? "
+                "19-21. What were the views of the Jews? "
+                "Chap. XI, 1-6. Who was sick? "
+                "7-1 G. What did he say to his disciples?"
+            ),
+            44: (
+                "Chap. XV, -1-6. What did certain men teach in Antioch? "
+                "7-21. What opinion did Peter offer?"
+            ),
+            45: (
+                "Chap. XV, 1-4. How should the weak be treated? "
+                "5-*7. What prayer does he offer in their behalf? "
+                "8-13. How does he show both are one?"
+            ),
+            48: (
+                "Chap. V, 1. What did Paul exhort them to do? "
+                "2-G. What does he say of circumcision? "
+                "7-12. How does he expostulate with them?"
+            ),
+            49: (
+                "Chap. VI, 1-3. What is the duty of children? "
+                "10-1*7. What is the Christian armor? "
+                "18-20. For whom does he ask prayers?"
+            ),
+            52: (
+                "Chap. V, 1-3. What does he say of the day of the Lord? "
+                "6-1 1 . How does he exhort them? "
+                "12, 13. How should they treat ministers?"
+            ),
+            65: (
+                "1,2. With what introduction does Jude open? "
+                "1*7-23. How does he warn believers? "
+                "24, 25. With what doxology does he close?"
+            ),
+            66: (
+                "Chap. XXI, 1-8. Describe the New Jerusalem and its blessings? "
+                "22-2 7. Its perfect happiness?"
+            ),
+        }
+        parsed = imp.parse_kidder(kidder_raw(contents), verse_counts())
+
+        expected = {
+            (40, 21): [(1, 17, "As they drew near Jerusalem?"), (18, 22, "Where did he lodge at night?")],
+            (43, 10): [
+                (7, 18, "How does Jesus explain it?"),
+                (19, 21, "What were the views of the Jews?"),
+            ],
+            (43, 11): [(1, 6, "Who was sick?"), (7, 16, "What did he say to his disciples?")],
+            (44, 15): [
+                (1, 6, "What did certain men teach in Antioch?"),
+                (7, 21, "What opinion did Peter offer?"),
+            ],
+            (45, 15): [
+                (1, 4, "How should the weak be treated?"),
+                (5, 7, "What prayer does he offer in their behalf?"),
+                (8, 13, "How does he show both are one?"),
+            ],
+            (48, 5): [
+                (1, 1, "What did Paul exhort them to do?"),
+                (2, 6, "What does he say of circumcision?"),
+                (7, 12, "How does he expostulate with them?"),
+            ],
+            (49, 6): [
+                (1, 3, "What is the duty of children?"),
+                (10, 17, "What is the Christian armor?"),
+                (18, 20, "For whom does he ask prayers?"),
+            ],
+            (52, 5): [
+                (1, 3, "What does he say of the day of the Lord?"),
+                (6, 11, "How does he exhort them?"),
+                (12, 13, "How should they treat ministers?"),
+            ],
+            (65, 1): [
+                (1, 2, "With what introduction does Jude open?"),
+                (17, 23, "How does he warn believers?"),
+                (24, 25, "With what doxology does he close?"),
+            ],
+            (66, 21): [
+                (1, 8, "Describe the New Jerusalem and its blessings?"),
+                (22, 27, "Its perfect happiness?"),
+            ],
+        }
+        for key, want in expected.items():
+            self.assertEqual(want, [(lo, hi, q) for (lo, hi), q in parsed[key]], key)
+        for key, questions in parsed.items():
+            for verse_range, question in questions:
+                self.assertIsNotNone(verse_range, (key, question))
+                self.assertFalse(
+                    question.startswith(("1-", "2-", "5-", "10-", "17,", "T—", "1-T", "-1-")),
+                    (key, question),
+                )
+        # Every detail from the fixture is inside the chapter's verse range.
+        counts = verse_counts()
+        for key, questions in parsed.items():
+            for (lo, hi), _ in questions:
+                self.assertGreaterEqual(lo, 1)
+                self.assertLessEqual(hi, counts[key])
+
+    def test_reversed_and_out_of_bounds_ranges_are_repaired_from_context_and_chapter_length(self):
+        contents = {
+            44: (
+                "Chap. XIV, 1-7. What success attended them in Iconium? "
+                "21-38. Who originated a persecution against Paul?"
+            ),
+            47: (
+                "Chap. IV, 1-4. With what spirit did Paul conduct his labors? "
+                "5-1. Whom did he preach? "
+                "8-12. What does the apostle say of their sufferings? "
+                "Chap. V, 1-8. What was the apostle's confident expectation? "
+                "17, 3 8. What is the effect of being in Christ? "
+                "19. What is the ministry of reconciliation? "
+                "20, 21. What office did the apostles hold?"
+            ),
+        }
+        counts = verse_counts({(44, 14): 28, (47, 4): 18, (47, 5): 21})
+        parsed = imp.parse_kidder(kidder_raw(contents), counts)
+
+        # 2 Cor 4: reversed "5-1" repaired to 5-7 using the next heading (8-12).
+        self.assertEqual(
+            [
+                (1, 4, "With what spirit did Paul conduct his labors?"),
+                (5, 7, "Whom did he preach?"),
+                (8, 12, "What does the apostle say of their sufferings?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(47, 4)]],
+        )
+        # 2 Cor 5: "17, 3 8" out of range (max 21) repaired to 17-18 before 19.
+        self.assertEqual(
+            [
+                (1, 8, "What was the apostle's confident expectation?"),
+                (17, 18, "What is the effect of being in Christ?"),
+                (19, 19, "What is the ministry of reconciliation?"),
+                (20, 21, "What office did the apostles hold?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(47, 5)]],
+        )
+        # Acts 14: end 38 beyond chapter 28 is clamped to the last verse.
+        self.assertEqual(
+            [
+                (1, 7, "What success attended them in Iconium?"),
+                (21, 28, "Who originated a persecution against Paul?"),
+            ],
+            [(lo, hi, q) for (lo, hi), q in parsed[(44, 14)]],
+        )
+        for key, questions in parsed.items():
+            for (lo, hi), _ in questions:
+                self.assertGreaterEqual(lo, 1)
+                self.assertLessEqual(hi, counts[key])
+
+    def test_matthew_henry_skips_stray_out_of_range_chapter_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp)
+            workdir = raw / "commentaries" / "matthew-henry"
+            workdir.mkdir(parents=True)
+            (workdir / "GEN-1.json").write_text(
+                json.dumps(
+                    {
+                        "chapter": {
+                            "introduction": "In this chapter we have, I. Creation. II. Rest.",
+                            "content": [],
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (workdir / "ISA-68.json").write_text(
+                json.dumps(
+                    {
+                        "chapter": {
+                            "introduction": "Stray Isaiah 58 introduction filed as chapter 68.",
+                            "content": [],
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rows = imp.matthew_henry_rows(raw / "commentaries", {1: 50, 23: 66})
+            self.assertEqual({(1, 1)}, {(r[1], r[2]) for r in rows})
+            self.assertTrue(all(r[1] != 23 for r in rows))
+
+
 class HodgkinTests(unittest.TestCase):
     def test_extracts_books_strips_headers_and_unwraps_lines(self):
         books = imp.parse_hodgkin(HODGKIN_FIXTURE)
@@ -332,18 +683,24 @@ class SourceAndValidationTests(unittest.TestCase):
 
     def test_validate_rejects_bad_rows(self):
         books = {1: 50, 43: 21}
+        verse_counts = {(43, 3): 36}
         good_chapter = [
             ("chapter_guides", 43, 3, "what_happens", 0, "text", None, "matthew-henry"),
             ("chapter_guides", 43, 3, "question", 0, "Who?", "1-8", "kidder-questions"),
         ]
         good_book = [("book_guides", 43, 0, "christ", 0, "text", None, "hodgkin-christ-scriptures")]
-        imp.validate(good_chapter, good_book, books)
+        imp.validate(good_chapter, good_book, books, verse_counts)
 
         bad_cases = [
             [("chapter_guides", 43, 99, "what_happens", 0, "text", None, "matthew-henry")],
             [("chapter_guides", 43, 3, "what_happens", 0, "text", None, "unknown-source")],
             [("chapter_guides", 43, 3, "what_happens", 0, "", None, "matthew-henry")],
             [("chapter_guides", 43, 3, "question", 0, "Who?", "8-1", "kidder-questions")],
+            [("chapter_guides", 43, 3, "question", 0, "Who?", None, "kidder-questions")],
+            # Range beyond the chapter's last verse (John 3 has 36 verses).
+            [("chapter_guides", 43, 3, "question", 0, "Who?", "30-40", "kidder-questions")],
+            # Missing verse count for the chapter.
+            [("chapter_guides", 43, 4, "question", 0, "Who?", "1-2", "kidder-questions")],
             [("chapter_guides", 43, 3, "question", 0, "Who?", "1-8", "kidder-questions")] * 2,
             [
                 ("chapter_guides", 43, 3, "question", i, f"Question {i}?", "1-2", "kidder-questions")
@@ -352,7 +709,7 @@ class SourceAndValidationTests(unittest.TestCase):
         ]
         for rows in bad_cases:
             with self.assertRaises(ValueError):
-                imp.validate(rows, [], books)
+                imp.validate(rows, [], books, verse_counts)
 
 
 class DeterminismTests(unittest.TestCase):
@@ -405,17 +762,17 @@ class DeterminismTests(unittest.TestCase):
             (raw / "chapter-guides" / imp.KIDDER_FILE).write_text(kidder_fixture(), encoding="utf-8")
             (raw / "chapter-guides" / imp.HODGKIN_FILE).write_text(HODGKIN_FIXTURE, encoding="utf-8")
 
-            first_chapter, first_book = imp.build_rows(raw)
-            second_chapter, second_book = imp.build_rows(raw)
+            books = {book: 50 for book in range(1, 67)}
+            verse_counts = {(book, chapter): 60 for book in range(1, 67) for chapter in range(1, 51)}
+            first_chapter, first_book = imp.build_rows(raw, books, verse_counts)
+            second_chapter, second_book = imp.build_rows(raw, books, verse_counts)
             self.assertEqual(first_chapter, second_chapter)
             self.assertEqual(first_book, second_book)
             self.assertEqual(
                 imp.rows_digest(first_chapter + first_book),
                 imp.rows_digest(second_chapter + second_book),
             )
-
-            books = {book: 50 for book in range(1, 67)}
-            imp.validate(first_chapter, first_book, books)
+            imp.validate(first_chapter, first_book, books, verse_counts)
 
             db = Path(tmp) / "test.db"
             imp.write_db(db, first_chapter, first_book)

@@ -176,8 +176,14 @@ def load_json_text(path: Path, key: str):
     return None
 
 
-def matthew_henry_rows(commentary_dir: Path):
-    """Rows from data/raw/commentaries/matthew-henry/<BOOK>-<chapter>.json."""
+def matthew_henry_rows(commentary_dir: Path, books: dict[int, int]):
+    """Rows from data/raw/commentaries/matthew-henry/<BOOK>-<chapter>.json.
+
+    Files outside the book's real chapter range are skipped: the Free Use Bible
+    API currently carries a stray Matthew Henry `ISA-68.json` (Isaiah 58's
+    introduction filed as chapter 68 of a 66-chapter book). It is not
+    renumbered or merged.
+    """
     rows = []
     workdir = commentary_dir / "matthew-henry"
     if not workdir.is_dir():
@@ -187,6 +193,9 @@ def matthew_henry_rows(commentary_dir: Path):
         if not m or m.group(1) not in CODES:
             continue
         book, chapter = CODES[m.group(1)], int(m.group(2))
+        max_chapter = books.get(book, 0)
+        if chapter < 1 or chapter > max_chapter:
+            continue
         intro = load_json_text(path, "introduction")
         if not intro:
             continue
@@ -223,22 +232,45 @@ KIDDER_BOOK_CHAPTERS = {
     50: 4, 51: 4, 52: 5, 53: 3, 54: 6, 55: 4, 56: 3, 57: 1, 58: 13, 59: 5, 60: 5,
     61: 3, 62: 5, 63: 1, 64: 1, 65: 1, 66: 22,
 }
-KIDDER_RANGE_RE = re.compile(
-    r"(?:^|\s)(\d{1,3})\s*(?:[-–]|,)\s*(\d{1,3})\.\s+(?=[A-Z\"'(]|$)"
+KIDDER_HEAD_RE = re.compile(
+    r"(?<![A-Za-z])[A-Za-z.\-]{0,8}hap\b\s*[.,]?\s*"
+    r"([A-Za-z0-9]{1,8}(?:\s+[IVXl1O0Y]{1,3})?)\s*[,.]\s*",
+    re.IGNORECASE,
 )
-KIDDER_LEAD_SINGLE_RE = re.compile(r"^\s*(\d{1,3})\.\s+(?=[A-Z\"'(])")
-KIDDER_CHAP_RE = re.compile(
-    r"\b(?:Chap|Ohap)[.,]?\s*([A-Za-z0-9]{1,8})\b\s*[,.]?\s*"
+# OCR reads digits in verse ranges as these letters (e.g. 1-T = 1-7, 2-G = 2-6,
+# 1-1 V = 1-17, T- 18 = 7-18); '*' is stray scan noise inside a number.
+KIDDER_OCR_CHARS = "0-9lIOTGV*"
+KIDDER_NUM = rf"[{KIDDER_OCR_CHARS}]{{1,3}}(?:\s+[{KIDDER_OCR_CHARS}]{{1,2}})?"
+KIDDER_INITIAL_RANGE_RE = re.compile(
+    rf"^[-–—]?\s*({KIDDER_NUM})\s*[-–—,]\s*({KIDDER_NUM})\s*[.,]\s*"
+)
+KIDDER_INITIAL_SINGLE_RE = re.compile(
+    rf"^[-–—]?\s*({KIDDER_NUM})\s*[.,]\s*"
+)
+KIDDER_INNER_RANGE_RE = re.compile(
+    rf"(?:^|\s)({KIDDER_NUM})\s*[-–—,]\s*({KIDDER_NUM})\s*[.,]\s+(?=[A-Z\"'(]|$)"
+)
+KIDDER_LEAD_SINGLE_RE = re.compile(
+    rf"(?:^|(?<=[?!]))\s*({KIDDER_NUM})\s*[.,]\s+(?=[A-Z\"'(])"
+)
+# Inline cross-references printed in the source ("Exod. xxxiv, 28-35.",
+# "Chap, xxii, 3.", "1 Cor. v, 3, 4.") trail the preceding question; they are
+# not verse-range headings and must not start a new range or chapter.
+BOOK_REF_PREFIX_RE = re.compile(
+    r"(?:[0-9]\s*)?[A-Za-z]+\.?,?\s+[ivxlIVXL]+,\.?\s*$"
+)
+QUESTION_LEADING_REF_RE = re.compile(
+    r"^\s*(?:[0-9]\s*)?[A-Za-z]+\.?,?\s+[ivxlIVXL]+,\s*\d+(?:\s*[-,]\s*\d+)?\s*[.,]\s*"
 )
 QUESTION_ALLOWED_RE = re.compile(r"[A-Za-z0-9 ,.;:'\"()\-?]+")
 QUESTION_OCR_REJECT_RE = re.compile(r"[^A-Za-z0-9 ,.;:'\"()\-?]")
 
 
 def kidder_roman(token: str):
-    """Read OCR-damaged Roman chapter numerals (Ill, YI, XXYII, xxii...)."""
+    """Read OCR-damaged Roman chapter numerals (Ill, YI, XI Y, XXYII...)."""
+    token = re.sub(r"\s+", "", token).upper()
     token = (
-        token.upper()
-        .replace("Y", "V")
+        token.replace("Y", "V")
         .replace("T", "I")
         .replace("L", "I")
         .replace("1", "I")
@@ -246,6 +278,24 @@ def kidder_roman(token: str):
         .replace("0", "I")
     )
     return ROMAN_TO_INT.get(token)
+
+
+def kidder_num(token: str):
+    """Read a verse number with OCR letter-for-digit substitutions."""
+    text = re.sub(r"\s+", "", token).replace("*", "")
+    text = (
+        text.replace("l", "1")
+        .replace("I", "1")
+        .replace("O", "0")
+        .replace("o", "0")
+        .replace("T", "7")
+        .replace("G", "6")
+        .replace("V", "7")
+    )
+    if not text.isdigit():
+        return None
+    value = int(text)
+    return value if value > 0 else None
 
 
 def kidder_stream_lines(raw: str):
@@ -299,7 +349,8 @@ def kidder_book_chunks(raw: str):
 
 def kidder_clean_question(text: str):
     """Return a readable question ending in '?' or None for OCR noise."""
-    q = re.sub(r"\s+", " ", text).strip().lstrip("\"'").strip()
+    q = QUESTION_LEADING_REF_RE.sub("", text).strip()
+    q = re.sub(r"\s+", " ", q).strip().lstrip("\"'").strip()
     q = re.sub(r"\.\s*\?$", "?", q)
     q = re.sub(r"\s+([?,.;:])", r"\1", q)
     if not q.endswith("?"):
@@ -320,70 +371,170 @@ def kidder_clean_question(text: str):
         core = word.strip(".,;:()\"'")
         if not core:
             return None
-        if len(core) == 1 and not core.isalpha():
-            return None
-        if len(core) == 1 and core.isupper():
-            return None
+        if len(core) == 1 and not core.isdigit():
+            if not core.isalpha():
+                return None
+            if core.isupper():
+                return None
     return q
 
 
-def kidder_flush(text: str, active, out):
-    text = text.strip()
-    if not text:
-        return active
-    m = KIDDER_LEAD_SINGLE_RE.match(text)
+def kidder_chapter_marks(text: str, max_chapter: int):
+    """Chapter headings in increasing order; duplicates/inline refs are skipped."""
+    marks = []
+    last = 0
+    for m in KIDDER_HEAD_RE.finditer(text):
+        raw = m.group(1).strip()
+        if raw.islower():
+            # Inline cross-refs reuse the heading word with a lower-case numeral:
+            # "Chap, xxii, 3." / "Chap, vi, 5.".
+            continue
+        chapter = kidder_roman(raw)
+        if chapter is None or chapter < 1 or chapter > max_chapter:
+            continue
+        if chapter <= last:
+            # Never overwrite an earlier chapter; monotonic progression only.
+            continue
+        if not (
+            KIDDER_INITIAL_RANGE_RE.match(text[m.end():])
+            or KIDDER_INITIAL_SINGLE_RE.match(text[m.end():])
+        ):
+            continue
+        marks.append((m.start(), m.end(), chapter))
+        last = chapter
+    return marks
+
+
+def kidder_parse_initial(segment: str):
+    """Parse the verse heading right after a chapter marker."""
+    m = KIDDER_INITIAL_RANGE_RE.match(segment)
     if m:
-        active = (int(m.group(1)), int(m.group(1)))
-        text = text[m.end():]
-    question = kidder_clean_question(text + "?")
-    if question:
-        out.append((active, question))
-    return active
+        low = kidder_num(m.group(1))
+        high = kidder_num(m.group(2))
+        if low is not None and high is not None:
+            return (low, high), segment[m.end():]
+    m = KIDDER_INITIAL_SINGLE_RE.match(segment)
+    if m:
+        value = kidder_num(m.group(1))
+        if value is not None:
+            return (value, value), segment[m.end():]
+    return None, segment
 
 
-def kidder_questions_in_segment(segment: str, initial_range=None):
-    active = initial_range
-    out = []
-    parts = segment.split("?")
-    for piece in parts[:-1]:
-        cursor = 0
-        while True:
-            m = KIDDER_RANGE_RE.search(piece, cursor)
-            if not m:
-                text = piece[cursor:]
-                break
-            active = kidder_flush(piece[cursor:m.start()], active, out)
-            active = (int(m.group(1)), int(m.group(2)))
-            cursor = m.end()
-        active = kidder_flush(text, active, out)
+def kidder_repair_ranges(ranges, max_verse):
+    """Clamp/drop OCR-damaged ranges using the next heading and chapter length.
+
+    A reversed or out-of-range end is repaired from the next printed heading's
+    start (end = next_start - 1) or the chapter's last verse; if no valid range
+    can be derived the entry is dropped (its questions are not shipped).
+    """
+    out = list(ranges)
+    n = len(ranges)
+    for i, rng in enumerate(ranges):
+        if rng is None:
+            out[i] = None
+            continue
+        low, high = rng
+        if low is None or low < 1 or (max_verse is not None and low > max_verse):
+            out[i] = None
+            continue
+        end = high if (high is not None and high >= low) else None
+        if end is not None and max_verse is not None and end > max_verse:
+            end = None
+        if end is None:
+            next_start = None
+            for j in range(i + 1, n):
+                nxt = ranges[j]
+                if nxt is not None and nxt[0] is not None and nxt[0] > low:
+                    next_start = nxt[0]
+                    break
+            if next_start is not None:
+                end = next_start - 1
+            elif max_verse is not None:
+                end = max_verse
+        if end is not None and max_verse is not None:
+            end = min(end, max_verse)
+        out[i] = (low, end) if (end is not None and end >= low) else None
     return out
 
 
-def parse_kidder(raw: str):
-    """Return {(book, chapter): [(verse_start, verse_end)|None, question]}."""
+def _push_ordered(ordered, verse_range, text):
+    if ordered and ordered[-1][0] == verse_range:
+        ordered[-1][1].append(text)
+    else:
+        ordered.append((verse_range, [text]))
+
+
+def kidder_questions_in_segment(segment: str, initial_range=None, max_verse=None):
+    """Extract (range, question) pairs from one chapter segment."""
+    events = []
+    for m in KIDDER_INNER_RANGE_RE.finditer(segment):
+        token_start = m.start(1)
+        before = segment[max(0, token_start - 45):token_start]
+        if BOOK_REF_PREFIX_RE.search(before):
+            continue
+        low = kidder_num(m.group(1))
+        high = kidder_num(m.group(2))
+        if low is None or high is None:
+            continue
+        events.append((token_start, m.end(), (low, high)))
+    chunks = []
+    start = 0
+    current = initial_range
+    for pos, end, rng in events:
+        chunks.append((current, segment[start:pos]))
+        current = rng
+        start = end
+    chunks.append((current, segment[start:]))
+
+    ordered = []
+    for rng, chunk in chunks:
+        sub_start = 0
+        local = rng
+        for m in KIDDER_LEAD_SINGLE_RE.finditer(chunk):
+            value = kidder_num(m.group(1))
+            if value is None:
+                continue
+            text = chunk[sub_start:m.start()]
+            if text.strip():
+                _push_ordered(ordered, local, text)
+            local = (value, value)
+            sub_start = m.end()
+        tail = chunk[sub_start:]
+        if tail.strip():
+            _push_ordered(ordered, local, tail)
+
+    repaired = kidder_repair_ranges([r for r, _ in ordered], max_verse)
+    out = []
+    for (_, texts), fixed in zip(ordered, repaired):
+        if fixed is None:
+            continue
+        for text in texts:
+            # The scan often reads a question mark as "!"; treat both as ends.
+            for part in re.split(r"[?!]", text)[:-1]:
+                question = kidder_clean_question(part + "?")
+                if question:
+                    out.append((fixed, question))
+    return out
+
+
+def parse_kidder(raw: str, chapter_verses=None):
+    """Return {(book, chapter): [(verse_start, verse_end), question]}."""
     chunks = kidder_book_chunks(raw)
     out = {}
     for book, lines in sorted(chunks.items()):
         text = " ".join(lines)
-        marks = []
-        for m in KIDDER_CHAP_RE.finditer(text):
-            chapter = kidder_roman(m.group(1))
-            if chapter:
-                marks.append((m.start(), m.end(), chapter))
+        max_chapter = KIDDER_BOOK_CHAPTERS.get(book, 0)
+        marks = kidder_chapter_marks(text, max_chapter)
         if not marks and book in KIDDER_SINGLE_CHAPTER:
             marks = [(0, 0, 1)]
         for index, (_, end_pos, chapter) in enumerate(marks):
             stop = marks[index + 1][0] if index + 1 < len(marks) else len(text)
-            segment = text[end_pos:stop]
-            initial = None
-            m0 = re.match(r"(\d{1,3})\s*(?:[-–]|,)\s*(\d{1,3})\s*[.,]\s*", segment)
-            if m0:
-                initial = (int(m0.group(1)), int(m0.group(2)))
-                segment = segment[m0.end():]
-            expected = KIDDER_BOOK_CHAPTERS.get(book, 0)
-            if chapter < 1 or (expected and chapter > expected):
-                continue
-            questions = kidder_questions_in_segment(segment, initial)
+            initial, segment = kidder_parse_initial(text[end_pos:stop])
+            max_verse = None
+            if chapter_verses is not None:
+                max_verse = chapter_verses.get((book, chapter))
+            questions = kidder_questions_in_segment(segment, initial, max_verse)
             if questions:
                 out[(book, chapter)] = questions
     return out
@@ -402,16 +553,21 @@ def select_questions(questions, limit=MAX_QUESTIONS):
     return [questions[index] for index in indices]
 
 
-def kidder_rows(raw: str):
+def kidder_rows(raw: str, chapter_verses=None):
     rows = []
-    parsed = parse_kidder(raw)
+    parsed = parse_kidder(raw, chapter_verses)
     for (book, chapter), questions in sorted(parsed.items()):
         for position, (verse_range, question) in enumerate(select_questions(questions)):
-            if verse_range:
-                low, high = sorted(verse_range)
-                detail = f"{low}-{high}"
-            else:
-                detail = None
+            if not verse_range:
+                continue
+            low, high = verse_range
+            if chapter_verses is not None and (book, chapter) in chapter_verses:
+                max_verse = chapter_verses[(book, chapter)]
+                low = max(1, low)
+                high = min(high, max_verse)
+            if high < low:
+                continue
+            detail = f"{low}-{high}"
             rows.append(("chapter_guides", book, chapter, "question", position, question, detail, "kidder-questions"))
     return rows
 
@@ -673,13 +829,15 @@ def rows_digest(rows) -> str:
     return digest.hexdigest()
 
 
-def build_rows(raw_dir: Path):
+def build_rows(raw_dir: Path, books: dict[int, int], chapter_verses: dict[tuple[int, int], int]):
     commentary_dir = raw_dir / "commentaries"
     chapter_rows = []
-    chapter_rows += matthew_henry_rows(commentary_dir)
+    chapter_rows += matthew_henry_rows(commentary_dir, books)
     kidder_path = raw_dir / "chapter-guides" / KIDDER_FILE
     if kidder_path.is_file():
-        chapter_rows += kidder_rows(kidder_path.read_text(encoding="utf-8", errors="ignore"))
+        chapter_rows += kidder_rows(
+            kidder_path.read_text(encoding="utf-8", errors="ignore"), chapter_verses
+        )
     book_rows = []
     hodgkin_path = raw_dir / "chapter-guides" / HODGKIN_FILE
     if hodgkin_path.is_file():
@@ -688,7 +846,7 @@ def build_rows(raw_dir: Path):
     return chapter_rows, book_rows
 
 
-def validate(chapter_rows, book_rows, books):
+def validate(chapter_rows, book_rows, books, chapter_verses):
     """Fail fast if any row breaks the schema, bounds or attribution rules."""
     source_ids = {s["id"] for s in SOURCES}
     for source in SOURCES:
@@ -718,13 +876,20 @@ def validate(chapter_rows, book_rows, books):
             raise ValueError(f"empty body for {key}")
         if section not in ("what_happens", "outline", "question"):
             raise ValueError(f"unknown chapter section {section}")
-        if section == "question" and detail is not None:
+        if section == "question":
+            if detail is None:
+                raise ValueError(f"question without a verse range for {key}")
             parts = detail.split("-")
             if len(parts) != 2 or not all(p.isdigit() for p in parts):
                 raise ValueError(f"bad question range {detail!r} for {key}")
             start, end_c = int(parts[0]), int(parts[1])
-            if start < 1 or end_c < start or end_c > 200:
-                raise ValueError(f"bad question range {detail!r} for {key}")
+            max_verse = chapter_verses.get((book, chapter))
+            if max_verse is None or max_verse < 1:
+                raise ValueError(f"missing verse count for {book}:{chapter}")
+            if start < 1 or end_c < start or end_c > max_verse:
+                raise ValueError(
+                    f"question range {detail!r} out of bounds for {book}:{chapter} (max {max_verse})"
+                )
     question_counts = {}
     book_keys = set()
     for table, book, chapter, section, position, body, detail, source in book_rows:
@@ -808,12 +973,23 @@ def main():
     if db_path.is_file():
         con = sqlite3.connect(db_path)
         books = {row[0]: row[1] for row in con.execute("SELECT id,chapters FROM books")}
+        chapter_verses = {
+            (row[0], row[1]): row[2]
+            for row in con.execute(
+                "SELECT book,chapter,MAX(verse) FROM verses WHERE translation='KJV' "
+                "GROUP BY book,chapter"
+            )
+        }
         con.close()
     else:
         raise SystemExit(f"missing library database {db_path}")
+    if not chapter_verses:
+        raise SystemExit(
+            f"{db_path} has no KJV verse counts; chapter guide ranges need the KJV text"
+        )
 
-    chapter_rows, book_rows = build_rows(raw_dir)
-    validate(chapter_rows, book_rows, books)
+    chapter_rows, book_rows = build_rows(raw_dir, books, chapter_verses)
+    validate(chapter_rows, book_rows, books, chapter_verses)
 
     counts = {}
     for row in chapter_rows + book_rows:

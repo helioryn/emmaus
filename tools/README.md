@@ -100,9 +100,14 @@ only:
   - Scofield's book-introduction `DATE:` lines (`data/raw/commentaries/scofield`),
   - the two fetched texts above.
   It only cleans whitespace/page furniture and splits the authors' own text;
-  it never paraphrases. Re-running on the same raw tree prints the same rows
-  digest and rewrites the same rows. `--dry-run` parses and validates without
-  touching the database; `--raw`/`--db` override the paths.
+  it never paraphrases. OCR-damaged Kidder chapter headings and verse ranges
+  are normalised monotonically, ranges are bounded by each chapter's KJV verse
+  count (repaired from the next heading or clamped to the last verse), inline
+  printed cross-references are not treated as headings, and stray out-of-range
+  commentary files (the API's `matthew-henry/ISA-68.json`) are skipped, not
+  renumbered. Re-running on the same raw tree prints the same rows digest and
+  rewrites the same rows. `--dry-run` parses and validates without touching the
+  database; `--raw`/`--db` override the paths.
 
 ```bash
 python3 tools/fetch_commentaries.py matthew-henry scofield   # prerequisite raw text

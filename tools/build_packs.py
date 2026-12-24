@@ -70,10 +70,16 @@ def build_core(source: Path, target: Path, codes):
     con.execute(f"ATTACH DATABASE '{source}' AS src")
 
     for table in REFERENCE_TABLES:
-        src_ddl = con.execute(
+        row = con.execute(
             "SELECT sql FROM src.sqlite_master WHERE type='table' AND name=?", (table,)
-        ).fetchone()[0]
-        con.execute(src_ddl)
+        ).fetchone()
+        if row is None or not row[0]:
+            raise SystemExit(
+                f"{source.name} is missing reference table {table!r}. Rebuild the library and "
+                "run tools/import_chapter_guides.py (for chapter_guides, book_guides, "
+                "guide_sources) before tools/build_packs.py."
+            )
+        con.execute(row[0])
         con.execute(f"INSERT INTO {table} SELECT * FROM src.{table}")
         for index in con.execute(
             "SELECT sql FROM src.sqlite_master WHERE type='index' AND tbl_name=? AND sql IS NOT NULL",

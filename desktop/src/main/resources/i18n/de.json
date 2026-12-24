@@ -1109,7 +1109,7 @@
       "text": "{reference} im Leser öffnen"
     },
     "desktop_guides_hide_passage": {
-      "text": "Abschnitt ausblenden"
+      "text": "Textstelle ausblenden"
     },
     "desktop_guides_hide_passage_a11y": {
       "args": [
@@ -1118,7 +1118,7 @@
           "type": "string"
         }
       ],
-      "text": "Abschnitt ausblenden für: {question}"
+      "text": "Textstelle ausblenden für: {question}"
     },
     "desktop_guides_loading": {
       "text": "Kapitel-Guide wird geöffnet…"
@@ -1149,7 +1149,7 @@
       "text": "Gliederungspunkt {label}: {point}"
     },
     "desktop_guides_passage_loading": {
-      "text": "Abschnitt wird geladen…"
+      "text": "Textstelle wird geladen…"
     },
     "desktop_guides_passage_reference": {
       "args": [
@@ -1158,7 +1158,7 @@
           "type": "string"
         }
       ],
-      "text": "Abschnitt zum Lesen: {reference}"
+      "text": "Textstelle zum Lesen: {reference}"
     },
     "desktop_guides_passage_unavailable": {
       "args": [
@@ -1167,7 +1167,7 @@
           "type": "string"
         }
       ],
-      "text": "Der Textabschnitt ist in {translation} nicht verfügbar."
+      "text": "Die Textstelle ist in {translation} nicht verfügbar."
     },
     "desktop_guides_question_a11y": {
       "args": [
@@ -1210,7 +1210,7 @@
       "text": "Was geschieht"
     },
     "desktop_guides_show_passage": {
-      "text": "Abschnitt anzeigen"
+      "text": "Textstelle anzeigen"
     },
     "desktop_guides_show_passage_a11y": {
       "args": [
@@ -1219,7 +1219,7 @@
           "type": "string"
         }
       ],
-      "text": "Abschnitt anzeigen für: {question}"
+      "text": "Textstelle anzeigen für: {question}"
     },
     "desktop_guides_sources_heading": {
       "text": "Quellen und Lizenzen"
@@ -1843,7 +1843,7 @@
       "text": "Klicke irgendwo, um fortzufahren"
     },
     "desktop_nav_chapter_guides": {
-      "text": "Kapitel-Guides"
+      "text": "Kapitelübersicht"
     },
     "desktop_nav_memory": {
       "text": "Auswendiglernen"

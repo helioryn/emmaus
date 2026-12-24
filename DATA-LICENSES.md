@@ -145,12 +145,15 @@ Notes:
 - The Kidder and Hodgkin texts are Internet Archive OCR scans of the named
   public-domain editions; the importer strips running page headers and page
   numbers, joins line-wrapped words and splits the sources along the authors'
-  own headings. No text is paraphrased or generated. `tools/fetch_chapter_guides.py`
-  pins both files' SHA-256.
+  own headings. No text is paraphrased, generated or spell-corrected; some OCR
+  noise therefore ships verbatim (documented in `docs/chapter-guides-sources.md`).
+  `tools/fetch_chapter_guides.py` pins both files' SHA-256.
 - Questions: Daniel P. Kidder's 1850 question book contains questions only.
-  The app's "Show passage" reveal shows the verses of the question's own
-  printed verse-range heading in the reader's installed translation — it does
-  not invent an answer.
+  The app's "Show passage" reveal shows the verses of the question's printed
+  verse-range heading (clamped to the chapter's last verse in the KJV where
+  the scan's range is damaged) in the reader's installed translation — it does
+  not invent an answer. Questions printed after the last heading inherit that
+  heading's range.
 - Not bundled: J. M. Freeman, R. A. Torrey, James B. Crane, G. W. Bush,
   James M. Gray, "Questions on the Old Testament with Notes" (1859), Eliza R.
   Snow (see `docs/chapter-guides-sources.md` for why each was rejected or

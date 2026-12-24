@@ -27,7 +27,7 @@ study notes; scraped sites without a redistribution licence.
 | Source id | Work | Author (dates) | Edition / date | Licence evidence | What it supplies |
 |---|---|---|---|---|---|
 | `matthew-henry` | **Matthew Henry's Commentary** — *Exposition of the Old and New Testaments*, chapter introductions | Matthew Henry (1662–1714) | 1706–1710 | Public domain; Free Use Bible API marks CC Public Domain Mark 1.0 (`https://creativecommons.org/publicdomain/mark/1.0/`); already bundled in `commentaries` | `what_happens` (the chapter introduction) and `outline` (the author's own enumerated "I. … II. …" points) |
-| `kidder-questions` | *Questions on the New Testament* | Daniel P. Kidder, ed. (1815–1891) | New York: Lane & Scott, 1850 | Public domain (published 1850; Internet Archive item `questionsonnewte00kidd`, Library of Congress digitised copy — "The Library of Congress is unaware of any copyright restrictions for this item") | `question` — the per-chapter study questions (2–5 per chapter, deterministic pick) |
+| `kidder-questions` | *Questions on the New Testament* | Daniel P. Kidder, ed. (1815–1891) | New York: Lane & Scott, 1850 | Public domain (published 1850; Internet Archive item `questionsonnewte00kidd`, Library of Congress digitised copy — "The Library of Congress is unaware of any copyright restrictions for this item") | `question` — the per-chapter study questions (1–5 per chapter, deterministic pick) |
 | `hodgkin-christ-scriptures` | *Christ in All the Scriptures* | A. M. Hodgkin | 3rd ed. (eleventh thousand), London: Alfred Holness, 1909 | Public domain (published 1909, pre-1929; Internet Archive item `christinallscrip00hodguoft`, University of Toronto scan marked `NOT_IN_COPYRIGHT`) | `christ` — the book's chapter on Christ in that Bible book |
 | `scofield` | *Scofield Reference Notes* — book introductions | C. I. Scofield (1843–1921) | 1917 edition | Public domain (CrossWire module licence: Public Domain); already bundled in `commentaries` | `timeline` — the book's own `DATE:` line for NT books where the 1917 edition has one |
 | `openbible-crossrefs` | Bible Cross References (`cross_references.txt`, 2024-11-04) | openbible.info | 2024-11-04 | CC BY 4.0, `https://creativecommons.org/licenses/by/4.0/`; already bundled as `cross_refs` | `Connections` in the UI — the top cross-reference targets for the chapter, queried live from the bundled table |
@@ -76,22 +76,52 @@ All rules are pure text/punctuation handling; no wording is rewritten.
 - The scan is split into its 27 New Testament books by the book title lines
   (all 27 present); page headers (`QUESTIONS ON …`) and page numbers are
   dropped; words hyphenated across lines are re-joined.
-- Chapters are found by the printed `Chap. <roman>, <verses>.` headings, with
-  OCR-damaged numerals normalised (`Ill`→III, `YI`→VI, `XXYII`→XXVII,
-  lower-case `xxii`, …). Philemon, 2 John, 3 John and Jude have no printed
-  chapter heading in the scan and are treated as chapter 1 (they are
-  single-chapter books).
-- Each verse-range heading (e.g. `18-25.`) becomes the question's `detail`
-  range (`"18-25"`) for the chapter; a heading like `12-15.` inside the text
-  also starts a new group. The printed questions are the author's own; the
-  1850 book prints **no answers** — the app's "Show passage" reveal shows the
-  Scripture verses the question's own heading points to.
-- Questions are kept only when they end in `?`, are 10–140 characters, use
-  ordinary punctuation, do not contain OCR artefacts (stray symbols, single
-  upper-case letters, fused camelCase words), and have at least two words.
+- Chapter headings are found with a case-insensitive, OCR-loose pattern that
+  accepts the scan's `Chap.`, `ChAp.`, `Chap,`, `Uhap.` and `t.-HAP.` forms,
+  and OCR-damaged Roman numerals are normalised (`Ill`→III, `IT`→II, `IY`→IV,
+  `YI`→VI, `YIII`→VIII, `XYI`→XVI, `XYII`→XVII, `XXYII`→XXVII, `XI Y`→XIV =
+  John 14). Lower-case numerals are inline printed cross-references
+  (`Chap, xxii, 3.`, `Chap, vi, 5.`) and are not chapter headings. A heading
+  must be followed by a verse heading, chapters must be monotonically
+  increasing within a book, and a repeated heading never replaces an
+  already-seen chapter (duplicate text is ignored). Philemon, 2 John, 3 John
+  and Jude have no printed chapter heading in the scan and are treated as
+  chapter 1 (they are single-chapter books).
+- Each verse heading (the one after a chapter heading, or an inner heading
+  such as `18-25.` or `12, 13.`) becomes the question's stored `detail` range
+  (`"18-25"`). OCR digit variants are read: `1-T`→1-7, `2-G`→2-6, `7-1 G`→
+  7-16, `1-1 V`→1-17, `T— 18`→7-18, `10-1 7`→10-17, `6-1 1`→6-11, `22-2 7`→
+  22-27, `5-*7`→5-7, `1*7-23`→17-23, leading `-1-6.`→1-6. Inline printed
+  cross-references that name a book and a lower-case Roman chapter
+  (`Exod. xxxiv, 28-35.`, `Gal. i, 18-22.`, `1 Cor. v, 3, 4.`) are not verse
+  headings: they do not change the range, and are stripped from the start of
+  a question when the scan placed them after a question mark. The printed
+  questions are the author's own; the 1850 book prints **no answers** — the
+  app's "Show passage" reveal shows the Scripture verses the question's
+  heading points to.
+- Range repair: every parsed range is checked against the chapter's KJV verse
+  count (read from the `verses` table). A reversed or out-of-range end is
+  repaired deterministically from the next printed heading's start
+  (`end = next_start - 1`) or, when there is none, clamped to the chapter's
+  last verse; if no valid range results the group's questions are dropped.
+  This turns `5-1.` before `8-12.` into 5-7, `17, 3 8.` before `19.` into
+  17-18, and `21-38.` in Acts 14 (28 verses) into 21-28. Every stored
+  question has a non-null `detail`, and no range exceeds the chapter.
+- End-of-chapter questions printed without their own verse heading inherit
+  the last printed range in the chapter; the app reveals that passage.
+- Questions are kept when they end in `?` or an OCR `!` (normalised to `?`),
+  are 10–140 characters, use ordinary punctuation, and have at least two
+  words. Obvious scan damage is filtered (stray symbols, single upper-case
+  letters, fused camelCase words such as `didJesus`). **This is OCR text and
+  some noise remains in shipped questions**, for example `What did Paxil
+  mean by his hemg free-born?`, `What does Paul saj of his own religious
+  experience?`, and fused `1 What ...` question marks. No wording is corrected
+  or paraphrased.
 - At most **5** questions per chapter are stored; when a chapter has more,
   evenly spaced indices `round(i*(n-1)/4)` are taken (deterministic, spans the
-  whole chapter). Coverage: **254 of 260** NT chapters have questions; OT
+  whole chapter). Coverage after the repair pass: **260 of 260** NT chapters
+  have questions (1,270 rows; 247 chapters have 5, four have 4, three have 3,
+  four have 2, and two — Revelation 12 and 16 — have 1 after filtering). OT
   chapters have none in v1 (documented above).
 
 ### Hodgkin (`christ`)
@@ -111,7 +141,10 @@ All rules are pure text/punctuation handling; no wording is rewritten.
   HISTORICAL BOOKS 93`, `CHRIST IN HIS LIFE ON EARTH 223`, OCR variants
   `CHEIST`/`CHKIST`, …) and bare page numbers are dropped; line-break hyphens
   are re-joined; paragraphs keep the scan's blank-line breaks. Coverage: **all
-  66 books**.
+  66 books**. This is also OCR text: some scan noise ships verbatim, for
+  example the lower-case sub-headings (`christ, the son of god, the divine
+  friend`, `christ the lamb of god`) and the OCR heading `CHKIST OUK KEEPER`
+  in Jude. No wording is corrected or paraphrased.
 
 ### Scofield (`timeline`)
 
@@ -142,7 +175,7 @@ All rules are pure text/punctuation handling; no wording is rewritten.
 | Trip-ups | — | **No verified public-domain per-chapter source in v1**; the section is omitted until one is sourced (no invented content) |
 | Connections | live `cross_refs` query (openbible.info, CC BY 4.0) | all 1,189 chapters with cross-references |
 | Thought | — | **Not provided by the chosen public-domain works**; omitted rather than invented |
-| Questions | `chapter_guides` → `question` (Kidder, 1850) | 254 / 260 NT chapters, max 5 each; "Show passage" reveal loads the verse range from the installed translation |
+| Questions | `chapter_guides` → `question` (Kidder, 1850) | 260 / 260 NT chapters, 1,270 rows, 1–5 per chapter; "Show passage" reveal loads the verse range from the installed translation |
 | Timeline | `book_guides` → `timeline` (Scofield 1917 DATE) | 24 NT books (book-level, shown on every chapter of the book) |
 | Christ in this book | `book_guides` → `christ` (Hodgkin 1909) | all 66 books (book-level) |
 
@@ -150,16 +183,16 @@ All rules are pure text/punctuation handling; no wording is rewritten.
 
 Built by `tools/import_chapter_guides.py` (`--dry-run` prints the digest only):
 
-- `chapter_guides`: **6,074** rows — 1,155 `what_happens`, 3,675 `outline`,
-  1,244 `question`.
+- `chapter_guides`: **6,100** rows — 1,155 `what_happens`, 3,675 `outline`,
+  1,270 `question`.
 - `book_guides`: **90** rows — 66 `christ`, 24 `timeline`.
 - `guide_sources`: **5** rows (the attribution table shown in the UI footer).
 - Rows digest (SHA-256 over sorted rows, deterministic):
-  `3541068514b426a87bf147f770c6339ec01e2e1e7d1526bb6a869a50cfa87b6b`
+  `b28c805a4a3c8339256c1a8cd7430cc1df55a9cae2289ef0efffee3c117de725`
   (re-running the importer on the same raw tree prints the same digest and
   writes identical rows).
 - Size: on the 238 MB local test library the import grew the file by
-  **+3,239,936 bytes (+3.24 MB, +1.4%)** (238,071,808 → 241,311,744 bytes,
+  **+3,244,032 bytes (+3.24 MB, +1.4%)** (238,071,808 → 241,315,840 bytes,
   including the `VACUUM` of the existing file); re-running the importer on
   the same tree rewrites the same rows with a +0 byte delta. On the 298 MB
   shipping library the same tables add roughly +3.2 MB (~1%). That is small
@@ -187,7 +220,13 @@ python3 tools/test_chapter_guides.py           # extractor + licence/attribution
 
 The importer refuses to run if either fetched text's SHA-256 differs from the
 pinned value, and validates every row (book/chapter bounds, known source id,
-non-empty body, ≤5 questions, parseable ranges) before writing. The tables are
+non-empty body, ≤5 questions, non-null question ranges bounded by the
+chapter's KJV verse count) before writing. Stray out-of-range commentary
+files from the API are skipped, not renumbered: the current Free Use Bible API
+serves `matthew-henry/ISA-68.json` (Isaiah 58's introduction filed as chapter
+68 of the 66-chapter book), and `matthew_henry_rows` bounds every file by
+`books.chapters`. `tools/build_packs.py` fails with an explicit message if a
+pre-chapter-guide library is missing the three tables. The tables are
 dropped and recreated on each run, then `ANALYZE` and `VACUUM` run, matching
 `import_commentaries.py`.
 
