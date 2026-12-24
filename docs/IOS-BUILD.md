@@ -6,7 +6,7 @@ Foundation slice: verify a clean Simulator build of the iOS app.
 
 - macOS with Xcode 27.2 (iOS SDK, build 27B52) — `xcodebuild -version`.
 - [xcodegen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`.
-- The bundled library `Resources/bible.db` (gitignored, ~238 MB). For local builds, symlink/copy from the canonical checkout or download via the project's resource step. The worktree build used `Resources/bible.db`.
+- The bundled library `Resources/bible.db` (gitignored, ~277 MB / 264 MiB for v1.2.1). For local builds, symlink/copy from the canonical checkout or download via the project's resource step. The worktree build used `Resources/bible.db`.
 
 ## Build (Simulator, unsigned)
 

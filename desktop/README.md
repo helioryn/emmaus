@@ -26,9 +26,9 @@ It looks for the library in this order:
 6. `/usr/share/emmaus/bible.db` (Linux only)
 7. `Resources/bible.db`, `../Resources/bible.db`, or the Android asset
 
-The rebuilt `Resources/bible.db` is the 204 MB compact core (the published
-v1.1.2 library is 227 MB). The installed `emmaus` command and the desktop
-launcher accept `--db=` too:
+The rebuilt `Resources/bible.db` is the 277 MB compact core (v1.2.1; earlier
+published libraries were 204–227 MB). The installed `emmaus` command and the
+desktop launcher accept `--db=` too:
 
 ```bash
 emmaus --db=/path/to/bible.db
@@ -39,9 +39,9 @@ EMMAUS_DB=/path/to/bible.db emmaus
 
 The packages do not include `bible.db`. When no library is found, Emmaus opens a
 first-run screen instead of failing: it explains that the app needs the Bible
-library (`bible.db`, about 204–227 MB depending on the release; v1.1.3 is
-204 MB), offers **Download** from the official versioned release
-(`https://github.com/helioryn/emmaus/releases/download/v1.1.3/bible.db`,
+library (`bible.db`, 277 MB for v1.2.1; earlier releases were 204–227 MB),
+offers **Download** from the official versioned release
+(`https://github.com/helioryn/emmaus/releases/download/v1.2.1/bible.db`,
 verified against the pinned SHA-256 in `DesktopLibrary.BIBLE_DB_SHA256`) with
 progress and error states, and offers **Choose file…** for an existing
 `bible.db`. A downloaded library is saved to the app-data directory
