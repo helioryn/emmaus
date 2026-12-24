@@ -2830,6 +2830,330 @@
     "desktop_search_updating_results": {
       "text": "Actualizando resultados"
     },
+    "desktop_sermons_active_translation": {
+      "text": "la traducción activa"
+    },
+    "desktop_sermons_add_point_a11y": {
+      "text": "Añadir un punto al esquema"
+    },
+    "desktop_sermons_autosave_note": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Se guarda automáticamente en este dispositivo. Exportar escribe el Markdown con {translation} para el pasaje."
+    },
+    "desktop_sermons_back": {
+      "text": "← Sermones"
+    },
+    "desktop_sermons_back_a11y": {
+      "text": "Volver a los sermones guardados"
+    },
+    "desktop_sermons_copy_title": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "{title} (copia)"
+    },
+    "desktop_sermons_date_label": {
+      "text": "Fecha del sermón"
+    },
+    "desktop_sermons_delete_title_body": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "\"{title}\" y su esquema se quitarán de este dispositivo. Esto no se puede deshacer."
+    },
+    "desktop_sermons_duplicate": {
+      "text": "Duplicar"
+    },
+    "desktop_sermons_empty_body": {
+      "text": "Empieza desde una plantilla; las indicaciones quedan como marcadores y el esquema toma su forma."
+    },
+    "desktop_sermons_export_choose_dest": {
+      "text": "Elige dónde guardar el archivo Markdown."
+    },
+    "desktop_sermons_export_dialog_title": {
+      "text": "Exportar sermón como Markdown"
+    },
+    "desktop_sermons_export_failed": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo guardar {name}: {reason}"
+    },
+    "desktop_sermons_export_is_folder": {
+      "text": "Esa ruta es una carpeta. Elige un nombre de archivo que termine en .md."
+    },
+    "desktop_sermons_export_name_example": {
+      "text": "Elige un nombre de archivo, por ejemplo Sermon.md."
+    },
+    "desktop_sermons_export_no_folder": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "La carpeta no existe: {path}"
+    },
+    "desktop_sermons_export_not_folder": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Esa ruta de carpeta no es una carpeta: {path}"
+    },
+    "desktop_sermons_exported_to": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Exportado a {path}"
+    },
+    "desktop_sermons_list_stats": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "minutes",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} palabra, unos {minutes} min",
+        "other": "{count} palabras, unos {minutes} min"
+      }
+    },
+    "desktop_sermons_markdown_bible": {
+      "text": "la Biblia"
+    },
+    "desktop_sermons_markdown_date": {
+      "text": "Fecha"
+    },
+    "desktop_sermons_markdown_point": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Punto {number}"
+    },
+    "desktop_sermons_new_template_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Nuevo sermón ({title})"
+    },
+    "desktop_sermons_no_date": {
+      "text": "Sin fecha"
+    },
+    "desktop_sermons_no_points": {
+      "text": "Aún no hay puntos en el esquema. Añade uno para dar forma al movimiento del sermón."
+    },
+    "desktop_sermons_open_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {title}"
+    },
+    "desktop_sermons_open_folder_failed": {
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo abrir {folder}. El archivo está en {file}."
+    },
+    "desktop_sermons_outline_points": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} punto del esquema",
+        "other": "{count} puntos del esquema"
+      }
+    },
+    "desktop_sermons_passage_a11y": {
+      "text": "Pasaje del sermón"
+    },
+    "desktop_sermons_point_first_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "El punto {number} es el primero"
+    },
+    "desktop_sermons_point_heading_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Título del punto {number}"
+    },
+    "desktop_sermons_point_last_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "El punto {number} es el último"
+    },
+    "desktop_sermons_point_move_down_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Bajar el punto {number}"
+    },
+    "desktop_sermons_point_move_up_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Subir el punto {number}"
+    },
+    "desktop_sermons_point_notes_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Notas del punto {number}"
+    },
+    "desktop_sermons_point_reference_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Referencia del punto {number}"
+    },
+    "desktop_sermons_point_transition_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Transición del punto {number}"
+    },
+    "desktop_sermons_remove_point_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Quitar el punto {number}"
+    },
+    "desktop_sermons_save_failed": {
+      "text": "No se pudo guardar — mira el aviso de arriba."
+    },
+    "desktop_sermons_saved": {
+      "text": "Guardado"
+    },
+    "desktop_sermons_series_label": {
+      "text": "Serie"
+    },
+    "desktop_sermons_start": {
+      "text": "Empezar un sermón"
+    },
+    "desktop_sermons_status_a11y": {
+      "args": [
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ],
+      "text": "Estado: {status}"
+    },
+    "desktop_sermons_study_context": {
+      "text": "Estudio: contexto"
+    },
+    "desktop_sermons_study_interpretation": {
+      "text": "Estudio: interpretación"
+    },
+    "desktop_sermons_study_observations": {
+      "text": "Estudio: observaciones"
+    },
+    "desktop_sermons_subtitle": {
+      "text": "Un escritorio local para preparar y predicar. Nada se escribe por ti; cada sermón se queda en este dispositivo."
+    },
+    "desktop_sermons_template_menu": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Plantilla: {title} ▾"
+    },
+    "desktop_sermons_template_menu_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Plantilla: {title}. Cambiar plantilla"
+    },
+    "desktop_sermons_templates_hint": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "{count} plantillas: Expository, Topical, Narrative, Textual, Easter, Advent y Funeral."
+    },
     "desktop_settings_about_licences": {
       "text": "Acerca de, licencias y apoyo"
     },

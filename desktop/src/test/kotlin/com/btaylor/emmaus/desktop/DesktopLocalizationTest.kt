@@ -5,6 +5,7 @@ import com.btaylor.emmaus.audio.ReadingSpeed
 import com.btaylor.emmaus.data.GuidedPaths
 import com.btaylor.emmaus.data.MilestoneCategory
 import com.btaylor.emmaus.data.Milestones
+import com.btaylor.emmaus.data.Sermon
 import com.btaylor.emmaus.data.SearchScope
 import com.btaylor.emmaus.data.SearchScopeKind
 import java.io.File
@@ -560,6 +561,38 @@ class DesktopLocalizationTest {
             assertEquals(
                 "Tag 2 von 30",
                 DesktopStrings.text(DesktopStringKeys.desktop_plans_day_of, 2, 30)
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
+    fun sermonKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals("Borrador", DesktopSermons.statusLabel("draft"))
+            assertEquals("Predicado", DesktopSermons.statusLabel("preached"))
+            assertEquals(
+                "Elige dónde guardar el archivo Markdown.",
+                DesktopSermons.exportError(null)
+            )
+            val markdown = DesktopSermons.markdown(
+                Sermon(title = "", reference = "Juan 3:16", bigIdea = "Dios nos ama."),
+                "RVR"
+            )
+            assertTrue(markdown.contains("## Idea principal"))
+            assertTrue(markdown.contains("**Texto:** Juan 3:16 · RVR"))
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals("Entwurf", DesktopSermons.statusLabel("draft"))
+            assertEquals(
+                "Wähle, wo die Markdown-Datei gespeichert werden soll.",
+                DesktopSermons.exportError(null)
+            )
+            assertEquals(
+                "3 Punkte der Gliederung",
+                DesktopStrings.plural(DesktopStringKeys.desktop_sermons_outline_points, 3)
             )
         } finally {
             DesktopStrings.reset()

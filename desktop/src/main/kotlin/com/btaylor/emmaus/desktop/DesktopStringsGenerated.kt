@@ -494,6 +494,56 @@ internal object DesktopStringKeys {
     const val desktop_search_tips = "desktop_search_tips"
     const val desktop_search_translation_not_installed = "desktop_search_translation_not_installed"
     const val desktop_search_updating_results = "desktop_search_updating_results"
+    const val desktop_sermons_active_translation = "desktop_sermons_active_translation"
+    const val desktop_sermons_add_point_a11y = "desktop_sermons_add_point_a11y"
+    const val desktop_sermons_autosave_note = "desktop_sermons_autosave_note"
+    const val desktop_sermons_back = "desktop_sermons_back"
+    const val desktop_sermons_back_a11y = "desktop_sermons_back_a11y"
+    const val desktop_sermons_copy_title = "desktop_sermons_copy_title"
+    const val desktop_sermons_date_label = "desktop_sermons_date_label"
+    const val desktop_sermons_delete_title_body = "desktop_sermons_delete_title_body"
+    const val desktop_sermons_duplicate = "desktop_sermons_duplicate"
+    const val desktop_sermons_empty_body = "desktop_sermons_empty_body"
+    const val desktop_sermons_export_choose_dest = "desktop_sermons_export_choose_dest"
+    const val desktop_sermons_export_dialog_title = "desktop_sermons_export_dialog_title"
+    const val desktop_sermons_export_failed = "desktop_sermons_export_failed"
+    const val desktop_sermons_export_is_folder = "desktop_sermons_export_is_folder"
+    const val desktop_sermons_export_name_example = "desktop_sermons_export_name_example"
+    const val desktop_sermons_export_no_folder = "desktop_sermons_export_no_folder"
+    const val desktop_sermons_export_not_folder = "desktop_sermons_export_not_folder"
+    const val desktop_sermons_exported_to = "desktop_sermons_exported_to"
+    const val desktop_sermons_list_stats = "desktop_sermons_list_stats"
+    const val desktop_sermons_markdown_bible = "desktop_sermons_markdown_bible"
+    const val desktop_sermons_markdown_date = "desktop_sermons_markdown_date"
+    const val desktop_sermons_markdown_point = "desktop_sermons_markdown_point"
+    const val desktop_sermons_new_template_a11y = "desktop_sermons_new_template_a11y"
+    const val desktop_sermons_no_date = "desktop_sermons_no_date"
+    const val desktop_sermons_no_points = "desktop_sermons_no_points"
+    const val desktop_sermons_open_a11y = "desktop_sermons_open_a11y"
+    const val desktop_sermons_open_folder_failed = "desktop_sermons_open_folder_failed"
+    const val desktop_sermons_outline_points = "desktop_sermons_outline_points"
+    const val desktop_sermons_passage_a11y = "desktop_sermons_passage_a11y"
+    const val desktop_sermons_point_first_a11y = "desktop_sermons_point_first_a11y"
+    const val desktop_sermons_point_heading_a11y = "desktop_sermons_point_heading_a11y"
+    const val desktop_sermons_point_last_a11y = "desktop_sermons_point_last_a11y"
+    const val desktop_sermons_point_move_down_a11y = "desktop_sermons_point_move_down_a11y"
+    const val desktop_sermons_point_move_up_a11y = "desktop_sermons_point_move_up_a11y"
+    const val desktop_sermons_point_notes_a11y = "desktop_sermons_point_notes_a11y"
+    const val desktop_sermons_point_reference_a11y = "desktop_sermons_point_reference_a11y"
+    const val desktop_sermons_point_transition_a11y = "desktop_sermons_point_transition_a11y"
+    const val desktop_sermons_remove_point_a11y = "desktop_sermons_remove_point_a11y"
+    const val desktop_sermons_save_failed = "desktop_sermons_save_failed"
+    const val desktop_sermons_saved = "desktop_sermons_saved"
+    const val desktop_sermons_series_label = "desktop_sermons_series_label"
+    const val desktop_sermons_start = "desktop_sermons_start"
+    const val desktop_sermons_status_a11y = "desktop_sermons_status_a11y"
+    const val desktop_sermons_study_context = "desktop_sermons_study_context"
+    const val desktop_sermons_study_interpretation = "desktop_sermons_study_interpretation"
+    const val desktop_sermons_study_observations = "desktop_sermons_study_observations"
+    const val desktop_sermons_subtitle = "desktop_sermons_subtitle"
+    const val desktop_sermons_template_menu = "desktop_sermons_template_menu"
+    const val desktop_sermons_template_menu_a11y = "desktop_sermons_template_menu_a11y"
+    const val desktop_sermons_templates_hint = "desktop_sermons_templates_hint"
     const val desktop_settings_about_licences = "desktop_settings_about_licences"
     const val desktop_settings_backup_note = "desktop_settings_backup_note"
     const val desktop_settings_backup_prepare_failed = "desktop_settings_backup_prepare_failed"
@@ -1420,7 +1470,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1409)
+        val map = LinkedHashMap<String, DesktopString>(1459)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1910,6 +1960,56 @@ internal object DesktopStringsGenerated {
         map["desktop_search_tips"] = DesktopString(text = "Tips")
         map["desktop_search_translation_not_installed"] = DesktopString(args = listOf(DesktopArg("short", "string")), text = "{short} is not installed. Install its pack from Translations & packs, or search all installed translations.")
         map["desktop_search_updating_results"] = DesktopString(text = "Updating results")
+        map["desktop_sermons_active_translation"] = DesktopString(text = "the active translation")
+        map["desktop_sermons_add_point_a11y"] = DesktopString(text = "Add an outline point")
+        map["desktop_sermons_autosave_note"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "Saved automatically on this device. Export writes the Markdown with {translation} for the passage.")
+        map["desktop_sermons_back"] = DesktopString(text = "← Sermons")
+        map["desktop_sermons_back_a11y"] = DesktopString(text = "Back to saved sermons")
+        map["desktop_sermons_copy_title"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "{title} (copy)")
+        map["desktop_sermons_date_label"] = DesktopString(text = "Sermon date")
+        map["desktop_sermons_delete_title_body"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "\"{title}\" and its outline will be removed from this device. This cannot be undone.")
+        map["desktop_sermons_duplicate"] = DesktopString(text = "Duplicate")
+        map["desktop_sermons_empty_body"] = DesktopString(text = "Start from a template; prompts stay as placeholders and the outline takes its shape.")
+        map["desktop_sermons_export_choose_dest"] = DesktopString(text = "Choose where to save the Markdown file.")
+        map["desktop_sermons_export_dialog_title"] = DesktopString(text = "Export sermon as Markdown")
+        map["desktop_sermons_export_failed"] = DesktopString(args = listOf(DesktopArg("name", "string"), DesktopArg("reason", "string")), text = "Could not save {name}: {reason}")
+        map["desktop_sermons_export_is_folder"] = DesktopString(text = "That path is a folder. Choose a file name ending in .md.")
+        map["desktop_sermons_export_name_example"] = DesktopString(text = "Choose a file name, for example Sermon.md.")
+        map["desktop_sermons_export_no_folder"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "The folder does not exist: {path}")
+        map["desktop_sermons_export_not_folder"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "That folder path is not a folder: {path}")
+        map["desktop_sermons_exported_to"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "Exported to {path}")
+        map["desktop_sermons_list_stats"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("minutes", "int")), plural = mapOf("one" to "{count} word, about {minutes} min", "other" to "{count} words, about {minutes} min"))
+        map["desktop_sermons_markdown_bible"] = DesktopString(text = "the Bible")
+        map["desktop_sermons_markdown_date"] = DesktopString(text = "Date")
+        map["desktop_sermons_markdown_point"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Point {number}")
+        map["desktop_sermons_new_template_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "New {title} sermon")
+        map["desktop_sermons_no_date"] = DesktopString(text = "No date")
+        map["desktop_sermons_no_points"] = DesktopString(text = "No outline points yet. Add one to shape the movement of the sermon.")
+        map["desktop_sermons_open_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Open {title}")
+        map["desktop_sermons_open_folder_failed"] = DesktopString(args = listOf(DesktopArg("folder", "string"), DesktopArg("file", "string")), text = "Could not open {folder}. The file is at {file}.")
+        map["desktop_sermons_outline_points"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} outline point", "other" to "{count} outline points"))
+        map["desktop_sermons_passage_a11y"] = DesktopString(text = "Sermon passage")
+        map["desktop_sermons_point_first_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Point {number} is first")
+        map["desktop_sermons_point_heading_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Point {number} heading")
+        map["desktop_sermons_point_last_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Point {number} is last")
+        map["desktop_sermons_point_move_down_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Move point {number} down")
+        map["desktop_sermons_point_move_up_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Move point {number} up")
+        map["desktop_sermons_point_notes_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Point {number} notes")
+        map["desktop_sermons_point_reference_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Point {number} reference")
+        map["desktop_sermons_point_transition_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Point {number} transition")
+        map["desktop_sermons_remove_point_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Remove point {number}")
+        map["desktop_sermons_save_failed"] = DesktopString(text = "Couldn't save — see the notice above.")
+        map["desktop_sermons_saved"] = DesktopString(text = "Saved")
+        map["desktop_sermons_series_label"] = DesktopString(text = "Series")
+        map["desktop_sermons_start"] = DesktopString(text = "Start a sermon")
+        map["desktop_sermons_status_a11y"] = DesktopString(args = listOf(DesktopArg("status", "string")), text = "{status} status")
+        map["desktop_sermons_study_context"] = DesktopString(text = "Study: context")
+        map["desktop_sermons_study_interpretation"] = DesktopString(text = "Study: interpretation")
+        map["desktop_sermons_study_observations"] = DesktopString(text = "Study: observations")
+        map["desktop_sermons_subtitle"] = DesktopString(text = "A local desk for preparing and preaching. Nothing is written for you; every sermon stays on this device.")
+        map["desktop_sermons_template_menu"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Template: {title} ▾")
+        map["desktop_sermons_template_menu_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Template: {title}. Change template")
+        map["desktop_sermons_templates_hint"] = DesktopString(args = listOf(DesktopArg("count", "int")), text = "{count} templates: Expository, Topical, Narrative, Textual, Easter, Advent and Funeral.")
         map["desktop_settings_about_licences"] = DesktopString(text = "About, licences & support")
         map["desktop_settings_backup_note"] = DesktopString(text = "A backup is one JSON file with notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history. Importing replaces this computer's data after a confirmation and keeps a safety copy of the current file.")
         map["desktop_settings_backup_prepare_failed"] = DesktopString(args = listOf(DesktopArg("reason", "string")), text = "Could not prepare the backup: {reason}")

@@ -2832,6 +2832,330 @@
     "desktop_search_updating_results": {
       "text": "Updating results"
     },
+    "desktop_sermons_active_translation": {
+      "text": "the active translation"
+    },
+    "desktop_sermons_add_point_a11y": {
+      "text": "Add an outline point"
+    },
+    "desktop_sermons_autosave_note": {
+      "text": "Saved automatically on this device. Export writes the Markdown with {translation} for the passage.",
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_back": {
+      "text": "← Sermons"
+    },
+    "desktop_sermons_back_a11y": {
+      "text": "Back to saved sermons"
+    },
+    "desktop_sermons_copy_title": {
+      "text": "{title} (copy)",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_date_label": {
+      "text": "Sermon date"
+    },
+    "desktop_sermons_delete_title_body": {
+      "text": "\"{title}\" and its outline will be removed from this device. This cannot be undone.",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_duplicate": {
+      "text": "Duplicate"
+    },
+    "desktop_sermons_empty_body": {
+      "text": "Start from a template; prompts stay as placeholders and the outline takes its shape."
+    },
+    "desktop_sermons_export_choose_dest": {
+      "text": "Choose where to save the Markdown file."
+    },
+    "desktop_sermons_export_dialog_title": {
+      "text": "Export sermon as Markdown"
+    },
+    "desktop_sermons_export_failed": {
+      "text": "Could not save {name}: {reason}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_export_is_folder": {
+      "text": "That path is a folder. Choose a file name ending in .md."
+    },
+    "desktop_sermons_export_name_example": {
+      "text": "Choose a file name, for example Sermon.md."
+    },
+    "desktop_sermons_export_no_folder": {
+      "text": "The folder does not exist: {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_export_not_folder": {
+      "text": "That folder path is not a folder: {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_exported_to": {
+      "text": "Exported to {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_list_stats": {
+      "plural": {
+        "one": "{count} word, about {minutes} min",
+        "other": "{count} words, about {minutes} min"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "minutes",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_markdown_bible": {
+      "text": "the Bible"
+    },
+    "desktop_sermons_markdown_date": {
+      "text": "Date"
+    },
+    "desktop_sermons_markdown_point": {
+      "text": "Point {number}",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_new_template_a11y": {
+      "text": "New {title} sermon",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_no_date": {
+      "text": "No date"
+    },
+    "desktop_sermons_no_points": {
+      "text": "No outline points yet. Add one to shape the movement of the sermon."
+    },
+    "desktop_sermons_open_a11y": {
+      "text": "Open {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_open_folder_failed": {
+      "text": "Could not open {folder}. The file is at {file}.",
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_outline_points": {
+      "plural": {
+        "one": "{count} outline point",
+        "other": "{count} outline points"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_passage_a11y": {
+      "text": "Sermon passage"
+    },
+    "desktop_sermons_point_first_a11y": {
+      "text": "Point {number} is first",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_point_heading_a11y": {
+      "text": "Point {number} heading",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_point_last_a11y": {
+      "text": "Point {number} is last",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_point_move_down_a11y": {
+      "text": "Move point {number} down",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_point_move_up_a11y": {
+      "text": "Move point {number} up",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_point_notes_a11y": {
+      "text": "Point {number} notes",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_point_reference_a11y": {
+      "text": "Point {number} reference",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_point_transition_a11y": {
+      "text": "Point {number} transition",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_remove_point_a11y": {
+      "text": "Remove point {number}",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_sermons_save_failed": {
+      "text": "Couldn't save — see the notice above."
+    },
+    "desktop_sermons_saved": {
+      "text": "Saved"
+    },
+    "desktop_sermons_series_label": {
+      "text": "Series"
+    },
+    "desktop_sermons_start": {
+      "text": "Start a sermon"
+    },
+    "desktop_sermons_status_a11y": {
+      "text": "{status} status",
+      "args": [
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_study_context": {
+      "text": "Study: context"
+    },
+    "desktop_sermons_study_interpretation": {
+      "text": "Study: interpretation"
+    },
+    "desktop_sermons_study_observations": {
+      "text": "Study: observations"
+    },
+    "desktop_sermons_subtitle": {
+      "text": "A local desk for preparing and preaching. Nothing is written for you; every sermon stays on this device."
+    },
+    "desktop_sermons_template_menu": {
+      "text": "Template: {title} ▾",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_template_menu_a11y": {
+      "text": "Template: {title}. Change template",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_sermons_templates_hint": {
+      "text": "{count} templates: Expository, Topical, Narrative, Textual, Easter, Advent and Funeral.",
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
     "desktop_settings_about_licences": {
       "text": "About, licences & support"
     },
