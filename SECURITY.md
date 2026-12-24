@@ -72,6 +72,13 @@ No custom cryptography is implemented. The app relies on:
   authenticity.
 - **TLS** through the platform HTTP stacks; cleartext traffic is disabled on Android.
 
+### CI and pull requests from forks
+
+Pull requests from forks do not run on the self-hosted macOS build runner, by
+design: the macOS CI job only runs for branches in this repository and for
+pushes to `main` (plus manual runs). Fork PRs still get the hosted Linux,
+Android and Windows checks.
+
 ### Known limitations
 
 - Notes and reading history are stored in plaintext in app-private storage. They are
