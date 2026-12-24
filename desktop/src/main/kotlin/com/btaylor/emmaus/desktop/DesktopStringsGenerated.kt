@@ -218,6 +218,46 @@ internal object DesktopStringKeys {
     const val desktop_journey_marks_progress = "desktop_journey_marks_progress"
     const val desktop_journey_next_mark_line = "desktop_journey_next_mark_line"
     const val desktop_link_open_failed = "desktop_link_open_failed"
+    const val desktop_memory_add_starter_a11y = "desktop_memory_add_starter_a11y"
+    const val desktop_memory_check_a11y = "desktop_memory_check_a11y"
+    const val desktop_memory_clear_check_a11y = "desktop_memory_clear_check_a11y"
+    const val desktop_memory_due_days_ago = "desktop_memory_due_days_ago"
+    const val desktop_memory_due_heading = "desktop_memory_due_heading"
+    const val desktop_memory_due_in_days = "desktop_memory_due_in_days"
+    const val desktop_memory_due_today = "desktop_memory_due_today"
+    const val desktop_memory_due_tomorrow = "desktop_memory_due_tomorrow"
+    const val desktop_memory_due_yesterday = "desktop_memory_due_yesterday"
+    const val desktop_memory_err_add_verse = "desktop_memory_err_add_verse"
+    const val desktop_memory_err_chapters = "desktop_memory_err_chapters"
+    const val desktop_memory_err_no_book = "desktop_memory_err_no_book"
+    const val desktop_memory_err_not_installed = "desktop_memory_err_not_installed"
+    const val desktop_memory_err_range_long = "desktop_memory_err_range_long"
+    const val desktop_memory_err_range_missing = "desktop_memory_err_range_missing"
+    const val desktop_memory_err_range_order = "desktop_memory_err_range_order"
+    const val desktop_memory_err_verse_missing = "desktop_memory_err_verse_missing"
+    const val desktop_memory_grade_a11y = "desktop_memory_grade_a11y"
+    const val desktop_memory_grade_again = "desktop_memory_grade_again"
+    const val desktop_memory_grade_again_detail = "desktop_memory_grade_again_detail"
+    const val desktop_memory_grade_easy = "desktop_memory_grade_easy"
+    const val desktop_memory_grade_easy_detail = "desktop_memory_grade_easy_detail"
+    const val desktop_memory_grade_good = "desktop_memory_grade_good"
+    const val desktop_memory_grade_good_detail = "desktop_memory_grade_good_detail"
+    const val desktop_memory_loading_text = "desktop_memory_loading_text"
+    const val desktop_memory_missing_title_ref = "desktop_memory_missing_title_ref"
+    const val desktop_memory_new_due_today = "desktop_memory_new_due_today"
+    const val desktop_memory_practise_a11y = "desktop_memory_practise_a11y"
+    const val desktop_memory_prompt_a11y_verse = "desktop_memory_prompt_a11y_verse"
+    const val desktop_memory_recall_empty = "desktop_memory_recall_empty"
+    const val desktop_memory_recall_partial = "desktop_memory_recall_partial"
+    const val desktop_memory_recall_perfect = "desktop_memory_recall_perfect"
+    const val desktop_memory_recall_unavailable = "desktop_memory_recall_unavailable"
+    const val desktop_memory_reveal_hint_a11y = "desktop_memory_reveal_hint_a11y"
+    const val desktop_memory_reviewed_today_due = "desktop_memory_reviewed_today_due"
+    const val desktop_memory_show_full_a11y = "desktop_memory_show_full_a11y"
+    const val desktop_memory_show_stage_a11y = "desktop_memory_show_stage_a11y"
+    const val desktop_memory_showing_fallback = "desktop_memory_showing_fallback"
+    const val desktop_memory_shown_state = "desktop_memory_shown_state"
+    const val desktop_memory_starter_already_a11y = "desktop_memory_starter_already_a11y"
     const val desktop_menu_check_updates = "desktop_menu_check_updates"
     const val desktop_menu_file = "desktop_menu_file"
     const val desktop_menu_go = "desktop_menu_go"
@@ -443,10 +483,21 @@ internal object DesktopStringKeys {
     const val desktop_share_background_a11y = "desktop_share_background_a11y"
     const val desktop_share_card = "desktop_share_card"
     const val desktop_share_close_preview_a11y = "desktop_share_close_preview_a11y"
+    const val desktop_share_example_mark_png = "desktop_share_example_mark_png"
+    const val desktop_share_example_verse_png = "desktop_share_example_verse_png"
+    const val desktop_share_filename_card = "desktop_share_filename_card"
+    const val desktop_share_filename_mark = "desktop_share_filename_mark"
+    const val desktop_share_filename_mark_fallback = "desktop_share_filename_mark_fallback"
+    const val desktop_share_filename_verse = "desktop_share_filename_verse"
+    const val desktop_share_filename_verse_fallback = "desktop_share_filename_verse_fallback"
+    const val desktop_share_kind_mark_png = "desktop_share_kind_mark_png"
+    const val desktop_share_kind_verse_png = "desktop_share_kind_verse_png"
     const val desktop_share_local_only = "desktop_share_local_only"
     const val desktop_share_mark_kind = "desktop_share_mark_kind"
     const val desktop_share_mark_preview_a11y = "desktop_share_mark_preview_a11y"
     const val desktop_share_mark_title = "desktop_share_mark_title"
+    const val desktop_share_no_png_writer = "desktop_share_no_png_writer"
+    const val desktop_share_render_failed = "desktop_share_render_failed"
     const val desktop_share_save_card = "desktop_share_save_card"
     const val desktop_share_save_mark_dialog = "desktop_share_save_mark_dialog"
     const val desktop_share_save_verse_dialog = "desktop_share_save_verse_dialog"
@@ -1364,7 +1415,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1353)
+        val map = LinkedHashMap<String, DesktopString>(1404)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1578,6 +1629,46 @@ internal object DesktopStringsGenerated {
         map["desktop_journey_marks_progress"] = DesktopString(args = listOf(DesktopArg("earned", "int"), DesktopArg("total", "int")), text = "{earned} of {total}")
         map["desktop_journey_next_mark_line"] = DesktopString(args = listOf(DesktopArg("title", "string"), DesktopArg("remaining", "int")), text = "Next mark: {title} · {remaining} to go")
         map["desktop_link_open_failed"] = DesktopString(args = listOf(DesktopArg("url", "string")), text = "Could not open {url}. Copy the address into your browser.")
+        map["desktop_memory_add_starter_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Add {reference} to memory practice")
+        map["desktop_memory_check_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Compare what you typed with {reference}")
+        map["desktop_memory_clear_check_a11y"] = DesktopString(text = "Clear the self-check and go back to first letters")
+        map["desktop_memory_due_days_ago"] = DesktopString(args = listOf(DesktopArg("days", "int")), text = "Due {days} days ago")
+        map["desktop_memory_due_heading"] = DesktopString(text = "Due today")
+        map["desktop_memory_due_in_days"] = DesktopString(args = listOf(DesktopArg("days", "int")), text = "Due in {days} days")
+        map["desktop_memory_due_today"] = DesktopString(text = "Due today")
+        map["desktop_memory_due_tomorrow"] = DesktopString(text = "Due tomorrow")
+        map["desktop_memory_due_yesterday"] = DesktopString(text = "Due yesterday")
+        map["desktop_memory_err_add_verse"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Add a verse number, like {reference}.")
+        map["desktop_memory_err_chapters"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("book", "string")), plural = mapOf("one" to "{book} has {count} chapter.", "other" to "{book} has {count} chapters."))
+        map["desktop_memory_err_no_book"] = DesktopString(text = "That book isn't in your library.")
+        map["desktop_memory_err_not_installed"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "{translation} isn't installed. Install it or pick another translation before saving.")
+        map["desktop_memory_err_range_long"] = DesktopString(args = listOf(DesktopArg("max", "int")), text = "Choose a shorter range (up to {max} verses).")
+        map["desktop_memory_err_range_missing"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("translation", "string")), text = "{reference} isn't fully in {translation}. Check the verse numbers.")
+        map["desktop_memory_err_range_order"] = DesktopString(text = "The range ends before it starts.")
+        map["desktop_memory_err_verse_missing"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("translation", "string")), text = "{reference} isn't in {translation}. Check the verse number.")
+        map["desktop_memory_grade_a11y"] = DesktopString(args = listOf(DesktopArg("grade", "string"), DesktopArg("reference", "string"), DesktopArg("detail", "string")), text = "{grade} for {reference}: {detail}")
+        map["desktop_memory_grade_again"] = DesktopString(text = "Again")
+        map["desktop_memory_grade_again_detail"] = DesktopString(text = "Show it again today")
+        map["desktop_memory_grade_easy"] = DesktopString(text = "Easy")
+        map["desktop_memory_grade_easy_detail"] = DesktopString(text = "See it much later")
+        map["desktop_memory_grade_good"] = DesktopString(text = "Good")
+        map["desktop_memory_grade_good_detail"] = DesktopString(text = "See it a little later")
+        map["desktop_memory_loading_text"] = DesktopString(text = "Loading verse text…")
+        map["desktop_memory_missing_title_ref"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Verse text isn't available for {reference}")
+        map["desktop_memory_new_due_today"] = DesktopString(text = "New · due today")
+        map["desktop_memory_practise_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Practise {reference}")
+        map["desktop_memory_prompt_a11y_verse"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Verse for {reference}")
+        map["desktop_memory_recall_empty"] = DesktopString(text = "Type what you remember, then check. Nothing is scored.")
+        map["desktop_memory_recall_partial"] = DesktopString(args = listOf(DesktopArg("matched", "int"), DesktopArg("total", "int")), text = "You recalled {matched} of {total} words in place. Peek at the verse again whenever you like; nothing is scored.")
+        map["desktop_memory_recall_perfect"] = DesktopString(text = "Matches the verse — well done.")
+        map["desktop_memory_recall_unavailable"] = DesktopString(text = "This verse text is not available yet.")
+        map["desktop_memory_reveal_hint_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Reveal the next hint for {reference}")
+        map["desktop_memory_reviewed_today_due"] = DesktopString(text = "Reviewed today")
+        map["desktop_memory_show_full_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Show the full verse for {reference}")
+        map["desktop_memory_show_stage_a11y"] = DesktopString(args = listOf(DesktopArg("stage", "string"), DesktopArg("reference", "string")), text = "Show {stage} for {reference}")
+        map["desktop_memory_showing_fallback"] = DesktopString(args = listOf(DesktopArg("translation", "string"), DesktopArg("fallback", "string")), text = "Showing {translation}; {fallback} is not available here.")
+        map["desktop_memory_shown_state"] = DesktopString(text = "Shown")
+        map["desktop_memory_starter_already_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "{reference} is already saved")
         map["desktop_menu_check_updates"] = DesktopString(text = "Check for updates…")
         map["desktop_menu_file"] = DesktopString(text = "File")
         map["desktop_menu_go"] = DesktopString(text = "Go")
@@ -1803,10 +1894,21 @@ internal object DesktopStringsGenerated {
         map["desktop_share_background_a11y"] = DesktopString(args = listOf(DesktopArg("current", "int"), DesktopArg("total", "int")), text = "Change verse card background ({current} of {total})")
         map["desktop_share_card"] = DesktopString(text = "Share card")
         map["desktop_share_close_preview_a11y"] = DesktopString(args = listOf(DesktopArg("kind", "string")), text = "Close {kind} preview")
+        map["desktop_share_example_mark_png"] = DesktopString(text = "Emmaus Mark Card.png")
+        map["desktop_share_example_verse_png"] = DesktopString(text = "Emmaus Verse Card.png")
+        map["desktop_share_filename_card"] = DesktopString(text = "Card")
+        map["desktop_share_filename_mark"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Emmaus Mark - {label}")
+        map["desktop_share_filename_mark_fallback"] = DesktopString(text = "Emmaus Mark Card")
+        map["desktop_share_filename_verse"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Emmaus Verse - {label}")
+        map["desktop_share_filename_verse_fallback"] = DesktopString(text = "Emmaus Verse Card")
+        map["desktop_share_kind_mark_png"] = DesktopString(text = "mark card PNG")
+        map["desktop_share_kind_verse_png"] = DesktopString(text = "verse card PNG")
         map["desktop_share_local_only"] = DesktopString(text = "Saved on this computer only. Nothing is uploaded.")
         map["desktop_share_mark_kind"] = DesktopString(text = "mark card")
         map["desktop_share_mark_preview_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Mark card preview for {title}")
         map["desktop_share_mark_title"] = DesktopString(text = "Mark card")
+        map["desktop_share_no_png_writer"] = DesktopString(text = "No PNG writer is available")
+        map["desktop_share_render_failed"] = DesktopString(args = listOf(DesktopArg("kind", "string"), DesktopArg("reason", "string")), text = "Could not render the {kind}: {reason}")
         map["desktop_share_save_card"] = DesktopString(text = "Save card…")
         map["desktop_share_save_mark_dialog"] = DesktopString(text = "Save mark card")
         map["desktop_share_save_verse_dialog"] = DesktopString(text = "Save verse card")

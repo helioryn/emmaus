@@ -1304,6 +1304,281 @@
       ],
       "text": "Não foi possível abrir {url}. Copie o endereço para o navegador."
     },
+    "desktop_memory_add_starter_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Adicionar {reference} à prática de memorização"
+    },
+    "desktop_memory_check_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Comparar o que você digitou com {reference}"
+    },
+    "desktop_memory_clear_check_a11y": {
+      "text": "Limpar a autoverificação e voltar às primeiras letras"
+    },
+    "desktop_memory_due_days_ago": {
+      "args": [
+        {
+          "name": "days",
+          "type": "int"
+        }
+      ],
+      "text": "Era para {days} dias atrás"
+    },
+    "desktop_memory_due_heading": {
+      "text": "Para hoje"
+    },
+    "desktop_memory_due_in_days": {
+      "args": [
+        {
+          "name": "days",
+          "type": "int"
+        }
+      ],
+      "text": "Para daqui a {days} dias"
+    },
+    "desktop_memory_due_today": {
+      "text": "Para hoje"
+    },
+    "desktop_memory_due_tomorrow": {
+      "text": "Para amanhã"
+    },
+    "desktop_memory_due_yesterday": {
+      "text": "Era para ontem"
+    },
+    "desktop_memory_err_add_verse": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Adicione um número de versículo, como {reference}."
+    },
+    "desktop_memory_err_chapters": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "plural": {
+        "one": "{book} tem {count} capítulo.",
+        "other": "{book} tem {count} capítulos."
+      }
+    },
+    "desktop_memory_err_no_book": {
+      "text": "Esse livro não está na sua biblioteca."
+    },
+    "desktop_memory_err_not_installed": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{translation} não está instalada. Instale-a ou escolha outra tradução antes de salvar."
+    },
+    "desktop_memory_err_range_long": {
+      "args": [
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "text": "Escolha um intervalo mais curto (até {max} versículos)."
+    },
+    "desktop_memory_err_range_missing": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} não está completo em {translation}. Verifique os números dos versículos."
+    },
+    "desktop_memory_err_range_order": {
+      "text": "O intervalo termina antes de começar."
+    },
+    "desktop_memory_err_verse_missing": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} não está em {translation}. Verifique o número do versículo."
+    },
+    "desktop_memory_grade_a11y": {
+      "args": [
+        {
+          "name": "grade",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "{grade} para {reference}: {detail}"
+    },
+    "desktop_memory_grade_again": {
+      "text": "De novo"
+    },
+    "desktop_memory_grade_again_detail": {
+      "text": "Mostrar de novo hoje"
+    },
+    "desktop_memory_grade_easy": {
+      "text": "Fácil"
+    },
+    "desktop_memory_grade_easy_detail": {
+      "text": "Ver bem mais tarde"
+    },
+    "desktop_memory_grade_good": {
+      "text": "Bom"
+    },
+    "desktop_memory_grade_good_detail": {
+      "text": "Ver um pouco mais tarde"
+    },
+    "desktop_memory_loading_text": {
+      "text": "Carregando o texto do versículo…"
+    },
+    "desktop_memory_missing_title_ref": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "O texto do versículo não está disponível para {reference}"
+    },
+    "desktop_memory_new_due_today": {
+      "text": "Novo · para hoje"
+    },
+    "desktop_memory_practise_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Praticar {reference}"
+    },
+    "desktop_memory_prompt_a11y_verse": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Versículo para {reference}"
+    },
+    "desktop_memory_recall_empty": {
+      "text": "Digite o que lembra e depois confira. Nada é pontuado."
+    },
+    "desktop_memory_recall_partial": {
+      "args": [
+        {
+          "name": "matched",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Você lembrou {matched} de {total} palavras no lugar certo. Espie o versículo de novo quando quiser; nada é pontuado."
+    },
+    "desktop_memory_recall_perfect": {
+      "text": "Corresponde ao versículo — muito bem."
+    },
+    "desktop_memory_recall_unavailable": {
+      "text": "O texto deste versículo ainda não está disponível."
+    },
+    "desktop_memory_reveal_hint_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Revelar a próxima dica para {reference}"
+    },
+    "desktop_memory_reviewed_today_due": {
+      "text": "Revisado hoje"
+    },
+    "desktop_memory_show_full_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Mostrar o versículo completo para {reference}"
+    },
+    "desktop_memory_show_stage_a11y": {
+      "args": [
+        {
+          "name": "stage",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Mostrar {stage} para {reference}"
+    },
+    "desktop_memory_showing_fallback": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        },
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ],
+      "text": "Mostrando {translation}; {fallback} não está disponível aqui."
+    },
+    "desktop_memory_shown_state": {
+      "text": "Mostrado"
+    },
+    "desktop_memory_starter_already_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} já está salvo"
+    },
     "desktop_menu_check_updates": {
       "text": "Verificar atualizações…"
     },
@@ -2492,6 +2767,45 @@
       ],
       "text": "Fechar a prévia de {kind}"
     },
+    "desktop_share_example_mark_png": {
+      "text": "Cartão de marca do Emmaus.png"
+    },
+    "desktop_share_example_verse_png": {
+      "text": "Cartão de versículo do Emmaus.png"
+    },
+    "desktop_share_filename_card": {
+      "text": "Cartão"
+    },
+    "desktop_share_filename_mark": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Marca do Emmaus - {label}"
+    },
+    "desktop_share_filename_mark_fallback": {
+      "text": "Cartão de marca do Emmaus"
+    },
+    "desktop_share_filename_verse": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Versículo do Emmaus - {label}"
+    },
+    "desktop_share_filename_verse_fallback": {
+      "text": "Cartão de versículo do Emmaus"
+    },
+    "desktop_share_kind_mark_png": {
+      "text": "PNG de cartão de marca"
+    },
+    "desktop_share_kind_verse_png": {
+      "text": "PNG de cartão de versículo"
+    },
     "desktop_share_local_only": {
       "text": "Salvo somente neste computador. Nada é enviado."
     },
@@ -2509,6 +2823,22 @@
     },
     "desktop_share_mark_title": {
       "text": "Cartão de marca"
+    },
+    "desktop_share_no_png_writer": {
+      "text": "Nenhum gravador PNG disponível"
+    },
+    "desktop_share_render_failed": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível renderizar {kind}: {reason}"
     },
     "desktop_share_save_card": {
       "text": "Salvar cartão…"

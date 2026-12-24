@@ -1306,6 +1306,281 @@
         }
       ]
     },
+    "desktop_memory_add_starter_a11y": {
+      "text": "Add {reference} to memory practice",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_check_a11y": {
+      "text": "Compare what you typed with {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_clear_check_a11y": {
+      "text": "Clear the self-check and go back to first letters"
+    },
+    "desktop_memory_due_days_ago": {
+      "text": "Due {days} days ago",
+      "args": [
+        {
+          "name": "days",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_memory_due_heading": {
+      "text": "Due today"
+    },
+    "desktop_memory_due_in_days": {
+      "text": "Due in {days} days",
+      "args": [
+        {
+          "name": "days",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_memory_due_today": {
+      "text": "Due today"
+    },
+    "desktop_memory_due_tomorrow": {
+      "text": "Due tomorrow"
+    },
+    "desktop_memory_due_yesterday": {
+      "text": "Due yesterday"
+    },
+    "desktop_memory_err_add_verse": {
+      "text": "Add a verse number, like {reference}.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_err_chapters": {
+      "plural": {
+        "one": "{book} has {count} chapter.",
+        "other": "{book} has {count} chapters."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_err_no_book": {
+      "text": "That book isn't in your library."
+    },
+    "desktop_memory_err_not_installed": {
+      "text": "{translation} isn't installed. Install it or pick another translation before saving.",
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_err_range_long": {
+      "text": "Choose a shorter range (up to {max} verses).",
+      "args": [
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_memory_err_range_missing": {
+      "text": "{reference} isn't fully in {translation}. Check the verse numbers.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_err_range_order": {
+      "text": "The range ends before it starts."
+    },
+    "desktop_memory_err_verse_missing": {
+      "text": "{reference} isn't in {translation}. Check the verse number.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_grade_a11y": {
+      "text": "{grade} for {reference}: {detail}",
+      "args": [
+        {
+          "name": "grade",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_grade_again": {
+      "text": "Again"
+    },
+    "desktop_memory_grade_again_detail": {
+      "text": "Show it again today"
+    },
+    "desktop_memory_grade_easy": {
+      "text": "Easy"
+    },
+    "desktop_memory_grade_easy_detail": {
+      "text": "See it much later"
+    },
+    "desktop_memory_grade_good": {
+      "text": "Good"
+    },
+    "desktop_memory_grade_good_detail": {
+      "text": "See it a little later"
+    },
+    "desktop_memory_loading_text": {
+      "text": "Loading verse text…"
+    },
+    "desktop_memory_missing_title_ref": {
+      "text": "Verse text isn't available for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_new_due_today": {
+      "text": "New · due today"
+    },
+    "desktop_memory_practise_a11y": {
+      "text": "Practise {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_prompt_a11y_verse": {
+      "text": "Verse for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_recall_empty": {
+      "text": "Type what you remember, then check. Nothing is scored."
+    },
+    "desktop_memory_recall_partial": {
+      "text": "You recalled {matched} of {total} words in place. Peek at the verse again whenever you like; nothing is scored.",
+      "args": [
+        {
+          "name": "matched",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_memory_recall_perfect": {
+      "text": "Matches the verse — well done."
+    },
+    "desktop_memory_recall_unavailable": {
+      "text": "This verse text is not available yet."
+    },
+    "desktop_memory_reveal_hint_a11y": {
+      "text": "Reveal the next hint for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_reviewed_today_due": {
+      "text": "Reviewed today"
+    },
+    "desktop_memory_show_full_a11y": {
+      "text": "Show the full verse for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_show_stage_a11y": {
+      "text": "Show {stage} for {reference}",
+      "args": [
+        {
+          "name": "stage",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_showing_fallback": {
+      "text": "Showing {translation}; {fallback} is not available here.",
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        },
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_memory_shown_state": {
+      "text": "Shown"
+    },
+    "desktop_memory_starter_already_a11y": {
+      "text": "{reference} is already saved",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
     "desktop_menu_check_updates": {
       "text": "Check for updates…"
     },
@@ -2494,6 +2769,45 @@
         }
       ]
     },
+    "desktop_share_example_mark_png": {
+      "text": "Emmaus Mark Card.png"
+    },
+    "desktop_share_example_verse_png": {
+      "text": "Emmaus Verse Card.png"
+    },
+    "desktop_share_filename_card": {
+      "text": "Card"
+    },
+    "desktop_share_filename_mark": {
+      "text": "Emmaus Mark - {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_filename_mark_fallback": {
+      "text": "Emmaus Mark Card"
+    },
+    "desktop_share_filename_verse": {
+      "text": "Emmaus Verse - {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_filename_verse_fallback": {
+      "text": "Emmaus Verse Card"
+    },
+    "desktop_share_kind_mark_png": {
+      "text": "mark card PNG"
+    },
+    "desktop_share_kind_verse_png": {
+      "text": "verse card PNG"
+    },
     "desktop_share_local_only": {
       "text": "Saved on this computer only. Nothing is uploaded."
     },
@@ -2511,6 +2825,22 @@
     },
     "desktop_share_mark_title": {
       "text": "Mark card"
+    },
+    "desktop_share_no_png_writer": {
+      "text": "No PNG writer is available"
+    },
+    "desktop_share_render_failed": {
+      "text": "Could not render the {kind}: {reason}",
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ]
     },
     "desktop_share_save_card": {
       "text": "Save card…"
