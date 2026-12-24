@@ -119,11 +119,16 @@ enum PackCatalog {
         }
     }
 
-    private static func streamDownload(
+    /// Downloads `url` to `target`, hashing while it writes and cancelling as
+    /// soon as `limit` bytes are exceeded. Exposed for tests to inject a
+    /// URLSessionConfiguration carrying a stub URLProtocol; production uses
+    /// the default ephemeral configuration.
+    static func streamDownload(
         from url: URL,
         to target: URL,
         limit: Int64,
-        expectedBytes: Int64?
+        expectedBytes: Int64?,
+        configuration: URLSessionConfiguration = .ephemeral
     ) async throws -> (Int64, String) {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<(Int64, String), Error>) in
             let delegate = PackDownloadDelegate(
@@ -132,7 +137,7 @@ enum PackCatalog {
                 expectedBytes: expectedBytes,
                 continuation: continuation
             )
-            let session = URLSession(configuration: .ephemeral, delegate: delegate, delegateQueue: nil)
+            let session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
             delegate.start(session: session, url: url)
         }
     }
@@ -204,19 +209,16 @@ private final class PackDownloadDelegate: NSObject, URLSessionDataDelegate {
         guard !finished else { return }
         if received + Int64(data.count) > limit {
             finish(.failure(PackCatalogError.tooLarge))
-            task?.cancel()
             return
         }
         guard let handle else {
             finish(.failure(PackCatalogError.network))
-            task?.cancel()
             return
         }
         do {
             try handle.write(contentsOf: data)
         } catch {
             finish(.failure(error))
-            task?.cancel()
             return
         }
         hasher.update(data: data)
@@ -242,10 +244,21 @@ private final class PackDownloadDelegate: NSObject, URLSessionDataDelegate {
         finished = true
         try? handle?.close()
         handle = nil
+        let activeTask = task
         task = nil
-        let active = session
+        let activeSession = session
         session = nil
-        active?.finishTasksAndInvalidate()
+        switch result {
+        case .success:
+            // The task already completed; let the session drain and invalidate.
+            activeSession?.finishTasksAndInvalidate()
+        case .failure:
+            // Cancel before invalidating: `finishTasksAndInvalidate()` would let
+            // an oversized or failed response keep transferring after the caller
+            // has already been handed the error. Clear `task` only after this.
+            activeTask?.cancel()
+            activeSession?.invalidateAndCancel()
+        }
         continuation.resume(with: result)
     }
 }

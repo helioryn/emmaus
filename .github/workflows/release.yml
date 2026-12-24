@@ -314,24 +314,36 @@ jobs:
       - name: Build the release APK
         env:
           SIGNED: ${{ steps.key.outputs.signed }}
-          STORE_PASSWORD: ${{ secrets.EMMAUS_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.EMMAUS_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.EMMAUS_KEY_PASSWORD }}
+          # Pass signing credentials through the process environment, never as
+          # `-P` Gradle arguments: argv is readable by every process on the
+          # runner and can end up in Gradle daemon logs. android/app/build.gradle.kts
+          # reads these environment variables when no Gradle property overrides
+          # them, and still fails closed when a release password is blank.
+          EMMAUS_KEYSTORE_PASSWORD: ${{ secrets.EMMAUS_KEYSTORE_PASSWORD }}
+          EMMAUS_KEY_ALIAS: ${{ secrets.EMMAUS_KEY_ALIAS }}
+          EMMAUS_KEY_PASSWORD: ${{ secrets.EMMAUS_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           if [ "$SIGNED" = "true" ]; then
-            ./gradlew :app:assembleRelease --no-daemon \
-              -PEMMAUS_KEYSTORE_PASSWORD="$STORE_PASSWORD" \
-              -PEMMAUS_KEY_ALIAS="${KEY_ALIAS:-emmaus}" \
-              -PEMMAUS_KEY_PASSWORD="$KEY_PASSWORD"
-          else
+            if [ -z "${EMMAUS_KEY_ALIAS:-}" ]; then export EMMAUS_KEY_ALIAS=emmaus; fi
             ./gradlew :app:assembleRelease --no-daemon
+          else
+            # Dry run without the testing keystore: build unsigned and keep the
+            # signing secrets out of the Gradle process entirely.
+            env -u EMMAUS_KEYSTORE_PASSWORD -u EMMAUS_KEY_ALIAS -u EMMAUS_KEY_PASSWORD \
+              ./gradlew :app:assembleRelease --no-daemon
           fi
 
       - name: Verify and rename the APK
         env:
           SIGNED: ${{ steps.key.outputs.signed }}
           VERSION: ${{ needs.preflight.outputs.version }}
+          # Pinned signer certificate SHA-256, set once as the repository
+          # variable EMMAUS_APK_CERT_SHA256 to the existing sideload testing
+          # key's certificate digest (read it from a published APK with
+          # `apksigner verify --print-certs`). Unset or mismatched fails the
+          # release before the APK is uploaded (fail closed).
+          APK_CERT_SHA256: ${{ vars.EMMAUS_APK_CERT_SHA256 }}
         run: |
           set -euo pipefail
           if [ "$SIGNED" = "true" ]; then
@@ -343,7 +355,35 @@ jobs:
           if [ "$SIGNED" = "true" ]; then
             SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
             APKSIGNER=$(find "$SDK_ROOT/build-tools" -name apksigner -type f | sort | tail -1)
-            "$APKSIGNER" verify --print-certs "$APK" | sed -n '1,5p'
+            CERTS="$("$APKSIGNER" verify --print-certs "$APK")"
+            printf '%s\n' "$CERTS" | sed -n '1,5p'
+            # The sideload channel must carry exactly one signer: the testing
+            # key. apksigner prints one "Signer #N certificate SHA-256 digest"
+            # line per certificate; strip any "sha256/" prefix and compare
+            # lowercased hex.
+            DIGESTS=$(printf '%s\n' "$CERTS" \
+              | sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: *//p' \
+              | sed -E 's/[[:space:]]//g' \
+              | tr '[:upper:]' '[:lower:]' \
+              | sed -E 's#^sha256/##')
+            DIGEST_COUNT=$(printf '%s\n' "$DIGESTS" | grep -c . || true)
+            if [ "$DIGEST_COUNT" -ne 1 ]; then
+              echo "Expected exactly one APK signer certificate, found $DIGEST_COUNT." >&2
+              exit 1
+            fi
+            if [ -z "${APK_CERT_SHA256:-}" ]; then
+              echo "vars.EMMAUS_APK_CERT_SHA256 is not set; set it to the sideload keystore certificate SHA-256 before releasing." >&2
+              exit 1
+            fi
+            EXPECTED=$(printf '%s' "$APK_CERT_SHA256" \
+              | sed -E 's/[[:space:]]//g' \
+              | tr '[:upper:]' '[:lower:]' \
+              | sed -E 's#^sha256/##')
+            if [ "$DIGESTS" != "$EXPECTED" ]; then
+              echo "APK signer certificate SHA-256 mismatch: expected $EXPECTED, got $DIGESTS." >&2
+              exit 1
+            fi
+            echo "APK signer certificate SHA-256 matches the pinned EMMAUS_APK_CERT_SHA256."
           fi
           mkdir -p ../dist
           cp "$APK" "../dist/Emmaus-${VERSION}.apk"
