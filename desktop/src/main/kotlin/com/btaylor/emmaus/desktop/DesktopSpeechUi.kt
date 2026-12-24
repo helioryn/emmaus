@@ -59,7 +59,10 @@ fun ReadingSpeedMenuPill(
                 .controlFocusRing()
                 .semantics {
                     role = Role.Button
-                    contentDescription = "Reading speed: ${ReadingSpeed.label(readingSpeed)}. Change reading speed"
+                    contentDescription = DesktopStrings.text(
+                        DesktopStringKeys.desktop_speech_speed_a11y,
+                        ReadingSpeed.label(readingSpeed)
+                    )
                 }
                 .clickable(role = Role.Button) { menu = true }
                 .padding(horizontal = 12.dp, vertical = 9.dp)
@@ -73,7 +76,11 @@ fun ReadingSpeedMenuPill(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            "${preset.name} · ${ReadingSpeed.label(preset.multiplier)}",
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_speech_preset_item,
+                                readingSpeedPresetName(preset),
+                                ReadingSpeed.label(preset.multiplier)
+                            ),
                             color = c.ink,
                             fontSize = DesktopType.body
                         )
@@ -104,9 +111,9 @@ fun ReadingSpeedControl(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Reading speed", color = c.ink, fontSize = DesktopType.body)
+                Text(DesktopStrings.text(DesktopStringKeys.settings_reading_speed), color = c.ink, fontSize = DesktopType.body)
                 Text(
-                    "Read-aloud speed · 1.0× is the earlier pace",
+                    DesktopStrings.text(DesktopStringKeys.desktop_speech_speed_subtitle),
                     color = c.muted,
                     fontSize = DesktopType.caption
                 )
@@ -126,14 +133,14 @@ fun ReadingSpeedControl(
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics {
-                    contentDescription = "Reading speed"
+                    contentDescription = DesktopStrings.text(DesktopStringKeys.settings_reading_speed)
                     stateDescription = ReadingSpeed.label(readingSpeed)
                 }
         )
         Row(Modifier.fillMaxWidth()) {
-            Text("Slower", color = c.muted, fontSize = DesktopType.caption)
+            Text(DesktopStrings.text(DesktopStringKeys.settings_slower), color = c.muted, fontSize = DesktopType.caption)
             Spacer(Modifier.weight(1f))
-            Text("Faster", color = c.muted, fontSize = DesktopType.caption)
+            Text(DesktopStrings.text(DesktopStringKeys.settings_faster), color = c.muted, fontSize = DesktopType.caption)
         }
         FlowRow(
             Modifier.fillMaxWidth(),
@@ -142,9 +149,18 @@ fun ReadingSpeedControl(
         ) {
             ReadingSpeed.presets.forEach { preset ->
                 val active = kotlin.math.abs(readingSpeed - preset.multiplier) < 0.001f
+                val presetName = readingSpeedPresetName(preset)
                 VerseActionChip(
-                    label = "${preset.name} · ${ReadingSpeed.label(preset.multiplier)}",
-                    description = "Set reading speed to ${preset.name}, ${ReadingSpeed.label(preset.multiplier)}",
+                    label = DesktopStrings.text(
+                        DesktopStringKeys.desktop_speech_preset_item,
+                        presetName,
+                        ReadingSpeed.label(preset.multiplier)
+                    ),
+                    description = DesktopStrings.text(
+                        DesktopStringKeys.desktop_speech_preset_a11y,
+                        presetName,
+                        ReadingSpeed.label(preset.multiplier)
+                    ),
                     active = active
                 ) {
                     onReadingSpeed(preset.multiplier)
@@ -152,8 +168,7 @@ fun ReadingSpeedControl(
             }
         }
         Text(
-            "Applies to read-aloud on this computer. Slower is on the left; " +
-                "1.0× is the earlier pace, and the default is slower.",
+            DesktopStrings.text(DesktopStringKeys.desktop_speech_speed_note),
             color = c.muted,
             fontSize = DesktopType.caption,
             lineHeight = 19.sp
@@ -178,14 +193,23 @@ fun SpeechStatusNotice(
         DesktopSpeechState.Idle -> Unit
         is DesktopSpeechState.Speaking -> SpeechNoticeRow(modifier, c.surface) {
             Text(
-                "Reading aloud: ${state.label} · ${ReadingSpeed.label(readingSpeed)}",
+                DesktopStrings.text(
+                    DesktopStringKeys.desktop_speech_speaking,
+                    state.label,
+                    ReadingSpeed.label(readingSpeed)
+                ),
                 color = c.accent,
                 fontSize = DesktopType.label,
                 fontWeight = FontWeight.Medium,
                 lineHeight = 20.sp,
                 modifier = Modifier.weight(1f)
             )
-            SpeechNoticeAction("Stop", "Stop reading aloud", c.accent, onStop)
+            SpeechNoticeAction(
+                DesktopStrings.text(DesktopStringKeys.desktop_speech_stop),
+                DesktopStrings.text(DesktopStringKeys.desktop_speech_stop_a11y),
+                c.accent,
+                onStop
+            )
         }
         is DesktopSpeechState.NoEngine -> SpeechNoticeRow(modifier, c.surface) {
             Text(
@@ -195,7 +219,12 @@ fun SpeechStatusNotice(
                 lineHeight = 20.sp,
                 modifier = Modifier.weight(1f)
             )
-            SpeechNoticeAction("Retry", "Retry speech engine detection", c.accent, onRetry)
+            SpeechNoticeAction(
+                DesktopStrings.text(DesktopStringKeys.common_action_retry),
+                DesktopStrings.text(DesktopStringKeys.desktop_speech_retry_a11y),
+                c.accent,
+                onRetry
+            )
         }
         is DesktopSpeechState.Error -> SpeechNoticeRow(modifier, c.surface) {
             Text(
@@ -205,7 +234,12 @@ fun SpeechStatusNotice(
                 lineHeight = 20.sp,
                 modifier = Modifier.weight(1f)
             )
-            SpeechNoticeAction("Retry", "Retry speech engine detection", c.accent, onRetry)
+            SpeechNoticeAction(
+                DesktopStrings.text(DesktopStringKeys.common_action_retry),
+                DesktopStrings.text(DesktopStringKeys.desktop_speech_retry_a11y),
+                c.accent,
+                onRetry
+            )
         }
     }
 }

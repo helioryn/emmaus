@@ -168,16 +168,16 @@ have it yet.
 
 UI strings live in `localization/<locale>.json` (`en.json` is the source of
 truth; Spanish, Portuguese (Brazil), French and German are first-wave locales
-with draft sample tables so far). `tools/localization/export_strings.py`
-generates Android `strings.xml`, the desktop Compose table
-(`DesktopStringsGenerated.kt` + `i18n/<locale>.json`) and the Swift
-`L10nGenerated.swift` table; run it after editing a table and verify with
-`python3 tools/localization/export_strings.py --check`. Desktop Settings →
+with full AI-drafted tables pending native review). `tools/localization/export_strings.py`
+generates Android `strings.xml` (+ first-wave `values-xx/strings.xml`), the
+desktop Compose table (`DesktopStringsGenerated.kt` + `i18n/<locale>.json`) and
+the Swift `L10nGenerated.swift` table; run it after editing a table and verify
+with `python3 tools/localization/export_strings.py --check`. Desktop Settings →
 Language switches the UI live (System default or a first-wave language,
 English fallback for missing keys); `EMMAUS_LOCALE=en-XA` enables the QA
 pseudo-locale. Scripture text is not translated through this system. See
-`tools/localization/README.md` for the full workflow, schema rules and what is
-still hardcoded.
+`tools/localization/README.md` and `tools/localization/GLOSSARY.md` for the
+full workflow, schema rules, glossary/tone and what is still hardcoded.
 
 ## Project status
 

@@ -107,10 +107,10 @@ internal fun JourneySceneCard(
         }
         Column(Modifier.padding(horizontal = 22.dp, vertical = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionLabel("The garden path")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.journey_the_garden_path))
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "$daysThisYear of $elapsed days this year",
+                    DesktopStrings.text(DesktopStringKeys.journey_days_of_year, daysThisYear, elapsed),
                     color = c.muted,
                     fontSize = DesktopType.caption
                 )
@@ -134,15 +134,19 @@ internal fun JourneySceneCard(
             )
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DesktopStat("${store.streak}", "day streak", Modifier.weight(1f))
-                DesktopStat("${rhythm.bestStreak}", "best streak", Modifier.weight(1f))
-                DesktopStat("${store.readingDaysTotal}", "days read", Modifier.weight(1f))
-                DesktopStat("$daysThisYear", "days this year", Modifier.weight(1f))
+                DesktopStat("${store.streak}", DesktopStrings.text(DesktopStringKeys.journey_day_streak), Modifier.weight(1f))
+                DesktopStat("${rhythm.bestStreak}", DesktopStrings.text(DesktopStringKeys.journey_best_streak), Modifier.weight(1f))
+                DesktopStat("${store.readingDaysTotal}", DesktopStrings.text(DesktopStringKeys.journey_days_read), Modifier.weight(1f))
+                DesktopStat("$daysThisYear", DesktopStrings.text(DesktopStringKeys.journey_days_this_year_label), Modifier.weight(1f))
             }
             next?.let { item ->
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Next mark: ${item.milestone.title} · ${item.remaining} to go",
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_journey_next_mark_line,
+                        milestoneTitle(item.milestone),
+                        item.remaining
+                    ),
                     color = c.muted,
                     fontSize = DesktopType.label
                 )

@@ -170,15 +170,18 @@ object DesktopShareCards {
             g.stroke = BasicStroke(3f)
             g.draw(Line2D.Float(MARGIN, 230f, MARGIN + 64f, 230f))
 
+            val cardLabel = DesktopStrings.text(DesktopStringKeys.mark_card_label)
+            val cardTitle = milestoneTitle(milestone)
+            val cardDetail = milestoneDetail(milestone)
             drawSingleLine(
-                g, "A MARK ALONG THE WAY", sans(30f), MARGIN, 320f, muted, frc, tracking = 0.18f
+                g, cardLabel, sans(30f), MARGIN, 320f, muted, frc, tracking = 0.18f
             )
             drawSingleLine(
-                g, milestone.title, fitTitleFont(milestone.title, frc), MARGIN, 460f, ink, frc
+                g, cardTitle, fitTitleFont(cardTitle, frc), MARGIN, 460f, ink, frc
             )
 
             val detailFont = serif(50f)
-            val detailLines = wrapDetail(milestone.detail, detailFont, contentWidth, frc)
+            val detailLines = wrapDetail(cardDetail, detailFont, contentWidth, frc)
             var baseline = 570f
             for (line in detailLines) {
                 drawSingleLine(g, line, detailFont, MARGIN, baseline, muted, frc)

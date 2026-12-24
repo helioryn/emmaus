@@ -92,7 +92,11 @@ internal fun ShareCardPreviewDialog(
         val target = if (directory != null) File(directory, chosen) else File(chosen)
         val error = onSave(target)
         if (error == null) {
-            message = "Saved $saveKind to ${target.absolutePath}"
+            message = DesktopStrings.text(
+                DesktopStringKeys.desktop_share_saved,
+                saveKind,
+                target.absolutePath
+            )
             failed = false
             folder = target.absoluteFile.parentFile
         } else {
@@ -136,8 +140,8 @@ internal fun ShareCardPreviewDialog(
                 }
                 Spacer(Modifier.width(8.dp))
                 VerseActionChip(
-                    label = "Close",
-                    description = "Close $saveKind preview",
+                    label = DesktopStrings.text(DesktopStringKeys.common_action_close),
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_share_close_preview_a11y, saveKind),
                     onClick = onDismiss
                 )
             }
@@ -161,9 +165,12 @@ internal fun ShareCardPreviewDialog(
                 DesktopActionPill(saveLabel, primary = true, onClick = ::saveCard)
                 val savedFolder = folder
                 if (!failed && savedFolder != null && savedFolder.exists()) {
-                    DesktopActionPill("Open folder") {
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.desktop_settings_open_folder_link)) {
                         if (!DesktopLinks.openFolder(savedFolder)) {
-                            message = "Could not open ${savedFolder.absolutePath}."
+                            message = DesktopStrings.text(
+                                DesktopStringKeys.desktop_settings_could_not_open_path,
+                                savedFolder.absolutePath
+                            )
                             failed = true
                         }
                     }
@@ -181,7 +188,7 @@ internal fun ShareCardPreviewDialog(
                 )
             }
             Text(
-                "Saved on this computer only. Nothing is uploaded.",
+                DesktopStrings.text(DesktopStringKeys.desktop_share_local_only),
                 color = c.muted,
                 fontSize = DesktopType.caption,
                 modifier = Modifier.fillMaxWidth()
@@ -214,20 +221,28 @@ internal fun VerseCardDialog(
     }
     val image = remember(spec) { DesktopShareCards.renderVerseCard(spec) }
     ShareCardPreviewDialog(
-        title = "Verse card",
+        title = DesktopStrings.text(DesktopStringKeys.desktop_share_verse_title),
         subtitle = reference,
         image = image,
-        imageDescription = "Verse card preview for $reference",
+        imageDescription = DesktopStrings.text(DesktopStringKeys.desktop_share_verse_preview_a11y, reference),
         defaultFileName = DesktopShareCards.verseCardFileName(reference),
-        saveLabel = "Save card…",
-        saveDialogTitle = "Save verse card",
-        saveKind = "verse card",
+        saveLabel = DesktopStrings.text(DesktopStringKeys.desktop_share_save_card),
+        saveDialogTitle = DesktopStrings.text(DesktopStringKeys.desktop_share_save_verse_dialog),
+        saveKind = DesktopStrings.text(DesktopStringKeys.desktop_share_verse_kind),
         onSave = { target -> DesktopShareCards.writeVerseCard(spec, target) },
         onDismiss = onDismiss,
         extraControls = {
             VerseActionChip(
-                label = "Background ${background + 1}/${VerseCardSpec.PALETTE_COUNT}",
-                description = "Change verse card background (${background + 1} of ${VerseCardSpec.PALETTE_COUNT})",
+                label = DesktopStrings.text(
+                    DesktopStringKeys.desktop_share_background,
+                    background + 1,
+                    VerseCardSpec.PALETTE_COUNT
+                ),
+                description = DesktopStrings.text(
+                    DesktopStringKeys.desktop_share_background_a11y,
+                    background + 1,
+                    VerseCardSpec.PALETTE_COUNT
+                ),
                 onClick = { background = VerseCardSpec.nextBackground(background) }
             )
         }
@@ -238,18 +253,19 @@ internal fun VerseCardDialog(
 internal fun MilestoneCardDialog(milestone: Milestone, onDismiss: () -> Unit) {
     val date = remember(milestone.id) { Date() }
     val locale = DesktopStrings.javaLocale
-    val image = remember(milestone.id, milestone.title, milestone.detail, date, locale) {
+    val titleText = milestoneTitle(milestone)
+    val image = remember(milestone.id, milestone.title, milestone.detail, date, locale, DesktopStrings.locale) {
         DesktopShareCards.renderMilestoneCard(milestone, date, locale)
     }
     ShareCardPreviewDialog(
-        title = "Mark card",
-        subtitle = milestone.title,
+        title = DesktopStrings.text(DesktopStringKeys.desktop_share_mark_title),
+        subtitle = titleText,
         image = image,
-        imageDescription = "Mark card preview for ${milestone.title}",
+        imageDescription = DesktopStrings.text(DesktopStringKeys.desktop_share_mark_preview_a11y, titleText),
         defaultFileName = DesktopShareCards.milestoneCardFileName(milestone.title),
-        saveLabel = "Save card…",
-        saveDialogTitle = "Save mark card",
-        saveKind = "mark card",
+        saveLabel = DesktopStrings.text(DesktopStringKeys.desktop_share_save_card),
+        saveDialogTitle = DesktopStrings.text(DesktopStringKeys.desktop_share_save_mark_dialog),
+        saveKind = DesktopStrings.text(DesktopStringKeys.desktop_share_mark_kind),
         onSave = { target ->
             DesktopShareCards.writeMilestoneCard(milestone, target, date, locale)
         },

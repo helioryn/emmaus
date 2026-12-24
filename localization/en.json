@@ -179,6 +179,12 @@
     "book_overview_back_to_reading": {
       "text": "Back to reading"
     },
+    "book_overview_chapter_desc_notes": {
+      "text": ", has notes"
+    },
+    "book_overview_chapter_desc_read": {
+      "text": ", read"
+    },
     "book_overview_chapter_description": {
       "text": "Chapter {number}",
       "args": [
@@ -187,12 +193,6 @@
           "type": "int"
         }
       ]
-    },
-    "book_overview_chapter_desc_notes": {
-      "text": ", has notes"
-    },
-    "book_overview_chapter_desc_read": {
-      "text": ", read"
     },
     "book_overview_chapter_first": {
       "text": "Chapter 1"
@@ -333,12 +333,6 @@
     "common_chapters": {
       "text": "Chapters"
     },
-    "common_time_am": {
-      "text": "AM"
-    },
-    "common_time_pm": {
-      "text": "PM"
-    },
     "common_notes": {
       "text": "Notes"
     },
@@ -368,6 +362,12 @@
         }
       ],
       "note": "Shared/copied verse text. Do not translate the reference or the verse text."
+    },
+    "common_time_am": {
+      "text": "AM"
+    },
+    "common_time_pm": {
+      "text": "PM"
     },
     "components_concordance": {
       "text": "Concordance"
@@ -402,6 +402,53 @@
     "components_show_all_occurrences": {
       "text": "Show all {count} occurrences",
       "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_a11y_not_selected": {
+      "text": "Not selected"
+    },
+    "desktop_a11y_off": {
+      "text": "Off"
+    },
+    "desktop_a11y_on": {
+      "text": "On"
+    },
+    "desktop_a11y_reader_toolbar": {
+      "text": "{kind}: {value}",
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_a11y_search_scope": {
+      "text": "Search scope {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_a11y_selected": {
+      "text": "Selected"
+    },
+    "desktop_a11y_sidebar_saved": {
+      "text": "{title}, {count} saved",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
         {
           "name": "count",
           "type": "int"
@@ -476,30 +523,38 @@
     "desktop_about_ytc_link": {
       "text": "YTC on eBible.org"
     },
-    "desktop_a11y_not_selected": {
-      "text": "Not selected"
+    "desktop_back_home_a11y": {
+      "text": "Back to Home"
     },
-    "desktop_a11y_off": {
-      "text": "Off"
+    "desktop_close_milestone_a11y": {
+      "text": "Close milestone details"
     },
-    "desktop_a11y_on": {
-      "text": "On"
+    "desktop_first_run_choose_dialog": {
+      "text": "Choose bible.db"
     },
-    "desktop_a11y_reader_toolbar": {
-      "text": "{kind}: {value}",
+    "desktop_first_run_choose_file": {
+      "text": "Choose file…"
+    },
+    "desktop_first_run_download_failed": {
+      "text": "Download failed ({error}).",
       "args": [
         {
-          "name": "kind",
-          "type": "string"
-        },
-        {
-          "name": "value",
+          "name": "error",
           "type": "string"
         }
       ]
     },
-    "desktop_a11y_search_scope": {
-      "text": "Search scope {label}",
+    "desktop_first_run_download_help": {
+      "text": "If the download keeps failing, open this link in a browser, save the file as {path}, then restart Emmaus or use Choose file… to pick it:",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_first_run_download_library": {
+      "text": "Download library ({label})",
       "args": [
         {
           "name": "label",
@@ -507,18 +562,312 @@
         }
       ]
     },
-    "desktop_a11y_selected": {
-      "text": "Selected"
+    "desktop_first_run_downloading_a11y": {
+      "text": "Downloading the Bible library"
     },
-    "desktop_a11y_sidebar_saved": {
-      "text": "{title}, {count} saved",
+    "desktop_first_run_intro": {
+      "text": "Emmaus needs its Bible library to show Scripture. The library is one file, bible.db (about {label}), downloaded once and kept on this computer. Nothing is sent anywhere; the app reads the file offline.",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_first_run_missing": {
+      "text": "The library at {path} was not found, so Emmaus could not open it.",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_first_run_not_sqlite": {
+      "text": "{path} is not a Bible library (bible.db). Choose an existing bible.db, or download one.",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_first_run_progress": {
+      "text": "{downloaded} of {total} ({percent}%)",
+      "args": [
+        {
+          "name": "downloaded",
+          "type": "string"
+        },
+        {
+          "name": "total",
+          "type": "string"
+        },
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_first_run_progress_downloaded": {
+      "text": "{downloaded} downloaded",
+      "args": [
+        {
+          "name": "downloaded",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_first_run_saved_note": {
+      "text": "Downloads are saved to {path}. You can also launch Emmaus with --db=/path/to/bible.db or set EMMAUS_DB.",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_first_run_welcome": {
+      "text": "Welcome to Emmaus"
+    },
+    "desktop_follow_activate_thread_a11y": {
+      "text": "Activate thread {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_add_current": {
+      "text": "Add current passage to thread"
+    },
+    "desktop_follow_add_current_a11y": {
+      "text": "Add current passage {reference} to thread",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_back_paths_a11y": {
+      "text": "Back to all guided paths"
+    },
+    "desktop_follow_cancel_rename_a11y": {
+      "text": "Cancel renaming thread"
+    },
+    "desktop_follow_delete_thread_a11y": {
+      "text": "Delete thread {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_empty_text": {
+      "text": "Select a verse in Read, open the study panel and click a cross-reference (or Add current passage to thread above) to begin a thread. Threads save as you go."
+    },
+    "desktop_follow_following_thread_a11y": {
+      "text": "Following thread"
+    },
+    "desktop_follow_new_thread_a11y": {
+      "text": "Start a new thread"
+    },
+    "desktop_follow_open_path_a11y": {
+      "text": "Open guided path {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_open_ref_a11y": {
+      "text": "Open {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_open_thread_a11y": {
+      "text": "Open thread {title} at {reference}",
       "args": [
         {
           "name": "title",
           "type": "string"
         },
         {
-          "name": "count",
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_path_count": {
+      "text": "{done} / {total}",
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_follow_rename_thread_a11y": {
+      "text": "Rename thread {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_save_name_a11y": {
+      "text": "Save thread name"
+    },
+    "desktop_follow_stop_a11y": {
+      "text": "Stop {number}, {reference}",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_thread_name": {
+      "text": "Thread name"
+    },
+    "desktop_home_continue_a11y": {
+      "text": "Continue reading {book} {chapter}",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_home_follow_hint": {
+      "text": "Click a cross-reference in Study and it is saved as you go."
+    },
+    "desktop_home_go_to_a11y": {
+      "text": "Go to {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_home_go_to_bible_reference_a11y": {
+      "text": "Go to Bible reference"
+    },
+    "desktop_home_go_to_button": {
+      "text": "Go"
+    },
+    "desktop_home_go_to_reference": {
+      "text": "Go to reference"
+    },
+    "desktop_home_open_book_a11y": {
+      "text": "Open {book} {chapter}",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_home_open_follow_a11y": {
+      "text": "Open Follow: threads and guided paths"
+    },
+    "desktop_home_open_journey_a11y": {
+      "text": "Open Journey: reading rhythm"
+    },
+    "desktop_home_open_where_left": {
+      "text": "Open where you left off →"
+    },
+    "desktop_home_quick_actions": {
+      "text": "Quick actions"
+    },
+    "desktop_home_quick_packs": {
+      "text": "Packs"
+    },
+    "desktop_home_quick_plans": {
+      "text": "Plans"
+    },
+    "desktop_home_reference_hint": {
+      "text": "Try a book name and chapter, like John 3:16 or Ps 23."
+    },
+    "desktop_home_reference_placeholder": {
+      "text": "John 3:16, Ps 23…"
+    },
+    "desktop_home_verse_today_a11y": {
+      "text": "Open verse for today: {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_home_verse_today_body": {
+      "text": "Open the passage to read today's verse."
+    },
+    "desktop_home_welcome_body": {
+      "text": "Welcome back. Your reading, rhythm and threads stay on this device."
+    },
+    "desktop_journey_mark_counter": {
+      "text": "{current} / {target}",
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_journey_marks_progress": {
+      "text": "{earned} of {total}",
+      "args": [
+        {
+          "name": "earned",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_journey_next_mark_line": {
+      "text": "Next mark: {title} · {remaining} to go",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "remaining",
           "type": "int"
         }
       ]
@@ -574,11 +923,48 @@
     "desktop_menu_welcome_tour": {
       "text": "Welcome tour"
     },
+    "desktop_milestone_a11y": {
+      "text": "Milestone: {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_milestone_dismiss_a11y": {
+      "text": "Dismiss milestone celebration"
+    },
+    "desktop_milestone_tap_continue": {
+      "text": "Click anywhere to continue"
+    },
     "desktop_nav_memory": {
       "text": "Memory"
     },
     "desktop_nav_study": {
       "text": "Study desk"
+    },
+    "desktop_open_milestone_a11y": {
+      "text": "Open {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_path_progress": {
+      "text": "{done} of {total}",
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
     },
     "desktop_platform_preview": {
       "text": "{platform} preview",
@@ -765,11 +1151,11 @@
     "desktop_settings_section_reading": {
       "text": "Reading"
     },
-    "desktop_settings_show_welcome_tour": {
-      "text": "Show welcome tour"
-    },
     "desktop_settings_shortcuts_note": {
       "text": "Shortcuts use Ctrl, Alt or F1, so typing in note, search and sermon fields keeps working; Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A and Ctrl+Z are never intercepted. Tab and Shift+Tab move focus, Enter or Space activates the focused control, and Escape closes dialogs. Compose Desktop 1.13 exposes text/labels, roles, selected and toggleable state and progress; stateDescription, paneTitle, heading and liveRegion hints are present in code but are not mapped by the desktop accessibility bridge yet. A manual screen-reader (Orca) and full keyboard traversal check is still pending."
+    },
+    "desktop_settings_show_welcome_tour": {
+      "text": "Show welcome tour"
     },
     "desktop_settings_speech_engine": {
       "text": "Speech engine"
@@ -804,11 +1190,310 @@
     "desktop_settings_translation_packs": {
       "text": "Translation packs"
     },
+    "desktop_share_background": {
+      "text": "Background {current}/{total}",
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_share_background_a11y": {
+      "text": "Change verse card background ({current} of {total})",
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_share_card": {
+      "text": "Share card"
+    },
+    "desktop_share_close_preview_a11y": {
+      "text": "Close {kind} preview",
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_local_only": {
+      "text": "Saved on this computer only. Nothing is uploaded."
+    },
+    "desktop_share_mark_kind": {
+      "text": "mark card"
+    },
+    "desktop_share_mark_preview_a11y": {
+      "text": "Mark card preview for {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_mark_title": {
+      "text": "Mark card"
+    },
+    "desktop_share_save_card": {
+      "text": "Save card…"
+    },
+    "desktop_share_save_mark_dialog": {
+      "text": "Save mark card"
+    },
+    "desktop_share_save_verse_dialog": {
+      "text": "Save verse card"
+    },
+    "desktop_share_saved": {
+      "text": "Saved {kind} to {path}",
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_verse_kind": {
+      "text": "verse card"
+    },
+    "desktop_share_verse_preview_a11y": {
+      "text": "Verse card preview for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_verse_title": {
+      "text": "Verse card"
+    },
+    "desktop_speech_preset_a11y": {
+      "text": "Set reading speed to {name}, {label}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_preset_item": {
+      "text": "{name} · {label}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_retry_a11y": {
+      "text": "Retry speech engine detection"
+    },
+    "desktop_speech_speaking": {
+      "text": "Reading aloud: {label} · {speed}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "speed",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_speed_a11y": {
+      "text": "Reading speed: {label}. Change reading speed",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_speed_note": {
+      "text": "Applies to read-aloud on this computer. Slower is on the left; 1.0× is the earlier pace, and the default is slower."
+    },
+    "desktop_speech_speed_subtitle": {
+      "text": "Read-aloud speed · 1.0× is the earlier pace"
+    },
+    "desktop_speech_stop": {
+      "text": "Stop"
+    },
+    "desktop_speech_stop_a11y": {
+      "text": "Stop reading aloud"
+    },
+    "desktop_speed_default": {
+      "text": "Default"
+    },
+    "desktop_speed_original": {
+      "text": "Original speed"
+    },
     "desktop_support_no_donation_page": {
       "text": "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps."
     },
     "desktop_support_summary": {
       "text": "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. Sponsoring is entirely optional: it does not unlock features and never buys influence over the text, the notes, or the study material."
+    },
+    "desktop_tour_finish": {
+      "text": "Finish"
+    },
+    "desktop_tour_make_body": {
+      "text": "Settings holds themes, reading appearance, read-aloud speed, backup/import and data locations. About has licences and attribution. Update checks are manual (or an optional daily check) and open GitHub Releases; nothing installs automatically."
+    },
+    "desktop_tour_make_point_replay": {
+      "text": "Show welcome tour in Settings or About replays this tour"
+    },
+    "desktop_tour_make_point_updates": {
+      "text": "Settings → Updates checks for a newer release"
+    },
+    "desktop_tour_more_body": {
+      "text": "38 more translations install as free packs with checksum verification. Reading plans keep your place with Today's Reading, and the sermon desk drafts, shapes and exports Markdown."
+    },
+    "desktop_tour_more_point_export": {
+      "text": "Notes, sermon and backup JSON export/import in Settings"
+    },
+    "desktop_tour_more_point_packs": {
+      "text": "Translations & packs in the sidebar"
+    },
+    "desktop_tour_more_point_plans": {
+      "text": "Six built-in reading plans plus a custom builder"
+    },
+    "desktop_tour_more_point_sermons": {
+      "text": "Sermon templates, outline and Markdown export"
+    },
+    "desktop_tour_more_title": {
+      "text": "Translations, plans and sermons."
+    },
+    "desktop_tour_notes_body": {
+      "text": "Select a verse to write a note with tags, highlight it in one of five colours or bookmark it. Notebook gathers everything with search and backlinks; tap a verse to jump back to it."
+    },
+    "desktop_tour_notes_point_export": {
+      "text": "Export a chapter handout as Markdown or PDF"
+    },
+    "desktop_tour_notes_point_stay": {
+      "text": "Notes, highlights and bookmarks stay on this computer"
+    },
+    "desktop_tour_notes_title": {
+      "text": "Your notes and marks."
+    },
+    "desktop_tour_read_body_linux": {
+      "text": "Open any book or jump to a reference like John 3:16. Select a verse for cross-references, commentary and the interlinear, search across your installed translations, or read aloud offline with a local speech engine."
+    },
+    "desktop_tour_read_body_windows": {
+      "text": "Open any book or jump to a reference like John 3:16. Select a verse for cross-references, commentary and the interlinear, or search across your installed translations."
+    },
+    "desktop_tour_read_point_history": {
+      "text": "Back and forward passage history"
+    },
+    "desktop_tour_read_point_read_aloud_linux": {
+      "text": "Read aloud with Speech Dispatcher or espeak-ng when installed"
+    },
+    "desktop_tour_read_point_read_aloud_windows": {
+      "text": "Read aloud is not available in the Windows preview yet"
+    },
+    "desktop_tour_read_point_search": {
+      "text": "Search scopes, commentary, dictionary and topics"
+    },
+    "desktop_tour_read_title": {
+      "text": "Read and study."
+    },
+    "desktop_tour_skip_a11y": {
+      "text": "Skip the welcome tour"
+    },
+    "desktop_tour_step_a11y": {
+      "text": "Step {step} of {total}",
+      "args": [
+        {
+          "name": "step",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_tour_welcome_body": {
+      "text": "A study Bible that lives on this computer: four bundled translations (KJV, BSB, Hebrew and Greek), commentary, cross-references and notes. No account, no ads, no telemetry."
+    },
+    "desktop_update_auto_a11y": {
+      "text": "Check for updates automatically once a day"
+    },
+    "desktop_update_auto_body": {
+      "text": "Off by default. When on, checks GitHub at most once every 24 hours at launch; nothing else is sent."
+    },
+    "desktop_update_auto_title": {
+      "text": "Check once a day automatically"
+    },
+    "desktop_update_available": {
+      "text": "Update available: {version} (you have {current}).",
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "current",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_update_footer": {
+      "text": "When there is no connection the check shows a plain message instead of failing silently. Nothing is downloaded or installed from here."
+    },
+    "desktop_update_offline_note": {
+      "text": "Emmaus stays fully usable offline. Try again when you have a connection."
+    },
+    "desktop_update_open_release": {
+      "text": "Open release page"
+    },
+    "desktop_update_privacy": {
+      "text": "One read-only request to GitHub Releases. No account, no telemetry."
+    },
+    "desktop_update_subtitle": {
+      "text": "Emmaus {version} · checks GitHub Releases; never installs updates automatically.",
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_update_title": {
+      "text": "Updates"
+    },
+    "desktop_update_up_to_date": {
+      "text": "Emmaus {version} is up to date.",
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ]
     },
     "desktop_version_line": {
       "text": "{app} {version} · {platform}",
@@ -1023,10 +1708,6 @@
     "home_follow_placeholder": {
       "text": "Follow a thread through Scripture"
     },
-    "home_guided_path": {
-      "text": "GUIDED PATH",
-      "note": "Uppercase label inside a compact card; keep it short."
-    },
     "home_greeting_afternoon": {
       "text": "Good afternoon"
     },
@@ -1035,6 +1716,10 @@
     },
     "home_greeting_morning": {
       "text": "Good morning"
+    },
+    "home_guided_path": {
+      "text": "GUIDED PATH",
+      "note": "Uppercase label inside a compact card; keep it short."
     },
     "home_jump_back_in": {
       "text": "Jump back in"
@@ -1262,14 +1947,14 @@
     "journey_scene_hint": {
       "text": "14 days · each lantern is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the path."
     },
-    "journey_the_garden_path": {
-      "text": "The garden path"
-    },
     "journey_share_card": {
       "text": "Share as card"
     },
     "journey_subtitle": {
       "text": "Your rhythm, your garden, and the marks along the way."
+    },
+    "journey_the_garden_path": {
+      "text": "The garden path"
     },
     "library_dictionary_subtitle": {
       "text": "Easton, Smith, Hitchcock and Nave's, searchable"
@@ -1326,13 +2011,6 @@
     "mark_card_share": {
       "text": "Share mark"
     },
-    "milestone_celebration_new_mark": {
-      "text": "A NEW MARK",
-      "note": "Uppercase label in a fixed-width celebration card; keep it short so long translations do not wrap or clip."
-    },
-    "milestone_celebration_tap_continue": {
-      "text": "Tap anywhere to continue"
-    },
     "milestone_category_paths": {
       "text": "Paths"
     },
@@ -1344,6 +2022,13 @@
     },
     "milestone_category_study": {
       "text": "Study"
+    },
+    "milestone_celebration_new_mark": {
+      "text": "A NEW MARK",
+      "note": "Uppercase label in a fixed-width celebration card; keep it short so long translations do not wrap or clip."
+    },
+    "milestone_celebration_tap_continue": {
+      "text": "Tap anywhere to continue"
     },
     "milestone_detail_bookmark_10": {
       "text": "Ten places you are keeping."
@@ -1438,6 +2123,9 @@
     "milestone_detail_ten_books": {
       "text": "Ten books read through."
     },
+    "milestone_detail_thirty_in_row": {
+      "text": "Thirty consecutive days of reading."
+    },
     "milestone_detail_three_paths": {
       "text": "Three guided paths completed."
     },
@@ -1446,9 +2134,6 @@
     },
     "milestone_detail_three_sermons": {
       "text": "Three sermons prepared."
-    },
-    "milestone_detail_thirty_in_row": {
-      "text": "Thirty consecutive days of reading."
     },
     "milestone_detail_week_road": {
       "text": "Seven days of reading — a rhythm is forming."
@@ -1549,6 +2234,9 @@
     "milestone_title_ten_books": {
       "text": "Ten Books"
     },
+    "milestone_title_thirty_in_row": {
+      "text": "Thirty in a Row"
+    },
     "milestone_title_three_paths": {
       "text": "Three Paths"
     },
@@ -1557,9 +2245,6 @@
     },
     "milestone_title_three_sermons": {
       "text": "Outlines to Spare"
-    },
-    "milestone_title_thirty_in_row": {
-      "text": "Thirty in a Row"
     },
     "milestone_title_week_road": {
       "text": "A Week on the Road"
@@ -2922,14 +3607,14 @@
     "settings_show_tour": {
       "text": "Show the welcome tour again"
     },
+    "settings_slower": {
+      "text": "Slower"
+    },
     "settings_smaller": {
       "text": "Smaller"
     },
     "settings_smaller_panels": {
       "text": "Smaller panels"
-    },
-    "settings_slower": {
-      "text": "Slower"
     },
     "settings_strongs_underlines": {
       "text": "Strong's underlines"
