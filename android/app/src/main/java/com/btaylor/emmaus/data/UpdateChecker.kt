@@ -21,6 +21,9 @@ data class AvailableUpdate(
  */
 object UpdateChecker {
     const val RELEASES_API = "https://api.github.com/repos/helioryn/emmaus/releases/latest"
+    /** Hard cap for a downloaded APK; the current release APK is about 71 MB. */
+    const val MAX_UPDATE_BYTES: Long = 256L * 1024 * 1024
+    const val MAX_RELEASE_JSON_BYTES: Long = 2L * 1024 * 1024
     private val SHA256_PATTERN = Regex("^[0-9a-fA-F]{64}$")
 
     fun fetch(currentVersion: String): AvailableUpdate? {
@@ -91,6 +94,10 @@ object UpdateChecker {
 
     fun download(update: AvailableUpdate, target: File, onProgress: (Float) -> Unit): File {
         val expectedSha256 = requireSha256(update)
+        if (update.apkBytes > MAX_UPDATE_BYTES) {
+            throw IOException("The update is larger than the allowed size.")
+        }
+        val limit = if (update.apkBytes > 0) minOf(MAX_UPDATE_BYTES, update.apkBytes) else MAX_UPDATE_BYTES
         val conn = (URL(update.apkUrl).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 60_000
@@ -101,7 +108,9 @@ object UpdateChecker {
         return try {
             val status = conn.responseCode
             if (status !in 200..299) throw IOException("Download failed (HTTP $status).")
-            val total = conn.contentLengthLong.takeIf { it > 0 } ?: update.apkBytes
+            val contentLength = conn.contentLengthLong
+            if (contentLength > limit) throw IOException("The update is larger than the allowed size.")
+            val total = contentLength.takeIf { it > 0 } ?: update.apkBytes
             target.parentFile?.mkdirs()
             val digest = MessageDigest.getInstance("SHA-256")
             var copied = 0L
@@ -112,9 +121,10 @@ object UpdateChecker {
                     while (true) {
                         val read = input.read(buffer)
                         if (read <= 0) break
+                        copied += read
+                        if (copied > limit) throw IOException("The update is larger than the allowed size.")
                         output.write(buffer, 0, read)
                         digest.update(buffer, 0, read)
-                        copied += read
                         if (total > 0) {
                             val fraction = (copied.toFloat() / total).coerceIn(0f, 1f)
                             if (fraction - last >= 0.02f) {
@@ -124,6 +134,10 @@ object UpdateChecker {
                         }
                     }
                 }
+            }
+            if (copied == 0L) throw IOException("The download was empty.")
+            if (update.apkBytes > 0 && copied != update.apkBytes) {
+                throw IOException("The download size did not match the release metadata.")
             }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
             if (!actual.equals(expectedSha256, ignoreCase = true)) {
@@ -151,7 +165,22 @@ object UpdateChecker {
         return try {
             val status = conn.responseCode
             if (status !in 200..299) throw IOException("HTTP $status")
-            conn.inputStream.bufferedReader().use { it.readText() }
+            if (conn.contentLengthLong > MAX_RELEASE_JSON_BYTES) {
+                throw IOException("The release response is too large.")
+            }
+            conn.inputStream.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                var total = 0L
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    total += read
+                    if (total > MAX_RELEASE_JSON_BYTES) throw IOException("The release response is too large.")
+                    out.write(buffer, 0, read)
+                }
+                out.toString("UTF-8")
+            }
         } finally {
             conn.disconnect()
         }

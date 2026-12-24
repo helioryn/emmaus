@@ -90,6 +90,8 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     private val preservedKeys = linkedMapOf<String, Any>()
 
     init {
+        DesktopPlatform.restrictDirectory(file.absoluteFile.parentFile)
+        if (file.exists()) DesktopPlatform.restrictFile(file)
         load()
     }
 
@@ -382,6 +384,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         val copy = File(file.absoluteFile.parentFile, "${file.name}.unreadable-${System.currentTimeMillis()}")
         return try {
             file.copyTo(copy)
+            DesktopPlatform.restrictFile(copy)
             copy.name
         } catch (_: Exception) {
             null
@@ -420,7 +423,11 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     private fun writeAtomically(text: String) {
         val destination = file.absoluteFile
         val directory = destination.parentFile
-        directory?.mkdirs()
+        if (directory != null) {
+            val existed = directory.isDirectory
+            directory.mkdirs()
+            if (!existed) DesktopPlatform.restrictDirectory(directory)
+        }
         val jvmLock = synchronized(jvmLocks) {
             jvmLocks.computeIfAbsent(destination.path) { Any() }
         }
@@ -435,6 +442,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             } catch (_: Exception) {
                 null
             }
+            DesktopPlatform.restrictFile(lockFile)
             val lock = try {
                 channel?.lock()
             } catch (_: Exception) {
@@ -446,7 +454,10 @@ class DesktopUserStore(private val file: File = defaultFile()) {
                     "${destination.name}.tmp-${ProcessHandle.current().pid()}-${System.nanoTime()}"
                 )
                 try {
+                    if (!temp.exists()) temp.createNewFile()
+                    DesktopPlatform.restrictFile(temp)
                     temp.writeText(text)
+                    DesktopPlatform.restrictFile(temp)
                     try {
                         Files.move(
                             temp.toPath(),
@@ -457,6 +468,7 @@ class DesktopUserStore(private val file: File = defaultFile()) {
                     } catch (_: AtomicMoveNotSupportedException) {
                         Files.move(temp.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
                     }
+                    DesktopPlatform.restrictFile(destination)
                 } finally {
                     if (temp.exists()) temp.delete()
                 }
@@ -503,12 +515,17 @@ class DesktopUserStore(private val file: File = defaultFile()) {
                 // Serialise memory, not the on-disk file: if an earlier save failed,
                 // the in-memory edits are the current data the user expects to keep.
                 val safetyText = buildRoot(existingState, filterSecrets = false).toString(2)
+                if (!destination.createNewFile()) {
+                    throw java.nio.file.FileAlreadyExistsException(destination.path)
+                }
+                DesktopPlatform.restrictFile(destination)
                 Files.write(
                     destination.toPath(),
                     safetyText.toByteArray(Charsets.UTF_8),
-                    StandardOpenOption.CREATE_NEW,
-                    StandardOpenOption.WRITE
+                    StandardOpenOption.WRITE,
+                    StandardOpenOption.TRUNCATE_EXISTING
                 )
+                DesktopPlatform.restrictFile(destination)
                 destination
             } catch (error: Exception) {
                 val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName

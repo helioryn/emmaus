@@ -24,7 +24,13 @@ import java.sql.Connection
  * are opened lazily on first use and closed when removed or when the store
  * closes.
  */
-class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable {
+class DesktopPackStore(
+    val directory: File = defaultDirectory(),
+    private val maxPackBytes: Long = PackCatalog.MAX_PACK_BYTES
+) : AutoCloseable {
+    init {
+        require(maxPackBytes > 0) { "maxPackBytes must be positive" }
+    }
     data class Pack(
         val code: String,
         val name: String,
@@ -46,6 +52,7 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
     @Synchronized
     fun reload() {
         directory.mkdirs()
+        DesktopPlatform.restrictDirectory(directory)
         val found = LinkedHashMap<String, Pack>()
         directory.listFiles()?.sortedBy { it.name }?.forEach { file ->
             if (file.isFile && file.extension.equals("db", ignoreCase = true)) {
@@ -103,10 +110,16 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
         if (!source.extension.equals("db", ignoreCase = true)) {
             throw PackException("That file is not a database.")
         }
+        if (source.length() > maxPackBytes) {
+            throw PackException("That pack is too large.")
+        }
         directory.mkdirs()
+        DesktopPlatform.restrictDirectory(directory)
         val temp = File(directory, ".incoming-${System.nanoTime()}.db")
         try {
-            source.copyTo(temp, overwrite = true)
+            if (!temp.exists()) temp.createNewFile()
+            DesktopPlatform.restrictFile(temp)
+            copyLimited(source, temp)
             return finishInstall(temp, label, expectedCode)
         } catch (e: Exception) {
             temp.delete()
@@ -126,9 +139,15 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
         baseUrl: String = packBaseUrl()
     ): String {
         if (isCancelled()) throw DownloadCancelled()
+        if (pack.bytes > maxPackBytes) {
+            throw IOException("The download is larger than the allowed size.")
+        }
         directory.mkdirs()
+        DesktopPlatform.restrictDirectory(directory)
         val temp = File(directory, ".download-${pack.code}-${System.nanoTime()}.db")
         try {
+            if (!temp.exists()) temp.createNewFile()
+            DesktopPlatform.restrictFile(temp)
             downloadVerified(pack, temp, packDownloadUrl(pack, baseUrl), onProgress, isCancelled)
             return install(temp, pack.name, expectedCode = pack.code)
         } catch (e: DownloadCancelled) {
@@ -175,8 +194,27 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
             temp.copyTo(target, overwrite = true)
             temp.delete()
         }
+        DesktopPlatform.restrictFile(target)
         packs[pack.code] = pack.copy(file = target)
         return pack.code
+    }
+
+    /** Streams [source] into [target], refusing a pack above [maxPackBytes]. */
+    private fun copyLimited(source: File, target: File) {
+        val limit = minOf(maxPackBytes, PackCatalog.MAX_PACK_BYTES)
+        source.inputStream().use { input ->
+            target.outputStream().use { output ->
+                val buffer = ByteArray(64 * 1024)
+                var copied = 0L
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    copied += read
+                    if (copied > limit) throw PackException("That pack is too large.")
+                    output.write(buffer, 0, read)
+                }
+            }
+        }
     }
 
     private fun inspect(file: File, requireNameMatch: Boolean = true): Pack? {
@@ -277,6 +315,8 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
         onProgress: (Float) -> Unit,
         isCancelled: () -> Boolean
     ) {
+        val limit = if (pack.bytes > 0) minOf(maxPackBytes, PackCatalog.MAX_PACK_BYTES, pack.bytes) else minOf(maxPackBytes, PackCatalog.MAX_PACK_BYTES)
+        if (pack.bytes > limit) throw IOException("The download is larger than the allowed size.")
         val conn = (URI.create(url).toURL().openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 30_000
@@ -286,7 +326,9 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
         try {
             val status = conn.responseCode
             if (status !in 200..299) throw IOException("Download failed (HTTP $status).")
-            val total = conn.contentLengthLong.takeIf { it > 0 } ?: pack.bytes
+            val contentLength = conn.contentLengthLong
+            if (contentLength > limit) throw IOException("The download is larger than the allowed size.")
+            val total = contentLength.takeIf { it > 0 } ?: pack.bytes
             target.parentFile?.mkdirs()
             val digest = MessageDigest.getInstance("SHA-256")
             var copied = 0L
@@ -298,9 +340,10 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
                         if (isCancelled()) throw DownloadCancelled()
                         val read = input.read(buffer)
                         if (read <= 0) break
+                        copied += read
+                        if (copied > limit) throw IOException("The download is larger than the allowed size.")
                         output.write(buffer, 0, read)
                         digest.update(buffer, 0, read)
-                        copied += read
                         if (total > 0) {
                             val fraction = (copied.toFloat() / total).coerceIn(0f, 1f)
                             if (fraction - last >= 0.02f) {
@@ -313,6 +356,9 @@ class DesktopPackStore(val directory: File = defaultDirectory()) : AutoCloseable
             }
             if (isCancelled()) throw DownloadCancelled()
             if (copied == 0L) throw IOException("The download was empty.")
+            if (pack.bytes > 0 && copied != pack.bytes) {
+                throw IOException("The download size did not match the pack manifest.")
+            }
             val expected = pack.sha256.trim()
             if (!SHA256_PATTERN.matches(expected)) {
                 throw IOException("The pack manifest is missing its checksum.")

@@ -158,10 +158,46 @@ class UpdateCheckerTest {
             val okServer = serveOnce(payload)
             val okTarget = File(dir, "ok.apk")
             val url = "http://127.0.0.1:${okServer.localPort}/app.apk"
-            val file = UpdateChecker.download(update(sha256Hex(payload)).copy(apkUrl = url), okTarget) {}
+            val file = UpdateChecker.download(
+                update(sha256Hex(payload)).copy(apkUrl = url, apkBytes = payload.size.toLong()),
+                okTarget
+            ) {}
             okServer.close()
             assertEquals(okTarget, file)
             assertEquals(payload.toList(), okTarget.readBytes().toList())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun downloadRejectsOversizedMetadataAndSizeMismatch() {
+        val dir = Files.createTempDirectory("emmaus-update-test").toFile()
+        try {
+            val payload = "fake apk bytes".toByteArray()
+            val hugeTarget = File(dir, "huge.apk")
+            val huge = update("a".repeat(64)).copy(
+                apkUrl = "http://127.0.0.1:1/app.apk",
+                apkBytes = UpdateChecker.MAX_UPDATE_BYTES + 1
+            )
+            val hugeError = assertThrows(IOException::class.java) {
+                UpdateChecker.download(huge, hugeTarget) {}
+            }
+            assertTrue(hugeError.message.orEmpty().contains("large"))
+            assertFalse(hugeTarget.exists())
+
+            val server = serveOnce(payload)
+            val target = File(dir, "wrong-size.apk")
+            val mismatch = update(sha256Hex(payload)).copy(
+                apkUrl = "http://127.0.0.1:${server.localPort}/app.apk",
+                apkBytes = payload.size.toLong() + 1
+            )
+            val error = assertThrows(IOException::class.java) {
+                UpdateChecker.download(mismatch, target) {}
+            }
+            server.close()
+            assertTrue(error.message.orEmpty().contains("size"))
+            assertFalse(target.exists())
         } finally {
             dir.deleteRecursively()
         }

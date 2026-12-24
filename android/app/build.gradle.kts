@@ -33,6 +33,41 @@ val uploadProps = Properties().apply {
 }
 val hasUploadKey = uploadPropsFile.exists()
 
+// The sideload key lives outside the repository. When it is present, debug
+// and release builds share it, so installing one over the other is an
+// upgrade rather than a signature mismatch. CI writes the keystore from the
+// EMMAUS_TESTING_KEYSTORE_BASE64 secret for release builds; dry runs and
+// local builds without the keystore fall back to Gradle's debug signing.
+val testKeystore = rootProject.file("emmaus-testing.jks")
+val hasTestKeystore = testKeystore.exists()
+val playUpload = providers.gradleProperty("playUpload").isPresent && hasUploadKey
+
+// Release passwords may come from Gradle properties (-P) or the environment;
+// debug builds keep the historical local fallback so adb upgrades still work.
+val releaseKeystorePassword = providers.gradleProperty("EMMAUS_KEYSTORE_PASSWORD")
+    .orElse(providers.environmentVariable("EMMAUS_KEYSTORE_PASSWORD"))
+val releaseKeyAlias = providers.gradleProperty("EMMAUS_KEY_ALIAS")
+    .orElse(providers.environmentVariable("EMMAUS_KEY_ALIAS"))
+val releaseKeyPassword = providers.gradleProperty("EMMAUS_KEY_PASSWORD")
+    .orElse(providers.environmentVariable("EMMAUS_KEY_PASSWORD"))
+
+if (hasTestKeystore && !playUpload) {
+    gradle.taskGraph.whenReady {
+        val wantsRelease = allTasks.any { task ->
+            task.project == project &&
+                Regex("^(assemble|bundle|package|sign|install).*Release").matches(task.name)
+        }
+        if (wantsRelease &&
+            (releaseKeystorePassword.orNull.isNullOrBlank() || releaseKeyPassword.orNull.isNullOrBlank())
+        ) {
+            throw GradleException(
+                "EMMAUS_KEYSTORE_PASSWORD and EMMAUS_KEY_PASSWORD are required to sign a release build. " +
+                    "Set them in the environment or as Gradle properties; there is no default release password."
+            )
+        }
+    }
+}
+
 android {
     namespace = "com.btaylor.emmaus"
     compileSdk = 37
@@ -51,21 +86,23 @@ android {
         localeFilters += uiLocaleFilters
     }
 
-    // The sideload key lives outside the repository. When it is present, debug
-    // and release builds share it, so installing one over the other is an
-    // upgrade rather than a signature mismatch. CI writes the keystore from the
-    // EMMAUS_TESTING_KEYSTORE_BASE64 secret for release builds; dry runs and
-    // local builds without the keystore fall back to Gradle's debug signing.
-    val testKeystore = rootProject.file("emmaus-testing.jks")
-    val hasTestKeystore = testKeystore.exists()
-
     signingConfigs {
         if (hasTestKeystore) {
-            create("testing") {
+            // Debug builds keep the historical local fallback so a developer can
+            // install over an existing build without passing passwords.
+            create("testingDebug") {
                 storeFile = testKeystore
-                storePassword = providers.gradleProperty("EMMAUS_KEYSTORE_PASSWORD").getOrElse("emmaus-testing")
-                keyAlias = providers.gradleProperty("EMMAUS_KEY_ALIAS").getOrElse("emmaus")
-                keyPassword = providers.gradleProperty("EMMAUS_KEY_PASSWORD").getOrElse("emmaus-testing")
+                storePassword = releaseKeystorePassword.getOrElse("emmaus-testing")
+                keyAlias = releaseKeyAlias.getOrElse("emmaus")
+                keyPassword = releaseKeyPassword.getOrElse("emmaus-testing")
+            }
+            // Release builds must receive the keystore passwords explicitly
+            // (environment or Gradle properties); there is no default password.
+            create("testingRelease") {
+                storeFile = testKeystore
+                storePassword = releaseKeystorePassword.orNull
+                keyAlias = releaseKeyAlias.getOrElse("emmaus")
+                keyPassword = releaseKeyPassword.orNull
             }
         }
         if (hasUploadKey) {
@@ -81,18 +118,16 @@ android {
     // The sideload APK keeps the testing key so existing installs upgrade. The
     // Play bundle uses the upload key when you ask for it:
     //   ./gradlew :app:bundleRelease -PplayUpload
-    val playUpload = providers.gradleProperty("playUpload").isPresent && hasUploadKey
-
     buildTypes {
         debug {
-            if (hasTestKeystore) signingConfig = signingConfigs.getByName("testing")
+            if (hasTestKeystore) signingConfig = signingConfigs.getByName("testingDebug")
         }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             val config = when {
                 playUpload -> signingConfigs.getByName("upload")
-                hasTestKeystore -> signingConfigs.getByName("testing")
+                hasTestKeystore -> signingConfigs.getByName("testingRelease")
                 else -> null
             }
             if (config != null) signingConfig = config

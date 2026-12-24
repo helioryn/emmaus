@@ -44,6 +44,26 @@ final class StorageRecoveryTests: XCTestCase {
         XCTAssertNil(afterRecovery.lastError)
     }
 
+    func testPersonalDirectoryAndDatabaseAreOwnerOnly() throws {
+        let dir = try scratchDirectory()
+        let userDir = dir.appendingPathComponent("Emmaus", isDirectory: true)
+        let path = userDir.appendingPathComponent("user.db")
+        let store = UserStore(path: path)
+        store.saveNote(book: 43, chapter: 1, verse: 1, body: "Private note")
+
+        let dirAttrs = try FileManager.default.attributesOfItem(atPath: userDir.path)
+        XCTAssertEqual((dirAttrs[.posixPermissions] as? NSNumber)?.intValue ?? -1, 0o700)
+
+        let attrs = try FileManager.default.attributesOfItem(atPath: path.path)
+        XCTAssertEqual((attrs[.posixPermissions] as? NSNumber)?.intValue ?? -1, 0o600)
+        for suffix in ["-wal", "-shm"] {
+            let sidecar = path.path + suffix
+            guard FileManager.default.fileExists(atPath: sidecar) else { continue }
+            let sidecarAttrs = try FileManager.default.attributesOfItem(atPath: sidecar)
+            XCTAssertEqual((sidecarAttrs[.posixPermissions] as? NSNumber)?.intValue ?? -1, 0o600)
+        }
+    }
+
     func testSearchOfHealthyLibraryReportsNoError() throws {
         let store = BibleStore(db: try openLibraryDatabase())
         let outcome = store.searchReportingErrors("love", translation: "KJV")

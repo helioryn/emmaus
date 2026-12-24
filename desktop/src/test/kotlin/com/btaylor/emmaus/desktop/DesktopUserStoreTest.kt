@@ -6,6 +6,8 @@ import com.btaylor.emmaus.data.TrailLocation
 import org.json.JSONObject
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermission
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -103,6 +105,41 @@ class DesktopUserStoreTest {
 
         store.togglePathStop(path.id, 0)
         assertFalse(store.isPathComplete(path))
+    }
+
+    @Test
+    fun personalDataUsesOwnerOnlyPermissionsOnPosix() {
+        if (DesktopPlatform.isWindows()) return
+        val file = tempFile()
+        val store = DesktopUserStore(file)
+        store.setSetting("theme", "dark")
+
+        val directory = file.parentFile
+        assertEquals(
+            setOf(
+                PosixFilePermission.OWNER_READ,
+                PosixFilePermission.OWNER_WRITE,
+                PosixFilePermission.OWNER_EXECUTE
+            ),
+            Files.getPosixFilePermissions(directory.toPath())
+        )
+        assertEquals(
+            setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
+            Files.getPosixFilePermissions(file.toPath())
+        )
+
+        // An existing file with looser permissions is tightened on open and save.
+        Files.setPosixFilePermissions(file.toPath(), PosixFilePermissions.fromString("rw-r--r--"))
+        val reopened = DesktopUserStore(file)
+        assertEquals(
+            setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
+            Files.getPosixFilePermissions(file.toPath())
+        )
+        reopened.setSetting("theme", "light")
+        assertEquals(
+            setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
+            Files.getPosixFilePermissions(file.toPath())
+        )
     }
 
     @Test

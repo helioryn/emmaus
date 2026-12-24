@@ -1,6 +1,5 @@
 package com.btaylor.emmaus.ui
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -266,7 +265,7 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
                         .clip(RoundedCornerShape(8.dp))
                         .background(c.surfaceAlt)
                         .clickable {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(vm.theologianUrl(name))))
+                            vm.openUrl(context, vm.theologianUrl(name))
                         }
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically

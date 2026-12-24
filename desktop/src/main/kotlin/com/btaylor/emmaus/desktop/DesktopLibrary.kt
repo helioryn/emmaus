@@ -34,6 +34,8 @@ object DesktopLibrary {
     const val BIBLE_DB_SHA256 =
         "f523e924010000d5627a1676c410e670a20fa59e86fbf155356b0ebe43cf12c7"
     private val SHA256_PATTERN = Regex("^[0-9a-fA-F]{64}$")
+    /** Hard cap for a library download; the compact core is about 214 MB. */
+    const val MAX_LIBRARY_BYTES: Long = 512L * 1024 * 1024
     // v1.1.2's published library is 238,071,808 bytes (227 MB); the compact
     // core rebuilt for packs-v2 is 213,872,640 bytes (204 MB).
     const val APPROX_BYTES: Long = 238_000_000L
@@ -64,8 +66,13 @@ object DesktopLibrary {
     fun saveChoice(target: File, chosen: File) {
         val directory = target.absoluteFile.parentFile ?: return
         if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) return
+        DesktopPlatform.restrictDirectory(directory)
         try {
-            File(directory, CHOICE_FILE_NAME).writeText(chosen.absolutePath)
+            val file = File(directory, CHOICE_FILE_NAME)
+            if (!file.exists()) file.createNewFile()
+            DesktopPlatform.restrictFile(file)
+            file.writeText(chosen.absolutePath)
+            DesktopPlatform.restrictFile(file)
         } catch (_: Exception) {
             // Remembering the choice is a convenience; the current session still uses it.
         }
@@ -166,6 +173,7 @@ object DesktopLibrary {
         target: File,
         url: String = DOWNLOAD_URL,
         expectedSha256: String = BIBLE_DB_SHA256,
+        maxBytes: Long = MAX_LIBRARY_BYTES,
         onProgress: (DownloadProgress) -> Unit = {}
     ): Result<File> = runCatching {
         val expected = expectedSha256.trim()
@@ -177,8 +185,11 @@ object DesktopLibrary {
         if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
             throw IllegalStateException("Could not create $directory")
         }
+        DesktopPlatform.restrictDirectory(directory)
         val temp = File(directory, "$FILE_NAME.part")
         try {
+            if (!temp.exists()) temp.createNewFile()
+            DesktopPlatform.restrictFile(temp)
             val request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofMinutes(30))
                 .header("User-Agent", "Emmaus-Desktop")
@@ -195,6 +206,10 @@ object DesktopLibrary {
                 throw IllegalStateException("Download failed: the server answered HTTP $status.")
             }
             val total = response.headers().firstValueAsLong("Content-Length").orElse(-1L)
+            if (total > maxBytes) {
+                response.body().close()
+                throw IllegalStateException("The Bible library download is larger than the allowed size.")
+            }
             var downloaded = 0L
             val digest = MessageDigest.getInstance("SHA-256")
             response.body().use { input ->
@@ -203,9 +218,12 @@ object DesktopLibrary {
                     while (true) {
                         val read = input.read(buffer)
                         if (read < 0) break
+                        downloaded += read
+                        if (downloaded > maxBytes) {
+                            throw IllegalStateException("The Bible library download is larger than the allowed size.")
+                        }
                         output.write(buffer, 0, read)
                         digest.update(buffer, 0, read)
-                        downloaded += read
                         onProgress(DownloadProgress(downloaded, total))
                     }
                 }
@@ -228,6 +246,7 @@ object DesktopLibrary {
             } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
                 Files.move(temp.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
             }
+            DesktopPlatform.restrictFile(destination)
             destination
         } catch (error: Throwable) {
             temp.delete()

@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import java.io.File
+import java.io.IOException
 
 /**
  * Validation shared by pack installs. The pack's `meta.translation` becomes a
@@ -102,7 +103,7 @@ class PackStore(private val context: Context) {
         val temp = File(directory, ".incoming-${System.nanoTime()}.db")
         try {
             context.contentResolver.openInputStream(uri)?.use { input ->
-                temp.outputStream().use { output -> input.copyTo(output, 1 shl 20) }
+                temp.outputStream().use { output -> copyPackLimited(input, output) }
             } ?: throw IllegalStateException("Could not read the selected file.")
             return finishInstall(temp, displayName, expectedCode)
         } catch (e: Exception) {
@@ -117,7 +118,12 @@ class PackStore(private val context: Context) {
         directory.mkdirs()
         val temp = File(directory, ".incoming-${System.nanoTime()}.db")
         try {
-            file.copyTo(temp, overwrite = true)
+            if (file.length() > PackCatalog.MAX_PACK_BYTES) {
+                throw IOException("That file is larger than the allowed pack size.")
+            }
+            file.inputStream().use { input ->
+                temp.outputStream().use { output -> copyPackLimited(input, output) }
+            }
             return finishInstall(temp, displayName, expectedCode)
         } catch (e: Exception) {
             temp.delete()

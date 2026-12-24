@@ -79,8 +79,6 @@ class BibleDb(private val context: Context) {
 
     fun isPrepared(): Boolean = database != null
 
-    private class CorruptLibrary : IOException("The installed Bible library is unreadable.")
-
     /** Keep hot pages cached, memory-map the library and disable trusted schema on read-only connections. */
     private fun tuneReadOnly(db: SQLiteDatabase) {
         DatabaseSchema.disableTrustedSchema(db)
@@ -91,33 +89,25 @@ class BibleDb(private val context: Context) {
     private fun openDatabase(onProgress: (Float) -> Unit): SQLiteDatabase {
         // DatabaseSchema.CURRENT must match meta.schema of the bundled library.
         val bundled = DatabaseSchema.CURRENT
-        val external = context.getExternalFilesDir(null)?.resolve("bible.db")
-        if (external != null && external.exists()) {
-            try {
-                return prepareLibrary(external, bundled, onProgress, replaceCorrupt = false)
-            } catch (e: CorruptLibrary) {
-                // An interrupted transfer; the internal copy is authoritative.
-                external.delete()
-            }
-        }
+        // Only the app-private filesDir copy is trusted. The old
+        // getExternalFilesDir() preference accepted a file from shared external
+        // storage with only a schema-version check, so a replaced file could
+        // inject arbitrary data; the library is unpacked from the APK asset.
         val internal = File(context.filesDir, "bible.db")
-        return prepareLibrary(internal, bundled, onProgress, replaceCorrupt = true)
+        return prepareLibrary(internal, bundled, onProgress)
     }
 
     private fun prepareLibrary(
         file: File,
         bundled: Int,
-        onProgress: (Float) -> Unit,
-        replaceCorrupt: Boolean
+        onProgress: (Float) -> Unit
     ): SQLiteDatabase {
         if (!file.exists()) {
-            if (!replaceCorrupt) throw CorruptLibrary()
             installDatabase(file, onProgress)
         }
 
         var installed = readInstalledVersion(file)
         if (installed == null) {
-            if (!replaceCorrupt) throw CorruptLibrary()
             // Corrupt or half-written copy. This replaces the library only; user
             // data lives in user.json and is untouched.
             file.delete()

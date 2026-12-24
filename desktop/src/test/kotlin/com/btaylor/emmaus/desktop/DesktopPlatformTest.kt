@@ -1,5 +1,6 @@
 package com.btaylor.emmaus.desktop
 
+import com.btaylor.emmaus.data.UrlPolicy
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -159,6 +160,33 @@ class DesktopPlatformTest {
             listOf("open", folder.absolutePath),
             DesktopLinks.folderCommand(folder, "Mac OS X")
         )
+    }
+
+    @Test
+    fun urlPolicyAllowsOnlyHttpsWithAHost() {
+        assertTrue(UrlPolicy.isAllowed("https://helioryn.com/emmaus"))
+        assertTrue(UrlPolicy.isAllowed("  https://biblehub.com/john/3-16.htm  "))
+
+        for (bad in listOf(
+            "",
+            "   ",
+            "http://helioryn.com/emmaus",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+            "mailto:hello@example.com",
+            "emmaus://open",
+            "https://",
+            "https:///path",
+            "/relative/path",
+            "https://exa mple.com",
+            "https://example.com/a\nb"
+        )) {
+            assertFalse(UrlPolicy.isAllowed(bad), "should reject '$bad'")
+        }
+        assertFalse(DesktopLinks.openUrl("file:///etc/passwd"))
+        assertFalse(DesktopLinks.openUrl("javascript:alert(1)"))
+        assertFalse(DesktopLinks.openUrl("mailto:test@example.com"))
+        assertFalse(DesktopLinks.openUrl("http://helioryn.com"))
     }
 
     @Test
