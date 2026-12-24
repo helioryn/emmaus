@@ -78,6 +78,7 @@ fun DesktopSermonsScreen(
     var exportFailed by remember { mutableStateOf(false) }
     var exportedTarget by remember { mutableStateOf<File?>(null) }
     var saveNotice by remember { mutableStateOf<String?>(null) }
+    var saveFailed by remember { mutableStateOf(false) }
     val translationShort = bible.translation(translationCode)?.short ?: translationCode
     val latestDraft by rememberUpdatedState(draft)
 
@@ -102,12 +103,14 @@ fun DesktopSermonsScreen(
     fun openSermon(sermon: Sermon) {
         clearExportNotice()
         saveNotice = null
+        saveFailed = false
         draft = sermon
     }
 
     fun createFrom(template: SermonTemplate) {
         clearExportNotice()
         saveNotice = null
+        saveFailed = false
         showTemplates = false
         draft = store.saveSermon(template.scaffold())
     }
@@ -120,6 +123,7 @@ fun DesktopSermonsScreen(
         }
         clearExportNotice()
         saveNotice = null
+        saveFailed = false
         draft = null
     }
 
@@ -137,12 +141,17 @@ fun DesktopSermonsScreen(
         val copy = store.duplicateSermon(saved.id) ?: return
         clearExportNotice()
         saveNotice = null
+        saveFailed = false
         draft = copy
     }
 
     fun exportCurrent(current: Sermon) {
         clearExportNotice()
-        val dialog = FileDialog(null as Frame?, "Export sermon as Markdown", FileDialog.SAVE)
+        val dialog = FileDialog(
+            null as Frame?,
+            DesktopStrings.text(DesktopStringKeys.desktop_sermons_export_dialog_title),
+            FileDialog.SAVE
+        )
         dialog.file = DesktopSermons.exportFileName(current.title)
         dialog.isVisible = true
         val chosenName = dialog.file ?: return
@@ -150,7 +159,7 @@ fun DesktopSermonsScreen(
         val target = if (directory != null) File(directory, chosenName) else File(chosenName)
         val error = DesktopSermons.exportToFile(current, translationShort, target)
         if (error == null) {
-            exportMessage = "Exported to ${target.absolutePath}"
+            exportMessage = DesktopStrings.text(DesktopStringKeys.desktop_sermons_exported_to, target.absolutePath)
             exportedTarget = target
             exportFailed = false
         } else {
@@ -175,22 +184,33 @@ fun DesktopSermonsScreen(
             onChange = {
                 draft = it
                 saveNotice = null
+                saveFailed = false
             },
             onBack = ::leaveEditor,
             onSave = {
                 draft = store.saveSermon(current)
-                saveNotice = if (store.saveError == null) "Saved" else "Couldn't save — see the notice above."
+                saveFailed = store.saveError != null
+                saveNotice = if (!saveFailed) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_sermons_saved)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_sermons_save_failed)
+                }
             },
             onDuplicate = { duplicateCurrent(current) },
             onDelete = { confirmDelete = true },
             onExport = { exportCurrent(current) },
             saveNotice = saveNotice,
+            saveFailed = saveFailed,
             exportMessage = exportMessage,
             exportFailed = exportFailed,
             exportedFolder = exportedTarget?.absoluteFile?.parentFile,
             onOpenFolder = { folder ->
                 if (!DesktopLinks.openFolder(folder)) {
-                    exportMessage = "Could not open ${folder.absolutePath}. The file is at ${exportedTarget?.absolutePath}."
+                    exportMessage = DesktopStrings.text(
+                        DesktopStringKeys.desktop_sermons_open_folder_failed,
+                        folder.absolutePath,
+                        exportedTarget?.absolutePath ?: folder.absolutePath
+                    )
                     exportFailed = true
                 }
             }
@@ -210,14 +230,14 @@ fun DesktopSermonsScreen(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .semantics { paneTitle = DesktopA11y.dialogTitle("Delete this sermon?") }
+                    .semantics { paneTitle = DesktopA11y.dialogTitle(DesktopStrings.text(DesktopStringKeys.sermons_delete_title)) }
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(18.dp))
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "Delete this sermon?",
+                    DesktopStrings.text(DesktopStringKeys.sermons_delete_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
@@ -225,15 +245,21 @@ fun DesktopSermonsScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "\"${current.displayTitle}\" and its outline will be removed from this device. This cannot be undone.",
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_sermons_delete_title_body,
+                        current.displayTitle
+                    ),
                     color = c.muted,
                     fontSize = DesktopType.body,
                     lineHeight = 22.sp
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Spacer(Modifier.weight(1f))
-                    DesktopActionPill("Cancel") { confirmDelete = false }
-                    DesktopActionPill("Delete", primary = true) {
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_cancel)) { confirmDelete = false }
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.common_action_delete),
+                        primary = true
+                    ) {
                         confirmDelete = false
                         store.deleteSermon(current.id)
                         clearExportNotice()
@@ -265,14 +291,14 @@ private fun SermonList(
         ) {
             Column {
                 Text(
-                    "Sermons",
+                    DesktopStrings.text(DesktopStringKeys.library_sermons_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = DesktopType.title,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "A local desk for preparing and preaching. Nothing is written for you; every sermon stays on this device.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_sermons_subtitle),
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp,
@@ -281,12 +307,19 @@ private fun SermonList(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 DesktopActionPill(
-                    if (sermons.isEmpty()) "Start a sermon" else "New sermon",
+                    if (sermons.isEmpty()) {
+                        DesktopStrings.text(DesktopStringKeys.desktop_sermons_start)
+                    } else {
+                        DesktopStrings.text(DesktopStringKeys.sermons_new)
+                    },
                     primary = true,
                     onClick = onNew
                 )
                 Text(
-                    "${SermonTemplate.entries.size} templates: Expository, Topical, Narrative, Textual, Easter, Advent and Funeral.",
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_sermons_templates_hint,
+                        SermonTemplate.entries.size
+                    ),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 18.sp,
@@ -319,9 +352,9 @@ private fun SermonEmptyState(onPick: (SermonTemplate) -> Unit) {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        SectionLabel("No sermons yet")
+        SectionLabel(DesktopStrings.text(DesktopStringKeys.sermons_empty_title))
         Text(
-            "Start from a template; prompts stay as placeholders and the outline takes its shape.",
+            DesktopStrings.text(DesktopStringKeys.desktop_sermons_empty_body),
             color = c.muted,
             fontSize = DesktopType.body,
             lineHeight = 22.sp
@@ -343,7 +376,13 @@ private fun TemplateChooser(onPick: (SermonTemplate) -> Unit) {
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
                     .controlFocusRing(RoundedCornerShape(12.dp))
                     .semantics { role = Role.Button }
-                    .clickable(onClickLabel = "New ${template.title} sermon", role = Role.Button) {
+                    .clickable(
+                        onClickLabel = DesktopStrings.text(
+                            DesktopStringKeys.desktop_sermons_new_template_a11y,
+                            template.title
+                        ),
+                        role = Role.Button
+                    ) {
                         onPick(template)
                     }
                     .padding(12.dp),
@@ -359,7 +398,10 @@ private fun TemplateChooser(onPick: (SermonTemplate) -> Unit) {
                     )
                     val count = template.points.size
                     Text(
-                        "$count outline ${if (count == 1) "point" else "points"}",
+                        DesktopStrings.plural(
+                            DesktopStringKeys.desktop_sermons_outline_points,
+                            count
+                        ),
                         color = c.muted,
                         fontSize = DesktopType.caption
                     )
@@ -389,7 +431,7 @@ private fun SermonListCard(sermon: Sermon, onOpen: () -> Unit) {
             .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
             .semantics { role = Role.Button }
             .clickable(
-                onClickLabel = "Open ${sermon.displayTitle}",
+                onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_sermons_open_a11y, sermon.displayTitle),
                 role = Role.Button,
                 onClick = onOpen
             )
@@ -413,11 +455,17 @@ private fun SermonListCard(sermon: Sermon, onOpen: () -> Unit) {
         }
         Text(
             buildString {
-                append(sermon.reference.ifBlank { "No text" })
+                append(sermon.reference.ifBlank { DesktopStrings.text(DesktopStringKeys.sermons_no_text) })
                 append(" · ")
-                append(sermon.dateISO.ifBlank { "No date" })
+                append(sermon.dateISO.ifBlank { DesktopStrings.text(DesktopStringKeys.desktop_sermons_no_date) })
                 append(" · ")
-                append("$words words, about $minutes min")
+                append(
+                    DesktopStrings.plural(
+                        DesktopStringKeys.desktop_sermons_list_stats,
+                        words,
+                        minutes
+                    )
+                )
             },
             color = c.muted,
             fontSize = DesktopType.label,
@@ -438,7 +486,7 @@ private fun TemplatePickerDialog(
                 .widthIn(max = 560.dp)
                 .heightIn(max = 640.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .semantics { paneTitle = DesktopA11y.dialogTitle("New sermon") }
+                .semantics { paneTitle = DesktopA11y.dialogTitle(DesktopStrings.text(DesktopStringKeys.sermons_new)) }
                 .background(c.surface)
                 .border(0.7.dp, c.border, RoundedCornerShape(18.dp))
                 .verticalScroll(rememberScrollState())
@@ -448,7 +496,7 @@ private fun TemplatePickerDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "New sermon",
+                        DesktopStrings.text(DesktopStringKeys.sermons_new),
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 22.sp,
@@ -456,12 +504,15 @@ private fun TemplatePickerDialog(
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
-                        "Pick a shape; prompts stay as placeholders.",
+                        DesktopStrings.text(DesktopStringKeys.sermons_template_hint),
                         color = c.muted,
                         fontSize = DesktopType.caption
                     )
                 }
-                DesktopActionPill("Cancel", onClick = onDismiss)
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.common_action_cancel),
+                    onClick = onDismiss
+                )
             }
             TemplateChooser(onPick)
         }
@@ -480,6 +531,7 @@ private fun SermonEditor(
     onDelete: () -> Unit,
     onExport: () -> Unit,
     saveNotice: String?,
+    saveFailed: Boolean,
     exportMessage: String?,
     exportFailed: Boolean,
     exportedFolder: File?,
@@ -498,10 +550,14 @@ private fun SermonEditor(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SermonLink("← Sermons", "Back to saved sermons", onClick = onBack)
+                SermonLink(
+                    DesktopStrings.text(DesktopStringKeys.desktop_sermons_back),
+                    DesktopStrings.text(DesktopStringKeys.desktop_sermons_back_a11y),
+                    onClick = onBack
+                )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "$words words · about $minutes min",
+                    DesktopStrings.plural(DesktopStringKeys.sermons_word_stats, words, minutes),
                     color = c.muted,
                     fontSize = DesktopType.label,
                     fontWeight = FontWeight.Medium
@@ -511,15 +567,28 @@ private fun SermonEditor(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                DesktopActionPill("Save", primary = true, onClick = onSave)
-                DesktopActionPill("Duplicate", onClick = onDuplicate)
-                DesktopActionPill("Export Markdown", onClick = onExport)
-                DesktopActionPill("Delete", onClick = onDelete)
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.common_action_save),
+                    primary = true,
+                    onClick = onSave
+                )
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.desktop_sermons_duplicate),
+                    onClick = onDuplicate
+                )
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.sermons_export_markdown),
+                    onClick = onExport
+                )
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.common_action_delete),
+                    onClick = onDelete
+                )
             }
             saveNotice?.let { message ->
                 Text(
                     message,
-                    color = if (message.startsWith("Couldn't")) c.red else c.accent,
+                    color = if (saveFailed) c.red else c.accent,
                     fontSize = DesktopType.label,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.semantics { contentDescription = message }
@@ -534,7 +603,11 @@ private fun SermonEditor(
                         lineHeight = 20.sp
                     )
                     if (!exportFailed && exportedFolder != null && exportedFolder.exists()) {
-                        SermonLink("Open folder", "Open the export folder", onClick = { onOpenFolder(exportedFolder) })
+                        SermonLink(
+                            DesktopStrings.text(DesktopStringKeys.desktop_settings_open_folder_link),
+                            DesktopStrings.text(DesktopStringKeys.desktop_notebook_open_folder_a11y),
+                            onClick = { onOpenFolder(exportedFolder) }
+                        )
                     }
                 }
             }
@@ -543,9 +616,16 @@ private fun SermonEditor(
                 OutlinedTextField(
                     value = sermon.title,
                     onValueChange = { onChange(sermon.copy(title = it)) },
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Sermon title" },
+                    modifier = Modifier.fillMaxWidth().semantics {
+                        contentDescription = DesktopStrings.text(DesktopStringKeys.sermons_title_placeholder)
+                    },
                     placeholder = {
-                        Text("Sermon title", fontFamily = ReadingFont, fontSize = 24.sp, color = c.muted)
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.sermons_title_placeholder),
+                            fontFamily = ReadingFont,
+                            fontSize = 24.sp,
+                            color = c.muted
+                        )
                     },
                     textStyle = TextStyle(fontFamily = ReadingFont, fontSize = 26.sp, color = c.ink),
                     colors = sermonFieldColors()
@@ -554,8 +634,16 @@ private fun SermonEditor(
                     OutlinedTextField(
                         value = sermon.series,
                         onValueChange = { onChange(sermon.copy(series = it)) },
-                        modifier = Modifier.weight(1f).semantics { contentDescription = "Series" },
-                        placeholder = { Text("Series (optional)", fontSize = DesktopType.label, color = c.muted) },
+                        modifier = Modifier.weight(1f).semantics {
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_sermons_series_label)
+                        },
+                        placeholder = {
+                            Text(
+                                DesktopStrings.text(DesktopStringKeys.sermons_series_placeholder),
+                                fontSize = DesktopType.label,
+                                color = c.muted
+                            )
+                        },
                         singleLine = true,
                         textStyle = TextStyle(fontSize = DesktopType.label, color = c.ink),
                         colors = sermonFieldColors()
@@ -563,7 +651,9 @@ private fun SermonEditor(
                     OutlinedTextField(
                         value = sermon.dateISO,
                         onValueChange = { onChange(sermon.copy(dateISO = it)) },
-                        modifier = Modifier.width(170.dp).semantics { contentDescription = "Sermon date" },
+                        modifier = Modifier.width(170.dp).semantics {
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_sermons_date_label)
+                        },
                         placeholder = { Text("YYYY-MM-DD", fontSize = DesktopType.label, color = c.muted) },
                         singleLine = true,
                         textStyle = TextStyle(fontSize = DesktopType.label, color = c.ink),
@@ -589,11 +679,13 @@ private fun SermonEditor(
             }
 
             SermonCard {
-                SectionLabel("Text")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.sermons_text_label))
                 OutlinedTextField(
                     value = sermon.reference,
                     onValueChange = { onChange(sermon.copy(reference = it)) },
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Sermon passage" },
+                    modifier = Modifier.fillMaxWidth().semantics {
+                        contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_sermons_passage_a11y)
+                    },
                     placeholder = {
                         Text("John 15:1-11", fontFamily = ReadingFont, fontSize = 16.sp, color = c.muted)
                     },
@@ -603,43 +695,49 @@ private fun SermonEditor(
                 )
             }
 
-            SectionHeader("Study", "The text in its world, then ours.")
+            SectionHeader(
+                DesktopStrings.text(DesktopStringKeys.sermons_section_study_title),
+                DesktopStrings.text(DesktopStringKeys.sermons_section_study_subtitle)
+            )
             SermonField(
-                label = "Context (them/then)",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_context),
                 value = sermon.context,
-                prompt = "Who wrote this, to whom, and why? What would the first hearers have understood?",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_context),
                 onChange = { onChange(sermon.copy(context = it)) }
             )
             SermonField(
-                label = "Observe",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_observe),
                 value = sermon.observation,
-                prompt = "What does the text say? Repeated words, commands, contrasts, the flow.",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_observe),
                 onChange = { onChange(sermon.copy(observation = it)) }
             )
             SermonField(
-                label = "Interpret",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_interpret),
                 value = sermon.interpretation,
-                prompt = "What did the author mean? How does the rest of Scripture agree?",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_interpret),
                 onChange = { onChange(sermon.copy(interpretation = it)) }
             )
 
-            SectionHeader("Shape", "The one point, and the road to it.")
+            SectionHeader(
+                DesktopStrings.text(DesktopStringKeys.sermons_section_shape_title),
+                DesktopStrings.text(DesktopStringKeys.sermons_section_shape_subtitle)
+            )
             SermonField(
-                label = "Big idea",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_big_idea),
                 value = sermon.bigIdea,
                 prompt = template.bigIdeaPrompt,
                 minLines = 2,
                 onChange = { onChange(sermon.copy(bigIdea = it)) }
             )
             SermonField(
-                label = "Fallen condition",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_fallen_condition),
                 value = sermon.fallenCondition,
                 prompt = template.fallenPrompt,
                 minLines = 2,
                 onChange = { onChange(sermon.copy(fallenCondition = it)) }
             )
             SermonField(
-                label = "Christ connection",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_christ_connection),
                 value = sermon.christConnection,
                 prompt = template.christPrompt,
                 minLines = 2,
@@ -647,61 +745,69 @@ private fun SermonEditor(
             )
             OutlineEditor(sermon, template, onChange)
 
-            SectionHeader("Proclamation", "What the congregation hears.")
+            SectionHeader(
+                DesktopStrings.text(DesktopStringKeys.sermons_section_proclamation_title),
+                DesktopStrings.text(DesktopStringKeys.sermons_section_proclamation_subtitle)
+            )
             SermonField(
-                label = "Introduction",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_introduction),
                 value = sermon.introduction,
-                prompt = "Where do we begin? Hook, need, or question.",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_introduction),
                 onChange = { onChange(sermon.copy(introduction = it)) }
             )
             SermonField(
-                label = "Illustration",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_illustration),
                 value = sermon.illustration,
-                prompt = "An image, story or example that carries the point.",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_illustration),
                 onChange = { onChange(sermon.copy(illustration = it)) }
             )
             SermonField(
-                label = "Application",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_application),
                 value = sermon.application,
-                prompt = "What does this ask of us this week?",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_application),
                 onChange = { onChange(sermon.copy(application = it)) }
             )
             SermonField(
-                label = "For this hearer",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_audience),
                 value = sermon.audience,
-                prompt = "Who specifically is this for? Write with one person in mind.",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_audience),
                 minLines = 2,
                 onChange = { onChange(sermon.copy(audience = it)) }
             )
             SermonField(
-                label = "Response",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_response),
                 value = sermon.response,
-                prompt = "What do we ask them to do, believe or receive?",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_response),
                 minLines = 2,
                 onChange = { onChange(sermon.copy(response = it)) }
             )
             SermonField(
-                label = "Conclusion",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_conclusion),
                 value = sermon.conclusion,
-                prompt = "Where do we land?",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_conclusion),
                 onChange = { onChange(sermon.copy(conclusion = it)) }
             )
             SermonField(
-                label = "Prayer",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_prayer),
                 value = sermon.prayer,
-                prompt = "How do we respond to God together?",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_prayer),
                 onChange = { onChange(sermon.copy(prayer = it)) }
             )
             SermonField(
-                label = "Study notes",
+                label = DesktopStrings.text(DesktopStringKeys.sermons_field_notes),
                 value = sermon.notes,
-                prompt = "Cross-references, commentary, word study, quotes.",
+                prompt = DesktopStrings.text(DesktopStringKeys.sermons_prompt_notes),
                 minLines = 4,
                 onChange = { onChange(sermon.copy(notes = it)) }
             )
 
             Text(
-                "Saved automatically on this device. Export writes the Markdown with ${translationShort.ifBlank { "the active translation" }} for the passage.",
+                DesktopStrings.text(
+                    DesktopStringKeys.desktop_sermons_autosave_note,
+                    translationShort.ifBlank {
+                        DesktopStrings.text(DesktopStringKeys.desktop_sermons_active_translation)
+                    }
+                ),
                 color = c.muted,
                 fontSize = DesktopType.caption,
                 lineHeight = 19.sp,
@@ -721,15 +827,18 @@ private fun OutlineEditor(
     val prompts = template.points
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Outline")
+            SectionLabel(DesktopStrings.text(DesktopStringKeys.sermons_outline))
             Spacer(Modifier.weight(1f))
-            SermonLink("Add point", "Add an outline point") {
+            SermonLink(
+                DesktopStrings.text(DesktopStringKeys.sermons_add_point),
+                DesktopStrings.text(DesktopStringKeys.desktop_sermons_add_point_a11y)
+            ) {
                 onChange(DesktopSermons.withPointAdded(sermon))
             }
         }
         if (sermon.points.isEmpty()) {
             Text(
-                "No outline points yet. Add one to shape the movement of the sermon.",
+                DesktopStrings.text(DesktopStringKeys.desktop_sermons_no_points),
                 color = c.muted,
                 fontSize = DesktopType.label,
                 lineHeight = 20.sp
@@ -760,11 +869,15 @@ private fun OutlineEditor(
                             )
                         },
                         modifier = Modifier.weight(1f).semantics {
-                            contentDescription = "Point ${index + 1} heading"
+                            contentDescription = DesktopStrings.text(
+                                DesktopStringKeys.desktop_sermons_point_heading_a11y,
+                                index + 1
+                            )
                         },
                         placeholder = {
                             Text(
-                                prompts.getOrNull(index)?.first ?: "Point heading",
+                                prompts.getOrNull(index)?.first
+                                ?: DesktopStrings.text(DesktopStringKeys.sermons_point_heading),
                                 fontSize = DesktopType.body,
                                 color = c.muted
                             )
@@ -779,7 +892,17 @@ private fun OutlineEditor(
                     )
                     SermonLink(
                         "↑",
-                        if (index == 0) "Point ${index + 1} is first" else "Move point ${index + 1} up",
+                        if (index == 0) {
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_sermons_point_first_a11y,
+                                index + 1
+                            )
+                        } else {
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_sermons_point_move_up_a11y,
+                                index + 1
+                            )
+                        },
                         enabled = index > 0
                     ) {
                         onChange(DesktopSermons.withPointMoved(sermon, index, -1))
@@ -787,15 +910,25 @@ private fun OutlineEditor(
                     SermonLink(
                         "↓",
                         if (index == sermon.points.lastIndex) {
-                            "Point ${index + 1} is last"
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_sermons_point_last_a11y,
+                                index + 1
+                            )
                         } else {
-                            "Move point ${index + 1} down"
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_sermons_point_move_down_a11y,
+                                index + 1
+                            )
                         },
                         enabled = index < sermon.points.lastIndex
                     ) {
                         onChange(DesktopSermons.withPointMoved(sermon, index, 1))
                     }
-                    SermonLink("Remove", "Remove point ${index + 1}", danger = true) {
+                    SermonLink(
+                        DesktopStrings.text(DesktopStringKeys.desktop_notebook_remove_action),
+                        DesktopStrings.text(DesktopStringKeys.desktop_sermons_remove_point_a11y, index + 1),
+                        danger = true
+                    ) {
                         onChange(DesktopSermons.withPointRemoved(sermon, index))
                     }
                 }
@@ -805,9 +938,18 @@ private fun OutlineEditor(
                         onChange(DesktopSermons.withPointUpdated(sermon, index, point.copy(reference = value)))
                     },
                     modifier = Modifier.fillMaxWidth().semantics {
-                        contentDescription = "Point ${index + 1} reference"
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_sermons_point_reference_a11y,
+                            index + 1
+                        )
                     },
-                    placeholder = { Text("Reference (optional)", fontSize = DesktopType.caption, color = c.muted) },
+                    placeholder = {
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.sermons_point_reference),
+                            fontSize = DesktopType.caption,
+                            color = c.muted
+                        )
+                    },
                     singleLine = true,
                     textStyle = TextStyle(fontSize = DesktopType.label, color = c.ink),
                     colors = sermonFieldColors()
@@ -818,11 +960,15 @@ private fun OutlineEditor(
                         onChange(DesktopSermons.withPointUpdated(sermon, index, point.copy(notes = value)))
                     },
                     modifier = Modifier.fillMaxWidth().semantics {
-                        contentDescription = "Point ${index + 1} notes"
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_sermons_point_notes_a11y,
+                            index + 1
+                        )
                     },
                     placeholder = {
                         Text(
-                            prompts.getOrNull(index)?.second ?: "Notes",
+                            prompts.getOrNull(index)?.second
+                                ?: DesktopStrings.text(DesktopStringKeys.common_notes),
                             fontSize = DesktopType.label,
                             color = c.muted
                         )
@@ -837,10 +983,17 @@ private fun OutlineEditor(
                         onChange(DesktopSermons.withPointUpdated(sermon, index, point.copy(transition = value)))
                     },
                     modifier = Modifier.fillMaxWidth().semantics {
-                        contentDescription = "Point ${index + 1} transition"
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_sermons_point_transition_a11y,
+                            index + 1
+                        )
                     },
                     placeholder = {
-                        Text("Transition to the next point", fontSize = DesktopType.caption, color = c.muted)
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.sermons_point_transition),
+                            fontSize = DesktopType.caption,
+                            color = c.muted
+                        )
                     },
                     singleLine = true,
                     textStyle = TextStyle(
@@ -862,7 +1015,7 @@ private fun TemplateMenu(selected: SermonTemplate, onPick: (SermonTemplate) -> U
     var open by remember { mutableStateOf(false) }
     Box {
         Text(
-            "Template: ${selected.title} ▾",
+            DesktopStrings.text(DesktopStringKeys.desktop_sermons_template_menu, selected.title),
             color = c.accent,
             fontSize = DesktopType.label,
             fontWeight = FontWeight.Medium,
@@ -872,7 +1025,10 @@ private fun TemplateMenu(selected: SermonTemplate, onPick: (SermonTemplate) -> U
                 .controlFocusRing()
                 .semantics {
                     role = Role.Button
-                    contentDescription = "Template: ${selected.title}. Change template"
+                    contentDescription = DesktopStrings.text(
+                        DesktopStringKeys.desktop_sermons_template_menu_a11y,
+                        selected.title
+                    )
                 }
                 .clickable(role = Role.Button) { open = true }
                 .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -916,7 +1072,7 @@ private fun StatusChip(label: String, active: Boolean, onClick: () -> Unit) {
             .semantics {
                 role = Role.RadioButton
                 this.selected = active
-                contentDescription = "$label status"
+                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_sermons_status_a11y, label)
             }
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)

@@ -81,8 +81,8 @@ rules, how to add a locale, RTL readiness and the list of screens still
 hardcoded in English (Reader, Search, Notebook, plans, sermons, memory, packs,
 etc.) — the welcome tour, first-run screen, Home, Journey/Follow, Notebook,
 Dictionary/Topics, Translations & packs, Search, verse actions/note editor,
-reading log, memory practice, speech, update, share-card, export/backup and
-handout PDF labels are migrated.
+reading log, memory practice, reading plans, sermons, reader, speech, update,
+share-card, export/backup and handout PDF labels are migrated.
 
 ## Build Linux packages
 

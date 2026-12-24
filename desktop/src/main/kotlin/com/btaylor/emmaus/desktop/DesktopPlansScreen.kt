@@ -117,17 +117,18 @@ fun DesktopPlansScreen(
 
     restartTarget?.let { plan ->
         val completed = DesktopPlans.completedDays(store, plan)
-        val noun = if (completed == 1) "day" else "days"
         Dialog(onDismissRequest = { restartTarget = null }) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .semantics { paneTitle = DesktopA11y.dialogTitle("Restart ${plan.name}?") }
+                    .semantics { paneTitle = DesktopA11y.dialogTitle(
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_restart_title, plan.name)
+                    ) }
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(18.dp)).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "Restart ${plan.name}?",
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_restart_title, plan.name),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
@@ -135,15 +136,18 @@ fun DesktopPlansScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "This clears $completed completed $noun for this plan and starts again at day 1 on this device.",
+                    DesktopStrings.plural(DesktopStringKeys.desktop_plans_restart_body, completed),
                     color = c.muted,
                     fontSize = DesktopType.body,
                     lineHeight = 22.sp
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Spacer(Modifier.weight(1f))
-                    DesktopActionPill("Cancel") { restartTarget = null }
-                    DesktopActionPill("Restart", primary = true) {
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_cancel)) { restartTarget = null }
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_action_restart),
+                        primary = true
+                    ) {
                         DesktopPlans.restartPlan(store, plan.id)
                         restartTarget = null
                     }
@@ -156,13 +160,15 @@ fun DesktopPlansScreen(
         Dialog(onDismissRequest = { deleteConfirm = false }) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .semantics { paneTitle = DesktopA11y.dialogTitle("Delete your custom plan?") }
+                    .semantics { paneTitle = DesktopA11y.dialogTitle(
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_delete_title)
+                    ) }
                     .background(c.surface)
                     .border(0.7.dp, c.border, RoundedCornerShape(18.dp)).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "Delete your custom plan?",
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_delete_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
@@ -170,15 +176,18 @@ fun DesktopPlansScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "Its readings and saved progress will be removed. The built-in plans and their progress are not affected.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_delete_body),
                     color = c.muted,
                     fontSize = DesktopType.body,
                     lineHeight = 22.sp
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Spacer(Modifier.weight(1f))
-                    DesktopActionPill("Cancel") { deleteConfirm = false }
-                    DesktopActionPill("Delete", primary = true) {
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_cancel)) { deleteConfirm = false }
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.common_action_delete),
+                        primary = true
+                    ) {
                         DesktopPlans.deleteCustomPlan(store)
                         deleteConfirm = false
                         selectedPlanId = null
@@ -207,14 +216,17 @@ private fun PlanListView(
         ) {
             Column {
                 Text(
-                    "Reading plans",
+                    DesktopStrings.text(DesktopStringKeys.library_plans_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = DesktopType.title,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "Pick a pace and keep the step. Progress stays on this device only; OS reminders are not available in the ${DesktopPlatform.previewLabel()} yet.",
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_plans_subtitle_preview,
+                        DesktopPlatform.previewLabel()
+                    ),
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp,
@@ -223,12 +235,16 @@ private fun PlanListView(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 DesktopActionPill(
-                    if (custom == null) "Build a plan" else "Edit custom plan",
+                    if (custom == null) {
+                        DesktopStrings.text(DesktopStringKeys.plans_build)
+                    } else {
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_action_edit_custom)
+                    },
                     primary = true,
                     onClick = onBuild
                 )
                 Text(
-                    "The six built-in plans are ready to start, or build one from your own passages.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_list_hint),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 18.sp,
@@ -269,7 +285,7 @@ private fun PlanListCard(
             )
             .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
             .semantics { role = Role.Button }
-            .clickable(onClickLabel = "Open ${plan.name}", role = Role.Button, onClick = onOpen)
+            .clickable(onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_plans_open_a11y, plan.name), role = Role.Button, onClick = onOpen)
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
@@ -283,10 +299,10 @@ private fun PlanListCard(
                 modifier = Modifier.weight(1f)
             )
             if (plan.custom) {
-                PlanPill("Custom", filled = false)
+                PlanPill(DesktopStrings.text(DesktopStringKeys.desktop_plans_pill_custom), filled = false)
                 Spacer(Modifier.width(6.dp))
             }
-            if (active) PlanPill("Active", filled = true)
+            if (active) PlanPill(DesktopStrings.text(DesktopStringKeys.plans_active), filled = true)
         }
         Text(
             plan.subtitle,
@@ -302,16 +318,20 @@ private fun PlanListCard(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "$completed of ${plan.days.size} days",
+                DesktopStrings.text(DesktopStringKeys.plans_progress_days, completed, plan.days.size),
                 color = c.muted,
                 fontSize = DesktopType.caption
             )
             Spacer(Modifier.width(12.dp))
             Text(
                 when {
-                    complete -> "Completed ✓"
-                    current != null -> "Day ${current.day} · ${current.label}"
-                    else -> "No readings"
+                    complete -> DesktopStrings.text(DesktopStringKeys.desktop_plans_completed)
+                    current != null -> DesktopStrings.text(
+                        DesktopStringKeys.home_plan_next_day,
+                        current.day,
+                        current.label
+                    )
+                    else -> DesktopStrings.text(DesktopStringKeys.desktop_plans_no_readings)
                 },
                 color = if (complete) c.accent else c.muted,
                 fontSize = DesktopType.caption,
@@ -354,7 +374,11 @@ private fun PlanDetailView(
         ) {
             item {
                 Column {
-                    PlansLink("← Reading plans", description = "Back to reading plans", onClick = onBack)
+                    PlansLink(
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_back),
+                        description = DesktopStrings.text(DesktopStringKeys.desktop_plans_back_a11y),
+                        onClick = onBack
+                    )
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -366,10 +390,10 @@ private fun PlanDetailView(
                             modifier = Modifier.weight(1f)
                         )
                         if (plan.custom) {
-                            PlanPill("Custom", filled = false)
+                            PlanPill(DesktopStrings.text(DesktopStringKeys.desktop_plans_pill_custom), filled = false)
                             Spacer(Modifier.width(6.dp))
                         }
-                        if (active) PlanPill("Active", filled = true)
+                        if (active) PlanPill(DesktopStrings.text(DesktopStringKeys.plans_active), filled = true)
                     }
                     Text(
                         plan.subtitle,
@@ -383,7 +407,7 @@ private fun PlanDetailView(
             item {
                 PlansCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionLabel("Progress")
+                        SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_plans_progress))
                         Spacer(Modifier.weight(1f))
                         Text(
                             "${(fraction * 100).toInt()}%",
@@ -400,16 +424,16 @@ private fun PlanDetailView(
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "$completed of ${plan.days.size} days complete",
+                            DesktopStrings.text(DesktopStringKeys.desktop_plans_complete_count, completed, plan.days.size),
                             color = c.ink,
                             fontSize = DesktopType.label
                         )
                         Spacer(Modifier.weight(1f))
                         Text(
                             when {
-                                complete -> "Completed ✓"
-                                completed == 0 -> "Not started"
-                                else -> "In progress"
+                                complete -> DesktopStrings.text(DesktopStringKeys.desktop_plans_completed)
+                                completed == 0 -> DesktopStrings.text(DesktopStringKeys.desktop_plans_not_started)
+                                else -> DesktopStrings.text(DesktopStringKeys.desktop_plans_in_progress)
                             },
                             color = if (complete) c.accent else c.muted,
                             fontSize = DesktopType.label,
@@ -418,7 +442,10 @@ private fun PlanDetailView(
                     }
                     if (complete) {
                         Text(
-                            "Plan complete ✓ — you finished all ${plan.days.size} days. Start again whenever you are ready.",
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_plans_complete_banner,
+                                plan.days.size
+                            ),
                             color = c.accent,
                             fontFamily = ReadingFont,
                             fontSize = 17.sp,
@@ -430,25 +457,52 @@ private fun PlanDetailView(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         if (active) {
-                            DesktopActionPill("Stop plan", onClick = onStop)
-                            DesktopActionPill("Restart from day 1") { onRestart(completed) }
+                            DesktopActionPill(
+                                DesktopStrings.text(DesktopStringKeys.desktop_plans_action_stop),
+                                onClick = onStop
+                            )
+                            DesktopActionPill(
+                                DesktopStrings.text(DesktopStringKeys.desktop_plans_action_restart_day)
+                            ) { onRestart(completed) }
                         } else {
                             if (complete) {
-                                DesktopActionPill("Start again", primary = true) { onRestart(completed) }
+                                DesktopActionPill(
+                                    DesktopStrings.text(DesktopStringKeys.desktop_plans_action_start_again),
+                                    primary = true
+                                ) { onRestart(completed) }
                             } else {
                                 DesktopActionPill(
-                                    if (completed > 0) "Resume plan" else "Start plan",
+                                    if (completed > 0) {
+                                        DesktopStrings.text(DesktopStringKeys.desktop_plans_action_resume)
+                                    } else {
+                                        DesktopStrings.text(DesktopStringKeys.desktop_plans_action_start)
+                                    },
                                     primary = true,
                                     onClick = onStart
                                 )
                                 if (completed > 0) {
-                                    DesktopActionPill("Restart from day 1") { onRestart(completed) }
+                                    DesktopActionPill(
+                                DesktopStrings.text(DesktopStringKeys.desktop_plans_action_restart_day)
+                            ) { onRestart(completed) }
                                 }
                             }
                         }
                         if (plan.custom) {
-                            PlansLink("Edit plan", description = "Edit custom plan", onClick = onEdit)
-                            PlansLink("Delete plan", description = "Delete custom plan", danger = true, onClick = onDelete)
+                            PlansLink(
+                                DesktopStrings.text(DesktopStringKeys.desktop_plans_action_edit),
+                                description = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_plans_action_edit_custom
+                                ),
+                                onClick = onEdit
+                            )
+                            PlansLink(
+                                DesktopStrings.text(DesktopStringKeys.desktop_plans_action_delete),
+                                description = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_plans_action_delete_custom
+                                ),
+                                danger = true,
+                                onClick = onDelete
+                            )
                         }
                     }
                 }
@@ -457,10 +511,10 @@ private fun PlanDetailView(
                 item {
                     PlansCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SectionLabel("Current day")
+                            SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_plans_current_day))
                             Spacer(Modifier.weight(1f))
                             Text(
-                                "Day ${current.day} of ${plan.days.size}",
+                                DesktopStrings.text(DesktopStringKeys.desktop_plans_day_of, current.day, plan.days.size),
                                 color = c.muted,
                                 fontSize = DesktopType.caption
                             )
@@ -490,13 +544,16 @@ private fun PlanDetailView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (current.readings.isNotEmpty()) {
-                                DesktopActionPill("Open reading", primary = true) {
+                                DesktopActionPill(
+                                    DesktopStrings.text(DesktopStringKeys.desktop_plans_action_open_reading),
+                                    primary = true
+                                ) {
                                     val first = current.readings.first()
                                     onOpen(first.book, first.chapter, first.verse)
                                 }
                             }
                             DesktopActionPill(
-                                "Mark day complete",
+                                DesktopStrings.text(DesktopStringKeys.desktop_plans_action_mark_complete),
                                 primary = current.readings.isEmpty()
                             ) {
                                 store.setPlanDay(plan.id, current.day, true)
@@ -507,10 +564,10 @@ private fun PlanDetailView(
             }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("All days")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_plans_all_days))
                     Spacer(Modifier.weight(1f))
                     Text(
-                        "$completed of ${plan.days.size} complete",
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_complete_short, completed, plan.days.size),
                         color = c.muted,
                         fontSize = DesktopType.caption
                     )
@@ -591,14 +648,14 @@ private fun PlanDayRow(
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Day ${day.day}",
+                    DesktopStrings.text(DesktopStringKeys.plans_day, day.day),
                     color = if (done) c.muted else c.ink,
                     fontSize = DesktopType.label,
                     fontWeight = FontWeight.SemiBold
                 )
                 if (isNext) {
                     Spacer(Modifier.width(8.dp))
-                    PlanPill("Next", filled = false)
+                    PlanPill(DesktopStrings.text(DesktopStringKeys.plans_next), filled = false)
                 }
             }
             Text(
@@ -613,7 +670,10 @@ private fun PlanDayRow(
         }
         if (day.readings.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
-            PlansLink("Open →", description = "Open day ${day.day} reading") {
+            PlansLink(
+                DesktopStrings.text(DesktopStringKeys.desktop_plans_open_arrow),
+                description = DesktopStrings.text(DesktopStringKeys.desktop_plans_open_day_a11y, day.day)
+            ) {
                 val first = day.readings.first()
                 onOpen(first.book, first.chapter, first.verse)
             }
@@ -639,7 +699,6 @@ private fun PlanBuilderView(
     }
     var validation by remember { mutableStateOf<CustomPlanValidation?>(null) }
     val existingProgress = remember { existing?.let { DesktopPlans.completedDays(store, it) } ?: 0 }
-    val existingNoun = if (existingProgress == 1) "day" else "days"
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -650,10 +709,18 @@ private fun PlanBuilderView(
         ) {
             item {
                 Column {
-                    PlansLink("← Reading plans", description = "Back to reading plans", onClick = onCancel)
+                    PlansLink(
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_back),
+                        description = DesktopStrings.text(DesktopStringKeys.desktop_plans_back_a11y),
+                        onClick = onCancel
+                    )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        if (existing == null) "Build a plan" else "Edit your plan",
+                        if (existing == null) {
+                            DesktopStrings.text(DesktopStringKeys.plans_build)
+                        } else {
+                            DesktopStrings.text(DesktopStringKeys.plans_edit)
+                        },
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = DesktopType.title,
@@ -661,11 +728,14 @@ private fun PlanBuilderView(
                     )
                     Text(
                         if (existing == null) {
-                            "Name your plan and list each day's passages. Saving starts it today from day 1 on this device."
+                            DesktopStrings.text(DesktopStringKeys.desktop_plans_builder_subtitle_new)
                         } else if (existingProgress > 0) {
-                            "Saving replaces this custom plan, clears its $existingProgress completed $existingNoun and starts again at day 1 today."
+                            DesktopStrings.plural(
+                                DesktopStringKeys.desktop_plans_builder_subtitle_replace_progress,
+                                existingProgress
+                            )
                         } else {
-                            "Saving replaces this custom plan and starts it today from day 1."
+                            DesktopStrings.text(DesktopStringKeys.desktop_plans_builder_subtitle_replace)
                         },
                         color = c.muted,
                         fontSize = 14.5.sp,
@@ -676,7 +746,7 @@ private fun PlanBuilderView(
             }
             item {
                 PlansCard {
-                    SectionLabel("Plan name")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_plans_plan_name))
                     val nameError = validation?.nameError
                     OutlinedTextField(
                         value = name,
@@ -684,8 +754,13 @@ private fun PlanBuilderView(
                             name = it
                             validation = null
                         },
-                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Plan name" },
-                        placeholder = { Text("Your plan", fontSize = DesktopType.body) },
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_plans_plan_name) },
+                        placeholder = {
+                            Text(
+                                DesktopStrings.text(DesktopStringKeys.plans_custom_name),
+                                fontSize = DesktopType.body
+                            )
+                        },
                         singleLine = true,
                         isError = nameError != null,
                         textStyle = androidx.compose.ui.text.TextStyle(
@@ -696,7 +771,7 @@ private fun PlanBuilderView(
                     )
                     nameError?.let { Text(it, color = c.red, fontSize = DesktopType.caption) }
                     Text(
-                        "On each day, separate passages with commas. Examples: Genesis 1-3, Psalms 23, John 3:16-18.",
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_builder_hint),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         lineHeight = 19.sp
@@ -720,12 +795,15 @@ private fun PlanBuilderView(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionLabel("Day $dayNumber")
+                        SectionLabel(DesktopStrings.text(DesktopStringKeys.plans_day, dayNumber))
                         Spacer(Modifier.weight(1f))
                         if (dayInputs.size > 1) {
                             PlansLink(
-                                "Remove",
-                                description = "Remove day $dayNumber",
+                                DesktopStrings.text(DesktopStringKeys.desktop_notebook_remove_action),
+                                description = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_plans_remove_day_a11y,
+                                    dayNumber
+                                ),
                                 danger = true
                             ) {
                                 dayInputs.removeAt(index)
@@ -740,9 +818,17 @@ private fun PlanBuilderView(
                             validation = null
                         },
                         modifier = Modifier.fillMaxWidth().semantics {
-                            contentDescription = "Day $dayNumber passages"
+                            contentDescription = DesktopStrings.text(
+                                DesktopStringKeys.desktop_plans_day_passages_a11y,
+                                dayNumber
+                            )
                         },
-                        placeholder = { Text("Genesis 1-3, Psalms 23", fontSize = DesktopType.body) },
+                        placeholder = {
+                            Text(
+                                DesktopStrings.text(DesktopStringKeys.desktop_plans_day_placeholder),
+                                fontSize = DesktopType.body
+                            )
+                        },
                         singleLine = true,
                         isError = dayError != null,
                         textStyle = androidx.compose.ui.text.TextStyle(
@@ -760,14 +846,14 @@ private fun PlanBuilderView(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     DesktopActionPill(
-                        "Add day",
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_add_day),
                         enabled = dayInputs.size < DesktopPlans.MAX_CUSTOM_DAYS
                     ) {
                         dayInputs.add("")
                         validation = null
                     }
                     DesktopActionPill(
-                        "Add 7 days",
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_add_seven_days),
                         enabled = dayInputs.size < DesktopPlans.MAX_CUSTOM_DAYS
                     ) {
                         val toAdd = minOf(7, DesktopPlans.MAX_CUSTOM_DAYS - dayInputs.size)
@@ -775,7 +861,11 @@ private fun PlanBuilderView(
                         validation = null
                     }
                     Text(
-                        "${dayInputs.size} of ${DesktopPlans.MAX_CUSTOM_DAYS} days",
+                        DesktopStrings.text(
+                            DesktopStringKeys.desktop_plans_day_counter,
+                            dayInputs.size,
+                            DesktopPlans.MAX_CUSTOM_DAYS
+                        ),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         modifier = Modifier.padding(top = 6.dp)
@@ -788,7 +878,7 @@ private fun PlanBuilderView(
                     Text(general, color = c.red, fontSize = DesktopType.label, lineHeight = 20.sp)
                 } else if (validation?.dayErrors?.isNotEmpty() == true || validation?.nameError != null) {
                     Text(
-                        "Fix the highlighted fields before saving.",
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_fix_fields),
                         color = c.red,
                         fontSize = DesktopType.label,
                         lineHeight = 20.sp
@@ -797,9 +887,16 @@ private fun PlanBuilderView(
                 Spacer(Modifier.height(4.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Spacer(Modifier.weight(1f))
-                    DesktopActionPill("Cancel", onClick = onCancel)
                     DesktopActionPill(
-                        if (existing == null) "Create plan" else "Save plan",
+                        DesktopStrings.text(DesktopStringKeys.common_action_cancel),
+                        onClick = onCancel
+                    )
+                    DesktopActionPill(
+                        if (existing == null) {
+                            DesktopStrings.text(DesktopStringKeys.desktop_plans_action_create)
+                        } else {
+                            DesktopStrings.text(DesktopStringKeys.desktop_plans_action_save)
+                        },
                         primary = true
                     ) {
                         val result = DesktopPlans.validateCustomPlan(name, dayInputs, books)
@@ -898,7 +995,7 @@ private fun PlanPassageChip(reading: PlanReading, books: List<Book>, onClick: ()
             .controlFocusRing()
             .semantics {
                 role = Role.Button
-                contentDescription = "Open $label"
+                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_plans_open_a11y, label)
             }
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -937,16 +1034,16 @@ fun TodayReadingCard(
                     .controlFocusRing(RoundedCornerShape(DesktopMetrics.cardRadius))
                     .semantics { role = Role.Button }
                     .clickable(
-                        onClickLabel = "Choose a reading plan",
+                        onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_plans_choose_plan),
                         role = Role.Button,
                         onClick = onOpenPlans
                     )
                     .padding(20.dp)
             ) {
-                SectionLabel("Today's Reading")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_plans_today_reading))
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Choose a reading plan",
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_choose_plan),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
@@ -954,13 +1051,17 @@ fun TodayReadingCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Pick a plan and today's passages will appear here.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_today_empty),
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp
                 )
                 Spacer(Modifier.height(12.dp))
-                DesktopActionPill("Choose a plan", primary = true, onClick = onOpenPlans)
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_choose_plan_button),
+                    primary = true,
+                    onClick = onOpenPlans
+                )
             }
         }
         is TodayReading.Active -> {
@@ -979,10 +1080,10 @@ fun TodayReadingCard(
                     .padding(20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("Today's Reading")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_plans_today_reading))
                     Spacer(Modifier.weight(1f))
                     Text(
-                        "Day ${day.day} of ${state.total}",
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_day_of, day.day, state.total),
                         color = c.muted,
                         fontSize = DesktopType.label,
                         fontWeight = FontWeight.Medium
@@ -1017,7 +1118,7 @@ fun TodayReadingCard(
                                     .controlFocusRing(RoundedCornerShape(8.dp))
                                     .semantics {
                                         role = Role.Button
-                                        contentDescription = "Open ${day.label}"
+                                        contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_plans_open_a11y, day.label)
                                     }
                                     .clickable(role = Role.Button, onClick = openFirstPassage)
                                     .padding(vertical = 2.dp)
@@ -1027,7 +1128,11 @@ fun TodayReadingCard(
                         )
                     }
                     Spacer(Modifier.width(10.dp))
-                    PlansLink("View plan →", description = "Open reading plans", onClick = onOpenPlans)
+                    PlansLink(
+                        DesktopStrings.text(DesktopStringKeys.desktop_plans_view_plan),
+                        description = DesktopStrings.text(DesktopStringKeys.desktop_plans_open_plans_a11y),
+                        onClick = onOpenPlans
+                    )
                 }
                 if (day.readings.size > 1) {
                     Spacer(Modifier.height(10.dp))
@@ -1048,12 +1153,15 @@ fun TodayReadingCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (day.readings.isNotEmpty()) {
-                        DesktopActionPill("Continue reading", primary = true) {
+                        DesktopActionPill(
+                            DesktopStrings.text(DesktopStringKeys.desktop_plans_continue_reading),
+                            primary = true
+                        ) {
                             val first = day.readings.first()
                             onOpenReference(SearchReference(first.book, first.chapter, first.verse))
                         }
                     }
-                    DesktopActionPill("Mark complete") {
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.desktop_plans_mark_complete)) {
                         store.setPlanDay(plan.id, day.day, true)
                     }
                 }
@@ -1069,7 +1177,7 @@ fun TodayReadingCard(
                     .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                     .padding(20.dp)
             ) {
-                SectionLabel("Today's Reading")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_plans_today_reading))
                 Spacer(Modifier.height(8.dp))
                 Text(
                     plan.name,
@@ -1080,20 +1188,24 @@ fun TodayReadingCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Plan complete ✓",
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_complete_ok),
                     color = c.accent,
                     fontSize = DesktopType.label,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "You finished all ${state.total} days.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_finished_all, state.total),
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp
                 )
                 Spacer(Modifier.height(12.dp))
-                DesktopActionPill("View plan", primary = true, onClick = onOpenPlans)
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.desktop_plans_view_plan_short),
+                    primary = true,
+                    onClick = onOpenPlans
+                )
             }
         }
     }

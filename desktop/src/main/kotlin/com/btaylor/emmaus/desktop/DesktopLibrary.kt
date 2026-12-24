@@ -185,12 +185,18 @@ object DesktopLibrary {
     ): Result<File> = runCatching {
         val expected = expectedSha256.trim()
         if (!SHA256_PATTERN.matches(expected)) {
-            throw IllegalStateException("The Bible library checksum pin is missing; refusing to download.")
+            throw IllegalStateException(
+                DesktopStrings.text(DesktopStringKeys.desktop_library_err_checksum_pin)
+            )
         }
         val destination = target.absoluteFile
-        val directory = destination.parentFile ?: throw IllegalStateException("No folder for $destination")
+        val directory = destination.parentFile ?: throw IllegalStateException(
+            DesktopStrings.text(DesktopStringKeys.desktop_library_err_no_folder, destination.toString())
+        )
         if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
-            throw IllegalStateException("Could not create $directory")
+            throw IllegalStateException(
+                DesktopStrings.text(DesktopStringKeys.desktop_library_err_create_dir, directory.toString())
+            )
         }
         DesktopPlatform.restrictDirectory(directory)
         val temp = File(directory, "$FILE_NAME.part")
@@ -210,12 +216,16 @@ object DesktopLibrary {
             val status = response.statusCode()
             if (status !in 200..299) {
                 response.body().close()
-                throw IllegalStateException("Download failed: the server answered HTTP $status.")
+                throw IllegalStateException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_library_err_http, status)
+                )
             }
             val total = response.headers().firstValueAsLong("Content-Length").orElse(-1L)
             if (total > maxBytes) {
                 response.body().close()
-                throw IllegalStateException("The Bible library download is larger than the allowed size.")
+                throw IllegalStateException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_library_err_too_large)
+                )
             }
             var downloaded = 0L
             val digest = MessageDigest.getInstance("SHA-256")
@@ -227,7 +237,9 @@ object DesktopLibrary {
                         if (read < 0) break
                         downloaded += read
                         if (downloaded > maxBytes) {
-                            throw IllegalStateException("The Bible library download is larger than the allowed size.")
+                            throw IllegalStateException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_library_err_too_large)
+                )
                         }
                         output.write(buffer, 0, read)
                         digest.update(buffer, 0, read)
@@ -235,13 +247,21 @@ object DesktopLibrary {
                     }
                 }
             }
-            if (downloaded == 0L) throw IllegalStateException("The download was empty.")
+            if (downloaded == 0L) {
+                throw IllegalStateException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_library_err_empty)
+                )
+            }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
             if (!actual.equals(expected, ignoreCase = true)) {
-                throw IllegalStateException("The downloaded Bible library did not match its checksum.")
+                throw IllegalStateException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_library_err_checksum)
+                )
             }
             if (!isSqliteDatabase(temp)) {
-                throw IllegalStateException("The downloaded file is not an Emmaus Bible library.")
+                throw IllegalStateException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_library_err_not_library)
+                )
             }
             try {
                 Files.move(

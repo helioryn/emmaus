@@ -191,7 +191,9 @@ private fun DesktopMain(
             val c = Emmaus.colors
             Box(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.Center) {
                 Text(
-                    startupError?.let { "Could not open the library: $it" } ?: "Opening the library…",
+                    startupError?.let {
+                        DesktopStrings.text(DesktopStringKeys.desktop_reader_err_open_library, it)
+                    } ?: DesktopStrings.text(DesktopStringKeys.desktop_reader_opening_library),
                     color = if (startupError != null) c.red else c.muted,
                     fontSize = 15.sp
                 )
@@ -405,7 +407,7 @@ private fun DesktopMainContent(
             rawText,
             bible.translation(translationCode)?.langCode,
             readingSpeed,
-            "${bible.book(bookId)?.name ?: "Book $bookId"} $chapter"
+            "${bible.book(bookId)?.name ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, bookId)} $chapter"
         )
     }
 
@@ -413,7 +415,7 @@ private fun DesktopMainContent(
         menuNotice = if (DesktopLinks.openUrl(url)) {
             null
         } else {
-            "Could not open $url. Copy the address into your browser."
+            DesktopStrings.text(DesktopStringKeys.desktop_menu_url_failed, url)
         }
     }
 
@@ -836,7 +838,7 @@ internal fun DesktopSidebarPane(
                 .padding(start = 22.dp, end = 12.dp, top = 20.dp, bottom = 12.dp)
         ) {
             Text(
-                "Emmaus",
+                DesktopStrings.text(DesktopStringKeys.app_name),
                 color = c.ink,
                 fontFamily = ReadingFont,
                 fontSize = 28.sp,
@@ -992,7 +994,7 @@ private fun Reader(
     fun exportHandout(extension: String) {
         val chapterData = data ?: return
         clearExportNotice()
-        val reference = "${book?.name ?: "Book $bookId"} $chapter"
+        val reference = "${book?.name ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, bookId)} $chapter"
         val chapterNotes = linkedMapOf<Int, String>()
         for (key in store.notes.keys) {
             val (noteBook, noteChapter, noteVerse) = store.parseKey(key) ?: continue
@@ -1011,7 +1013,11 @@ private fun Reader(
         )
         val dialog = FileDialog(
             null as Frame?,
-            if (extension == "pdf") "Export chapter handout as PDF" else "Export chapter handout as Markdown",
+            if (extension == "pdf") {
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_export_pdf_dialog)
+            } else {
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_export_markdown_dialog)
+            },
             FileDialog.SAVE
         )
         dialog.file = DesktopExports.handoutFileName(reference, extension)
@@ -1025,7 +1031,7 @@ private fun Reader(
             DesktopExports.writeHandoutMarkdown(inputs, target)
         }
         if (error == null) {
-            exportMessage = "Exported handout to ${target.absolutePath}"
+            exportMessage = DesktopStrings.text(DesktopStringKeys.desktop_reader_exported_handout, target.absolutePath)
             exportedFile = target
             exportFailed = false
         } else {
@@ -1059,13 +1065,13 @@ private fun Reader(
             ChapterStepButton(
                 glyph = "←",
                 enabled = canGoBack,
-                label = "Back in history",
+                label = DesktopStrings.text(DesktopStringKeys.desktop_reader_back_history),
                 onClick = onBack
             )
             ChapterStepButton(
                 glyph = "→",
                 enabled = canGoForward,
-                label = "Forward in history",
+                label = DesktopStrings.text(DesktopStringKeys.desktop_reader_forward_history),
                 onClick = onForward
             )
             Box {
@@ -1076,8 +1082,13 @@ private fun Reader(
                         .semantics {
                             role = Role.Button
                             contentDescription = DesktopA11y.readerToolbarLabel(
-                                "Book",
-                                "${book?.name ?: "Select book"}. Change book"
+                                DesktopStrings.text(DesktopStringKeys.home_book_fallback),
+                                DesktopStrings.text(
+                                    DesktopStringKeys.desktop_reader_change_book,
+                                    book?.name ?: DesktopStrings.text(
+                                        DesktopStringKeys.desktop_reader_select_book
+                                    )
+                                )
                             )
                         }
                         .clickable(role = Role.Button) { bookMenu = true }
@@ -1085,7 +1096,7 @@ private fun Reader(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        book?.name ?: "Book",
+                        book?.name ?: DesktopStrings.text(DesktopStringKeys.home_book_fallback),
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 23.sp,
@@ -1112,14 +1123,14 @@ private fun Reader(
                         .controlFocusRing(RoundedCornerShape(10.dp))
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Chapter $chapter. Change chapter"
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_reader_change_chapter, chapter)
                         }
                         .clickable(role = Role.Button) { chapterMenu = true }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Chapter $chapter",
+                        DesktopStrings.text(DesktopStringKeys.desktop_reader_chapter, chapter),
                         color = c.ink.copy(alpha = 0.88f),
                         fontSize = DesktopType.label,
                         fontWeight = FontWeight.Medium
@@ -1130,7 +1141,13 @@ private fun Reader(
                 DropdownMenu(expanded = chapterMenu, onDismissRequest = { chapterMenu = false }, containerColor = c.surface) {
                     (1..(book?.chapters ?: 1)).forEach { n ->
                         DropdownMenuItem(
-                            text = { Text("Chapter $n", color = c.ink, fontSize = DesktopType.body) },
+                            text = {
+                            Text(
+                                DesktopStrings.text(DesktopStringKeys.desktop_reader_chapter, n),
+                                color = c.ink,
+                                fontSize = DesktopType.body
+                            )
+                        },
                             onClick = { chapterMenu = false; onChapter(n) },
                             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
                         )
@@ -1138,12 +1155,21 @@ private fun Reader(
                 }
             }
             Spacer(Modifier.weight(1f))
-            DesktopActionPill("Go to…") { showGoTo = true }
+            DesktopActionPill(DesktopStrings.text(DesktopStringKeys.desktop_reader_go_to)) { showGoTo = true }
             Box {
-                DesktopActionPill("Export…", enabled = data != null) { exportMenu = true }
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.desktop_reader_export),
+                    enabled = data != null
+                ) { exportMenu = true }
                 DropdownMenu(expanded = exportMenu, onDismissRequest = { exportMenu = false }, containerColor = c.surface) {
                     DropdownMenuItem(
-                        text = { Text("Chapter handout (Markdown)…", color = c.ink, fontSize = DesktopType.body) },
+                        text = {
+                            Text(
+                                DesktopStrings.text(DesktopStringKeys.desktop_reader_handout_markdown_menu),
+                                color = c.ink,
+                                fontSize = DesktopType.body
+                            )
+                        },
                         onClick = {
                             exportMenu = false
                             exportHandout("md")
@@ -1151,7 +1177,13 @@ private fun Reader(
                         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
                     )
                     DropdownMenuItem(
-                        text = { Text("Chapter handout (PDF)…", color = c.ink, fontSize = DesktopType.body) },
+                        text = {
+                            Text(
+                                DesktopStrings.text(DesktopStringKeys.desktop_reader_handout_pdf_menu),
+                                color = c.ink,
+                                fontSize = DesktopType.body
+                            )
+                        },
                         onClick = {
                             exportMenu = false
                             exportHandout("pdf")
@@ -1172,9 +1204,18 @@ private fun Reader(
                         .controlFocusRing()
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Reading appearance: size ${appearance.fontSize}, " +
-                                "line spacing ${appearance.lineSpacing}, serif ${if (appearance.serif) "on" else "off"}. " +
-                                "Change appearance"
+                            contentDescription = DesktopStrings.text(
+                                DesktopStringKeys.desktop_reader_appearance_a11y,
+                                appearance.fontSize,
+                                appearance.lineSpacing,
+                                DesktopStrings.text(
+                                    if (appearance.serif) {
+                                        DesktopStringKeys.desktop_reader_state_on
+                                    } else {
+                                        DesktopStringKeys.desktop_reader_state_off
+                                    }
+                                )
+                            )
                         }
                         .clickable(role = Role.Button) { appearanceMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -1200,7 +1241,10 @@ private fun Reader(
                         .controlFocusRing()
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Translation: $translationShort. Change translation"
+                            contentDescription = DesktopStrings.text(
+                                DesktopStringKeys.desktop_reader_change_translation,
+                                translationShort
+                            )
                         }
                         .clickable(role = Role.Button) { translationMenu = true }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
@@ -1211,7 +1255,19 @@ private fun Reader(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    "${tr.short} — ${tr.name}" + if (needsPack) "  · not installed" else "",
+                                    if (needsPack) {
+                                        DesktopStrings.text(
+                                            DesktopStringKeys.reader_translation_entry_not_installed,
+                                            tr.short,
+                                            tr.name
+                                        )
+                                    } else {
+                                        DesktopStrings.text(
+                                            DesktopStringKeys.reader_translation_entry,
+                                            tr.short,
+                                            tr.name
+                                        )
+                                    },
                                     color = c.ink,
                                     fontSize = DesktopType.body
                                 )
@@ -1235,14 +1291,18 @@ private fun Reader(
             }
             ReadingSpeedMenuPill(readingSpeed, onReadingSpeed)
             DesktopActionPill(
-                label = if (speaking) "Stop reading" else "Read aloud",
+                label = if (speaking) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_menu_stop_reading)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.common_action_read_aloud)
+                },
                 primary = speaking,
                 enabled = data != null || speaking
             ) { onToggleReadAloud() }
             ChapterStepButton(
                 glyph = "‹",
                 enabled = chapter > 1 || bookId > 1,
-                label = "Previous chapter"
+                label = DesktopStrings.text(DesktopStringKeys.desktop_reader_previous_chapter)
             ) {
                 if (chapter > 1) onChapter(chapter - 1)
                 else if (bookId > 1) onOpen(bookId - 1, bible.book(bookId - 1)?.chapters ?: 1, null)
@@ -1250,7 +1310,7 @@ private fun Reader(
             ChapterStepButton(
                 glyph = "›",
                 enabled = chapter < (book?.chapters ?: 1) || bookId < 66,
-                label = "Next chapter"
+                label = DesktopStrings.text(DesktopStringKeys.desktop_reader_next_chapter)
             ) {
                 if (chapter < (book?.chapters ?: 1)) onChapter(chapter + 1)
                 else if (bookId < 66) onOpen(bookId + 1, 1, null)
@@ -1281,7 +1341,7 @@ private fun Reader(
                 val folder = target?.absoluteFile?.parentFile
                 if (!exportFailed && target != null && folder != null && folder.exists()) {
                     Text(
-                        "Open folder",
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_open_folder_link),
                         color = c.accent,
                         fontSize = DesktopType.label,
                         fontWeight = FontWeight.Medium,
@@ -1289,11 +1349,17 @@ private fun Reader(
                             .clip(RoundedCornerShape(8.dp))
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Open the export folder"
+                                contentDescription = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_notebook_open_folder_a11y
+                                )
                             }
                             .clickable(role = Role.Button) {
                                 if (!DesktopLinks.openFolder(folder)) {
-                                    exportMessage = "Could not open ${folder.absolutePath}. The file is at ${target.absolutePath}."
+                                    exportMessage = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_reader_open_folder_failed,
+                                        folder.absolutePath,
+                                        target.absolutePath
+                                    )
                                     exportFailed = true
                                 }
                             }
@@ -1310,7 +1376,10 @@ private fun Reader(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (notInstalled) {
                             Text(
-                                "${bible.translation(translationCode)?.short ?: translationCode} is not installed",
+                                DesktopStrings.text(
+                                    DesktopStringKeys.reader_not_installed,
+                                    bible.translation(translationCode)?.short ?: translationCode
+                                ),
                                 color = c.ink,
                                 fontFamily = ReadingFont,
                                 fontSize = 24.sp,
@@ -1319,8 +1388,9 @@ private fun Reader(
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                "This translation is a free download, so the app stays small. " +
-                                    "Install it from Translations & packs.",
+                                DesktopStrings.text(
+                                    DesktopStringKeys.desktop_reader_not_installed_body
+                                ),
                                 color = c.muted,
                                 fontSize = DesktopType.body,
                                 lineHeight = 22.sp,
@@ -1328,7 +1398,7 @@ private fun Reader(
                             )
                         } else {
                             Text(
-                                "This chapter is not available in ${translationShort}.",
+                                DesktopStrings.text(DesktopStringKeys.desktop_reader_chapter_unavailable, translationShort),
                                 color = c.muted,
                                 fontSize = DesktopType.body,
                                 textAlign = TextAlign.Center
@@ -1340,9 +1410,15 @@ private fun Reader(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (notInstalled) {
-                                ReaderActionButton("Translations & packs", primary = true) { onOpenPacks() }
+                                ReaderActionButton(
+                                    DesktopStrings.text(DesktopStringKeys.library_packs_title),
+                                    primary = true
+                                ) { onOpenPacks() }
                             }
-                            ReaderActionButton("Open KJV", primary = !notInstalled) { onTranslation("KJV") }
+                            ReaderActionButton(
+                                DesktopStrings.text(DesktopStringKeys.reader_open_kjv),
+                                primary = !notInstalled
+                            ) { onTranslation("KJV") }
                         }
                     }
                 }
@@ -1475,14 +1551,14 @@ private fun AppearanceMenu(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
-            "Reading appearance",
+            DesktopStrings.text(DesktopStringKeys.desktop_reader_reading_appearance),
             color = c.accent,
             fontSize = DesktopType.eyebrow,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 1.2.sp
         )
         AppearanceStepper(
-            label = "Reading size",
+            label = DesktopStrings.text(DesktopStringKeys.settings_reading_size),
             value = "${appearance.fontSize}",
             onMinus = { onAppearance(appearance.withFontSize(appearance.fontSize - 1)) },
             onPlus = { onAppearance(appearance.withFontSize(appearance.fontSize + 1)) },
@@ -1490,15 +1566,15 @@ private fun AppearanceMenu(
             plusEnabled = appearance.fontSize < ReadingAppearance.MAX_FONT_SIZE
         )
         AppearanceStepper(
-            label = "Line spacing",
+            label = DesktopStrings.text(DesktopStringKeys.settings_line_spacing),
             value = "${appearance.lineSpacing}",
             onMinus = { onAppearance(appearance.withLineSpacing(appearance.lineSpacing - 1)) },
             onPlus = { onAppearance(appearance.withLineSpacing(appearance.lineSpacing + 1)) },
             minusEnabled = appearance.lineSpacing > ReadingAppearance.MIN_LINE_SPACING,
             plusEnabled = appearance.lineSpacing < ReadingAppearance.MAX_LINE_SPACING
         )
-        AppearanceToggle("Serif type", appearance.serif) { onAppearance(appearance.withSerif(it)) }
-        AppearanceToggle("Red letters", redLetter, onRedLetter)
+        AppearanceToggle(DesktopStrings.text(DesktopStringKeys.settings_serif_type), appearance.serif) { onAppearance(appearance.withSerif(it)) }
+        AppearanceToggle(DesktopStrings.text(DesktopStringKeys.settings_red_letters), redLetter, onRedLetter)
     }
 }
 
@@ -1545,7 +1621,7 @@ internal fun AppearanceStepper(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             AppearanceStep(
                 label = "−",
-                description = "Decrease $label",
+                description = DesktopStrings.text(DesktopStringKeys.desktop_reader_decrease, label),
                 enabled = minusEnabled,
                 onClick = onMinus
             )
@@ -1557,11 +1633,17 @@ internal fun AppearanceStepper(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
-                    .semantics { contentDescription = "$label: $value" }
+                    .semantics {
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_reader_stepper_value,
+                            label,
+                            value
+                        )
+                    }
             )
             AppearanceStep(
                 label = "+",
-                description = "Increase $label",
+                description = DesktopStrings.text(DesktopStringKeys.desktop_reader_increase, label),
                 enabled = plusEnabled,
                 onClick = onPlus
             )
@@ -1607,7 +1689,11 @@ private fun ChapterHeading(book: Book?, chapter: Int, translationShort: String) 
             Text(
                 listOfNotNull(
                     book?.genre?.takeIf { it.isNotBlank() }?.uppercase(),
-                    if (book?.testament == "OT") "OLD TESTAMENT" else "NEW TESTAMENT"
+                    if (book?.testament == "OT") {
+                        DesktopStrings.text(DesktopStringKeys.testament_old).uppercase()
+                    } else {
+                        DesktopStrings.text(DesktopStringKeys.testament_new).uppercase()
+                    }
                 ).joinToString("  ·  "),
                 color = c.accent,
                 fontSize = DesktopType.eyebrow,
@@ -1657,7 +1743,7 @@ private fun ChapterHeading(book: Book?, chapter: Int, translationShort: String) 
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Select a verse to add a note, highlight, bookmark or copy it.",
+            DesktopStrings.text(DesktopStringKeys.desktop_reader_select_verse_hint),
             color = c.muted,
             fontSize = DesktopType.caption
         )
@@ -1837,7 +1923,7 @@ private fun StudyPanel(
             )
             val noteBody = store.note(bookId, chapter, verse)
             if (!noteBody.isNullOrBlank()) {
-                SectionLabel("Your note")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.study_your_note))
                 Column(
                     Modifier
                         .fillMaxWidth()
@@ -1867,7 +1953,7 @@ private fun StudyPanel(
             val reference = refLabel(bible.book(bookId), chapter, verse)
             val mentions = store.notesMentioning(reference, bookId, chapter, verse, limit = Int.MAX_VALUE)
             if (mentions.isNotEmpty()) {
-                SectionLabel("Mentioned in your notes")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.study_mentioned_in_notes))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     mentions.forEach { note ->
                         val mentionRef = refLabel(bible.book(note.book), note.chapter, note.verse)
@@ -1878,7 +1964,13 @@ private fun StudyPanel(
                                 .background(c.surfaceAlt.copy(alpha = 0.55f))
                                 .controlFocusRing(RoundedCornerShape(10.dp))
                                 .semantics { role = Role.Button }
-                                .clickable(onClickLabel = "Open note on $mentionRef", role = Role.Button) {
+                                .clickable(
+                                    onClickLabel = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_reader_open_note_a11y,
+                                        mentionRef
+                                    ),
+                                    role = Role.Button
+                                ) {
                                     onOpen(note.book, note.chapter, note.verse)
                                 }
                                 .padding(12.dp)
@@ -1907,13 +1999,26 @@ private fun StudyPanel(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PanelAction("A−", accent = false, description = "Decrease study panel text size") { onPanelScale(-0.1f) }
-                PanelAction("A+", accent = true, description = "Increase study panel text size") { onPanelScale(0.1f) }
+                PanelAction(
+                    "A−",
+                    accent = false,
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_settings_panel_decrease)
+                ) { onPanelScale(-0.1f) }
+                PanelAction(
+                    "A+",
+                    accent = true,
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_settings_panel_increase)
+                ) { onPanelScale(0.1f) }
                 Spacer(Modifier.weight(1f))
-                PanelAction("Close", accent = false, description = "Close study panel", onClick = onClose)
+                PanelAction(
+                    DesktopStrings.text(DesktopStringKeys.common_action_close),
+                    accent = false,
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_reader_close_study_panel),
+                    onClick = onClose
+                )
             }
             if (crossRefs.isNotEmpty()) {
-                SectionLabel("Cross references")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.study_cross_references))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     crossRefs.forEach { ref ->
                         val refTitle = "${bible.book(ref.toBook)?.name ?: ""} ${ref.toChapter}:${ref.toVerseStart}"
@@ -1922,7 +2027,13 @@ private fun StudyPanel(
                                 .background(c.surfaceAlt.copy(alpha = 0.55f))
                                 .controlFocusRing(RoundedCornerShape(10.dp))
                                 .semantics { role = Role.Button }
-                                .clickable(onClickLabel = "Open reference $refTitle", role = Role.Button) {
+                                .clickable(
+                                    onClickLabel = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_reader_open_reference_a11y,
+                                        refTitle
+                                    ),
+                                    role = Role.Button
+                                ) {
                                     onFollow(ref.toBook, ref.toChapter, ref.toVerseStart)
                                     onOpen(ref.toBook, ref.toChapter, ref.toVerseStart)
                                 }
@@ -1954,17 +2065,20 @@ private fun StudyPanel(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SectionLabel("Commentary")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.study_commentary))
                 Spacer(Modifier.weight(1f))
                 StudyDeskButton(
-                    label = "Study desk",
-                    description = "Open the Study desk at $reference",
+                    label = DesktopStrings.text(DesktopStringKeys.desktop_nav_study),
+                    description = DesktopStrings.text(
+                        DesktopStringKeys.desktop_reader_open_study_desk_a11y,
+                        reference
+                    ),
                     primary = false
                 ) { onOpenStudy(bookId, chapter, verse, null) }
             }
             if (commentary.isEmpty()) {
                 Text(
-                    "No commentary on this verse in the installed library.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_reader_no_commentary),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 18.sp
@@ -1976,7 +2090,11 @@ private fun StudyPanel(
                 byWork.forEach { (work, entries) ->
                     val info = DesktopCommentary.work(work)
                     val ranges = entries.map { DesktopCommentary.rangeLabel(it) }.distinct().joinToString(", ")
-                    val openLabel = "Open ${info.shortName} at $reference in the Study desk"
+                    val openLabel = DesktopStrings.text(
+                        DesktopStringKeys.desktop_reader_open_commentary_a11y,
+                        info.shortName,
+                        reference
+                    )
                     Column(
                         Modifier
                             .fillMaxWidth()
@@ -2018,7 +2136,15 @@ private fun StudyPanel(
                 }
             }
             if (interlinear.isNotEmpty()) {
-                SectionLabel(if (interlinear.first().isHebrew) "Hebrew" else "Greek")
+                SectionLabel(
+                    DesktopStrings.text(
+                        if (interlinear.first().isHebrew) {
+                            DesktopStringKeys.settings_lang_hebrew
+                        } else {
+                            DesktopStringKeys.settings_lang_greek
+                        }
+                    )
+                )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     interlinear.forEachIndexed { index, word ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {

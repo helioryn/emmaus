@@ -19,7 +19,7 @@ object DesktopSermons {
     fun templateOf(sermon: Sermon): SermonTemplate = SermonTemplate.from(sermon.template)
 
     fun statusLabel(status: String): String =
-        status.trim().ifBlank { "draft" }.replaceFirstChar { it.uppercase() }
+        sermonStatusLabel(status.trim().ifBlank { "draft" })
 
     /** Live word count and speaking time from the shared model (130 wpm, 1 min floor). */
     fun wordStats(sermon: Sermon): Pair<Int, Int> = SermonBuilder.wordStats(sermon)
@@ -27,7 +27,11 @@ object DesktopSermons {
     /** A copy of [sermon] with fresh ids, ready to save as a separate sermon. */
     fun duplicate(sermon: Sermon): Sermon = sermon.copy(
         id = UUID.randomUUID().toString(),
-        title = if (sermon.title.isBlank()) "" else "${sermon.title} (copy)",
+        title = if (sermon.title.isBlank()) {
+            ""
+        } else {
+            DesktopStrings.text(DesktopStringKeys.desktop_sermons_copy_title, sermon.title)
+        },
         points = sermon.points.map { point -> point.copy(id = UUID.randomUUID().toString()) },
         updated = 0.0
     )
@@ -88,17 +92,27 @@ object DesktopSermons {
      */
     fun markdown(sermon: Sermon, translationName: String): String {
         val out = StringBuilder()
-        val title = escapeInline(sermon.title).ifBlank { "Untitled sermon" }
+        val title = escapeInline(sermon.title)
+            .ifBlank { DesktopStrings.text(DesktopStringKeys.sermons_untitled) }
         out.append("# ").append(title).append("\n\n")
         val series = escapeInline(sermon.series)
         if (series.isNotEmpty()) out.append("*").append(series).append("*\n\n")
         val reference = escapeInline(sermon.reference)
         if (reference.isNotEmpty()) {
-            val translation = escapeInline(translationName).ifBlank { "the Bible" }
-            out.append("**Text:** ").append(reference).append(" · ").append(translation).append("\n\n")
+            val translation = escapeInline(translationName)
+                .ifBlank { DesktopStrings.text(DesktopStringKeys.desktop_sermons_markdown_bible) }
+            out.append("**")
+                .append(DesktopStrings.text(DesktopStringKeys.sermons_text_label))
+                .append(":** ")
+                .append(reference).append(" · ").append(translation).append("\n\n")
         }
         val date = escapeInline(sermon.dateISO)
-        if (date.isNotEmpty()) out.append("**Date:** ").append(date).append("\n\n")
+        if (date.isNotEmpty()) {
+            out.append("**")
+                .append(DesktopStrings.text(DesktopStringKeys.desktop_sermons_markdown_date))
+                .append(":** ")
+                .append(date).append("\n\n")
+        }
 
         fun section(heading: String, body: String) {
             val trimmed = body.trim()
@@ -107,16 +121,18 @@ object DesktopSermons {
                 .append(trimmed).append("\n\n")
         }
 
-        section("Big idea", sermon.bigIdea)
-        section("Fallen condition", sermon.fallenCondition)
-        section("Christ connection", sermon.christConnection)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_big_idea), sermon.bigIdea)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_fallen_condition), sermon.fallenCondition)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_christ_connection), sermon.christConnection)
         val filled = sermon.points.filter {
             it.heading.isNotBlank() || it.notes.isNotBlank() || it.reference.isNotBlank()
         }
         if (filled.isNotEmpty()) {
-            out.append("## Outline\n\n")
+            out.append("## ").append(DesktopStrings.text(DesktopStringKeys.sermons_outline)).append("\n\n")
             filled.forEachIndexed { index, point ->
-                val heading = escapeInline(point.heading).ifBlank { "Point ${index + 1}" }
+                val heading = escapeInline(point.heading).ifBlank {
+                    DesktopStrings.text(DesktopStringKeys.desktop_sermons_markdown_point, index + 1)
+                }
                 out.append("### ").append(index + 1).append(". ").append(heading).append("\n\n")
                 val pointReference = escapeInline(point.reference)
                 if (pointReference.isNotEmpty()) out.append("*").append(pointReference).append("*\n\n")
@@ -126,17 +142,17 @@ object DesktopSermons {
                 if (transition.isNotEmpty()) out.append("*").append(transition).append("*\n\n")
             }
         }
-        section("Introduction", sermon.introduction)
-        section("Illustration", sermon.illustration)
-        section("Application", sermon.application)
-        section("Response", sermon.response)
-        section("Conclusion", sermon.conclusion)
-        section("Prayer", sermon.prayer)
-        section("For this hearer", sermon.audience)
-        section("Study: context", sermon.context)
-        section("Study: observations", sermon.observation)
-        section("Study: interpretation", sermon.interpretation)
-        section("Study notes", sermon.notes)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_introduction), sermon.introduction)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_illustration), sermon.illustration)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_application), sermon.application)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_response), sermon.response)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_conclusion), sermon.conclusion)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_prayer), sermon.prayer)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_audience), sermon.audience)
+        section(DesktopStrings.text(DesktopStringKeys.desktop_sermons_study_context), sermon.context)
+        section(DesktopStrings.text(DesktopStringKeys.desktop_sermons_study_observations), sermon.observation)
+        section(DesktopStrings.text(DesktopStringKeys.desktop_sermons_study_interpretation), sermon.interpretation)
+        section(DesktopStrings.text(DesktopStringKeys.sermons_field_notes), sermon.notes)
         return out.toString()
     }
 
@@ -151,26 +167,38 @@ object DesktopSermons {
             .trim('.', ' ')
             .take(80)
             .trim()
-        return "${cleaned.ifBlank { "Sermon" }}.md"
+        return "${cleaned.ifBlank {
+            DesktopStrings.text(DesktopStringKeys.sermons_default_filename)
+        }}.md"
     }
 
     /** Clear validation for an export destination, or null when it can be written. */
     fun exportError(target: File?): String? {
-        if (target == null) return "Choose where to save the Markdown file."
+        if (target == null) {
+            return DesktopStrings.text(DesktopStringKeys.desktop_sermons_export_choose_dest)
+        }
         val path = target.path.trim()
-        if (path.isEmpty()) return "Choose where to save the Markdown file."
+        if (path.isEmpty()) {
+            return DesktopStrings.text(DesktopStringKeys.desktop_sermons_export_choose_dest)
+        }
         if (target.isDirectory) {
-            return "That path is a folder. Choose a file name ending in .md."
+            return DesktopStrings.text(DesktopStringKeys.desktop_sermons_export_is_folder)
         }
         if (path.endsWith("/") || target.name.isBlank()) {
-            return "Choose a file name, for example Sermon.md."
+            return DesktopStrings.text(DesktopStringKeys.desktop_sermons_export_name_example)
         }
         val parent = target.absoluteFile.parentFile
         if (parent == null || !parent.exists()) {
-            return "The folder does not exist: ${parent?.path ?: path}"
+            return DesktopStrings.text(
+                DesktopStringKeys.desktop_sermons_export_no_folder,
+                parent?.path ?: path
+            )
         }
         if (!parent.isDirectory) {
-            return "That folder path is not a folder: ${parent.path}"
+            return DesktopStrings.text(
+                DesktopStringKeys.desktop_sermons_export_not_folder,
+                parent.path
+            )
         }
         return null
     }
@@ -183,7 +211,11 @@ object DesktopSermons {
             null
         } catch (error: Exception) {
             val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
-            "Could not save ${target.name}: $reason"
+            DesktopStrings.text(
+                DesktopStringKeys.desktop_sermons_export_failed,
+                target.name,
+                reason
+            )
         }
     }
 
