@@ -45,6 +45,8 @@ class UserStore(private val file: File) {
     val noteTags = mutableStateMapOf<String, List<String>>()
     /** Sermons, newest edit first. */
     val sermons = mutableStateListOf<Sermon>()
+    /** During-service sermon notes, newest edit first. */
+    val sermonNotes = mutableStateListOf<SermonNote>()
     /** Saved threads the reader is following. */
     val threads = mutableStateListOf<SavedThread>()
     var activeThreadId by mutableStateOf<String?>(null)
@@ -76,7 +78,7 @@ class UserStore(private val file: File) {
         "notes", "noteTimes", "highlights", "bookmarks", "noteTags",
         "history", "activityDays", "translationsUsed", "planDays",
         "threads", "activeThreadId", "milestones", "milestoneSeen",
-        "pathProgress", "settings", "sermons", "events",
+        "pathProgress", "settings", "sermons", "sermonNotes", "events",
         "memoryVerses", "memoryReviewDays", "readingLog"
     )
 
@@ -137,6 +139,7 @@ class UserStore(private val file: File) {
         }
         readNoteTags(root.optJSONObject("noteTags"))
         root.optJSONArray("sermons")?.let { readSermons(it) }
+        readSermonNotes(root.optJSONArray("sermonNotes"))
         threads.clear()
         threads.addAll(Threads.fromJsonArray(root.optJSONArray("threads")))
         activeThreadId = root.optString("activeThreadId").takeIf { it.isNotBlank() }
@@ -241,6 +244,7 @@ class UserStore(private val file: File) {
         root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
         root.put("noteTags", noteTagsJson())
         root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
+        root.put("sermonNotes", SermonNotes.toJsonArray(sermonNotes))
         root.put("threads", Threads.toJsonArray(threads))
         activeThreadId?.let { root.put("activeThreadId", it) }
         root.put("milestones", JSONObject(milestones.toMap() as Map<*, *>))
@@ -696,6 +700,7 @@ class UserStore(private val file: File) {
         root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
         root.put("noteTags", noteTagsJson())
         root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
+        root.put("sermonNotes", SermonNotes.toJsonArray(sermonNotes))
         root.put("threads", Threads.toJsonArray(threads))
         activeThreadId?.let { root.put("activeThreadId", it) }
         root.put("milestones", JSONObject(milestones.toMap() as Map<*, *>))
@@ -737,6 +742,10 @@ class UserStore(private val file: File) {
         }
         readNoteTags(root.optJSONObject("noteTags"))
         root.optJSONArray("sermons")?.let { readSermons(it) }
+        root.optJSONArray("sermonNotes")?.let { array ->
+            sermonNotes.clear()
+            sermonNotes.addAll(SermonNotes.parseArray(array))
+        }
         root.optJSONArray("threads")?.let { array ->
             threads.clear()
             threads.addAll(Threads.fromJsonArray(array))
@@ -971,6 +980,36 @@ class UserStore(private val file: File) {
     }
 
     fun sermon(id: String): Sermon? = sermons.firstOrNull { it.id == id }
+
+    // Sermon notes (during-service notes)
+
+    private fun readSermonNotes(array: JSONArray?) {
+        val byId = sermonNotes.associateBy { it.id }.toMutableMap()
+        for (note in SermonNotes.parseArray(array)) byId[note.id] = note
+        sermonNotes.clear()
+        sermonNotes.addAll(byId.values.sortedByDescending { it.updated })
+    }
+
+    /** Saves a sermon note, stamping its edit time. Returns the stored copy. */
+    fun saveSermonNote(note: SermonNote): SermonNote {
+        val saved = note.copy(updated = System.currentTimeMillis() / 1000.0)
+        val next = (sermonNotes.filter { it.id != saved.id } + saved)
+            .sortedByDescending { it.updated }
+        sermonNotes.clear()
+        sermonNotes.addAll(next)
+        save()
+        changed()
+        return saved
+    }
+
+    fun deleteSermonNote(id: String) {
+        if (sermonNotes.removeAll { it.id == id }) {
+            save()
+            changed()
+        }
+    }
+
+    fun sermonNote(id: String): SermonNote? = sermonNotes.firstOrNull { it.id == id }
 
     // Reading plans
 

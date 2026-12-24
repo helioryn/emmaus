@@ -656,6 +656,18 @@
         "other": "{count} entrées de lecture"
       }
     },
+    "desktop_backup_summary_sermon_notes": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} note de sermon",
+        "other": "{count} notes de sermon"
+      }
+    },
     "desktop_backup_summary_sermons": {
       "args": [
         {
@@ -6663,6 +6675,258 @@
     },
     "search_tips_title": {
       "text": "Essayez"
+    },
+    "sermon_notes_add": {
+      "text": "Ajouter"
+    },
+    "sermon_notes_add_photo": {
+      "text": "Ajouter une photo"
+    },
+    "sermon_notes_back_a11y": {
+      "text": "Retour aux notes de sermon"
+    },
+    "sermon_notes_change_kind_a11y": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "text": "Changer le type. Actuellement : {kind}"
+    },
+    "sermon_notes_chip_adjust": {
+      "text": "Ajuster la plage"
+    },
+    "sermon_notes_chip_decrease_a11y": {
+      "text": "Dernier verset précédent"
+    },
+    "sermon_notes_chip_end_verse": {
+      "text": "Dernier verset"
+    },
+    "sermon_notes_chip_increase_a11y": {
+      "text": "Dernier verset suivant"
+    },
+    "sermon_notes_chip_invalid_range": {
+      "text": "Cette plage ne fonctionne pas. Vérifiez les numéros de verset."
+    },
+    "sermon_notes_chip_open_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir {reference}"
+    },
+    "sermon_notes_chip_open_passage": {
+      "text": "Ouvrir le passage"
+    },
+    "sermon_notes_chip_save": {
+      "text": "Enregistrer la plage"
+    },
+    "sermon_notes_composer_placeholder": {
+      "text": "Écrivez une note ou une référence comme John 3:16-18"
+    },
+    "sermon_notes_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} note de sermon",
+        "other": "{count} notes de sermon"
+      }
+    },
+    "sermon_notes_date_today": {
+      "text": "Aujourd'hui"
+    },
+    "sermon_notes_date_yesterday": {
+      "text": "Hier"
+    },
+    "sermon_notes_delete": {
+      "text": "Supprimer la note"
+    },
+    "sermon_notes_delete_confirm": {
+      "text": "Supprimer cette note de sermon ? Cette action est irréversible."
+    },
+    "sermon_notes_empty_body": {
+      "text": "Commencez une note au début du culte. Écrivez librement ; une référence biblique devient une pastille de verset."
+    },
+    "sermon_notes_empty_title": {
+      "text": "Aucune note de sermon pour l'instant"
+    },
+    "sermon_notes_entries_empty": {
+      "text": "Rien d'ajouté pour l'instant. Écrivez votre première note ci-dessous."
+    },
+    "sermon_notes_entry_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} entrée",
+        "other": "{count} entrées"
+      }
+    },
+    "sermon_notes_export_a11y": {
+      "text": "Exporter cette note"
+    },
+    "sermon_notes_export_error": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible d'enregistrer : {detail}"
+    },
+    "sermon_notes_export_json": {
+      "text": "Exporter en JSON"
+    },
+    "sermon_notes_export_markdown": {
+      "text": "Exporter en Markdown"
+    },
+    "sermon_notes_export_saved": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Enregistré dans {path}"
+    },
+    "sermon_notes_export_title": {
+      "text": "Exporter la note de sermon"
+    },
+    "sermon_notes_field_church": {
+      "text": "Église"
+    },
+    "sermon_notes_field_date": {
+      "text": "Date"
+    },
+    "sermon_notes_field_preacher": {
+      "text": "Prédicateur"
+    },
+    "sermon_notes_field_series": {
+      "text": "Série"
+    },
+    "sermon_notes_field_title": {
+      "text": "Titre"
+    },
+    "sermon_notes_filter_all": {
+      "text": "Toutes"
+    },
+    "sermon_notes_hint_bad_chapter": {
+      "text": "Ce chapitre n'est pas dans ce livre."
+    },
+    "sermon_notes_hint_bad_range": {
+      "text": "Vérifiez la plage de versets."
+    },
+    "sermon_notes_hint_missing_verse": {
+      "text": "Ce verset n'est pas dans cette traduction."
+    },
+    "sermon_notes_home_hint": {
+      "text": "Prendre des notes pendant le culte"
+    },
+    "sermon_notes_in_notebook": {
+      "args": [
+        {
+          "name": "titles",
+          "type": "string"
+        }
+      ],
+      "text": "Aussi dans les notes de sermon : {titles}"
+    },
+    "sermon_notes_kind_label_a11y": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "text": "Type : {kind}"
+    },
+    "sermon_notes_kind_note": {
+      "text": "Note"
+    },
+    "sermon_notes_kind_point": {
+      "text": "Point principal"
+    },
+    "sermon_notes_kind_prayer": {
+      "text": "Prière"
+    },
+    "sermon_notes_kind_question": {
+      "text": "Question"
+    },
+    "sermon_notes_kind_todo": {
+      "text": "À faire"
+    },
+    "sermon_notes_new": {
+      "text": "Commencer une note"
+    },
+    "sermon_notes_notebook": {
+      "text": "Carnet"
+    },
+    "sermon_notes_notebook_empty": {
+      "text": "Aucune note du carnet pour ces versets pour l'instant."
+    },
+    "sermon_notes_notebook_row_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir la note sur {reference}"
+    },
+    "sermon_notes_open_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir la note de sermon {title}"
+    },
+    "sermon_notes_open_notebook": {
+      "text": "Ouvrir le carnet"
+    },
+    "sermon_notes_photo_a11y": {
+      "text": "Photo des diapositives ou du bulletin"
+    },
+    "sermon_notes_photo_error": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible d'ajouter cette photo : {detail}"
+    },
+    "sermon_notes_photos": {
+      "text": "Photos"
+    },
+    "sermon_notes_prefix_hint": {
+      "text": "Raccourcis : * point principal · [ ] à faire · ? question · ! prière"
+    },
+    "sermon_notes_remove_entry_a11y": {
+      "text": "Retirer l'entrée"
+    },
+    "sermon_notes_remove_photo_a11y": {
+      "text": "Retirer la photo"
+    },
+    "sermon_notes_subtitle": {
+      "text": "Notes pendant le culte. Écrivez librement ; une référence comme John 3:16-18 devient une pastille de verset. Tout reste sur cet appareil."
+    },
+    "sermon_notes_title": {
+      "text": "Notes de sermon"
+    },
+    "sermon_notes_untitled": {
+      "text": "Note de sermon sans titre"
     },
     "sermons_add_commentary": {
       "text": "Ajouter un commentaire"

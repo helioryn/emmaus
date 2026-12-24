@@ -151,7 +151,7 @@ struct CommandPaletteView: View {
         var out: [Item] = []
 
         if q.isEmpty {
-            for s in [AppSection.search, .wordStudy, .dictionary, .topics, .plans, .memory, .notebook, .home] {
+            for s in [AppSection.search, .wordStudy, .dictionary, .topics, .plans, .memory, .notebook, .sermonNotes, .home] {
                 out.append(Item(id: "section-\(s.rawValue)", icon: s.icon, title: s.title,
                                 subtitle: sectionSubtitle(s), action: { app.section = s }))
             }
@@ -233,6 +233,7 @@ struct CommandPaletteView: View {
         case .journey: return "Your rhythm, garden and marks"
         case .follow: return "Threads and guided paths"
         case .memory: return "Verses to memorise with gentle spaced review"
+        case .sermonNotes: return "During-service notes, verse chips and prayers"
         default: return ""
         }
     }

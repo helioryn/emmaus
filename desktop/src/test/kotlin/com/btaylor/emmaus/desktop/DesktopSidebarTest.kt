@@ -16,7 +16,7 @@ class DesktopSidebarTest {
             listOf(
                 "Home", "Read", "Study desk", "Search", "Journey", "Follow", "Notebook",
                 "Dictionary", "Topics", "Translations & packs", "Reading plans", "Sermons",
-                "Memory"
+                "Sermon notes", "Memory"
             ),
             items.map { it.title }
         )

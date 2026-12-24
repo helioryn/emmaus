@@ -82,6 +82,8 @@ final class UserStore: ObservableObject {
     @Published private(set) var activityDays: Set<String> = []
     @Published private(set) var recentReadings: [Location] = []
     @Published private(set) var sermons: [Sermon] = []
+    /// During-service sermon notes, newest edit first.
+    @Published private(set) var sermonNotes: [SermonNote] = []
     @Published private(set) var noteTags: [VerseKey: [String]] = [:]
     @Published private(set) var threads: [SavedThread] = []
     @Published private(set) var earnedMilestones: Set<String> = []
@@ -119,6 +121,7 @@ final class UserStore: ObservableObject {
         db.restrictPermissions()
         loadAll()
         reloadSermons()
+        reloadSermonNotes()
     }
 
     /// Opens the personal database. A file that fails `quick_check` (or cannot be
@@ -180,6 +183,9 @@ final class UserStore: ObservableObject {
             application TEXT, conclusion TEXT, prayer TEXT, notes TEXT, status TEXT, updated REAL,
             context TEXT, observation TEXT, interpretation TEXT, fallen_condition TEXT,
             christ_connection TEXT, audience TEXT, response TEXT);
+        CREATE TABLE IF NOT EXISTS sermon_notes(
+            id TEXT PRIMARY KEY, title TEXT, series TEXT, preacher TEXT, church TEXT,
+            date_iso TEXT, entries TEXT, photos TEXT, updated REAL);
         CREATE TABLE IF NOT EXISTS threads(
             id TEXT PRIMARY KEY, title TEXT, updated REAL);
         CREATE TABLE IF NOT EXISTS thread_stops(
@@ -473,6 +479,45 @@ final class UserStore: ObservableObject {
 
     func deleteSermon(_ id: String) {
         if persist("DELETE FROM sermons WHERE id=?", [id]) { reloadSermons(); changed() }
+    }
+
+    // MARK: - Sermon notes (during-service notes)
+
+    func reloadSermonNotes() {
+        sermonNotes = db.rows("SELECT * FROM sermon_notes ORDER BY updated DESC").compactMap { row in
+            guard let id = row["id"] as? String, !id.isEmpty else { return nil }
+            var note = SermonNote(id: id)
+            note.title = row["title"] as? String ?? ""
+            note.series = row["series"] as? String ?? ""
+            note.preacher = row["preacher"] as? String ?? ""
+            note.church = row["church"] as? String ?? ""
+            note.dateISO = row["date_iso"] as? String ?? ""
+            note.entries = SermonNotes.decodeEntries(row["entries"] as? String)
+            note.photos = SermonNotes.decodePhotos(row["photos"] as? String)
+            note.updated = row["updated"] as? Double ?? 0
+            return note
+        }
+    }
+
+    /// Saves a sermon note, stamping its edit time (epoch seconds). Returns success.
+    @discardableResult
+    func saveSermonNote(_ note: SermonNote) -> Bool {
+        let sql = "INSERT OR REPLACE INTO sermon_notes(id,title,series,preacher,church,date_iso,entries,photos,updated) VALUES(?,?,?,?,?,?,?,?,?)"
+        let ok = persist(sql, [
+            note.id, note.title, note.series, note.preacher, note.church, note.dateISO,
+            SermonNotes.encodeEntries(note.entries), SermonNotes.encodePhotos(note.photos),
+            Date().timeIntervalSince1970
+        ])
+        if ok { reloadSermonNotes(); changed() }
+        return ok
+    }
+
+    func deleteSermonNote(_ id: String) {
+        if persist("DELETE FROM sermon_notes WHERE id=?", [id]) { reloadSermonNotes(); changed() }
+    }
+
+    func sermonNote(id: String) -> SermonNote? {
+        sermonNotes.first { $0.id == id }
     }
 
     func recordHistory(book: Int, chapter: Int) {

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.BookNote
 import com.btaylor.emmaus.data.NoteSearch
+import com.btaylor.emmaus.data.SermonNotes
 import com.btaylor.emmaus.data.refLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -414,6 +415,7 @@ fun DesktopNotebookScreen(
                     store = store,
                     books = books,
                     notes = visibleNotes,
+                    sermonBacklinks = SermonNotes.backlinks(store.sermonNotes.toList(), books),
                     filtering = filtering,
                     onOpen = onOpen,
                     onEdit = { editing = it },
@@ -466,6 +468,7 @@ private fun NotesList(
     store: DesktopUserStore,
     books: List<Book>,
     notes: List<BookNote>,
+    sermonBacklinks: Map<String, List<String>> = emptyMap(),
     filtering: Boolean,
     onOpen: (Int, Int, Int) -> Unit,
     onEdit: (BookNote) -> Unit,
@@ -576,6 +579,18 @@ private fun NotesList(
                     Text(
                         DesktopStrings.plural(DesktopStringKeys.desktop_notebook_mentions, mentions),
                         color = c.muted,
+                        fontSize = DesktopType.caption
+                    )
+                }
+                val sermonTitles = sermonBacklinks["${note.book}-${note.chapter}-${note.verse}"].orEmpty()
+                if (sermonTitles.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        DesktopStrings.text(
+                            DesktopStringKeys.sermon_notes_in_notebook,
+                            sermonTitles.joinToString(", ")
+                        ),
+                        color = c.accent,
                         fontSize = DesktopType.caption
                     )
                 }

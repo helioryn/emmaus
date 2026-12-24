@@ -77,7 +77,7 @@ struct SidebarView: View {
     private var nav: some View {
         let t = app.theme
         return VStack(spacing: 2) {
-            ForEach([AppSection.home, .journey, .follow, .memory, .read, .search, .library, .notebook]) { item in
+            ForEach([AppSection.home, .journey, .follow, .memory, .read, .search, .library, .sermonNotes, .notebook]) { item in
                 Button {
                     app.section = item
                 } label: {
@@ -261,6 +261,7 @@ struct RootView: View {
                     case .search: SearchView()
                     case .library: LibraryView()
                     case .sermons: SermonsView()
+                    case .sermonNotes: SermonNotesView()
                     case .wordStudy: WordStudyView()
                     case .dictionary: DictionaryView()
                     case .topics: TopicsView()

@@ -129,6 +129,7 @@ internal object DesktopStringKeys {
     const val desktop_backup_summary_notes = "desktop_backup_summary_notes"
     const val desktop_backup_summary_plan_days = "desktop_backup_summary_plan_days"
     const val desktop_backup_summary_reading_log = "desktop_backup_summary_reading_log"
+    const val desktop_backup_summary_sermon_notes = "desktop_backup_summary_sermon_notes"
     const val desktop_backup_summary_sermons = "desktop_backup_summary_sermons"
     const val desktop_backup_summary_settings = "desktop_backup_summary_settings"
     const val desktop_backup_summary_threads = "desktop_backup_summary_threads"
@@ -1309,6 +1310,66 @@ internal object DesktopStringKeys {
     const val search_subtitle = "search_subtitle"
     const val search_tips_body = "search_tips_body"
     const val search_tips_title = "search_tips_title"
+    const val sermon_notes_add = "sermon_notes_add"
+    const val sermon_notes_add_photo = "sermon_notes_add_photo"
+    const val sermon_notes_back_a11y = "sermon_notes_back_a11y"
+    const val sermon_notes_change_kind_a11y = "sermon_notes_change_kind_a11y"
+    const val sermon_notes_chip_adjust = "sermon_notes_chip_adjust"
+    const val sermon_notes_chip_decrease_a11y = "sermon_notes_chip_decrease_a11y"
+    const val sermon_notes_chip_end_verse = "sermon_notes_chip_end_verse"
+    const val sermon_notes_chip_increase_a11y = "sermon_notes_chip_increase_a11y"
+    const val sermon_notes_chip_invalid_range = "sermon_notes_chip_invalid_range"
+    const val sermon_notes_chip_open_a11y = "sermon_notes_chip_open_a11y"
+    const val sermon_notes_chip_open_passage = "sermon_notes_chip_open_passage"
+    const val sermon_notes_chip_save = "sermon_notes_chip_save"
+    const val sermon_notes_composer_placeholder = "sermon_notes_composer_placeholder"
+    const val sermon_notes_count = "sermon_notes_count"
+    const val sermon_notes_date_today = "sermon_notes_date_today"
+    const val sermon_notes_date_yesterday = "sermon_notes_date_yesterday"
+    const val sermon_notes_delete = "sermon_notes_delete"
+    const val sermon_notes_delete_confirm = "sermon_notes_delete_confirm"
+    const val sermon_notes_empty_body = "sermon_notes_empty_body"
+    const val sermon_notes_empty_title = "sermon_notes_empty_title"
+    const val sermon_notes_entries_empty = "sermon_notes_entries_empty"
+    const val sermon_notes_entry_count = "sermon_notes_entry_count"
+    const val sermon_notes_export_a11y = "sermon_notes_export_a11y"
+    const val sermon_notes_export_error = "sermon_notes_export_error"
+    const val sermon_notes_export_json = "sermon_notes_export_json"
+    const val sermon_notes_export_markdown = "sermon_notes_export_markdown"
+    const val sermon_notes_export_saved = "sermon_notes_export_saved"
+    const val sermon_notes_export_title = "sermon_notes_export_title"
+    const val sermon_notes_field_church = "sermon_notes_field_church"
+    const val sermon_notes_field_date = "sermon_notes_field_date"
+    const val sermon_notes_field_preacher = "sermon_notes_field_preacher"
+    const val sermon_notes_field_series = "sermon_notes_field_series"
+    const val sermon_notes_field_title = "sermon_notes_field_title"
+    const val sermon_notes_filter_all = "sermon_notes_filter_all"
+    const val sermon_notes_hint_bad_chapter = "sermon_notes_hint_bad_chapter"
+    const val sermon_notes_hint_bad_range = "sermon_notes_hint_bad_range"
+    const val sermon_notes_hint_missing_verse = "sermon_notes_hint_missing_verse"
+    const val sermon_notes_home_hint = "sermon_notes_home_hint"
+    const val sermon_notes_in_notebook = "sermon_notes_in_notebook"
+    const val sermon_notes_kind_label_a11y = "sermon_notes_kind_label_a11y"
+    const val sermon_notes_kind_note = "sermon_notes_kind_note"
+    const val sermon_notes_kind_point = "sermon_notes_kind_point"
+    const val sermon_notes_kind_prayer = "sermon_notes_kind_prayer"
+    const val sermon_notes_kind_question = "sermon_notes_kind_question"
+    const val sermon_notes_kind_todo = "sermon_notes_kind_todo"
+    const val sermon_notes_new = "sermon_notes_new"
+    const val sermon_notes_notebook = "sermon_notes_notebook"
+    const val sermon_notes_notebook_empty = "sermon_notes_notebook_empty"
+    const val sermon_notes_notebook_row_a11y = "sermon_notes_notebook_row_a11y"
+    const val sermon_notes_open_a11y = "sermon_notes_open_a11y"
+    const val sermon_notes_open_notebook = "sermon_notes_open_notebook"
+    const val sermon_notes_photo_a11y = "sermon_notes_photo_a11y"
+    const val sermon_notes_photo_error = "sermon_notes_photo_error"
+    const val sermon_notes_photos = "sermon_notes_photos"
+    const val sermon_notes_prefix_hint = "sermon_notes_prefix_hint"
+    const val sermon_notes_remove_entry_a11y = "sermon_notes_remove_entry_a11y"
+    const val sermon_notes_remove_photo_a11y = "sermon_notes_remove_photo_a11y"
+    const val sermon_notes_subtitle = "sermon_notes_subtitle"
+    const val sermon_notes_title = "sermon_notes_title"
+    const val sermon_notes_untitled = "sermon_notes_untitled"
     const val sermons_add_commentary = "sermons_add_commentary"
     const val sermons_add_cross_refs = "sermons_add_cross_refs"
     const val sermons_add_point = "sermons_add_point"
@@ -1526,7 +1587,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1515)
+        val map = LinkedHashMap<String, DesktopString>(1576)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1651,6 +1712,7 @@ internal object DesktopStringsGenerated {
         map["desktop_backup_summary_notes"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} note", "other" to "{count} notes"))
         map["desktop_backup_summary_plan_days"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} plan day", "other" to "{count} plan days"))
         map["desktop_backup_summary_reading_log"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} reading entry", "other" to "{count} reading entries"))
+        map["desktop_backup_summary_sermon_notes"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} sermon note", "other" to "{count} sermon notes"))
         map["desktop_backup_summary_sermons"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} sermon", "other" to "{count} sermons"))
         map["desktop_backup_summary_settings"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} setting", "other" to "{count} settings"))
         map["desktop_backup_summary_threads"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} thread", "other" to "{count} threads"))
@@ -2831,6 +2893,66 @@ internal object DesktopStringsGenerated {
         map["search_subtitle"] = DesktopString(text = "Every word of the offline library")
         map["search_tips_body"] = DesktopString(text = "Quotes search an exact phrase. A Strong's number jumps to the lexicon. A reference like John 3:16 jumps straight to the verse. Hebrew points and Greek accents are optional.")
         map["search_tips_title"] = DesktopString(text = "Try")
+        map["sermon_notes_add"] = DesktopString(text = "Add")
+        map["sermon_notes_add_photo"] = DesktopString(text = "Add photo")
+        map["sermon_notes_back_a11y"] = DesktopString(text = "Back to sermon notes")
+        map["sermon_notes_change_kind_a11y"] = DesktopString(args = listOf(DesktopArg("kind", "string")), text = "Change type. Currently {kind}")
+        map["sermon_notes_chip_adjust"] = DesktopString(text = "Adjust range")
+        map["sermon_notes_chip_decrease_a11y"] = DesktopString(text = "Earlier last verse")
+        map["sermon_notes_chip_end_verse"] = DesktopString(text = "Last verse")
+        map["sermon_notes_chip_increase_a11y"] = DesktopString(text = "Later last verse")
+        map["sermon_notes_chip_invalid_range"] = DesktopString(text = "That range doesn't work. Check the verse numbers.")
+        map["sermon_notes_chip_open_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Open {reference}")
+        map["sermon_notes_chip_open_passage"] = DesktopString(text = "Open passage")
+        map["sermon_notes_chip_save"] = DesktopString(text = "Save range")
+        map["sermon_notes_composer_placeholder"] = DesktopString(text = "Write a note, or a reference like John 3:16-18")
+        map["sermon_notes_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} sermon note", "other" to "{count} sermon notes"))
+        map["sermon_notes_date_today"] = DesktopString(text = "Today")
+        map["sermon_notes_date_yesterday"] = DesktopString(text = "Yesterday")
+        map["sermon_notes_delete"] = DesktopString(text = "Delete note")
+        map["sermon_notes_delete_confirm"] = DesktopString(text = "Delete this sermon note? This cannot be undone.")
+        map["sermon_notes_empty_body"] = DesktopString(text = "Start a note when the service begins. Write freely; a Bible reference becomes a verse chip.")
+        map["sermon_notes_empty_title"] = DesktopString(text = "No sermon notes yet")
+        map["sermon_notes_entries_empty"] = DesktopString(text = "Nothing added yet. Write your first note below.")
+        map["sermon_notes_entry_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} entry", "other" to "{count} entries"))
+        map["sermon_notes_export_a11y"] = DesktopString(text = "Export this note")
+        map["sermon_notes_export_error"] = DesktopString(args = listOf(DesktopArg("detail", "string")), text = "Could not save: {detail}")
+        map["sermon_notes_export_json"] = DesktopString(text = "Export JSON")
+        map["sermon_notes_export_markdown"] = DesktopString(text = "Export Markdown")
+        map["sermon_notes_export_saved"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "Saved to {path}")
+        map["sermon_notes_export_title"] = DesktopString(text = "Export sermon note")
+        map["sermon_notes_field_church"] = DesktopString(text = "Church")
+        map["sermon_notes_field_date"] = DesktopString(text = "Date")
+        map["sermon_notes_field_preacher"] = DesktopString(text = "Preacher")
+        map["sermon_notes_field_series"] = DesktopString(text = "Series")
+        map["sermon_notes_field_title"] = DesktopString(text = "Title")
+        map["sermon_notes_filter_all"] = DesktopString(text = "All")
+        map["sermon_notes_hint_bad_chapter"] = DesktopString(text = "That chapter isn't in that book.")
+        map["sermon_notes_hint_bad_range"] = DesktopString(text = "Check the verse range.")
+        map["sermon_notes_hint_missing_verse"] = DesktopString(text = "That verse isn't in this translation.")
+        map["sermon_notes_home_hint"] = DesktopString(text = "Capture notes during the service")
+        map["sermon_notes_in_notebook"] = DesktopString(args = listOf(DesktopArg("titles", "string")), text = "Also in sermon notes: {titles}")
+        map["sermon_notes_kind_label_a11y"] = DesktopString(args = listOf(DesktopArg("kind", "string")), text = "Type: {kind}")
+        map["sermon_notes_kind_note"] = DesktopString(text = "Note")
+        map["sermon_notes_kind_point"] = DesktopString(text = "Main point")
+        map["sermon_notes_kind_prayer"] = DesktopString(text = "Prayer")
+        map["sermon_notes_kind_question"] = DesktopString(text = "Question")
+        map["sermon_notes_kind_todo"] = DesktopString(text = "To-do")
+        map["sermon_notes_new"] = DesktopString(text = "Start a note")
+        map["sermon_notes_notebook"] = DesktopString(text = "Notebook")
+        map["sermon_notes_notebook_empty"] = DesktopString(text = "No notebook notes for these verses yet.")
+        map["sermon_notes_notebook_row_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Open note on {reference}")
+        map["sermon_notes_open_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Open sermon note {title}")
+        map["sermon_notes_open_notebook"] = DesktopString(text = "Open Notebook")
+        map["sermon_notes_photo_a11y"] = DesktopString(text = "Photo of slides or bulletin")
+        map["sermon_notes_photo_error"] = DesktopString(args = listOf(DesktopArg("detail", "string")), text = "Could not add that photo: {detail}")
+        map["sermon_notes_photos"] = DesktopString(text = "Photos")
+        map["sermon_notes_prefix_hint"] = DesktopString(text = "Shortcuts: * main point · [ ] to-do · ? question · ! prayer")
+        map["sermon_notes_remove_entry_a11y"] = DesktopString(text = "Remove entry")
+        map["sermon_notes_remove_photo_a11y"] = DesktopString(text = "Remove photo")
+        map["sermon_notes_subtitle"] = DesktopString(text = "During-service notes. Write freely; a reference like John 3:16-18 becomes a verse chip. Everything stays on this device.")
+        map["sermon_notes_title"] = DesktopString(text = "Sermon notes")
+        map["sermon_notes_untitled"] = DesktopString(text = "Untitled sermon note")
         map["sermons_add_commentary"] = DesktopString(text = "Add commentary")
         map["sermons_add_cross_refs"] = DesktopString(text = "Add cross-references")
         map["sermons_add_point"] = DesktopString(text = "Add point")

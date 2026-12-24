@@ -7,11 +7,11 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`, 1515 keys) |
-| Spanish | `localization/es.json` | AI-drafted full table (1515/1515 keys), **pending native review** |
-| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1515/1515 keys), **pending native review** |
-| French | `localization/fr.json` | AI-drafted full table (1515/1515 keys), **pending native review** |
-| German | `localization/de.json` | AI-drafted full table (1515/1515 keys), **pending native review** |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 1576 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (1576/1576 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1576/1576 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (1576/1576 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (1576/1576 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
 Translations are AI-drafted from `en.json` against the biblical-term glossary
@@ -284,7 +284,7 @@ translation codes, licence names or attribution URLs.
   states, chapter heading testaments and hint, study panel notes/mentions/
   cross-references/commentary/interlinear sections and a11y, startup messages)
   — pass 7.
-- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1515).
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1576).
 - **Still hardcoded English (next slices):** shared Markdown export
   headings/body layout (`NoteExport`/`Handout` data models — needs a
   shared-data slice), shared `SermonTemplate` titles/summaries/prompts, desktop

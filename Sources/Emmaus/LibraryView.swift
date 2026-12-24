@@ -14,6 +14,7 @@ struct LibraryView: View {
         Entry(section: .journey, subtitle: "Your rhythm, garden and the marks along the way"),
         Entry(section: .follow, subtitle: "Threads through Scripture and guided reading paths"),
         Entry(section: .sermons, subtitle: "Outlines, illustrations and handouts for preaching"),
+        Entry(section: .sermonNotes, subtitle: "Notes during the service; references become verse chips"),
         Entry(section: .wordStudy, subtitle: "Strong's numbers, original words and every occurrence"),
         Entry(section: .dictionary, subtitle: "Easton, Smith and Hitchcock Bible dictionaries"),
         Entry(section: .topics, subtitle: "Nave's topical index, by subject"),

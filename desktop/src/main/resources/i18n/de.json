@@ -656,6 +656,18 @@
         "other": "{count} Lesetagebuch-Einträge"
       }
     },
+    "desktop_backup_summary_sermon_notes": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} Predigtnotiz",
+        "other": "{count} Predigtnotizen"
+      }
+    },
     "desktop_backup_summary_sermons": {
       "args": [
         {
@@ -6663,6 +6675,258 @@
     },
     "search_tips_title": {
       "text": "Probiere"
+    },
+    "sermon_notes_add": {
+      "text": "Hinzufügen"
+    },
+    "sermon_notes_add_photo": {
+      "text": "Foto hinzufügen"
+    },
+    "sermon_notes_back_a11y": {
+      "text": "Zurück zu den Predigtnotizen"
+    },
+    "sermon_notes_change_kind_a11y": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "text": "Typ ändern. Aktuell: {kind}"
+    },
+    "sermon_notes_chip_adjust": {
+      "text": "Bereich anpassen"
+    },
+    "sermon_notes_chip_decrease_a11y": {
+      "text": "Vorheriger letzter Vers"
+    },
+    "sermon_notes_chip_end_verse": {
+      "text": "Letzter Vers"
+    },
+    "sermon_notes_chip_increase_a11y": {
+      "text": "Nächster letzter Vers"
+    },
+    "sermon_notes_chip_invalid_range": {
+      "text": "Dieser Bereich passt nicht. Prüfe die Versnummern."
+    },
+    "sermon_notes_chip_open_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} öffnen"
+    },
+    "sermon_notes_chip_open_passage": {
+      "text": "Abschnitt öffnen"
+    },
+    "sermon_notes_chip_save": {
+      "text": "Bereich speichern"
+    },
+    "sermon_notes_composer_placeholder": {
+      "text": "Notiz schreiben oder eine Stelle wie John 3:16-18 eingeben"
+    },
+    "sermon_notes_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} Predigtnotiz",
+        "other": "{count} Predigtnotizen"
+      }
+    },
+    "sermon_notes_date_today": {
+      "text": "Heute"
+    },
+    "sermon_notes_date_yesterday": {
+      "text": "Gestern"
+    },
+    "sermon_notes_delete": {
+      "text": "Notiz löschen"
+    },
+    "sermon_notes_delete_confirm": {
+      "text": "Diese Predigtnotiz löschen? Das kann nicht rückgängig gemacht werden."
+    },
+    "sermon_notes_empty_body": {
+      "text": "Beginne eine Notiz, wenn der Gottesdienst anfängt. Schreib frei; eine Bibelstelle wird zu einem Vers-Chip."
+    },
+    "sermon_notes_empty_title": {
+      "text": "Noch keine Predigtnotizen"
+    },
+    "sermon_notes_entries_empty": {
+      "text": "Noch nichts hinzugefügt. Schreib unten die erste Notiz."
+    },
+    "sermon_notes_entry_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} Eintrag",
+        "other": "{count} Einträge"
+      }
+    },
+    "sermon_notes_export_a11y": {
+      "text": "Diese Notiz exportieren"
+    },
+    "sermon_notes_export_error": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "Speichern fehlgeschlagen: {detail}"
+    },
+    "sermon_notes_export_json": {
+      "text": "JSON exportieren"
+    },
+    "sermon_notes_export_markdown": {
+      "text": "Markdown exportieren"
+    },
+    "sermon_notes_export_saved": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Gespeichert unter {path}"
+    },
+    "sermon_notes_export_title": {
+      "text": "Predigtnotiz exportieren"
+    },
+    "sermon_notes_field_church": {
+      "text": "Gemeinde"
+    },
+    "sermon_notes_field_date": {
+      "text": "Datum"
+    },
+    "sermon_notes_field_preacher": {
+      "text": "Prediger"
+    },
+    "sermon_notes_field_series": {
+      "text": "Reihe"
+    },
+    "sermon_notes_field_title": {
+      "text": "Titel"
+    },
+    "sermon_notes_filter_all": {
+      "text": "Alle"
+    },
+    "sermon_notes_hint_bad_chapter": {
+      "text": "Dieses Kapitel gibt es in diesem Buch nicht."
+    },
+    "sermon_notes_hint_bad_range": {
+      "text": "Prüfe den Versbereich."
+    },
+    "sermon_notes_hint_missing_verse": {
+      "text": "Diesen Vers gibt es in dieser Übersetzung nicht."
+    },
+    "sermon_notes_home_hint": {
+      "text": "Notizen während des Gottesdienstes aufschreiben"
+    },
+    "sermon_notes_in_notebook": {
+      "args": [
+        {
+          "name": "titles",
+          "type": "string"
+        }
+      ],
+      "text": "Auch in Predigtnotizen: {titles}"
+    },
+    "sermon_notes_kind_label_a11y": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "text": "Typ: {kind}"
+    },
+    "sermon_notes_kind_note": {
+      "text": "Notiz"
+    },
+    "sermon_notes_kind_point": {
+      "text": "Kernpunkt"
+    },
+    "sermon_notes_kind_prayer": {
+      "text": "Gebet"
+    },
+    "sermon_notes_kind_question": {
+      "text": "Frage"
+    },
+    "sermon_notes_kind_todo": {
+      "text": "Aufgabe"
+    },
+    "sermon_notes_new": {
+      "text": "Notiz beginnen"
+    },
+    "sermon_notes_notebook": {
+      "text": "Notizbuch"
+    },
+    "sermon_notes_notebook_empty": {
+      "text": "Noch keine Notizbuch-Notizen zu diesen Versen."
+    },
+    "sermon_notes_notebook_row_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Notiz zu {reference} öffnen"
+    },
+    "sermon_notes_open_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Predigtnotiz {title} öffnen"
+    },
+    "sermon_notes_open_notebook": {
+      "text": "Notizbuch öffnen"
+    },
+    "sermon_notes_photo_a11y": {
+      "text": "Foto von Folien oder Gemeindeblatt"
+    },
+    "sermon_notes_photo_error": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "Foto konnte nicht hinzugefügt werden: {detail}"
+    },
+    "sermon_notes_photos": {
+      "text": "Fotos"
+    },
+    "sermon_notes_prefix_hint": {
+      "text": "Kürzel: * Kernpunkt · [ ] Aufgabe · ? Frage · ! Gebet"
+    },
+    "sermon_notes_remove_entry_a11y": {
+      "text": "Eintrag entfernen"
+    },
+    "sermon_notes_remove_photo_a11y": {
+      "text": "Foto entfernen"
+    },
+    "sermon_notes_subtitle": {
+      "text": "Notizen während des Gottesdienstes. Schreib frei; eine Angabe wie John 3:16-18 wird zu einem Vers-Chip. Alles bleibt auf diesem Gerät."
+    },
+    "sermon_notes_title": {
+      "text": "Predigtnotizen"
+    },
+    "sermon_notes_untitled": {
+      "text": "Unbenannte Predigtnotiz"
     },
     "sermons_add_commentary": {
       "text": "Kommentar hinzufügen"
