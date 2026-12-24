@@ -22,6 +22,8 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.FormatColorFill
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material3.Icon
@@ -115,6 +117,15 @@ fun VerseActionBar(vm: AppViewModel) {
                 ),
                 c.accent
             ) { vm.toggleBookmark(verse) }
+            val savedForMemory = vm.user.isMemoryVerse(vm.bookId, vm.chapter, verse)
+            ActionIcon(
+                if (savedForMemory) Icons.Filled.School else Icons.Outlined.School,
+                stringResource(
+                    if (savedForMemory) R.string.verse_actions_remove_memorise
+                    else R.string.verse_actions_memorise
+                ),
+                c.accent
+            ) { vm.toggleMemoryForVerse(vm.bookId, vm.chapter, verse) }
             ActionIcon(
                 Icons.Outlined.FormatColorFill,
                 stringResource(R.string.verse_actions_highlight),
