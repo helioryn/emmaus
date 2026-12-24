@@ -527,6 +527,42 @@
     "desktop_close_milestone_a11y": {
       "text": "Cerrar los detalles del hito"
     },
+    "desktop_dictionary_close_entry_a11y": {
+      "text": "Cerrar la entrada del diccionario"
+    },
+    "desktop_dictionary_dialog_title": {
+      "args": [
+        {
+          "name": "headword",
+          "type": "string"
+        }
+      ],
+      "text": "Diccionario: {headword}"
+    },
+    "desktop_dictionary_open_entry_a11y": {
+      "args": [
+        {
+          "name": "headword",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir la entrada del diccionario {headword}"
+    },
+    "desktop_dictionary_search_a11y": {
+      "text": "Buscar en el diccionario"
+    },
+    "desktop_dictionary_subtitle": {
+      "text": "Easton, Smith y Hitchcock"
+    },
+    "desktop_filter_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Filtro: {label}"
+    },
     "desktop_first_run_choose_dialog": {
       "text": "Elegir bible.db"
     },
@@ -745,6 +781,89 @@
     "desktop_follow_thread_name": {
       "text": "Nombre del hilo"
     },
+    "desktop_handout_pdf_page": {
+      "args": [
+        {
+          "name": "page",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Página {page} de {total}"
+    },
+    "desktop_handout_pdf_prepared": {
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "Preparado con Emmaus el {date}."
+    },
+    "desktop_handout_pdf_scripture_credit": {
+      "args": [
+        {
+          "name": "credit",
+          "type": "string"
+        }
+      ],
+      "text": "Escritura: {credit}"
+    },
+    "desktop_handout_pdf_unsupported_missing": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "sample",
+          "type": "string"
+        }
+      ],
+      "plural": {
+        "one": "Nota: {count} punto de código distinto no se pudo renderizar porque no se encontró la fuente Unicode incluida; se reemplazó con \"?\" (p. ej., {sample}).",
+        "other": "Nota: {count} puntos de código distintos no se pudieron renderizar porque no se encontró la fuente Unicode incluida; se reemplazaron con \"?\" (p. ej., {sample})."
+      }
+    },
+    "desktop_handout_pdf_unsupported_plain": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "sample",
+          "type": "string"
+        }
+      ],
+      "plural": {
+        "one": "Nota: {count} punto de código distinto no se pudo renderizar con la fuente incluida y se reemplazó con \"?\" (p. ej., {sample}).",
+        "other": "Nota: {count} puntos de código distintos no se pudieron renderizar con la fuente incluida y se reemplazaron con \"?\" (p. ej., {sample})."
+      }
+    },
+    "desktop_handout_pdf_unsupported_scripts": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "scripts",
+          "type": "string"
+        },
+        {
+          "name": "sample",
+          "type": "string"
+        }
+      ],
+      "plural": {
+        "one": "Nota: {count} punto de código distinto de escrituras no compatibles ({scripts}) no se pudo renderizar con la fuente incluida y se reemplazó con \"?\" (p. ej., {sample}).",
+        "other": "Nota: {count} puntos de código distintos de escrituras no compatibles ({scripts}) no se pudieron renderizar con la fuente incluida y se reemplazaron con \"?\" (p. ej., {sample})."
+      }
+    },
     "desktop_home_continue_a11y": {
       "args": [
         {
@@ -939,6 +1058,189 @@
     "desktop_nav_memory": {
       "text": "Memorizar"
     },
+    "desktop_notebook_action_edit": {
+      "text": "Editar"
+    },
+    "desktop_notebook_book_fallback": {
+      "args": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ],
+      "text": "Libro {id}"
+    },
+    "desktop_notebook_clear_filter_a11y": {
+      "text": "Borrar la búsqueda y el filtro de etiquetas del cuaderno"
+    },
+    "desktop_notebook_delete_note_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Eliminar la nota en {label}"
+    },
+    "desktop_notebook_edit_note_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Editar la nota en {label}"
+    },
+    "desktop_notebook_export_note_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Exportar la nota en {label}"
+    },
+    "desktop_notebook_export_note_dialog": {
+      "text": "Exportar nota como Markdown"
+    },
+    "desktop_notebook_exported": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Markdown exportado a {path}"
+    },
+    "desktop_notebook_local_only": {
+      "text": "Guardado solo en este dispositivo: sin cuenta, sin nube, sin telemetría."
+    },
+    "desktop_notebook_mentions": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Mencionado en {count} nota",
+        "other": "Mencionado en {count} notas"
+      }
+    },
+    "desktop_notebook_no_bookmarks_body": {
+      "text": "Selecciona un versículo en Leer y márcalo desde su barra de acciones."
+    },
+    "desktop_notebook_no_highlights_body": {
+      "text": "Selecciona un versículo en Leer y elige un color de resaltado."
+    },
+    "desktop_notebook_no_matches_notes": {
+      "text": "Prueba con otra palabra, etiqueta o referencia."
+    },
+    "desktop_notebook_no_notes_body": {
+      "text": "Selecciona un versículo en Leer y añade una nota desde su barra de acciones."
+    },
+    "desktop_notebook_open_bookmark_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir el marcador en {label}"
+    },
+    "desktop_notebook_open_folder_a11y": {
+      "text": "Abrir la carpeta de exportación"
+    },
+    "desktop_notebook_open_folder_failed": {
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo abrir {folder}. El archivo está en {file}."
+    },
+    "desktop_notebook_open_highlight_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir el resaltado en {label}"
+    },
+    "desktop_notebook_open_note_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir la nota en {label}"
+    },
+    "desktop_notebook_remove_action": {
+      "text": "Quitar"
+    },
+    "desktop_notebook_remove_bookmark_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Quitar el marcador de {label}"
+    },
+    "desktop_notebook_remove_highlight_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Quitar el resaltado de {label}"
+    },
+    "desktop_notebook_search_a11y": {
+      "text": "Buscar en el cuaderno"
+    },
+    "desktop_notebook_tab_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Pestaña {title}, {count} elementos"
+    },
+    "desktop_notebook_tab_count": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "{title} ({count})"
+    },
+    "desktop_notebook_tag_filter_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Filtro de etiqueta {label}"
+    },
     "desktop_open_milestone_a11y": {
       "args": [
         {
@@ -947,6 +1249,170 @@
         }
       ],
       "text": "Abrir {title}"
+    },
+    "desktop_packs_available": {
+      "text": "Paquetes disponibles"
+    },
+    "desktop_packs_bundled_note": {
+      "text": "Incluidas en esta versión: KJV, BSB, hebrea (WLC), NT griego y la biblioteca de referencia."
+    },
+    "desktop_packs_cancel_a11y": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "Cancelar la descarga de {code}"
+    },
+    "desktop_packs_could_not_load_catalogue": {
+      "text": "No se pudo cargar el catálogo"
+    },
+    "desktop_packs_download_a11y": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "Descargar el paquete {code}"
+    },
+    "desktop_packs_download_cancelled": {
+      "text": "Descarga cancelada."
+    },
+    "desktop_packs_download_failed": {
+      "text": "Error de descarga"
+    },
+    "desktop_packs_downloading_a11y": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "Descargando {code}"
+    },
+    "desktop_packs_error_connect": {
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ],
+      "text": "{fallback}: no se pudo conectar con GitHub. Comprueba que tienes conexión e inténtalo de nuevo."
+    },
+    "desktop_packs_error_generic": {
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        },
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ],
+      "text": "{fallback} ({error})."
+    },
+    "desktop_packs_error_timeout": {
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ],
+      "text": "{fallback}: la conexión agotó el tiempo de espera. Comprueba que tienes conexión e inténtalo de nuevo."
+    },
+    "desktop_packs_error_unreachable": {
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ],
+      "text": "{fallback}: no se pudo contactar con GitHub. Comprueba que tienes conexión e inténtalo de nuevo."
+    },
+    "desktop_packs_footer": {
+      "text": "Los paquetes son archivos de datos con los mismos versículos y tablas de búsqueda que la biblioteca. Las descargas se comprueban con el hash del manifiesto antes de instalarse."
+    },
+    "desktop_packs_import_dialog": {
+      "text": "Importar paquete de traducción"
+    },
+    "desktop_packs_import_file": {
+      "text": "Importar archivo…"
+    },
+    "desktop_packs_import_file_a11y": {
+      "text": "Importar un archivo de paquete de traducción"
+    },
+    "desktop_packs_imported": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "Se importó {code}."
+    },
+    "desktop_packs_importing": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "Importando {name}…"
+    },
+    "desktop_packs_installed_row": {
+      "args": [
+        {
+          "name": "size",
+          "type": "string"
+        }
+      ],
+      "text": "Instalada · {size}"
+    },
+    "desktop_packs_loading": {
+      "text": "Cargando el catálogo de paquetes…"
+    },
+    "desktop_packs_no_extra": {
+      "text": "Aún no hay paquetes adicionales instalados. Descarga uno abajo o importa un archivo de paquete que ya tengas."
+    },
+    "desktop_packs_refreshing": {
+      "text": "Actualizando…"
+    },
+    "desktop_packs_remove": {
+      "text": "Quitar"
+    },
+    "desktop_packs_remove_a11y": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "Quitar {code} de los paquetes instalados"
+    },
+    "desktop_packs_remove_failed": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo eliminar {code}: {detail}"
+    },
+    "desktop_packs_remove_failed_file": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo eliminar {code}: no se pudo borrar el archivo del paquete."
     },
     "desktop_path_progress": {
       "args": [
@@ -972,6 +1438,33 @@
     },
     "desktop_screen_about": {
       "text": "Acerca de"
+    },
+    "desktop_script_arabic_persian": {
+      "text": "Árabe/persa"
+    },
+    "desktop_script_cjk": {
+      "text": "CJK"
+    },
+    "desktop_script_cyrillic": {
+      "text": "Cirílico"
+    },
+    "desktop_script_emoji": {
+      "text": "emoji"
+    },
+    "desktop_script_hangul": {
+      "text": "Hangul"
+    },
+    "desktop_script_indic": {
+      "text": "Índico"
+    },
+    "desktop_script_japanese_kana": {
+      "text": "Kana japonés"
+    },
+    "desktop_script_myanmar": {
+      "text": "Birmano"
+    },
+    "desktop_script_thai": {
+      "text": "Tailandés"
     },
     "desktop_settings_about_licences": {
       "text": "Acerca de, licencias y apoyo"
@@ -1352,6 +1845,33 @@
     },
     "desktop_support_summary": {
       "text": "Emmaus es gratis: sin anuncios, sin cuenta, sin rastreo y todas las herramientas de estudio están desbloqueadas para todos. Patrocinar es totalmente opcional: no desbloquea funciones ni compra influencia sobre el texto, las notas o el material de estudio."
+    },
+    "desktop_topics_close_a11y": {
+      "text": "Cerrar el tema"
+    },
+    "desktop_topics_dialog_title": {
+      "args": [
+        {
+          "name": "subject",
+          "type": "string"
+        }
+      ],
+      "text": "Tema: {subject}"
+    },
+    "desktop_topics_open_a11y": {
+      "args": [
+        {
+          "name": "subject",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir el tema {subject}"
+    },
+    "desktop_topics_search_a11y": {
+      "text": "Buscar en temas"
+    },
+    "desktop_topics_subtitle": {
+      "text": "La Biblia temática de Nave"
     },
     "desktop_tour_finish": {
       "text": "Finalizar"

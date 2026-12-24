@@ -529,6 +529,42 @@
     "desktop_close_milestone_a11y": {
       "text": "Close milestone details"
     },
+    "desktop_dictionary_close_entry_a11y": {
+      "text": "Close dictionary entry"
+    },
+    "desktop_dictionary_dialog_title": {
+      "text": "Dictionary: {headword}",
+      "args": [
+        {
+          "name": "headword",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_dictionary_open_entry_a11y": {
+      "text": "Open dictionary entry {headword}",
+      "args": [
+        {
+          "name": "headword",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_dictionary_search_a11y": {
+      "text": "Dictionary search"
+    },
+    "desktop_dictionary_subtitle": {
+      "text": "Easton, Smith and Hitchcock"
+    },
+    "desktop_filter_a11y": {
+      "text": "{label} filter",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
     "desktop_first_run_choose_dialog": {
       "text": "Choose bible.db"
     },
@@ -747,6 +783,89 @@
     "desktop_follow_thread_name": {
       "text": "Thread name"
     },
+    "desktop_handout_pdf_page": {
+      "text": "Page {page} of {total}",
+      "args": [
+        {
+          "name": "page",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_handout_pdf_prepared": {
+      "text": "Prepared with Emmaus on {date}.",
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_handout_pdf_scripture_credit": {
+      "text": "Scripture: {credit}",
+      "args": [
+        {
+          "name": "credit",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_handout_pdf_unsupported_missing": {
+      "plural": {
+        "one": "Note: {count} distinct code point could not be rendered because the bundled Unicode font was not found; they were replaced with \"?\" (e.g. {sample}).",
+        "other": "Note: {count} distinct code points could not be rendered because the bundled Unicode font was not found; they were replaced with \"?\" (e.g. {sample})."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "sample",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_handout_pdf_unsupported_plain": {
+      "plural": {
+        "one": "Note: {count} distinct code point could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample}).",
+        "other": "Note: {count} distinct code points could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample})."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "sample",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_handout_pdf_unsupported_scripts": {
+      "plural": {
+        "one": "Note: {count} distinct code point from unsupported scripts ({scripts}) could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample}).",
+        "other": "Note: {count} distinct code points from unsupported scripts ({scripts}) could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample})."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "scripts",
+          "type": "string"
+        },
+        {
+          "name": "sample",
+          "type": "string"
+        }
+      ]
+    },
     "desktop_home_continue_a11y": {
       "text": "Continue reading {book} {chapter}",
       "args": [
@@ -941,11 +1060,358 @@
     "desktop_nav_memory": {
       "text": "Memory"
     },
+    "desktop_notebook_action_edit": {
+      "text": "Edit"
+    },
+    "desktop_notebook_book_fallback": {
+      "text": "Book {id}",
+      "args": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_notebook_clear_filter_a11y": {
+      "text": "Clear notebook search and tag filter"
+    },
+    "desktop_notebook_delete_note_a11y": {
+      "text": "Delete note on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_edit_note_a11y": {
+      "text": "Edit note on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_export_note_a11y": {
+      "text": "Export note on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_export_note_dialog": {
+      "text": "Export note as Markdown"
+    },
+    "desktop_notebook_exported": {
+      "text": "Exported Markdown to {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_local_only": {
+      "text": "Stored on this device only — no account, no cloud, no telemetry."
+    },
+    "desktop_notebook_mentions": {
+      "plural": {
+        "one": "Mentioned in {count} note",
+        "other": "Mentioned in {count} notes"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_notebook_no_bookmarks_body": {
+      "text": "Select a verse in Read and bookmark it from its action bar."
+    },
+    "desktop_notebook_no_highlights_body": {
+      "text": "Select a verse in Read and choose a highlight colour."
+    },
+    "desktop_notebook_no_matches_notes": {
+      "text": "Try another word, tag or reference."
+    },
+    "desktop_notebook_no_notes_body": {
+      "text": "Select a verse in Read, then add a note from its action bar."
+    },
+    "desktop_notebook_open_bookmark_a11y": {
+      "text": "Open bookmark on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_open_folder_a11y": {
+      "text": "Open the export folder"
+    },
+    "desktop_notebook_open_folder_failed": {
+      "text": "Could not open {folder}. The file is at {file}.",
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_open_highlight_a11y": {
+      "text": "Open highlight on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_open_note_a11y": {
+      "text": "Open note on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_remove_action": {
+      "text": "Remove"
+    },
+    "desktop_notebook_remove_bookmark_a11y": {
+      "text": "Remove bookmark from {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_remove_highlight_a11y": {
+      "text": "Remove highlight from {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_search_a11y": {
+      "text": "Search notebook"
+    },
+    "desktop_notebook_tab_a11y": {
+      "text": "{title} tab, {count} items",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_notebook_tab_count": {
+      "text": "{title} ({count})",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_notebook_tag_filter_a11y": {
+      "text": "Tag filter {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
     "desktop_open_milestone_a11y": {
       "text": "Open {title}",
       "args": [
         {
           "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_available": {
+      "text": "Available packs"
+    },
+    "desktop_packs_bundled_note": {
+      "text": "Bundled with this build: KJV, BSB, Hebrew (WLC), Greek NT and the reference library."
+    },
+    "desktop_packs_cancel_a11y": {
+      "text": "Cancel download of {code}",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_could_not_load_catalogue": {
+      "text": "Could not load the catalogue"
+    },
+    "desktop_packs_download_a11y": {
+      "text": "Download {code} pack",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_download_cancelled": {
+      "text": "Download cancelled."
+    },
+    "desktop_packs_download_failed": {
+      "text": "Download failed"
+    },
+    "desktop_packs_downloading_a11y": {
+      "text": "Downloading {code}",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_error_connect": {
+      "text": "{fallback}: could not connect to GitHub. Check that you are online and try again.",
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_error_generic": {
+      "text": "{fallback} ({error}).",
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        },
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_error_timeout": {
+      "text": "{fallback}: the connection timed out. Check that you are online and try again.",
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_error_unreachable": {
+      "text": "{fallback}: could not reach GitHub. Check that you are online and try again.",
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_footer": {
+      "text": "Packs are data files with the same verses and search tables as the library. Downloads are checked against the manifest hash before they are installed."
+    },
+    "desktop_packs_import_dialog": {
+      "text": "Import translation pack"
+    },
+    "desktop_packs_import_file": {
+      "text": "Import file…"
+    },
+    "desktop_packs_import_file_a11y": {
+      "text": "Import a translation pack file"
+    },
+    "desktop_packs_imported": {
+      "text": "Imported {code}.",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_importing": {
+      "text": "Importing {name}…",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_installed_row": {
+      "text": "Installed · {size}",
+      "args": [
+        {
+          "name": "size",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_loading": {
+      "text": "Loading the pack catalogue…"
+    },
+    "desktop_packs_no_extra": {
+      "text": "No extra packs installed yet. Download one below, or import a pack file you already have."
+    },
+    "desktop_packs_refreshing": {
+      "text": "Refreshing…"
+    },
+    "desktop_packs_remove": {
+      "text": "Remove"
+    },
+    "desktop_packs_remove_a11y": {
+      "text": "Remove {code} from installed packs",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_remove_failed": {
+      "text": "Could not remove {code}: {detail}",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_remove_failed_file": {
+      "text": "Could not remove {code}: the pack file could not be deleted.",
+      "args": [
+        {
+          "name": "code",
           "type": "string"
         }
       ]
@@ -974,6 +1440,33 @@
     },
     "desktop_screen_about": {
       "text": "About"
+    },
+    "desktop_script_arabic_persian": {
+      "text": "Arabic/Persian"
+    },
+    "desktop_script_cjk": {
+      "text": "CJK"
+    },
+    "desktop_script_cyrillic": {
+      "text": "Cyrillic"
+    },
+    "desktop_script_emoji": {
+      "text": "emoji"
+    },
+    "desktop_script_hangul": {
+      "text": "Hangul"
+    },
+    "desktop_script_indic": {
+      "text": "Indic"
+    },
+    "desktop_script_japanese_kana": {
+      "text": "Japanese kana"
+    },
+    "desktop_script_myanmar": {
+      "text": "Myanmar"
+    },
+    "desktop_script_thai": {
+      "text": "Thai"
     },
     "desktop_settings_about_licences": {
       "text": "About, licences & support"
@@ -1354,6 +1847,33 @@
     },
     "desktop_support_summary": {
       "text": "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. Sponsoring is entirely optional: it does not unlock features and never buys influence over the text, the notes, or the study material."
+    },
+    "desktop_topics_close_a11y": {
+      "text": "Close topic"
+    },
+    "desktop_topics_dialog_title": {
+      "text": "Topic: {subject}",
+      "args": [
+        {
+          "name": "subject",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_topics_open_a11y": {
+      "text": "Open topic {subject}",
+      "args": [
+        {
+          "name": "subject",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_topics_search_a11y": {
+      "text": "Topics search"
+    },
+    "desktop_topics_subtitle": {
+      "text": "Nave's Topical Bible"
     },
     "desktop_tour_finish": {
       "text": "Finish"
