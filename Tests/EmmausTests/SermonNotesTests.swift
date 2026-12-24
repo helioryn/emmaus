@@ -104,7 +104,7 @@ final class SermonNotesTests: XCTestCase {
         let jude = SermonNotes.chips("Jude 3", hasVerse: hasVerse)
         XCTAssertEqual(jude.count, 1)
         XCTAssertEqual(jude.first?.reference, SermonVerseRef(book: 65, chapter: 1, verse: 3, endVerse: nil))
-        XCTAssertEqual(SermonNotes.chips("Song of Solomon 2:1", hasVerse: hasVerse).first?.label, "Song of Solomon 2:1")
+        XCTAssertEqual(SermonNotes.chips("Song of Solomon 2:1").first?.label, "Song of Solomon 2:1")
         XCTAssertTrue(SermonNotes.chips("I am 6 years old and read 3 books", hasVerse: hasVerse).isEmpty)
         XCTAssertTrue(SermonNotes.chips("we waited 2 days", hasVerse: hasVerse).isEmpty)
         XCTAssertTrue(SermonNotes.chips("John 99:1", hasVerse: hasVerse).isEmpty)
