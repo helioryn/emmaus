@@ -194,9 +194,11 @@ Built by `tools/import_chapter_guides.py` (`--dry-run` prints the digest only):
 - Size: on the 238 MB local test library the import grew the file by
   **+3,244,032 bytes (+3.24 MB, +1.4%)** (238,071,808 → 241,315,840 bytes,
   including the `VACUUM` of the existing file); re-running the importer on
-  the same tree rewrites the same rows with a +0 byte delta. On the 298 MB
-  shipping library the same tables add roughly +3.2 MB (~1%). That is small
-  enough to keep in `bible.db` rather than a separate pack.
+  the same tree rewrites the same rows with a +0 byte delta. On the 537 MB
+  full library the same tables added +3,268,608 bytes (+3.27 MB). The rebuilt
+  v1.2.1 shipping core (`bible.db`, 277,270,528 bytes) includes them; the
+  compact core is small enough to keep them in `bible.db` rather than a
+  separate pack.
 - `Resources/bible.db` is gitignored and is not committed; a release rebuild
   picks the tables up through the usual rebuild order below. `tools/build_packs.py`
   lists the three new tables in `REFERENCE_TABLES`, so `--bundle-core` and

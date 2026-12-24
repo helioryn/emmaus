@@ -156,10 +156,15 @@ Notes:
   same raw tree gives the same row contents and counts (verified 2026-12-24:
   two runs both produced 84,805 rows with SHA-256
   `883a1cb11bf19d376fbf6bf6442176bdccfbeea10c4627838cd4a4b778268dc4` over the
-  sorted `(work,book,chapter,verse_start,verse_end,body)` rows).
-- When the rebuilt `bible.db` is published with a release, update
-  `DesktopLibrary.DOWNLOAD_URL` and `BIBLE_DB_SHA256` per the release checklist
-  in `docs/PACKS.md` (not in this PR; no version bump here).
+  sorted `(work,book,chapter,verse_start,verse_end,body)` rows). The 366
+  gap-fill entries come from the `complete.json` split; a very old per-chapter
+  raw tree can be short by those entries, so a clean `data/raw/commentaries`
+  tree (or re-fetching the affected works from `complete.json`) is required for
+  the 84,805-row count.
+- The rebuilt `bible.db` for v1.2.1 is published on the `packs-v3` prerelease
+  and pinned in `DesktopLibrary.DOWNLOAD_URL` / `BIBLE_DB_SHA256` per the
+  release checklist in `docs/PACKS.md` (277,270,528 bytes, SHA-256
+  `cc7b37ea8364fdd6980c94e6c59bfb3b155ddaba27be6dc7644234c0db168147`).
 - There is no schema migration: `commentaries` is unchanged; new works are
   rows with new `work` ids.
 

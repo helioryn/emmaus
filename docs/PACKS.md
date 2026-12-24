@@ -15,20 +15,20 @@ Measured on the current library (`python3 tools/build_packs.py`):
 
 | Piece | Size | Contents |
 |---|---|---|
-| `core.db` | **190 MB** | Reference library + KJV, HEB, GRK |
-| 39 packs | **275 MB** | One file per remaining translation, 3.7–21.9 MB each |
-| Total | 465 MB | Same verses as `bible.db` (1,226,542), all hashes verified |
+| `core.db` | **250 MB** | Reference library + KJV, HEB, GRK |
+| 39 packs | **285 MB** | One file per remaining translation, 4.4–26.2 MB each |
+| Total | 535 MB | Same verses as `bible.db` (1,227,985), all hashes verified |
 
 The core is dominated by reference data, not text:
 
 | Table | MB |
 |---|---|
-| verses (all translations) | 266 |
-| commentaries | 54 |
-| search (FTS4) | 59 |
-| interlinear | 27 |
-| strongs + occurrences | 22 |
-| cross-references | 13 |
+| verses (all translations) | 283 |
+| commentaries | 116 |
+| search (FTS4) | 62 |
+| interlinear | 26 |
+| strongs + occurrences | 23 |
+| cross-references | 8 |
 
 Making commentary a separate **study pack** would take the core to roughly
 135 MB. That is a product choice, not a technical one.
@@ -113,33 +113,37 @@ https://github.com/helioryn/emmaus/releases/download/packs-v2/<CODE>.db
 `manifest.json` carries the size, verse count, SHA-256, licence and attribution
 for every pack. The files are plain public URLs, so the apps can download them
 with no account and no server of ours. `packs-v1` stays online for releases up
-to 1.1.x; a future pack set gets a new tag (`packs-v3`); the manifest URL is the
-only constant the apps need.
+to 1.1.x; translation packs stay on `packs-v2`; the manifest URL is the only
+constant the apps need.
 
 Publish `packs-v2` as a **prerelease**, so `/releases/latest` stays on the app
 release (the Android updater keeps working) and include the rebuilt compact
-`bible.db` (204 MB) so the release workflow can fetch it:
+`bible.db` so the release workflow can fetch it. For v1.2.1, the library rebuilt
+with the full commentary (84,805 rows) and chapter-guide (6,100 rows) tables is
+published on a new prerelease tag, **`packs-v3`**, carrying only `bible.db`
+(277 MB, SHA-256 `cc7b37ea8364fdd6980c94e6c59bfb3b155ddaba27be6dc7644234c0db168147`):
 
 ```bash
 cp Resources/bible.db dist/bible.db
-gh release create packs-v2 --repo helioryn/emmaus --prerelease --target <approved-main-sha> \
-  --title "Translation packs v2" \
-  --notes "Translation packs for Emmaus (42 translations, 39 packs). Includes Turkish YTC (Yorumsuz Türkçe Çeviri), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0, https://ebible.org/turytc/, https://creativecommons.org/licenses/by-nd/4.0/. packs-v1 stays online for releases up to 1.1.x." \
-  dist/packs/manifest.json dist/packs/*.db dist/bible.db
+gh release create packs-v3 --repo helioryn/emmaus --prerelease --target <approved-main-sha> \
+  --title "Library v3 (Emmaus 1.2.1)" \
+  --notes "Rebuilt Emmaus library for v1.2.1: 42 translations, commentaries 84,805 rows, chapter guides 6,100 rows, TR/BYZ from eBible.org USFM. Translation packs remain on packs-v2; packs-v1 stays online for releases up to 1.1.x." \
+  dist/bible.db
 ```
 
-Then dispatch the next app release with `db_tag=packs-v2` explicitly. A manual
-`workflow_dispatch` run is a dry run by default, so pass `dry_run=false` to
-publish:
+Then dispatch the v1.2.1 app release with `db_tag=packs-v3` explicitly. A
+manual `workflow_dispatch` run is a dry run by default, so pass `dry_run=false`
+to publish:
 
 ```bash
 gh workflow run release.yml --repo helioryn/emmaus \
-  -f tag=vX.Y.Z -f db_tag=packs-v2 -f dry_run=false
+  -f tag=v1.2.1 -f db_tag=packs-v3 -f dry_run=false
 ```
 
-The workflow defaults to the latest non-prerelease release, which is now
-**v1.1.3** carrying the 204 MB library rebuilt for `packs-v2`; passing
-`db_tag=packs-v2` explicitly stays safe for prerelease rebuilds. The release
+The workflow defaults to the latest non-prerelease release, which is still
+**v1.1.3** carrying the 204 MB library rebuilt for `packs-v2` (v1.2.0 is a
+pre-release); passing `db_tag=packs-v3` explicitly is required for v1.2.1, and
+`db_tag=packs-v2` stays correct for earlier prerelease rebuilds. The release
 publishes the DMG, APK, four Linux packages, `bible.db` and
 `SHA256SUMS-X.Y.Z.txt`; the checksum file lists bare asset filenames (no `./`
 prefix) so the website asset checker can match them.
@@ -147,7 +151,7 @@ prefix) so the website asset checker can match them.
 The Android, macOS and iOS apps bundle the core database inside the app (or use
 the core produced locally by `tools/build_packs.py` for a core-only build) and
 never download it. The desktop first-run flow is the only core downloader: it
-fetches the versioned `releases/download/v1.1.3/bible.db` asset and verifies it
+fetches the versioned `releases/download/v1.2.1/bible.db` asset and verifies it
 against `DesktopLibrary.BIBLE_DB_SHA256` (failing closed on a missing pin or a
 mismatch).
 
@@ -163,6 +167,10 @@ same change, before releasing:
 2. `BIBLE_DB_SHA256` — copy the asset's 64-character SHA-256 from
    `SHA256SUMS-X.Y.Z.txt` (or the GitHub release asset digest) so the desktop
    downloader fails closed if the asset changes unexpectedly.
+
+For v1.2.1 the pinned asset is `releases/download/v1.2.1/bible.db`, 277,270,528
+bytes, SHA-256 `cc7b37ea8364fdd6980c94e6c59bfb3b155ddaba27be6dc7644234c0db168147`
+(published on the `packs-v3` prerelease).
 
 The desktop tests assert the URL and pin shape; a stale pin makes first-run
 downloads fail with a checksum error instead of installing a different library.

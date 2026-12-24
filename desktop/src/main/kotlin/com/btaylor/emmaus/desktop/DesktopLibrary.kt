@@ -19,12 +19,12 @@ import java.time.Duration
  */
 object DesktopLibrary {
     const val DOWNLOAD_URL =
-        "https://github.com/helioryn/emmaus/releases/download/v1.1.3/bible.db"
+        "https://github.com/helioryn/emmaus/releases/download/v1.2.1/bible.db"
     const val FILE_NAME = "bible.db"
 
     /**
-     * SHA-256 of the official v1.1.3 `bible.db` asset (213,872,640 bytes; from
-     * the release's `SHA256SUMS-1.1.3.txt` and GitHub asset digest).
+     * SHA-256 of the official v1.2.1 `bible.db` asset (277,270,528 bytes; from
+     * the release's `SHA256SUMS-1.2.1.txt` and GitHub asset digest).
      *
      * The core library is downloaded over the network, so like packs it fails
      * closed when this pin is missing or does not match. When `bible.db` is
@@ -32,14 +32,16 @@ object DesktopLibrary {
      * this pin in the same change (see `docs/PACKS.md`, Release checklist).
      */
     const val BIBLE_DB_SHA256 =
-        "f523e924010000d5627a1676c410e670a20fa59e86fbf155356b0ebe43cf12c7"
+        "cc7b37ea8364fdd6980c94e6c59bfb3b155ddaba27be6dc7644234c0db168147"
     private val SHA256_PATTERN = Regex("^[0-9a-fA-F]{64}$")
-    /** Hard cap for a library download; the compact core is about 214 MB. */
+    /** Hard cap for a library download; the compact core is about 277 MB. */
     const val MAX_LIBRARY_BYTES: Long = 512L * 1024 * 1024
-    // v1.1.2's published library is 238,071,808 bytes (227 MB); the compact
-    // core rebuilt for packs-v2 is 213,872,640 bytes (204 MB).
-    const val APPROX_BYTES: Long = 238_000_000L
-    const val APPROX_LABEL = "204–227 MB"
+    // Earlier published libraries: v1.1.2 is 238,071,808 bytes (227 MB) and the
+    // packs-v2 rebuild is 213,872,640 bytes (204 MB). The v1.2.1 library with
+    // the full commentary and chapter-guide tables is 277,270,528 bytes
+    // (277 MB / 264 MiB).
+    const val APPROX_BYTES: Long = 277_000_000L
+    const val APPROX_LABEL = "277 MB"
 
     private const val SQLITE_HEADER = "SQLite format 3\u0000"
     private const val CHOICE_FILE_NAME = "library-path"
