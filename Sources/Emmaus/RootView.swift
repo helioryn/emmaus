@@ -77,9 +77,13 @@ struct SidebarView: View {
     private var nav: some View {
         let t = app.theme
         return VStack(spacing: 2) {
-            ForEach([AppSection.home, .journey, .follow, .memory, .read, .search, .library, .sermonNotes, .notebook]) { item in
+            ForEach([AppSection.home, .journey, .follow, .memory, .read, .study, .chapterGuides, .search, .library, .sermonNotes, .notebook]) { item in
                 Button {
-                    app.section = item
+                    if item == .study {
+                        app.openStudyDesk()
+                    } else {
+                        app.section = item
+                    }
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: item.icon)
@@ -258,6 +262,11 @@ struct RootView: View {
                     case .memory: MemoryView()
                     case .read:
                         if app.showBookOverview { BookOverviewView() } else { ReaderView() }
+                    case .study:
+                        StudyDeskView(initial: app.studyRequest)
+                            .id(app.studyRequest)
+                    case .chapterGuides:
+                        ChapterGuidesView(initialBook: app.bookId, initialChapter: app.chapter)
                     case .search: SearchView()
                     case .library: LibraryView()
                     case .sermons: SermonsView()

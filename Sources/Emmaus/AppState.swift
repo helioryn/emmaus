@@ -3,10 +3,10 @@ import SwiftUI
 import AppKit
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, journey, follow, memory, read, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, sermonNotes, settings
+    case home, journey, follow, memory, read, study, chapterGuides, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, sermonNotes, settings
 
     /// Destinations reached from the Library hub. The sidebar highlights Library for these.
-    static let libraryTools: [AppSection] = [.journey, .follow, .sermons, .wordStudy, .dictionary, .topics, .plans, .packs]
+    static let libraryTools: [AppSection] = [.journey, .follow, .study, .chapterGuides, .sermons, .wordStudy, .dictionary, .topics, .plans, .packs]
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -15,6 +15,8 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .follow: return "Follow"
         case .memory: return "Memory"
         case .read: return "Read"
+        case .study: return "Study desk"
+        case .chapterGuides: return "Chapter guides"
         case .search: return "Search"
         case .library: return "Library"
         case .sermons: return "Sermons"
@@ -35,6 +37,8 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .follow: return "arrow.triangle.branch"
         case .memory: return "graduationcap"
         case .read: return "book"
+        case .study: return "book.pages"
+        case .chapterGuides: return "map"
         case .search: return "magnifyingglass"
         case .library: return "books.vertical"
         case .sermons: return "text.book.closed"
@@ -90,6 +94,8 @@ final class AppState: ObservableObject {
     let updater = Updater()
 
     @Published var section: AppSection = .read
+    /// Where the Study desk should open; replaced by `openStudyDesk`.
+    @Published var studyRequest = StudyRequest(book: 43, chapter: 1, verse: 1)
     @Published var showBookOverview = false
     @Published var translationCode: String = "BSB"
     @Published var bookId: Int = 43
@@ -407,6 +413,22 @@ final class AppState: ObservableObject {
 
     func open(_ location: Location, push: Bool = true) {
         open(book: location.book, chapter: location.chapter, verse: location.verse, push: push)
+    }
+
+    /// Opens the Study desk at a passage (optionally pinned to one work).
+    func openStudyDesk(book: Int? = nil, chapter: Int? = nil, verse: Int? = nil, work: String? = nil) {
+        let targetBook = max(1, min(66, book ?? bookId))
+        let maxChapter = bible.book(targetBook)?.chapters ?? 150
+        let targetChapter = max(1, min(maxChapter, chapter ?? self.chapter))
+        let targetVerse = max(1, verse ?? selectedVerse ?? 1)
+        studyRequest = StudyRequest(
+            book: targetBook,
+            chapter: targetChapter,
+            verse: targetVerse,
+            work: work
+        )
+        showBookOverview = false
+        section = .study
     }
 
     func open(reference: String) {
