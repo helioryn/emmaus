@@ -44,7 +44,13 @@ class DesktopAboutTest {
             "eBible.org", "STEPBible", "Open Scriptures", "openbible.info",
             "Tyndale Open Study Notes", "Copyright © 2022 by Tyndale House Publishers",
             "https://creativecommons.org/licenses/by-sa/4.0/", "https://tyndaleopenresources.com/",
-            "John Gill", "John Lightfoot", "Nave's", "Easton", "Smith", "Hitchcock"
+            "John Gill", "John Lightfoot", "Nave's", "Easton", "Smith", "Hitchcock",
+            "NEUU Bible Dictionary Dataset", "© 2026 NEUU", "CC BY 4.0",
+            "https://github.com/neuu-org/bible-dictionary-dataset",
+            "BibleData", "Brady Stephenson", "© 2021–2026 Brady Stephenson",
+            "https://github.com/bradystephenson/bible-data",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "Hitchcock's Bible Names Dictionary", "Nave's Topical Dictionary"
         )) {
             assertTrue(DesktopAbout.DATA_ATTRIBUTION.contains(source), "missing attribution for $source")
         }

@@ -56,7 +56,6 @@ launch "$BASE/Morphology%20codes/TEHMC%20-%20Translators%20Expansion%20of%20Hebr
 launch "https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js" data/raw/strongs-hebrew.js 100000
 launch "https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js" data/raw/strongs-greek.js 100000
 launch "https://ebible.org/Scriptures/eng-web_usfm.zip" data/raw/web/eng-web_usfm.zip 1000000
-launch "https://raw.githubusercontent.com/garydavenport73/eastons-bible-dictionary-json/main/eastons.json" data/raw/eastons.json 100000
 
 # Plain texts and the KJV OSIS file. import_bible.py reads these paths directly.
 # The first build failed because KJV.json was never fetched, then the empty
