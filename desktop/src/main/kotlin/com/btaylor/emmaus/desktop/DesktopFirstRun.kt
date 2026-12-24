@@ -67,7 +67,7 @@ fun DesktopFirstRunScreen(
         val starting = target.parentFile?.parentFile?.takeIf { it.isDirectory } ?: File(System.getProperty("user.home"))
         val picked = openLibraryDialog(starting) ?: return
         if (!DesktopLibrary.isSqliteDatabase(picked)) {
-            error = "${picked.path} is not a Bible library (bible.db). Choose an existing bible.db, or download one."
+            error = DesktopStrings.text(DesktopStringKeys.desktop_first_run_not_sqlite, picked.path)
             return
         }
         error = null
@@ -95,14 +95,14 @@ fun DesktopFirstRunScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Text(
-                    "Emmaus",
+                    DesktopStrings.text(DesktopStringKeys.app_name),
                     color = c.accent,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.8.sp
                 )
                 Text(
-                    "Welcome to Emmaus",
+                    DesktopStrings.text(DesktopStringKeys.desktop_first_run_welcome),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 48.sp,
@@ -111,16 +111,17 @@ fun DesktopFirstRunScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "Emmaus needs its Bible library to show Scripture. The library is one file, " +
-                        "bible.db (about ${DesktopLibrary.APPROX_LABEL}), downloaded once and kept on this computer. " +
-                        "Nothing is sent anywhere; the app reads the file offline.",
+                    DesktopStrings.text(
+                        DesktopStringKeys.desktop_first_run_intro,
+                        DesktopLibrary.APPROX_LABEL
+                    ),
                     color = c.ink.copy(alpha = 0.9f),
                     fontSize = 17.5.sp,
                     lineHeight = 28.sp
                 )
                 explicitPath?.let { missing ->
                     Text(
-                        "The library at $missing was not found, so Emmaus could not open it.",
+                        DesktopStrings.text(DesktopStringKeys.desktop_first_run_missing, missing),
                         color = c.red,
                         fontSize = 15.sp,
                         lineHeight = 22.sp
@@ -143,7 +144,10 @@ fun DesktopFirstRunScreen(
                                     onSuccess = { file -> onLibraryReady(file.path) },
                                     onFailure = { failure ->
                                         error = failure.message?.takeIf { it.isNotBlank() }
-                                            ?: "Download failed (${failure.javaClass.simpleName})."
+                                            ?: DesktopStrings.text(
+                                                DesktopStringKeys.desktop_first_run_download_failed,
+                                                failure.javaClass.simpleName
+                                            )
                                     }
                                 )
                             }
@@ -157,7 +161,14 @@ fun DesktopFirstRunScreen(
                         )
                     ) {
                         Text(
-                            if (downloading) "Downloading…" else "Download library (${DesktopLibrary.APPROX_LABEL})",
+                            if (downloading) {
+                                DesktopStrings.text(DesktopStringKeys.common_action_downloading)
+                            } else {
+                                DesktopStrings.text(
+                                    DesktopStringKeys.desktop_first_run_download_library,
+                                    DesktopLibrary.APPROX_LABEL
+                                )
+                            },
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -169,7 +180,11 @@ fun DesktopFirstRunScreen(
                         contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp),
                         border = BorderStroke(1.dp, c.border)
                     ) {
-                        Text("Choose file…", color = c.ink, fontSize = 16.sp)
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.desktop_first_run_choose_file),
+                            color = c.ink,
+                            fontSize = 16.sp
+                        )
                     }
                 }
 
@@ -182,7 +197,7 @@ fun DesktopFirstRunScreen(
                             .height(6.dp)
                             .clip(RoundedCornerShape(3.dp))
                             .semantics {
-                                contentDescription = "Downloading the Bible library"
+                                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_first_run_downloading_a11y)
                             },
                         color = c.accent,
                         trackColor = c.border.copy(alpha = 0.6f)
@@ -198,8 +213,7 @@ fun DesktopFirstRunScreen(
                 error?.let { message ->
                     Text(message, color = c.red, fontSize = 15.sp, lineHeight = 22.sp)
                     Text(
-                        "If the download keeps failing, open this link in a browser, save the file as " +
-                            "${target.path}, then restart Emmaus or use Choose file… to pick it:",
+                        DesktopStrings.text(DesktopStringKeys.desktop_first_run_download_help, target.path),
                         color = c.ink.copy(alpha = 0.9f),
                         fontSize = 14.5.sp,
                         lineHeight = 22.sp
@@ -214,8 +228,7 @@ fun DesktopFirstRunScreen(
 
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "Downloads are saved to ${target.path}. You can also launch Emmaus with --db=/path/to/bible.db " +
-                        "or set EMMAUS_DB.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_first_run_saved_note, target.path),
                     color = c.muted,
                     fontSize = 13.5.sp,
                     lineHeight = 21.sp
@@ -226,7 +239,11 @@ fun DesktopFirstRunScreen(
 }
 
 private fun openLibraryDialog(startingDirectory: File): File? {
-    val dialog = FileDialog(null as Frame?, "Choose bible.db", FileDialog.LOAD)
+    val dialog = FileDialog(
+        null as Frame?,
+        DesktopStrings.text(DesktopStringKeys.desktop_first_run_choose_dialog),
+        FileDialog.LOAD
+    )
     if (startingDirectory.isDirectory) dialog.directory = startingDirectory.absolutePath
     dialog.isVisible = true
     val name = dialog.file ?: return null

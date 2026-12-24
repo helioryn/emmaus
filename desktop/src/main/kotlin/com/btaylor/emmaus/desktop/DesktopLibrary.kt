@@ -157,9 +157,16 @@ object DesktopLibrary {
     /** Human progress line, e.g. `45 MB of 200 MB (20%)`. */
     fun progressLabel(bytes: Long, total: Long): String {
         val downloaded = formatMegabytes(bytes)
-        if (total <= 0L) return "$downloaded downloaded"
+        if (total <= 0L) {
+            return DesktopStrings.text(DesktopStringKeys.desktop_first_run_progress_downloaded, downloaded)
+        }
         val percent = ((bytes.toDouble() / total.toDouble()) * 100.0).coerceIn(0.0, 100.0).toInt()
-        return "$downloaded of ${formatMegabytes(total)} ($percent%)"
+        return DesktopStrings.text(
+            DesktopStringKeys.desktop_first_run_progress,
+            downloaded,
+            formatMegabytes(total),
+            percent
+        )
     }
 
     /**
