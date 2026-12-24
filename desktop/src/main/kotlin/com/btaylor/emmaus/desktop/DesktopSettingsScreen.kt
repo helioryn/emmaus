@@ -411,7 +411,10 @@ fun DesktopSettingsScreen(
 
             SettingsCard(
                 DesktopStrings.text(DesktopStringKeys.common_action_read_aloud),
-                subtitle = DesktopStrings.text(DesktopStringKeys.desktop_settings_read_aloud_subtitle)
+                subtitle = DesktopSpeech.settingsSubtitle(
+                    DesktopPlatform.isWindows(),
+                    DesktopStrings.text(DesktopStringKeys.desktop_settings_read_aloud_subtitle)
+                )
             ) {
                 ReadingSpeedControl(readingSpeed, onReadingSpeed)
                 val engineStatus = remember(speech.state) { speech.engineStatus() }

@@ -93,6 +93,9 @@ internal fun DesktopUpdateCard(
             )
             result is UpdateCheckResult.Available -> {
                 val update = result.update
+                // On Windows the check reports the Windows preview MSI (and never
+                // offers the Linux package); with no MSI it links only the release page.
+                val isWindows = DesktopPlatform.isWindows()
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         "Update available: ${update.version} (you have ${result.currentVersion}).",
@@ -115,17 +118,23 @@ internal fun DesktopUpdateCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        DesktopActionPill("Open release page") {
+                        DesktopActionPill(
+                            "Open release page",
+                            primary = update.download == null
+                        ) {
                             open(update.releasePageUrl)
                         }
                         update.download?.let { asset ->
-                            DesktopActionPill("Download ${asset.name}", primary = true) {
+                            DesktopActionPill(
+                                DesktopUpdates.downloadLabel(asset, isWindows),
+                                primary = true
+                            ) {
                                 open(asset.url)
                             }
                         }
                     }
                     Text(
-                        DesktopUpdates.installHint(DesktopPlatform.isWindows()),
+                        DesktopUpdates.installHint(isWindows, windowsMsi = update.download != null),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         lineHeight = 19.sp

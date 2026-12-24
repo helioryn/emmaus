@@ -153,6 +153,18 @@ object DesktopSpeech {
         "Read aloud uses Speech Dispatcher or espeak-ng on Linux; " +
             "it is not available in the Windows preview yet."
 
+    const val WINDOWS_SETTINGS_SUBTITLE =
+        "Not available in the Windows preview yet. " +
+            "The reading speed is saved for when it is added."
+
+    /**
+     * Platform-aware Settings card subtitle for read aloud. Windows has no
+     * speech engine yet, so it must not claim offline local speech above the
+     * "not available" status; Linux keeps the localised table string unchanged.
+     */
+    fun settingsSubtitle(isWindows: Boolean, linuxSubtitle: String): String =
+        if (isWindows) WINDOWS_SETTINGS_SUBTITLE else linuxSubtitle
+
     /** Platform-aware engine summary shown in Settings and inline notices. */
     fun noEngineSummary(isWindows: Boolean): String =
         if (isWindows) WINDOWS_UNAVAILABLE_SUMMARY else NO_ENGINE_SUMMARY

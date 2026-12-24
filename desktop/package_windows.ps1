@@ -4,7 +4,7 @@
 # (candle.exe and light.exe), from this desktop folder:
 #
 #   .\package_windows.ps1             # version from build.gradle.kts
-#   .\package_windows.ps1 1.1.3       # explicit version
+#   .\package_windows.ps1 1.2.0       # explicit version (must match build.gradle.kts)
 #   $env:EMMAUS_DIST = "D:\out"; .\package_windows.ps1
 #
 # It runs the tests and packageMsi, copies the MSI to ..\dist\Emmaus-<version>.msi
@@ -15,12 +15,19 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
 
+$match = Select-String -Path (Join-Path $PSScriptRoot "build.gradle.kts") -Pattern '^version = "([^"]+)"' | Select-Object -First 1
+if (-not $match) {
+    throw "Could not read the app version from build.gradle.kts"
+}
+$gradleVersion = $match.Matches[0].Groups[1].Value
+
 if ([string]::IsNullOrWhiteSpace($Version)) {
-    $match = Select-String -Path (Join-Path $PSScriptRoot "build.gradle.kts") -Pattern '^version = "([^"]+)"' | Select-Object -First 1
-    if (-not $match) {
-        throw "Could not read the app version from build.gradle.kts"
-    }
-    $Version = $match.Matches[0].Groups[1].Value
+    $Version = $gradleVersion
+} elseif ($Version -ne $gradleVersion) {
+    # Gradle builds the MSI with its own version; the argument only names the
+    # copied file, so a mismatch would mislabel the installer. Fail before Gradle runs.
+    throw "Version mismatch: -Version '$Version' does not match desktop/build.gradle.kts version '$gradleVersion'. " +
+        "Update 'version = `"$gradleVersion`"' in build.gradle.kts or omit -Version to use the Gradle version."
 }
 
 $out = if ([string]::IsNullOrWhiteSpace($env:EMMAUS_DIST)) { Join-Path $PSScriptRoot "..\dist" } else { $env:EMMAUS_DIST }

@@ -96,7 +96,8 @@ class DesktopUpdatesTest {
             {"name":"emmaus_1.5.0_amd64.tar.gz","size":10,"browser_download_url":"https://example.test/emmaus_1.5.0_amd64.tar.gz"},
             {"name":"emmaus_1.5.0_x86_64.rpm","size":10,"browser_download_url":"https://example.test/emmaus_1.5.0_x86_64.rpm"},
             {"name":"emmaus_1.5.0_amd64.deb","size":10,"browser_download_url":"https://example.test/emmaus_1.5.0_amd64.deb"},
-            {"name":"Emmaus-1.5.0-x86_64.AppImage","size":30,"browser_download_url":"https://example.test/Emmaus-1.5.0-x86_64.AppImage"}
+            {"name":"Emmaus-1.5.0-x86_64.AppImage","size":30,"browser_download_url":"https://example.test/Emmaus-1.5.0-x86_64.AppImage"},
+            {"name":"Emmaus-1.5.0.msi","size":70,"browser_download_url":"https://example.test/Emmaus-1.5.0.msi"}
           ]
         }
     """.trimIndent()
@@ -163,6 +164,69 @@ class DesktopUpdatesTest {
         assertEquals(deb, DesktopUpdates.selectLinuxDownload(listOf(otherVersion, deb), "1.5.0"))
         assertNull(DesktopUpdates.selectLinuxDownload(listOf(core, checksum, insecure), "1.5.0"))
         assertNull(DesktopUpdates.selectLinuxDownload(emptyList(), "1.5.0"))
+    }
+
+    @Test
+    fun selectsWindowsMsiByVersionAndHttpsOnly() {
+        val msi150 = UpdateAsset("Emmaus-1.5.0.msi", "https://example.test/Emmaus-1.5.0.msi")
+        val msi160 = UpdateAsset("Emmaus-1.6.0.msi", "https://example.test/Emmaus-1.6.0.msi")
+        val deb = UpdateAsset("emmaus_1.5.0_amd64.deb", "https://example.test/deb")
+        val insecure = UpdateAsset("Emmaus-1.5.0.msi", "http://example.test/plain")
+
+        assertEquals(msi150, DesktopUpdates.selectWindowsDownload(listOf(msi160, deb, msi150), "1.5.0"))
+        assertEquals(msi150, DesktopUpdates.selectWindowsDownload(listOf(msi150), "1.5.0"))
+        assertNull(DesktopUpdates.selectWindowsDownload(listOf(deb, insecure), "1.5.0"))
+        assertNull(DesktopUpdates.selectWindowsDownload(emptyList(), "1.5.0"))
+
+        val linuxLabel = DesktopUpdates.downloadLabel(UpdateAsset("Emmaus-1.5.0-x86_64.AppImage", "https://example.test/app"), isWindows = false)
+        assertEquals("Download Emmaus-1.5.0-x86_64.AppImage", linuxLabel)
+        assertEquals("Download Windows MSI", DesktopUpdates.downloadLabel(msi150, isWindows = true))
+    }
+
+    @Test
+    fun windowsUpdateStateLinksTheMsiAndNeverTheLinuxPackage() {
+        val update = DesktopUpdates.parseRelease(v150Json, isWindows = true)
+        assertNotNull(update)
+        assertEquals("1.5.0", update.version)
+        assertEquals("Emmaus-1.5.0.msi", update.download?.name)
+        assertEquals("https://example.test/Emmaus-1.5.0.msi", update.download?.url)
+
+        // Linux behaviour is unchanged: the Linux package is still selected.
+        val linuxUpdate = DesktopUpdates.parseRelease(v150Json)
+        assertNotNull(linuxUpdate)
+        assertEquals("Emmaus-1.5.0-x86_64.AppImage", linuxUpdate.download?.name)
+
+        // A release with only a Linux package still reports the newer version on
+        // Windows, but offers no download pill: the card links the release page.
+        val linuxOnly = DesktopUpdates.parseRelease(
+            """{"tag_name":"v1.5.0","assets":[{"name":"emmaus_1.5.0_amd64.deb","browser_download_url":"https://example.test/deb"}]}""",
+            isWindows = true
+        )
+        assertNotNull(linuxOnly)
+        assertNull(linuxOnly.download)
+
+        // A Windows-only MSI release is an update on Windows, not on Linux.
+        val msiOnlyJson = """{"tag_name":"v1.5.0","assets":[{"name":"Emmaus-1.5.0.msi","browser_download_url":"https://example.test/Emmaus-1.5.0.msi"}]}"""
+        assertEquals("Emmaus-1.5.0.msi", DesktopUpdates.parseRelease(msiOnlyJson, isWindows = true)?.download?.name)
+        assertNull(DesktopUpdates.parseRelease(msiOnlyJson, isWindows = false))
+    }
+
+    @Test
+    fun checkOnWindowsReportsMsiOnlyReleasesAndKeepsLinuxUnchanged() {
+        val msiOnlyJson = """{"tag_name":"v1.5.0","assets":[{"name":"Emmaus-1.5.0.msi","browser_download_url":"https://example.test/Emmaus-1.5.0.msi"}]}"""
+        val windowsResult = DesktopUpdates.check(
+            "1.1.3",
+            FakeClient { _, _ -> UpdateHttpResponse(200, msiOnlyJson) },
+            isWindows = true
+        )
+        val available = assertIs<UpdateCheckResult.Available>(windowsResult)
+        assertEquals("Emmaus-1.5.0.msi", available.update.download?.name)
+
+        val linuxResult = DesktopUpdates.check(
+            "1.1.3",
+            FakeClient { _, _ -> UpdateHttpResponse(200, msiOnlyJson) }
+        )
+        assertIs<UpdateCheckResult.UpToDate>(linuxResult)
     }
 
     // --- HTTP states and request shape ---
