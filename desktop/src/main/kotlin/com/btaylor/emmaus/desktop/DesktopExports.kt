@@ -31,7 +31,7 @@ object DesktopExports {
         today = today,
         noteTags = noteTags,
         highlights = highlights,
-        highlightName = { index -> DesktopHighlights.name(index) },
+        highlightName = { index -> highlightColourName(index) },
         backlinks = backlinks(allNotes, bookName)
     )
 
@@ -93,53 +93,74 @@ object DesktopExports {
         return "${cleaned.ifBlank { fallback }}.$extension"
     }
 
-    fun notesFileName(): String = "Emmaus Notes.md"
+    fun notesFileName(): String = DesktopStrings.text(DesktopStringKeys.desktop_export_notes_filename)
 
-    fun noteFileName(bookName: String, chapter: Int, verse: Int): String =
-        safeFileName("Emmaus Note - $bookName $chapter.$verse", "md", "Emmaus Note")
+    fun noteFileName(bookName: String, chapter: Int, verse: Int): String = safeFileName(
+        DesktopStrings.text(DesktopStringKeys.desktop_export_note_filename_base, bookName, chapter, verse),
+        "md",
+        DesktopStrings.text(DesktopStringKeys.desktop_export_note_filename_fallback)
+    )
 
     fun handoutFileName(reference: String, extension: String): String {
-        val base = reference.trim().takeIf { it.isNotEmpty() }?.let { "$it Handout" }
-            ?: "Chapter Handout"
-        return safeFileName(base, extension, "Chapter Handout")
+        val fallback = DesktopStrings.text(DesktopStringKeys.desktop_export_handout_filename_fallback)
+        val base = reference.trim().takeIf { it.isNotEmpty() }?.let {
+            DesktopStrings.text(DesktopStringKeys.desktop_export_handout_filename_base, it)
+        } ?: fallback
+        return safeFileName(base, extension, fallback)
     }
 
     /** Clear validation for an export destination, or null when it can be written. */
     fun exportError(target: File?, kind: String, extension: String, example: String): String? {
-        if (target == null) return "Choose where to save the $kind."
+        if (target == null) {
+            return DesktopStrings.text(DesktopStringKeys.desktop_export_choose_where, kind)
+        }
         val path = target.path.trim()
-        if (path.isEmpty()) return "Choose where to save the $kind."
+        if (path.isEmpty()) {
+            return DesktopStrings.text(DesktopStringKeys.desktop_export_choose_where, kind)
+        }
         if (target.isDirectory) {
-            return "That path is a folder. Choose a file name ending in .$extension."
+            return DesktopStrings.text(DesktopStringKeys.desktop_export_path_is_folder, extension)
         }
         if (path.endsWith("/") || target.name.isBlank()) {
-            return "Choose a file name, for example $example."
+            return DesktopStrings.text(DesktopStringKeys.desktop_export_choose_name_example, example)
         }
         val parent = target.absoluteFile.parentFile
         if (parent == null || !parent.exists()) {
-            return "The folder does not exist: ${parent?.path ?: path}"
+            return DesktopStrings.text(DesktopStringKeys.desktop_export_folder_missing, parent?.path ?: path)
         }
         if (!parent.isDirectory) {
-            return "That folder path is not a folder: ${parent.path}"
+            return DesktopStrings.text(DesktopStringKeys.desktop_export_folder_not_folder, parent.path)
         }
         return null
     }
 
-    fun markdownExportError(target: File?): String? =
-        exportError(target, "Markdown file", "md", "Handout.md")
+    fun markdownExportError(target: File?): String? = exportError(
+        target,
+        DesktopStrings.text(DesktopStringKeys.desktop_export_kind_markdown),
+        "md",
+        DesktopStrings.text(DesktopStringKeys.desktop_export_example_handout_md)
+    )
 
-    fun pdfExportError(target: File?): String? =
-        exportError(target, "PDF file", "pdf", "Handout.pdf")
+    fun pdfExportError(target: File?): String? = exportError(
+        target,
+        DesktopStrings.text(DesktopStringKeys.desktop_export_kind_pdf),
+        "pdf",
+        DesktopStrings.text(DesktopStringKeys.desktop_export_example_handout_pdf)
+    )
 
-    fun backupExportError(target: File?): String? =
-        exportError(target, "backup file", "json", "Emmaus-backup.json")
+    fun backupExportError(target: File?): String? = exportError(
+        target,
+        DesktopStrings.text(DesktopStringKeys.desktop_export_kind_backup),
+        "json",
+        DesktopStrings.text(DesktopStringKeys.desktop_export_example_backup)
+    )
 
     fun writeText(
         text: String,
         target: File,
-        kind: String = "Markdown file",
+        kind: String = DesktopStrings.text(DesktopStringKeys.desktop_export_kind_markdown),
         extension: String = "md",
-        example: String = "Handout.md"
+        example: String = DesktopStrings.text(DesktopStringKeys.desktop_export_example_handout_md)
     ): String? {
         exportError(target, kind, extension, example)?.let { return it }
         return writeBytesAtomically(text.toByteArray(Charsets.UTF_8), target)
@@ -150,9 +171,9 @@ object DesktopExports {
         return writeText(
             Handout.chapter(inputs),
             target,
-            "Markdown file",
+            DesktopStrings.text(DesktopStringKeys.desktop_export_kind_markdown),
             "md",
-            "Handout.md"
+            DesktopStrings.text(DesktopStringKeys.desktop_export_example_handout_md)
         )
     }
 
@@ -168,7 +189,13 @@ object DesktopExports {
 
     fun writeBackup(text: String, target: File): String? {
         backupExportError(target)?.let { return it }
-        return writeText(text, target, "backup file", "json", "Emmaus-backup.json")
+        return writeText(
+            text,
+            target,
+            DesktopStrings.text(DesktopStringKeys.desktop_export_kind_backup),
+            "json",
+            DesktopStrings.text(DesktopStringKeys.desktop_export_example_backup)
+        )
     }
 
     /**
@@ -209,6 +236,6 @@ object DesktopExports {
 
     private fun saveError(target: File, error: Exception): String {
         val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
-        return "Could not save ${target.name}: $reason"
+        return DesktopStrings.text(DesktopStringKeys.desktop_export_save_failed, target.name, reason)
     }
 }

@@ -120,12 +120,76 @@
     <string name="desktop_about_welcome_body">"Ve un recorrido breve de lo que hace Emmaus o repítelo cuando quieras."</string>
     <string name="desktop_about_ytc_link">"YTC en eBible.org"</string>
     <string name="desktop_back_home_a11y">"Volver a Inicio"</string>
+    <string name="desktop_backup_empty">"El archivo de copia de seguridad está vacío."</string>
+    <string name="desktop_backup_filename">"Emmaus-backup-%1$s.json"</string>
+    <string name="desktop_backup_invalid_json">"Ese archivo no es JSON válido."</string>
+    <string name="desktop_backup_key_list">"Ese archivo no es una copia de seguridad válida de Emmaus: «%1$s» debe ser una lista."</string>
+    <string name="desktop_backup_key_object">"Ese archivo no es una copia de seguridad válida de Emmaus: «%1$s» debe ser un objeto."</string>
+    <string name="desktop_backup_key_text">"Ese archivo no es una copia de seguridad válida de Emmaus: «%1$s» debe ser texto."</string>
+    <string name="desktop_backup_not_emmaus">"Ese archivo no parece una copia de seguridad de Emmaus."</string>
+    <plurals name="desktop_backup_summary_bookmarks">
+        <item quantity="one">"%1$d marcador"</item>
+        <item quantity="other">"%1$d marcadores"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_highlights">
+        <item quantity="one">"%1$d resaltado"</item>
+        <item quantity="other">"%1$d resaltados"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_history">
+        <item quantity="one">"%1$d capítulo leído"</item>
+        <item quantity="other">"%1$d capítulos leídos"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_memory">
+        <item quantity="one">"%1$d versículo para memorizar"</item>
+        <item quantity="other">"%1$d versículos para memorizar"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_notes">
+        <item quantity="one">"%1$d nota"</item>
+        <item quantity="other">"%1$d notas"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_plan_days">
+        <item quantity="one">"%1$d día de plan"</item>
+        <item quantity="other">"%1$d días de plan"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_reading_log">
+        <item quantity="one">"%1$d entrada de lectura"</item>
+        <item quantity="other">"%1$d entradas de lectura"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_sermons">
+        <item quantity="one">"%1$d sermón"</item>
+        <item quantity="other">"%1$d sermones"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_settings">
+        <item quantity="one">"%1$d ajuste"</item>
+        <item quantity="other">"%1$d ajustes"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_threads">
+        <item quantity="one">"%1$d hilo"</item>
+        <item quantity="other">"%1$d hilos"</item>
+    </plurals>
     <string name="desktop_close_milestone_a11y">"Cerrar los detalles del hito"</string>
     <string name="desktop_dictionary_close_entry_a11y">"Cerrar la entrada del diccionario"</string>
     <string name="desktop_dictionary_dialog_title">"Diccionario: %1$s"</string>
     <string name="desktop_dictionary_open_entry_a11y">"Abrir la entrada del diccionario %1$s"</string>
     <string name="desktop_dictionary_search_a11y">"Buscar en el diccionario"</string>
     <string name="desktop_dictionary_subtitle">"Easton, Smith y Hitchcock"</string>
+    <string name="desktop_export_choose_name_example">"Elige un nombre de archivo, por ejemplo %1$s."</string>
+    <string name="desktop_export_choose_where">"Elige dónde guardar: %1$s."</string>
+    <string name="desktop_export_example_backup">"Emmaus-backup.json"</string>
+    <string name="desktop_export_example_handout_md">"Folleto.md"</string>
+    <string name="desktop_export_example_handout_pdf">"Folleto.pdf"</string>
+    <string name="desktop_export_folder_missing">"La carpeta no existe: %1$s"</string>
+    <string name="desktop_export_folder_not_folder">"Esa ruta de carpeta no es una carpeta: %1$s"</string>
+    <string name="desktop_export_handout_filename_base">"Folleto de %1$s"</string>
+    <string name="desktop_export_handout_filename_fallback">"Folleto del capítulo"</string>
+    <string name="desktop_export_kind_backup">"archivo de copia de seguridad"</string>
+    <string name="desktop_export_kind_markdown">"archivo Markdown"</string>
+    <string name="desktop_export_kind_pdf">"archivo PDF"</string>
+    <string name="desktop_export_note_filename_base">"Nota de Emmaus - %1$s %2$d.%3$d"</string>
+    <string name="desktop_export_note_filename_fallback">"Nota de Emmaus"</string>
+    <string name="desktop_export_notes_filename">"Notas de Emmaus.md"</string>
+    <string name="desktop_export_path_is_folder">"Esa ruta es una carpeta. Elige un nombre de archivo que termine en .%1$s."</string>
+    <string name="desktop_export_save_failed">"No se pudo guardar %1$s: %2$s"</string>
     <string name="desktop_filter_a11y">"Filtro: %1$s"</string>
     <string name="desktop_first_run_choose_dialog">"Elegir bible.db"</string>
     <string name="desktop_first_run_choose_file">"Elegir archivo…"</string>
@@ -295,6 +359,20 @@
     <string name="desktop_packs_remove_failed_file">"No se pudo eliminar %1$s: no se pudo borrar el archivo del paquete."</string>
     <string name="desktop_path_progress">"%1$d de %2$d"</string>
     <string name="desktop_platform_preview">"Vista previa para %1$s"</string>
+    <string name="desktop_reading_log_add_dialog_title">"Añadir lectura"</string>
+    <string name="desktop_reading_log_back_a11y">"Volver a Camino"</string>
+    <string name="desktop_reading_log_chapters_line">"%1$d de %2$d capítulos · %3$d de %4$d libros terminados"</string>
+    <string name="desktop_reading_log_logs_preview_no_date">"Registra %1$s."</string>
+    <string name="desktop_reading_log_open_book_a11y">"Abrir %1$s, capítulo 1"</string>
+    <string name="desktop_reading_log_progress_link">"Biblia leída hasta ahora: %1$s  →"</string>
+    <string name="desktop_reading_log_source_history">"de lecturas anteriores"</string>
+    <string name="desktop_reading_log_source_manual">"añadido a mano"</string>
+    <string name="desktop_reading_log_source_reader">"leído aquí"</string>
+    <string name="desktop_reading_log_summary_a11y">"Abrir el registro de lectura y la Biblia leída hasta ahora"</string>
+    <string name="desktop_reading_log_summary_note">"Registro día a día, totales por mes y año y un mapa de 66 libros para completar. Añade también la lectura hecha en otro sitio. Basado en lo registrado en este dispositivo."</string>
+    <string name="desktop_reading_log_today">"Hoy"</string>
+    <string name="desktop_reading_log_tomorrow">"Mañana"</string>
+    <string name="desktop_reading_log_yesterday">"Ayer"</string>
     <string name="desktop_screen_about">"Acerca de"</string>
     <string name="desktop_script_arabic_persian">"Árabe/persa"</string>
     <string name="desktop_script_cjk">"CJK"</string>
@@ -422,6 +500,16 @@
     <string name="desktop_share_verse_kind">"tarjeta de versículo"</string>
     <string name="desktop_share_verse_preview_a11y">"Vista previa de la tarjeta de versículo para %1$s"</string>
     <string name="desktop_share_verse_title">"Tarjeta de versículo"</string>
+    <string name="desktop_speech_engine_description_linux">"Usa Speech Dispatcher (spd-say) si está instalado; si no, espeak-ng o espeak. En espeak-ng, el 0,75× predeterminado es de unas 125 palabras por minuto; 1,0× coincide con el ritmo anterior."</string>
+    <string name="desktop_speech_engine_description_windows">"La lectura en voz alta usa Speech Dispatcher (spd-say) o espeak-ng en Linux; aún no está disponible en la vista previa de Windows. La velocidad de lectura se guarda para cuando se añada."</string>
+    <string name="desktop_speech_exit_detail">"%1$s %2$s: %3$s"</string>
+    <string name="desktop_speech_exit_failed">"falló (código de salida %1$d)"</string>
+    <string name="desktop_speech_exit_hint">"%1$s %2$s. Comprueba que el motor de voz esté instalado y funcione e inténtalo de nuevo."</string>
+    <string name="desktop_speech_interrupted">"se interrumpió"</string>
+    <string name="desktop_speech_launch_failed">"No se pudo iniciar %1$s (%2$s): %3$s. Comprueba que el motor de voz esté instalado y funcione, y elige Reintentar."</string>
+    <string name="desktop_speech_no_engine_message">"No se encontró ningún motor de voz. Instala Speech Dispatcher (sudo apt install speech-dispatcher) o espeak-ng (sudo apt install espeak-ng) y elige Reintentar."</string>
+    <string name="desktop_speech_no_engine_summary">"No se encontró ningún motor de voz"</string>
+    <string name="desktop_speech_passage_fallback">"Pasaje"</string>
     <string name="desktop_speech_preset_a11y">"Establecer velocidad de lectura en %1$s, %2$s"</string>
     <string name="desktop_speech_preset_item">"%1$s · %2$s"</string>
     <string name="desktop_speech_retry_a11y">"Reintentar la detección del motor de voz"</string>
@@ -431,6 +519,9 @@
     <string name="desktop_speech_speed_subtitle">"Velocidad de lectura en voz alta · 1,0× es el ritmo anterior"</string>
     <string name="desktop_speech_stop">"Detener"</string>
     <string name="desktop_speech_stop_a11y">"Detener la lectura en voz alta"</string>
+    <string name="desktop_speech_windows_message">"La lectura en voz alta usa Speech Dispatcher o espeak-ng en Linux; aún no está disponible en la vista previa de Windows."</string>
+    <string name="desktop_speech_windows_settings_subtitle">"Aún no está disponible en la vista previa de Windows. La velocidad de lectura se guarda para cuando se añada."</string>
+    <string name="desktop_speech_windows_summary">"Aún no está disponible en la vista previa de Windows"</string>
     <string name="desktop_speed_default">"Predeterminada"</string>
     <string name="desktop_speed_original">"Velocidad original"</string>
     <string name="desktop_support_no_donation_page">"Todavía no hay una página de donaciones. Hasta entonces, ayudar con una estrella, compartir o leer las formas de apoyar ya es de gran ayuda."</string>
