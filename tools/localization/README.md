@@ -7,11 +7,11 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`, 1004 keys) |
-| Spanish | `localization/es.json` | AI-drafted full table (1004/1004 keys), **pending native review** |
-| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1004/1004 keys), **pending native review** |
-| French | `localization/fr.json` | AI-drafted full table (1004/1004 keys), **pending native review** |
-| German | `localization/de.json` | AI-drafted full table (1004/1004 keys), **pending native review** |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 1018 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (1018/1018 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1018/1018 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (1018/1018 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (1018/1018 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
 Translations are AI-drafted from `en.json` against the biblical-term glossary
@@ -242,8 +242,9 @@ translation codes, licence names or attribution URLs.
   (`DesktopApp.kt` Dictionary/Topics composables and shared filter chips) and
   the **chapter handout PDF labels** (`DesktopHandoutPdf.kt` — page footer,
   notes heading, credit/prepared lines, unsupported-glyph notices and script
-  names) — pass 3.
-- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1004).
+  names) and **update helper strings** (`DesktopUpdates.kt` download labels,
+  install hints and error messages) — pass 3.
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1018).
 - **Still hardcoded English (next slices):** desktop Reader
   (`DesktopApp.kt`/`DesktopReading.kt` and reader helpers), Search
   (`DesktopSearch.kt`/`DesktopSearchScreen.kt` + `ReferenceJumpDialog`),
@@ -253,8 +254,7 @@ translation codes, licence names or attribution URLs.
   Memory (`DesktopMemory.kt`/`DesktopMemoryScreen.kt`), reading log screen
   (`DesktopReadingLogScreen.kt`), verse actions (`DesktopVerseActions.kt`),
   notebook/backup Markdown export headings and errors (`DesktopExports.kt`,
-  `DesktopBackup.kt`), update helper strings (`DesktopUpdates.kt` download
-  labels/install hints/error messages), speech engine status messages
+  `DesktopBackup.kt`), speech engine status messages
   (`DesktopSpeech.kt`), library/pack store download errors (`DesktopLibrary.kt`,
   `DesktopPackStore.kt`), share card render errors/filenames
   (`DesktopShareCards.kt`), and the remaining reader/help menus and widgets in

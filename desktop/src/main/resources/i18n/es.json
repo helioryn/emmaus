@@ -1977,8 +1977,68 @@
       ],
       "text": "Actualización disponible: {version} (tienes {current})."
     },
+    "desktop_update_download_asset": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "Descargar {name}"
+    },
+    "desktop_update_download_msi": {
+      "text": "Descargar MSI de Windows"
+    },
+    "desktop_update_err_check": {
+      "text": "No se pudieron buscar actualizaciones. Comprueba tu conexión a internet e inténtalo de nuevo."
+    },
+    "desktop_update_err_forbidden": {
+      "text": "GitHub rechazó la comprobación de actualizaciones (HTTP 403). Inténtalo de nuevo más tarde."
+    },
+    "desktop_update_err_http": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "text": "No se pudieron buscar actualizaciones (GitHub respondió HTTP {status})."
+    },
+    "desktop_update_err_no_release": {
+      "text": "Todavía no se ha publicado ninguna versión en GitHub."
+    },
+    "desktop_update_err_rate_limited": {
+      "text": "GitHub está limitando las comprobaciones de actualizaciones ahora mismo. Inténtalo de nuevo más tarde."
+    },
+    "desktop_update_err_timeout": {
+      "text": "La comprobación de actualizaciones agotó el tiempo de espera. Comprueba tu conexión a internet e inténtalo de nuevo."
+    },
+    "desktop_update_err_unreachable": {
+      "text": "No se pudo contactar con GitHub. Comprueba tu conexión a internet e inténtalo de nuevo."
+    },
+    "desktop_update_err_unreadable": {
+      "text": "GitHub devolvió una respuesta de actualización que esta aplicación no pudo leer. Inténtalo de nuevo más tarde."
+    },
     "desktop_update_footer": {
       "text": "Cuando no hay conexión, la comprobación muestra un mensaje claro en lugar de fallar en silencio. Desde aquí no se descarga ni se instala nada."
+    },
+    "desktop_update_install_linux": {
+      "text": "Emmaus no se reemplaza a sí mismo. Descarga el paquete para tu distribución de Linux desde las versiones de GitHub e instálalo de forma normal."
+    },
+    "desktop_update_install_msi_missing": {
+      "text": "Esta versión aún no incluye un MSI de la vista previa de Windows; sigue la página de versiones de GitHub para ver una versión más nueva."
+    },
+    "desktop_update_install_msi_present": {
+      "text": "El MSI de la vista previa de Windows está en la página de versiones de GitHub; descárgalo e instálalo a mano."
+    },
+    "desktop_update_install_windows": {
+      "args": [
+        {
+          "name": "msi",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus no se reemplaza a sí mismo. {msi} En Windows todavía no hay instalación de actualizaciones desde la aplicación."
     },
     "desktop_update_offline_note": {
       "text": "Emmaus sigue siendo totalmente usable sin conexión. Inténtalo de nuevo cuando tengas conexión."

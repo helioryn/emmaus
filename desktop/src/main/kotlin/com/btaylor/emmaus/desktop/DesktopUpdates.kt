@@ -125,7 +125,7 @@ object DesktopUpdates {
         if (status == 200) {
             val root = runCatching { JSONObject(response.body) }.getOrNull()
                 ?: return UpdateCheckResult.Failed(
-                    "GitHub returned an update response this app could not read. Try again later."
+                    DesktopStrings.text(DesktopStringKeys.desktop_update_err_unreadable)
                 )
             // Drafts, prereleases, non-version tags (packs-v2) and releases without
             // a desktop package for this platform are ignored, not treated as an update.
@@ -142,17 +142,19 @@ object DesktopUpdates {
                 val retryAfter = header(response, "retry-after")
                 if (status == 429 || remaining == "0" || !retryAfter.isNullOrBlank()) {
                     UpdateCheckResult.Failed(
-                        "GitHub is limiting update checks right now. Try again later."
+                        DesktopStrings.text(DesktopStringKeys.desktop_update_err_rate_limited)
                     )
                 } else {
                     UpdateCheckResult.Failed(
-                        "GitHub refused the update check (HTTP 403). Try again later."
+                        DesktopStrings.text(DesktopStringKeys.desktop_update_err_forbidden)
                     )
                 }
             }
-            404 -> UpdateCheckResult.Failed("No published release was found on GitHub yet.")
+            404 -> UpdateCheckResult.Failed(
+                DesktopStrings.text(DesktopStringKeys.desktop_update_err_no_release)
+            )
             else -> UpdateCheckResult.Failed(
-                "Could not check for updates (GitHub answered HTTP $status)."
+                DesktopStrings.text(DesktopStringKeys.desktop_update_err_http, status)
             )
         }
     }
@@ -160,12 +162,12 @@ object DesktopUpdates {
     fun networkFailureMessage(error: Throwable): String = when {
         error is HttpTimeoutException || error is SocketTimeoutException ||
             error.message?.contains("timed out", ignoreCase = true) == true ->
-            "The update check timed out. Check your internet connection and try again."
+            DesktopStrings.text(DesktopStringKeys.desktop_update_err_timeout)
         error is UnknownHostException || error is ConnectException ||
             error is NoRouteToHostException ->
-            "Could not reach GitHub. Check your internet connection and try again."
+            DesktopStrings.text(DesktopStringKeys.desktop_update_err_unreachable)
         else ->
-            "Could not check for updates. Check your internet connection and try again."
+            DesktopStrings.text(DesktopStringKeys.desktop_update_err_check)
     }
 
     private fun header(response: UpdateHttpResponse, name: String): String? =
@@ -289,20 +291,22 @@ object DesktopUpdates {
     fun installHint(isWindows: Boolean, windowsMsi: Boolean = true): String =
         if (isWindows) {
             val msiNote = if (windowsMsi) {
-                "The Windows preview MSI is on the GitHub Releases page; download it and install it by hand."
+                DesktopStrings.text(DesktopStringKeys.desktop_update_install_msi_present)
             } else {
-                "This release has no Windows preview MSI attached yet; follow the GitHub Releases page " +
-                    "for a newer build."
+                DesktopStrings.text(DesktopStringKeys.desktop_update_install_msi_missing)
             }
-            "Emmaus does not replace itself. $msiNote There is no in-app update install on Windows yet."
+            DesktopStrings.text(DesktopStringKeys.desktop_update_install_windows, msiNote)
         } else {
-            "Emmaus does not replace itself. Download the package for your Linux " +
-                "distribution from GitHub Releases and install it normally."
+            DesktopStrings.text(DesktopStringKeys.desktop_update_install_linux)
         }
 
     /** Label for the download link in the Updates card. */
     fun downloadLabel(asset: UpdateAsset, isWindows: Boolean): String =
-        if (isWindows) "Download Windows MSI" else "Download ${asset.name}"
+        if (isWindows) {
+            DesktopStrings.text(DesktopStringKeys.desktop_update_download_msi)
+        } else {
+            DesktopStrings.text(DesktopStringKeys.desktop_update_download_asset, asset.name)
+        }
 
     /** True when [candidate] is a newer semver than [current]; invalid tags are never newer. */
     fun isNewer(candidate: String, current: String): Boolean {

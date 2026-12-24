@@ -373,7 +373,21 @@ internal object DesktopStringKeys {
     const val desktop_update_auto_body = "desktop_update_auto_body"
     const val desktop_update_auto_title = "desktop_update_auto_title"
     const val desktop_update_available = "desktop_update_available"
+    const val desktop_update_download_asset = "desktop_update_download_asset"
+    const val desktop_update_download_msi = "desktop_update_download_msi"
+    const val desktop_update_err_check = "desktop_update_err_check"
+    const val desktop_update_err_forbidden = "desktop_update_err_forbidden"
+    const val desktop_update_err_http = "desktop_update_err_http"
+    const val desktop_update_err_no_release = "desktop_update_err_no_release"
+    const val desktop_update_err_rate_limited = "desktop_update_err_rate_limited"
+    const val desktop_update_err_timeout = "desktop_update_err_timeout"
+    const val desktop_update_err_unreachable = "desktop_update_err_unreachable"
+    const val desktop_update_err_unreadable = "desktop_update_err_unreadable"
     const val desktop_update_footer = "desktop_update_footer"
+    const val desktop_update_install_linux = "desktop_update_install_linux"
+    const val desktop_update_install_msi_missing = "desktop_update_install_msi_missing"
+    const val desktop_update_install_msi_present = "desktop_update_install_msi_present"
+    const val desktop_update_install_windows = "desktop_update_install_windows"
     const val desktop_update_offline_note = "desktop_update_offline_note"
     const val desktop_update_open_release = "desktop_update_open_release"
     const val desktop_update_privacy = "desktop_update_privacy"
@@ -1015,7 +1029,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1004)
+        val map = LinkedHashMap<String, DesktopString>(1018)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1384,7 +1398,21 @@ internal object DesktopStringsGenerated {
         map["desktop_update_auto_body"] = DesktopString(text = "Off by default. When on, checks GitHub at most once every 24 hours at launch; nothing else is sent.")
         map["desktop_update_auto_title"] = DesktopString(text = "Check once a day automatically")
         map["desktop_update_available"] = DesktopString(args = listOf(DesktopArg("version", "string"), DesktopArg("current", "string")), text = "Update available: {version} (you have {current}).")
+        map["desktop_update_download_asset"] = DesktopString(args = listOf(DesktopArg("name", "string")), text = "Download {name}")
+        map["desktop_update_download_msi"] = DesktopString(text = "Download Windows MSI")
+        map["desktop_update_err_check"] = DesktopString(text = "Could not check for updates. Check your internet connection and try again.")
+        map["desktop_update_err_forbidden"] = DesktopString(text = "GitHub refused the update check (HTTP 403). Try again later.")
+        map["desktop_update_err_http"] = DesktopString(args = listOf(DesktopArg("status", "int")), text = "Could not check for updates (GitHub answered HTTP {status}).")
+        map["desktop_update_err_no_release"] = DesktopString(text = "No published release was found on GitHub yet.")
+        map["desktop_update_err_rate_limited"] = DesktopString(text = "GitHub is limiting update checks right now. Try again later.")
+        map["desktop_update_err_timeout"] = DesktopString(text = "The update check timed out. Check your internet connection and try again.")
+        map["desktop_update_err_unreachable"] = DesktopString(text = "Could not reach GitHub. Check your internet connection and try again.")
+        map["desktop_update_err_unreadable"] = DesktopString(text = "GitHub returned an update response this app could not read. Try again later.")
         map["desktop_update_footer"] = DesktopString(text = "When there is no connection the check shows a plain message instead of failing silently. Nothing is downloaded or installed from here.")
+        map["desktop_update_install_linux"] = DesktopString(text = "Emmaus does not replace itself. Download the package for your Linux distribution from GitHub Releases and install it normally.")
+        map["desktop_update_install_msi_missing"] = DesktopString(text = "This release has no Windows preview MSI attached yet; follow the GitHub Releases page for a newer build.")
+        map["desktop_update_install_msi_present"] = DesktopString(text = "The Windows preview MSI is on the GitHub Releases page; download it and install it by hand.")
+        map["desktop_update_install_windows"] = DesktopString(args = listOf(DesktopArg("msi", "string")), text = "Emmaus does not replace itself. {msi} There is no in-app update install on Windows yet.")
         map["desktop_update_offline_note"] = DesktopString(text = "Emmaus stays fully usable offline. Try again when you have a connection.")
         map["desktop_update_open_release"] = DesktopString(text = "Open release page")
         map["desktop_update_privacy"] = DesktopString(text = "One read-only request to GitHub Releases. No account, no telemetry.")

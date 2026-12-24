@@ -1979,8 +1979,68 @@
         }
       ]
     },
+    "desktop_update_download_asset": {
+      "text": "Download {name}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_update_download_msi": {
+      "text": "Download Windows MSI"
+    },
+    "desktop_update_err_check": {
+      "text": "Could not check for updates. Check your internet connection and try again."
+    },
+    "desktop_update_err_forbidden": {
+      "text": "GitHub refused the update check (HTTP 403). Try again later."
+    },
+    "desktop_update_err_http": {
+      "text": "Could not check for updates (GitHub answered HTTP {status}).",
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_update_err_no_release": {
+      "text": "No published release was found on GitHub yet."
+    },
+    "desktop_update_err_rate_limited": {
+      "text": "GitHub is limiting update checks right now. Try again later."
+    },
+    "desktop_update_err_timeout": {
+      "text": "The update check timed out. Check your internet connection and try again."
+    },
+    "desktop_update_err_unreachable": {
+      "text": "Could not reach GitHub. Check your internet connection and try again."
+    },
+    "desktop_update_err_unreadable": {
+      "text": "GitHub returned an update response this app could not read. Try again later."
+    },
     "desktop_update_footer": {
       "text": "When there is no connection the check shows a plain message instead of failing silently. Nothing is downloaded or installed from here."
+    },
+    "desktop_update_install_linux": {
+      "text": "Emmaus does not replace itself. Download the package for your Linux distribution from GitHub Releases and install it normally."
+    },
+    "desktop_update_install_msi_missing": {
+      "text": "This release has no Windows preview MSI attached yet; follow the GitHub Releases page for a newer build."
+    },
+    "desktop_update_install_msi_present": {
+      "text": "The Windows preview MSI is on the GitHub Releases page; download it and install it by hand."
+    },
+    "desktop_update_install_windows": {
+      "text": "Emmaus does not replace itself. {msi} There is no in-app update install on Windows yet.",
+      "args": [
+        {
+          "name": "msi",
+          "type": "string"
+        }
+      ]
     },
     "desktop_update_offline_note": {
       "text": "Emmaus stays fully usable offline. Try again when you have a connection."

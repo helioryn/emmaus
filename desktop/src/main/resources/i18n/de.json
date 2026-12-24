@@ -1977,8 +1977,68 @@
       ],
       "text": "Update verfügbar: {version} (du hast {current})."
     },
+    "desktop_update_download_asset": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "{name} herunterladen"
+    },
+    "desktop_update_download_msi": {
+      "text": "Windows-MSI herunterladen"
+    },
+    "desktop_update_err_check": {
+      "text": "Updates konnten nicht geprüft werden. Prüfe deine Internetverbindung und versuche es erneut."
+    },
+    "desktop_update_err_forbidden": {
+      "text": "GitHub hat die Update-Prüfung abgelehnt (HTTP 403). Versuche es später erneut."
+    },
+    "desktop_update_err_http": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "text": "Updates konnten nicht geprüft werden (GitHub antwortete mit HTTP {status})."
+    },
+    "desktop_update_err_no_release": {
+      "text": "Auf GitHub wurde noch kein veröffentlichtes Release gefunden."
+    },
+    "desktop_update_err_rate_limited": {
+      "text": "GitHub drosselt derzeit Update-Prüfungen. Versuche es später erneut."
+    },
+    "desktop_update_err_timeout": {
+      "text": "Die Update-Prüfung hat das Zeitlimit überschritten. Prüfe deine Internetverbindung und versuche es erneut."
+    },
+    "desktop_update_err_unreachable": {
+      "text": "GitHub konnte nicht erreicht werden. Prüfe deine Internetverbindung und versuche es erneut."
+    },
+    "desktop_update_err_unreadable": {
+      "text": "GitHub hat eine Update-Antwort zurückgegeben, die diese App nicht lesen konnte. Versuche es später erneut."
+    },
     "desktop_update_footer": {
       "text": "Ohne Verbindung zeigt die Prüfung eine schlichte Meldung, statt still zu scheitern. Von hier wird nichts heruntergeladen oder installiert."
+    },
+    "desktop_update_install_linux": {
+      "text": "Emmaus ersetzt sich nicht selbst. Lade das Paket für deine Linux-Distribution von GitHub-Releases herunter und installiere es normal."
+    },
+    "desktop_update_install_msi_missing": {
+      "text": "Dieses Release enthält noch kein Windows-Vorschau-MSI; folge der GitHub-Releases-Seite für einen neueren Build."
+    },
+    "desktop_update_install_msi_present": {
+      "text": "Das Windows-Vorschau-MSI befindet sich auf der GitHub-Releases-Seite; lade es herunter und installiere es von Hand."
+    },
+    "desktop_update_install_windows": {
+      "args": [
+        {
+          "name": "msi",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus ersetzt sich nicht selbst. {msi} Unter Windows gibt es noch keine Update-Installation in der App."
     },
     "desktop_update_offline_note": {
       "text": "Emmaus bleibt offline vollständig nutzbar. Versuche es erneut, wenn du eine Verbindung hast."
