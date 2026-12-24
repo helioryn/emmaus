@@ -647,7 +647,7 @@ fun SermonNotesScreen(vm: AppViewModel) {
             onOpenPassage = {
                 vm.open(target.reference.book, target.reference.chapter, target.reference.verse)
                 vm.screen = Screen.READ
-                vm.selectVerse(target.reference.verse)
+                target.reference.verse?.let { vm.selectVerse(it) }
                 chipTarget = null
             },
             onSave = { endVerse ->
