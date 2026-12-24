@@ -3,7 +3,7 @@ import SwiftUI
 import AppKit
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, journey, follow, read, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, settings
+    case home, journey, follow, memory, read, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, settings
 
     /// Destinations reached from the Library hub. The sidebar highlights Library for these.
     static let libraryTools: [AppSection] = [.journey, .follow, .sermons, .wordStudy, .dictionary, .topics, .plans, .packs]
@@ -13,6 +13,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .home: return "Home"
         case .journey: return "Journey"
         case .follow: return "Follow"
+        case .memory: return "Memory"
         case .read: return "Read"
         case .search: return "Search"
         case .library: return "Library"
@@ -31,6 +32,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .home: return "house"
         case .journey: return "point.topleft.down.to.point.bottomright.curvepath"
         case .follow: return "arrow.triangle.branch"
+        case .memory: return "graduationcap"
         case .read: return "book"
         case .search: return "magnifyingglass"
         case .library: return "books.vertical"
@@ -710,6 +712,18 @@ final class AppState: ObservableObject {
         toast = user.isBookmarked(book: bookId, chapter: chapter, verse: v) ? "Bookmarked" : "Bookmark removed"
     }
 
+
+    /// Saves or removes a verse from memory practice, with a short toast.
+    @discardableResult
+    func toggleMemory(book: Int, chapter: Int, verse: Int) -> Bool {
+        guard verse >= 1 else { return false }
+        let added = user.toggleMemoryVerse(book: book, chapter: chapter, verse: verse, translation: translationCode)
+        let label = ReferenceParser.label(book: book, chapter: chapter, verse: verse)
+        toastMessage(added
+                     ? "Saved \(label) (\(translationCode)) for memory practice."
+                     : "Removed \(label) from memory practice.")
+        return added
+    }
     func setHighlight(_ color: Int?) {
         guard let v = selectedVerse else { return }
         user.setHighlight(book: bookId, chapter: chapter, verse: v, color: color)

@@ -7,11 +7,11 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`, 1018 keys) |
-| Spanish | `localization/es.json` | AI-drafted full table (1018/1018 keys), **pending native review** |
-| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1018/1018 keys), **pending native review** |
-| French | `localization/fr.json` | AI-drafted full table (1018/1018 keys), **pending native review** |
-| German | `localization/de.json` | AI-drafted full table (1018/1018 keys), **pending native review** |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 1120 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (1120/1120 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1120/1120 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (1120/1120 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (1120/1120 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
 Translations are AI-drafted from `en.json` against the biblical-term glossary
@@ -244,7 +244,7 @@ translation codes, licence names or attribution URLs.
   notes heading, credit/prepared lines, unsupported-glyph notices and script
   names) and **update helper strings** (`DesktopUpdates.kt` download labels,
   install hints and error messages) — pass 3.
-- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1018).
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1120).
 - **Still hardcoded English (next slices):** desktop Reader
   (`DesktopApp.kt`/`DesktopReading.kt` and reader helpers), Search
   (`DesktopSearch.kt`/`DesktopSearchScreen.kt` + `ReferenceJumpDialog`),

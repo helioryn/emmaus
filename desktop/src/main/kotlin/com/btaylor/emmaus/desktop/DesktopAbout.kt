@@ -36,9 +36,11 @@ object DesktopAbout {
             "$YTC_ATTRIBUTION The Turkish pack is distributed verbatim with this notice.\n\n" +
             "Study data: STEPBible (CC BY 4.0, Tyndale House Cambridge) lexicons, interlinear " +
             "and morphology; Open Scriptures Strong's dictionaries (CC BY-SA); openbible.info " +
-            "cross-references (CC BY); Matthew Henry, Jamieson–Fausset–Brown, Geneva notes " +
-            "(public domain); Tyndale Open Study Notes (CC BY-SA); Nave's Topical Bible; " +
-            "Easton, Smith and Hitchcock dictionaries."
+            "cross-references (CC BY); Matthew Henry, Jamieson–Fausset–Brown, Geneva notes, " +
+            "John Gill and John Lightfoot (public domain); Tyndale Open Study Notes, " +
+            "Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 " +
+            "(https://creativecommons.org/licenses/by-sa/4.0/), https://tyndaleopenresources.com/; " +
+            "Nave's Topical Bible; Easton, Smith and Hitchcock dictionaries."
 
     /** Support copy is user-facing and localized. */
     val SUPPORT_SUMMARY: String

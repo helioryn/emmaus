@@ -7,11 +7,16 @@ struct JourneyView: View {
 
     @State private var selectedMark: MilestoneProgress?
     @State private var showBackfillNotice = false
+    @State private var showReadingLog = false
 
     private var theme: Theme { app.theme }
 
     var body: some View {
         let t = theme
+        Group {
+            if showReadingLog {
+                ReadingLogView(onBack: { showReadingLog = false })
+            } else {
         VStack(spacing: 0) {
             SectionHeaderBar(
                 title: "Journey",
@@ -21,6 +26,7 @@ struct JourneyView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     journeySceneCard
+                    readingLogCard
 
                     if showBackfillNotice && user.backfillCount > 0 {
                         let noun = user.backfillCount == 1 ? "mark" : "marks"
@@ -57,6 +63,53 @@ struct JourneyView: View {
             MarkDetailSheet(item: item)
                 .environmentObject(app)
         }
+            }
+        }
+    }
+
+    /// Compact preview of "Bible read so far" that opens the full reading log.
+    private var readingLogCard: some View {
+        let t = theme
+        let progress = user.readingProgress(books: app.bible.books)
+        let stats = user.readingStats(books: app.bible.books, today: DayKey.today())
+        return Button {
+            showReadingLog = true
+        } label: {
+            VStack(alignment: .leading, spacing: 9) {
+                HStack {
+                    SectionLabel(text: "Reading log", theme: t)
+                    Spacer()
+                    Text("Bible read so far: \(progress.percentLabel)  →")
+                        .font(.system(size: 9.5, weight: .medium))
+                        .foregroundColor(t.secondary)
+                }
+                Text("\(progress.chaptersRead) of \(progress.totalChapters) chapters · \(progress.booksFinished) of \(progress.books.count) books finished")
+                    .font(Typography.reading(size: 18, serif: true, weight: .semibold))
+                    .foregroundColor(t.ink)
+                    .multilineTextAlignment(.leading)
+                ProgressBar(value: progress.fraction, theme: t)
+                    .frame(height: 5)
+                HStack(spacing: 8) {
+                    journeyStat("\(stats.daysThisMonth)", "days this month")
+                    journeyStat("\(stats.chaptersThisMonth)", "chapters this month")
+                    journeyStat("\(stats.currentStreak)", "day streak")
+                }
+                Text("Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did elsewhere too. Based on what is recorded on this device.")
+                    .font(.system(size: 10))
+                    .foregroundColor(t.secondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(t.card)
+                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(t.border.opacity(0.7), lineWidth: 0.7))
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Reading log. Bible read so far: \(progress.percentLabel). \(progress.chaptersRead) of \(progress.totalChapters) chapters")
     }
 
     private var rhythm: ActivityRhythm.Stats {

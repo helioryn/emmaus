@@ -539,7 +539,7 @@ struct SettingsView: View {
 
             Translation packs include Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/, https://ebible.org/turytc/), and other public-domain texts courtesy of eBible.org.
 
-            Study data: STEPBible (CC BY 4.0, Tyndale House Cambridge), Open Scriptures Strong's dictionaries (CC BY-SA), openbible.info cross references (CC BY), Matthew Henry, Jamieson–Fausset–Brown, Geneva notes (public domain), Tyndale Open Study Notes (CC BY-SA), Nave's Topical Bible, Easton, Smith, and Hitchcock dictionaries.
+            Study data: STEPBible (CC BY 4.0, Tyndale House Cambridge), Open Scriptures Strong's dictionaries (CC BY-SA), openbible.info cross references (CC BY), Matthew Henry, Jamieson–Fausset–Brown, Geneva notes, John Gill and John Lightfoot (public domain), Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/), Nave's Topical Bible, Easton, Smith, and Hitchcock dictionaries.
 
             """)
                 .font(.system(size: 10))

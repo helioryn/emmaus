@@ -55,3 +55,30 @@ Not generated here:
 Platform builds that display the icon natively (macOS `.app`/Dock, iOS
 simulator, Windows MSI, Android launcher masks) still need an on-device visual
 check in addition to CI.
+
+## Commentaries
+
+`tools/fetch_commentaries.py` downloads the public-domain / CC commentary works
+listed in `WORKS` from the Free Use Bible API
+(`https://bible.helloao.org/api/c/`) into `data/raw/commentaries/<work>/`
+(one JSON file per chapter; a `complete.json` volume is split into chapters
+when the API offers one, and existing files are kept). Pass work ids to fetch a
+subset:
+
+```bash
+python3 tools/fetch_commentaries.py                # all shipped works
+python3 tools/fetch_commentaries.py john-gill lightfoot
+```
+
+`tools/import_commentaries.py` rebuilds the `commentaries` table in
+`Resources/bible.db` from every directory under `data/raw/commentaries`, then
+recreates the `comm_ref` index, runs `ANALYZE` and `VACUUM`. It is
+deterministic for a given raw tree (rows are deleted and inserted in sorted
+work/chapter order). The importer maps each verse item's `verse_start` to the
+verse before the next note (clamped to the KJV chapter's last verse).
+
+Licence evidence, per-work attribution, candidate audit and the rebuild order
+(including `build_packs.py --bundle-core`) are in
+[`docs/commentary-expansion.md`](../docs/commentary-expansion.md) and
+[`DATA-LICENSES.md`](../DATA-LICENSES.md). Do not add a work without recording
+its source, edition, licence evidence and attribution there first.

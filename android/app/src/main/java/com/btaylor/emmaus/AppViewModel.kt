@@ -15,6 +15,7 @@ import com.btaylor.emmaus.data.DictionaryEntry
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.BookNote
 import com.btaylor.emmaus.data.ChapterData
+import com.btaylor.emmaus.data.CommentaryCatalog
 import com.btaylor.emmaus.data.CommentaryEntry
 import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DailyVerse
@@ -61,7 +62,8 @@ import java.io.File
 import java.time.LocalDate
 
 enum class Screen {
-    HOME, JOURNEY, FOLLOW, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS, DICTIONARY, TOPICS
+    HOME, JOURNEY, FOLLOW, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS, DICTIONARY, TOPICS,
+    MEMORY, READING_LOG
 }
 enum class SheetTab {
     STUDY, WORD, ORIGINAL, COMPARE, NOTES
@@ -74,6 +76,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun str(@StringRes id: Int): String = getApplication<Application>().getString(id)
     private fun str(@StringRes id: Int, vararg args: Any): String =
+        getApplication<Application>().getString(id, *args)
+
+    /** Public string lookup for screens that build copy outside composition. */
+    fun text(@StringRes id: Int, vararg args: Any): String =
         getApplication<Application>().getString(id, *args)
     private fun qty(@StringRes id: Int, count: Int, vararg args: Any): String =
         getApplication<Application>().resources.getQuantityString(id, count, *args)
@@ -166,6 +172,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun selectPlan(definition: PlanDefinition) {
         activePlanId = definition.id
         user.setSetting("activePlan", definition.id)
+    }
+
+    /** Adds or removes one verse from memory practice for the reader's verse action. */
+    fun toggleMemoryForVerse(book: Int, chapter: Int, verse: Int): Boolean {
+        val translation = translationCode
+        val added = user.toggleMemoryVerse(book, chapter, verse, translation)
+        val reference = refLabel(bible.book(book), chapter, verse)
+        toast = if (added) {
+            str(R.string.memory_saved_notice, reference, translation)
+        } else {
+            str(R.string.memory_removed_notice, reference)
+        }
+        return added
     }
 
     fun openPlanDay(day: PlanDay) {
@@ -956,7 +975,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         commentary.filter { it.work == selectedWork }
 
     private fun preferredWork(works: List<String>): String {
-        for (w in listOf("tyndale", "matthew-henry", "jamieson-fausset-brown", "geneva", "scofield")) {
+        for (w in CommentaryCatalog.preferenceOrder()) {
             if (w in works) return w
         }
         return works.firstOrNull() ?: "tyndale"
