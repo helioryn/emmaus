@@ -239,10 +239,12 @@ contributions require agreeing to the [CLA](CLA.md).
 
 The **Scripture and reference data** come from many sources with their own terms.
 Public-domain texts are unrestricted. Others require attribution — STEPBible
-lexicons and morphology are CC BY 4.0, openbible.info cross-references are CC BY,
-the Open Scriptures Strong's dictionaries are CC BY-SA, Tyndale Open Study Notes
-are CC BY-SA, and the Yorumsuz Türkçe Çeviri (YTC) is CC BY-ND 4.0 (verbatim
-redistribution with attribution). The app displays the required notices.
+lexicons and morphology are CC BY 4.0, openbible.info cross-references are CC BY 4.0,
+Brady Stephenson's BibleData (Hitchcock, Nave's) and the NEUU Bible Dictionary
+Dataset (Easton, Smith) are CC BY 4.0, the Open Scriptures Strong's dictionaries
+are CC BY-SA, Tyndale Open Study Notes are CC BY-SA, and the Yorumsuz Türkçe
+Çeviri (YTC) is CC BY-ND 4.0 (verbatim redistribution with attribution). The app
+displays the required notices.
 
 Every source, license, and attribution string is documented in
 [DATA-LICENSES.md](DATA-LICENSES.md). If you add a translation or dataset, you must
@@ -275,7 +277,9 @@ Emmaus stands on work done by others and given away freely: the
 [STEPBible](https://github.com/STEPBible/STEPBible-Data) project at Tyndale House
 Cambridge, [Open Scriptures](https://github.com/openscriptures),
 [openbible.info](https://www.openbible.info/), [eBible.org](https://ebible.org/),
-and the [scrollmapper](https://github.com/scrollmapper/bible_databases) datasets.
+the [scrollmapper](https://github.com/scrollmapper/bible_databases) datasets,
+[Brady Stephenson's BibleData](https://github.com/bradystephenson/bible-data),
+and the [NEUU Bible Dictionary Dataset](https://github.com/neuu-org/bible-dictionary-dataset).
 
 And to the translators, mostly unnamed, who did the work centuries before any of
 us were born.
