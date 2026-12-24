@@ -34,6 +34,7 @@ val syncSharedData = tasks.register<Sync>("syncSharedData") {
         include(
             "com/btaylor/emmaus/audio/ReadingSpeed.kt",
             "com/btaylor/emmaus/data/Models.kt",
+            "com/btaylor/emmaus/data/CommentaryCatalog.kt",
             "com/btaylor/emmaus/data/Morphology.kt",
             "com/btaylor/emmaus/data/Plans.kt",
             "com/btaylor/emmaus/data/SearchQuery.kt",

@@ -81,7 +81,7 @@ and attribution.
 | **Word study** — Strong's, BDB-style Hebrew, Abbott-Smith/LSJ Greek | **Five highlight colours** and bookmarks | **Streaks and progress** across every plan |
 | **Every occurrence** — concordance for each Strong's number | **Markdown export** of everything you've written | **Full-text search** — phrase, prefix, and reference |
 | **344,000 cross-references** ranked by votes | **Translation compare** — read a verse in every version at once | **⌘K** — jump to any reference instantly |
-| **Commentary** — Matthew Henry, Jamieson-Fausset-Brown, Geneva, Scofield, Tyndale Open Study Notes | | **Pronunciation** — text-to-speech for Hebrew, Greek, Latin, and Arabic |
+| **Commentary** — Matthew Henry, Jamieson-Fausset-Brown, Geneva, John Gill, John Lightfoot, Scofield, Tyndale Open Study Notes | | **Pronunciation** — text-to-speech for Hebrew, Greek, Latin, and Arabic |
 | **Reference** — Easton, Smith, Hitchcock, Nave's Topical Bible | | |
 
 ## Screenshots

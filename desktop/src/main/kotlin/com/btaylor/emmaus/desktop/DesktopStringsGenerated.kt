@@ -129,6 +129,7 @@ internal object DesktopStringKeys {
     const val desktop_menu_stop_reading = "desktop_menu_stop_reading"
     const val desktop_menu_welcome_tour = "desktop_menu_welcome_tour"
     const val desktop_nav_memory = "desktop_nav_memory"
+    const val desktop_nav_study = "desktop_nav_study"
     const val desktop_platform_preview = "desktop_platform_preview"
     const val desktop_screen_about = "desktop_screen_about"
     const val desktop_settings_about_licences = "desktop_settings_about_licences"
@@ -818,7 +819,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(807)
+        val map = LinkedHashMap<String, DesktopString>(808)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -943,6 +944,7 @@ internal object DesktopStringsGenerated {
         map["desktop_menu_stop_reading"] = DesktopString(text = "Stop reading")
         map["desktop_menu_welcome_tour"] = DesktopString(text = "Welcome tour")
         map["desktop_nav_memory"] = DesktopString(text = "Memory")
+        map["desktop_nav_study"] = DesktopString(text = "Study desk")
         map["desktop_platform_preview"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "{platform} preview")
         map["desktop_screen_about"] = DesktopString(text = "About")
         map["desktop_settings_about_licences"] = DesktopString(text = "About, licences & support")
@@ -1479,7 +1481,7 @@ internal object DesktopStringsGenerated {
         map["sermons_untitled"] = DesktopString(text = "Untitled sermon")
         map["sermons_verses_count"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("translation", "string")), plural = mapOf("one" to "{count} verse · {translation}", "other" to "{count} verses · {translation}"))
         map["sermons_word_stats"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("minutes", "int")), plural = mapOf("one" to "{count} word · about {minutes} min", "other" to "{count} words · about {minutes} min"))
-        map["settings_about_body"] = DesktopString(args = listOf(DesktopArg("version", "string")), text = "Emmaus {version} · a study Bible for Android.\n\n42 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY). Public-domain commentaries and dictionaries.")
+        map["settings_about_body"] = DesktopString(args = listOf(DesktopArg("version", "string")), text = "Emmaus {version} · a study Bible for Android.\n\n42 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY). Commentaries: Matthew Henry, Jamieson–Fausset–Brown, Geneva notes, John Gill and John Lightfoot (public domain); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (public domain). Public-domain dictionaries.")
         map["settings_about_licence"] = DesktopString(text = "Source-available under the PolyForm Noncommercial License 1.0.0. Free for personal, church, school, charity and government use; commercial use requires a paid licence.")
         map["settings_all_bundled"] = DesktopString(args = listOf(DesktopArg("count", "int")), text = "All {count} translations are bundled in this build.")
         map["settings_all_installed"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("packs", "int")), text = "All {count} translations installed, including {packs} imported packs.")

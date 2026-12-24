@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -99,6 +100,7 @@ import java.io.File
 
 internal enum class DesktopScreen(val titleKey: String, val inSidebar: Boolean = true) {
     HOME(DesktopStringKeys.app_tab_home), READ(DesktopStringKeys.app_tab_read),
+    STUDY(DesktopStringKeys.desktop_nav_study),
     SEARCH(DesktopStringKeys.app_tab_search), JOURNEY(DesktopStringKeys.library_journey_title),
     FOLLOW(DesktopStringKeys.library_follow_title), NOTES(DesktopStringKeys.notebook_title),
     DICTIONARY(DesktopStringKeys.dictionary_title), TOPICS(DesktopStringKeys.topics_title),
@@ -232,6 +234,9 @@ private fun DesktopMainContent(
     var chapter by remember { mutableStateOf(initialPosition.chapter) }
     var data by remember { mutableStateOf<ChapterData?>(null) }
     var selectedVerse by remember { mutableStateOf<Int?>(initialPosition.verse) }
+    var studyRequest by remember {
+        mutableStateOf(StudyRequest(initialPosition.book, initialPosition.chapter, initialPosition.verse ?: 1, null))
+    }
     var panelScale by remember { mutableStateOf(DesktopSettings.loadPanelScale(store)) }
     var packsVersion by remember { mutableStateOf(0) }
     var appearance by remember(store) { mutableStateOf(ReadingAppearance.load(store)) }
@@ -424,6 +429,11 @@ private fun DesktopMainContent(
         when (action) {
             DesktopMenuAction.NAV_HOME -> { closeTour(); screen = DesktopScreen.HOME }
             DesktopMenuAction.NAV_READ -> { closeTour(); screen = DesktopScreen.READ }
+            DesktopMenuAction.NAV_STUDY -> {
+                closeTour()
+                studyRequest = StudyRequest(bookId, chapter, selectedVerse ?: 1, null)
+                screen = DesktopScreen.STUDY
+            }
             DesktopMenuAction.NAV_SEARCH -> { closeTour(); screen = DesktopScreen.SEARCH }
             DesktopMenuAction.NAV_NOTES -> { closeTour(); screen = DesktopScreen.NOTES }
             DesktopMenuAction.NAV_DICTIONARY -> { closeTour(); screen = DesktopScreen.DICTIONARY }
@@ -546,7 +556,12 @@ private fun DesktopMainContent(
                 }
                 DesktopStorageBanner(store)
                 Row(Modifier.weight(1f).fillMaxWidth()) {
-                    Sidebar(screen, store) { screen = it }
+                    Sidebar(screen, store) { picked ->
+                        if (picked == DesktopScreen.STUDY) {
+                            studyRequest = StudyRequest(bookId, chapter, selectedVerse ?: 1, null)
+                        }
+                        screen = picked
+                    }
                     Box(Modifier.width(1.dp).fillMaxHeight().background(c.border))
                     Box(Modifier.weight(1f).fillMaxHeight()) {
                         when (screen) {
@@ -615,6 +630,10 @@ private fun DesktopMainContent(
                                 store.refreshMilestones(bible.books)
                             },
                             onOpenPacks = { screen = DesktopScreen.PACKS },
+                            onOpenStudy = { b, ch, v, work ->
+                                studyRequest = StudyRequest(b, ch, v, work)
+                                screen = DesktopScreen.STUDY
+                            },
                             onBook = { open(it, 1, null) },
                             onChapter = { open(bookId, it, null) },
                             canGoBack = canGoBack,
@@ -623,6 +642,15 @@ private fun DesktopMainContent(
                             onForward = { passageHistory.forward()?.let { applyHistoryEntry(it) } },
                             onToggleReadAloud = { toggleChapterSpeech() }
                         )
+                        DesktopScreen.STUDY -> androidx.compose.runtime.key(studyRequest) {
+                            DesktopStudyScreen(
+                                bible = bible,
+                                store = store,
+                                translationCode = translationCode,
+                                initial = studyRequest,
+                                onOpenReader = { b, ch, v -> openWithPackPrompt(b, ch, v) }
+                            )
+                        }
                         DesktopScreen.SEARCH -> DesktopSearchScreen(
                             bible = bible,
                             store = store,
@@ -912,6 +940,7 @@ private fun Reader(
     onSelectVerse: (Int?) -> Unit,
     onOpen: (Int, Int, Int?) -> Unit,
     onFollow: (Int, Int, Int?) -> Unit,
+    onOpenStudy: (Int, Int, Int, String?) -> Unit,
     onOpenPacks: () -> Unit,
     onBook: (Int) -> Unit,
     onChapter: (Int) -> Unit,
@@ -1357,6 +1386,7 @@ private fun Reader(
                         readingSpeed = readingSpeed,
                         onOpen = onOpen,
                         onFollow = onFollow,
+                        onOpenStudy = onOpenStudy,
                         onClose = { onSelectVerse(null) }
                     )
                 }
@@ -1721,6 +1751,7 @@ private fun StudyPanel(
     readingSpeed: Float,
     onOpen: (Int, Int, Int?) -> Unit,
     onFollow: (Int, Int, Int?) -> Unit,
+    onOpenStudy: (Int, Int, Int, String?) -> Unit,
     onClose: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -1908,25 +1939,71 @@ private fun StudyPanel(
                     }
                 }
             }
-            if (commentary.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 SectionLabel("Commentary")
-                commentary.groupBy { it.work }.forEach { (work, entries) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            work.replace("-", " "),
-                            color = c.muted,
-                            fontSize = DesktopType.caption,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        entries.take(2).forEach { entry ->
+                Spacer(Modifier.weight(1f))
+                StudyDeskButton(
+                    label = "Study desk",
+                    description = "Open the Study desk at $reference",
+                    primary = false
+                ) { onOpenStudy(bookId, chapter, verse, null) }
+            }
+            if (commentary.isEmpty()) {
+                Text(
+                    "No commentary on this verse in the installed library.",
+                    color = c.muted,
+                    fontSize = DesktopType.caption,
+                    lineHeight = 18.sp
+                )
+            } else {
+                val entriesByWork = commentary.groupBy { it.work }
+                val byWork = DesktopCommentary.sortWorks(entriesByWork.keys)
+                    .map { work -> work to entriesByWork.getValue(work) }
+                byWork.forEach { (work, entries) ->
+                    val info = DesktopCommentary.work(work)
+                    val ranges = entries.map { DesktopCommentary.rangeLabel(it) }.distinct().joinToString(", ")
+                    val openLabel = "Open ${info.shortName} at $reference in the Study desk"
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = DesktopCommentary.MIN_TARGET_DP.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(c.surfaceAlt.copy(alpha = 0.55f))
+                            .controlFocusRing(RoundedCornerShape(10.dp))
+                            .semantics {
+                                role = Role.Button
+                                contentDescription = openLabel
+                            }
+                            .clickable(role = Role.Button) { onOpenStudy(bookId, chapter, verse, work) }
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                entry.body,
-                                color = c.ink.copy(alpha = 0.9f),
-                                fontFamily = ReadingFont,
-                                fontSize = DesktopType.body,
-                                lineHeight = 22.sp
+                                info.shortName,
+                                color = c.accent,
+                                fontSize = DesktopType.caption,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                ranges,
+                                color = c.muted,
+                                fontSize = DesktopType.caption
                             )
                         }
+                        Text(
+                            DesktopCommentary.plainSnippet(entries.joinToString("\n\n") { it.body }, 260),
+                            color = c.ink.copy(alpha = 0.9f),
+                            fontFamily = ReadingFont,
+                            fontSize = DesktopType.body,
+                            lineHeight = 22.sp,
+                            maxLines = 4,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
                     }
                 }
             }

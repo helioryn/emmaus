@@ -189,6 +189,11 @@ the same app with the Windows paths and the TTS difference noted above.
   history
 - Study panel: cross-references, commentary, interlinear with morphology
   parsing
+- Study desk: the commentary library grouped by era with author, dates and a
+  one-line description; reading pane with verse text, Previous/Next note
+  across gaps, chapter overview and other works at the verse; jump by
+  reference, search inside one work or all works, and recently read works
+  (44dp controls, focus rings and accessible names)
 - One-box search across all installed translations or one chosen translation,
   with All / Old Testament / New Testament / current-book scopes, relevance
   ranking within the fetched window (400 rows or the requested page size,
