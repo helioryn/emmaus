@@ -5,6 +5,7 @@ import com.btaylor.emmaus.audio.ReadingSpeed
 import com.btaylor.emmaus.data.GuidedPaths
 import com.btaylor.emmaus.data.MilestoneCategory
 import com.btaylor.emmaus.data.Milestones
+import com.btaylor.emmaus.data.Sermon
 import com.btaylor.emmaus.data.SearchScope
 import com.btaylor.emmaus.data.SearchScopeKind
 import java.io.File
@@ -526,6 +527,149 @@ class DesktopLocalizationTest {
             assertEquals(
                 "Dieser Verstext ist noch nicht verfügbar.",
                 MemoryRecall.check("", "").message
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
+    fun plansKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals(
+                "La Biblia en un año",
+                DesktopPlans.builtInPlans(emptyList()).first { it.id == "bible-year" }.name
+            )
+            val blank = DesktopPlans.validateCustomPlan("", emptyList(), emptyList())
+            assertEquals("Ponle un nombre a tu plan.", blank.nameError)
+            assertEquals("Añade al menos un día.", blank.generalError)
+            val badToken = DesktopPlans.validateCustomPlan("Plan", listOf("nope"), emptyList())
+            assertEquals(
+                "No se pudo leer \"nope\". Prueba con \"John 3:16\" o \"Psalms 23-25\".",
+                badToken.dayErrors[1]
+            )
+            assertEquals(
+                "Tus propias lecturas, 3 días",
+                DesktopStrings.plural(DesktopStringKeys.desktop_plans_custom_subtitle, 3)
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals(
+                "Gib deinem Plan einen Namen.",
+                DesktopPlans.validateCustomPlan("", emptyList(), emptyList()).nameError
+            )
+            assertEquals(
+                "Tag 2 von 30",
+                DesktopStrings.text(DesktopStringKeys.desktop_plans_day_of, 2, 30)
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
+    fun sermonKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals("Borrador", DesktopSermons.statusLabel("draft"))
+            assertEquals("Predicado", DesktopSermons.statusLabel("preached"))
+            assertEquals(
+                "Elige dónde guardar el archivo Markdown.",
+                DesktopSermons.exportError(null)
+            )
+            val markdown = DesktopSermons.markdown(
+                Sermon(title = "", reference = "Juan 3:16", bigIdea = "Dios nos ama."),
+                "RVR"
+            )
+            assertTrue(markdown.contains("## Idea principal"))
+            assertTrue(markdown.contains("**Texto:** Juan 3:16 · RVR"))
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals("Entwurf", DesktopSermons.statusLabel("draft"))
+            assertEquals(
+                "Wähle, wo die Markdown-Datei gespeichert werden soll.",
+                DesktopSermons.exportError(null)
+            )
+            assertEquals(
+                "3 Punkte der Gliederung",
+                DesktopStrings.plural(DesktopStringKeys.desktop_sermons_outline_points, 3)
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
+    fun libraryAndPackErrorsFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            val dir = Files.createTempDirectory("emmaus-desktop-i18n-pack").toFile()
+                .also { tempDirs += it }
+            val missing = File(dir, "missing.db")
+            DesktopPackStore(File(dir, "packs")).use { store ->
+                val readError = runCatching { store.install(missing, "missing.db") }.exceptionOrNull()
+                assertEquals("No se pudo leer missing.db.", readError?.message)
+                val textFile = File(dir, "notes.txt").apply { writeText("hello") }
+                val notDb = runCatching { store.install(textFile) }.exceptionOrNull()
+                assertEquals("Ese archivo no es una base de datos.", notDb?.message)
+            }
+            val failed = DesktopLibrary.download(
+                File(dir, "library.db"),
+                expectedSha256 = "not-a-sha"
+            )
+            assertEquals(
+                "Falta el pin de suma de comprobación de la biblioteca de la Biblia; se niega a descargar.",
+                failed.exceptionOrNull()?.message
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals(
+                "Download fehlgeschlagen (HTTP 404).",
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_err_http, 404)
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
+    fun readerKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals(
+                "Capítulo 1. Cambiar de capítulo",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_change_chapter, 1)
+            )
+            assertEquals(
+                "Capítulo 3",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_chapter, 3)
+            )
+            assertEquals(
+                "Este capítulo no está disponible en RVR.",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_chapter_unavailable, "RVR")
+            )
+            assertEquals(
+                "Abrir nota sobre Génesis 1:1",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_open_note_a11y, "Génesis 1:1")
+            )
+            assertEquals(
+                "ANTIGUO TESTAMENTO",
+                DesktopStrings.text(DesktopStringKeys.testament_old).uppercase()
+            )
+            assertEquals(
+                "No se pudo abrir https://example.org. Copia la dirección en tu navegador.",
+                DesktopStrings.text(DesktopStringKeys.desktop_menu_url_failed, "https://example.org")
+            )
+            assertEquals(
+                "No se pudo abrir la biblioteca: boom",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_err_open_library, "boom")
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("fr", requested = "fr"))
+            assertEquals(
+                "Traduction : RVR. Changer de traduction",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_change_translation, "RVR")
             )
         } finally {
             DesktopStrings.reset()

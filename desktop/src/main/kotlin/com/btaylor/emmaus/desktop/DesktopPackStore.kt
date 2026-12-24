@@ -105,13 +105,19 @@ class DesktopPackStore(
     fun install(source: File, displayName: String? = null, expectedCode: String? = null): String {
         val label = displayName ?: source.name
         if (!source.isFile) {
-            throw PackException("Could not read $label.")
+            throw PackException(
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_err_read, label)
+            )
         }
         if (!source.extension.equals("db", ignoreCase = true)) {
-            throw PackException("That file is not a database.")
+            throw PackException(
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_err_not_db)
+            )
         }
         if (source.length() > maxPackBytes) {
-            throw PackException("That pack is too large.")
+            throw PackException(
+                        DesktopStrings.text(DesktopStringKeys.desktop_packs_err_too_large)
+                    )
         }
         directory.mkdirs()
         DesktopPlatform.restrictDirectory(directory)
@@ -140,7 +146,9 @@ class DesktopPackStore(
     ): String {
         if (isCancelled()) throw DownloadCancelled()
         if (pack.bytes > maxPackBytes) {
-            throw IOException("The download is larger than the allowed size.")
+            throw IOException(
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_err_download_too_large)
+            )
         }
         directory.mkdirs()
         DesktopPlatform.restrictDirectory(directory)
@@ -177,10 +185,17 @@ class DesktopPackStore(
 
     private fun finishInstall(temp: File, label: String, expectedCode: String? = null): String {
         val pack = inspect(temp, requireNameMatch = false)
-            ?: throw PackException("$label is not an Emmaus translation pack.")
+            ?: throw PackException(
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_err_not_pack, label)
+            )
         if (expectedCode != null && pack.code != expectedCode) {
             throw PackException(
-                "$label contains the ${pack.code} translation, but $expectedCode was expected."
+                DesktopStrings.text(
+                    DesktopStringKeys.desktop_packs_err_wrong_code,
+                    label,
+                    pack.code,
+                    expectedCode
+                )
             )
         }
         val target = File(directory, "${pack.code}.db")
@@ -188,7 +203,12 @@ class DesktopPackStore(
         // file out of the pack set.
         closeConnection(pack.code)
         if (target.exists() && !target.delete()) {
-            throw PackException("Could not replace ${pack.code}.db.")
+            throw PackException(
+                DesktopStrings.text(
+                    DesktopStringKeys.desktop_packs_err_replace,
+                    "${pack.code}.db"
+                )
+            )
         }
         if (!temp.renameTo(target)) {
             temp.copyTo(target, overwrite = true)
@@ -210,7 +230,9 @@ class DesktopPackStore(
                     val read = input.read(buffer)
                     if (read <= 0) break
                     copied += read
-                    if (copied > limit) throw PackException("That pack is too large.")
+                    if (copied > limit) throw PackException(
+                        DesktopStrings.text(DesktopStringKeys.desktop_packs_err_too_large)
+                    )
                     output.write(buffer, 0, read)
                 }
             }
@@ -316,7 +338,9 @@ class DesktopPackStore(
         isCancelled: () -> Boolean
     ) {
         val limit = if (pack.bytes > 0) minOf(maxPackBytes, PackCatalog.MAX_PACK_BYTES, pack.bytes) else minOf(maxPackBytes, PackCatalog.MAX_PACK_BYTES)
-        if (pack.bytes > limit) throw IOException("The download is larger than the allowed size.")
+        if (pack.bytes > limit) throw IOException(
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_err_download_too_large)
+            )
         val conn = (URI.create(url).toURL().openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 30_000
@@ -325,9 +349,15 @@ class DesktopPackStore(
         }
         try {
             val status = conn.responseCode
-            if (status !in 200..299) throw IOException("Download failed (HTTP $status).")
+            if (status !in 200..299) {
+                throw IOException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_packs_err_http, status)
+                )
+            }
             val contentLength = conn.contentLengthLong
-            if (contentLength > limit) throw IOException("The download is larger than the allowed size.")
+            if (contentLength > limit) throw IOException(
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_err_download_too_large)
+            )
             val total = contentLength.takeIf { it > 0 } ?: pack.bytes
             target.parentFile?.mkdirs()
             val digest = MessageDigest.getInstance("SHA-256")
@@ -341,7 +371,9 @@ class DesktopPackStore(
                         val read = input.read(buffer)
                         if (read <= 0) break
                         copied += read
-                        if (copied > limit) throw IOException("The download is larger than the allowed size.")
+                        if (copied > limit) throw IOException(
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_err_download_too_large)
+            )
                         output.write(buffer, 0, read)
                         digest.update(buffer, 0, read)
                         if (total > 0) {
@@ -355,17 +387,25 @@ class DesktopPackStore(
                 }
             }
             if (isCancelled()) throw DownloadCancelled()
-            if (copied == 0L) throw IOException("The download was empty.")
+            if (copied == 0L) {
+                throw IOException(DesktopStrings.text(DesktopStringKeys.desktop_packs_err_empty))
+            }
             if (pack.bytes > 0 && copied != pack.bytes) {
-                throw IOException("The download size did not match the pack manifest.")
+                throw IOException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_packs_err_size_mismatch)
+                )
             }
             val expected = pack.sha256.trim()
             if (!SHA256_PATTERN.matches(expected)) {
-                throw IOException("The pack manifest is missing its checksum.")
+                throw IOException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_packs_err_manifest_checksum)
+                )
             }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
             if (!actual.equals(expected, ignoreCase = true)) {
-                throw IOException("The download did not match its checksum.")
+                throw IOException(
+                    DesktopStrings.text(DesktopStringKeys.desktop_packs_err_checksum_mismatch)
+                )
             }
             onProgress(1f)
         } catch (e: Exception) {

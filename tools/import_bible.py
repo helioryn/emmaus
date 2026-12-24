@@ -899,7 +899,7 @@ def build(con):
     # ---------------- meta
     c.executemany("INSERT OR REPLACE INTO meta VALUES(?,?)",[
         ("schema","1"),("built",time.strftime("%Y-%m-%d")),
-        ("sources","KJV OSIS (Open Scriptures), scrollmapper, STEPBible (CC BY 4.0), openbible.info (CC BY), Open Scriptures Strong's (CC BY-SA), neuu-org dictionaries, Nave's/Hitchcock (public domain)"),
+        ("sources","KJV OSIS (CrossWire KJV module, via scrollmapper), scrollmapper translations, STEPBible (CC BY 4.0), openbible.info (CC BY 4.0), Open Scriptures Strong's (CC BY-SA), NEUU Bible Dictionary Dataset (CC BY 4.0, © 2026 NEUU), Brady Stephenson BibleData (CC BY 4.0, © 2021–2026)"),
     ])
     con.commit()
     log("analyzing")

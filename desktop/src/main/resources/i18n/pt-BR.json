@@ -1450,6 +1450,48 @@
       ],
       "text": "Próxima marca: {title} · faltam {remaining}"
     },
+    "desktop_library_err_checksum": {
+      "text": "A biblioteca da Bíblia baixada não corresponde à sua soma de verificação."
+    },
+    "desktop_library_err_checksum_pin": {
+      "text": "O PIN de soma de verificação da biblioteca da Bíblia está ausente; download recusado."
+    },
+    "desktop_library_err_create_dir": {
+      "args": [
+        {
+          "name": "directory",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível criar {directory}"
+    },
+    "desktop_library_err_empty": {
+      "text": "O download estava vazio."
+    },
+    "desktop_library_err_http": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "text": "Falha no download: o servidor respondeu HTTP {status}."
+    },
+    "desktop_library_err_no_folder": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Nenhuma pasta para {path}"
+    },
+    "desktop_library_err_not_library": {
+      "text": "O arquivo baixado não é uma biblioteca da Bíblia do Emmaus."
+    },
+    "desktop_library_err_too_large": {
+      "text": "O download da biblioteca da Bíblia é maior que o tamanho permitido."
+    },
     "desktop_link_open_failed": {
       "args": [
         {
@@ -1772,6 +1814,15 @@
     },
     "desktop_menu_stop_reading": {
       "text": "Parar leitura"
+    },
+    "desktop_menu_url_failed": {
+      "args": [
+        {
+          "name": "url",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível abrir {url}. Copie o endereço no seu navegador."
     },
     "desktop_menu_welcome_tour": {
       "text": "Tour de boas-vindas"
@@ -2163,6 +2214,80 @@
       ],
       "text": "Baixando {code}"
     },
+    "desktop_packs_err_checksum_mismatch": {
+      "text": "O download não corresponde à sua soma de verificação."
+    },
+    "desktop_packs_err_download_too_large": {
+      "text": "O download é maior que o tamanho permitido."
+    },
+    "desktop_packs_err_empty": {
+      "text": "O download estava vazio."
+    },
+    "desktop_packs_err_http": {
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ],
+      "text": "Falha no download (HTTP {status})."
+    },
+    "desktop_packs_err_manifest_checksum": {
+      "text": "O manifesto do pacote está sem sua soma de verificação."
+    },
+    "desktop_packs_err_not_db": {
+      "text": "Esse arquivo não é um banco de dados."
+    },
+    "desktop_packs_err_not_pack": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{label} não é um pacote de tradução do Emmaus."
+    },
+    "desktop_packs_err_read": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível ler {label}."
+    },
+    "desktop_packs_err_replace": {
+      "args": [
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível substituir {file}."
+    },
+    "desktop_packs_err_size_mismatch": {
+      "text": "O tamanho do download não corresponde ao manifesto do pacote."
+    },
+    "desktop_packs_err_too_large": {
+      "text": "Esse pacote é grande demais."
+    },
+    "desktop_packs_err_wrong_code": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "code",
+          "type": "string"
+        },
+        {
+          "name": "expected",
+          "type": "string"
+        }
+      ],
+      "text": "{label} contém a tradução {code}, mas {expected} era esperado."
+    },
     "desktop_packs_error_connect": {
       "args": [
         {
@@ -2298,6 +2423,331 @@
       ],
       "text": "{done} de {total}"
     },
+    "desktop_plans_action_create": {
+      "text": "Criar plano"
+    },
+    "desktop_plans_action_delete": {
+      "text": "Excluir plano"
+    },
+    "desktop_plans_action_delete_custom": {
+      "text": "Excluir plano personalizado"
+    },
+    "desktop_plans_action_edit": {
+      "text": "Editar plano"
+    },
+    "desktop_plans_action_edit_custom": {
+      "text": "Editar plano personalizado"
+    },
+    "desktop_plans_action_mark_complete": {
+      "text": "Marcar dia como concluído"
+    },
+    "desktop_plans_action_open_reading": {
+      "text": "Abrir leitura"
+    },
+    "desktop_plans_action_restart": {
+      "text": "Reiniciar"
+    },
+    "desktop_plans_action_restart_day": {
+      "text": "Reiniciar do dia 1"
+    },
+    "desktop_plans_action_resume": {
+      "text": "Retomar plano"
+    },
+    "desktop_plans_action_save": {
+      "text": "Salvar plano"
+    },
+    "desktop_plans_action_start": {
+      "text": "Começar plano"
+    },
+    "desktop_plans_action_start_again": {
+      "text": "Começar de novo"
+    },
+    "desktop_plans_action_stop": {
+      "text": "Parar plano"
+    },
+    "desktop_plans_add_day": {
+      "text": "Adicionar dia"
+    },
+    "desktop_plans_add_seven_days": {
+      "text": "Adicionar 7 dias"
+    },
+    "desktop_plans_all_days": {
+      "text": "Todos os dias"
+    },
+    "desktop_plans_back": {
+      "text": "← Planos de leitura"
+    },
+    "desktop_plans_back_a11y": {
+      "text": "Voltar aos planos de leitura"
+    },
+    "desktop_plans_builder_hint": {
+      "text": "Em cada dia, separe as passagens por vírgulas. Exemplos: Genesis 1-3, Psalms 23, John 3:16-18."
+    },
+    "desktop_plans_builder_subtitle_new": {
+      "text": "Dê um nome ao seu plano e liste as passagens de cada dia. Ao salvar, ele começa hoje no dia 1 neste dispositivo."
+    },
+    "desktop_plans_builder_subtitle_replace": {
+      "text": "Ao salvar, este plano personalizado é substituído e começa hoje no dia 1."
+    },
+    "desktop_plans_builder_subtitle_replace_progress": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Ao salvar, este plano personalizado é substituído, seu {count} dia concluído é apagado e ele recomeça no dia 1 hoje.",
+        "other": "Ao salvar, este plano personalizado é substituído, seus {count} dias concluídos são apagados e ele recomeça no dia 1 hoje."
+      }
+    },
+    "desktop_plans_choose_plan": {
+      "text": "Escolher um plano de leitura"
+    },
+    "desktop_plans_choose_plan_button": {
+      "text": "Escolher plano"
+    },
+    "desktop_plans_complete_banner": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Plano concluído ✓ — você terminou os {total} dias. Comece de novo quando quiser."
+    },
+    "desktop_plans_complete_count": {
+      "args": [
+        {
+          "name": "completed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{completed} de {total} dias concluídos"
+    },
+    "desktop_plans_complete_ok": {
+      "text": "Plano concluído ✓"
+    },
+    "desktop_plans_complete_short": {
+      "args": [
+        {
+          "name": "completed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{completed} de {total} concluídos"
+    },
+    "desktop_plans_completed": {
+      "text": "Concluído ✓"
+    },
+    "desktop_plans_continue_reading": {
+      "text": "Continuar lendo"
+    },
+    "desktop_plans_current_day": {
+      "text": "Dia atual"
+    },
+    "desktop_plans_custom_subtitle": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Suas próprias leituras, {count} dia",
+        "other": "Suas próprias leituras, {count} dias"
+      }
+    },
+    "desktop_plans_day_counter": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "text": "{current} de {max} dias"
+    },
+    "desktop_plans_day_of": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Dia {day} de {total}"
+    },
+    "desktop_plans_day_passages_a11y": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "text": "Passagens do dia {day}"
+    },
+    "desktop_plans_day_placeholder": {
+      "text": "Genesis 1-3, Psalms 23"
+    },
+    "desktop_plans_delete_body": {
+      "text": "As leituras e o progresso salvo serão removidos. Os planos integrados e o progresso deles não são afetados."
+    },
+    "desktop_plans_delete_title": {
+      "text": "Excluir seu plano personalizado?"
+    },
+    "desktop_plans_err_max_days": {
+      "args": [
+        {
+          "name": "max",
+          "type": "int"
+        }
+      ],
+      "text": "Um plano pode ter no máximo {max} dias."
+    },
+    "desktop_plans_err_name": {
+      "text": "Dê um nome ao seu plano."
+    },
+    "desktop_plans_err_no_days": {
+      "text": "Adicione pelo menos um dia."
+    },
+    "desktop_plans_err_no_passage": {
+      "text": "Adicione pelo menos uma passagem."
+    },
+    "desktop_plans_err_token": {
+      "args": [
+        {
+          "name": "token",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível ler \"{token}\". Tente \"John 3:16\" ou \"Psalms 23-25\"."
+    },
+    "desktop_plans_finished_all": {
+      "args": [
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Você terminou os {total} dias."
+    },
+    "desktop_plans_fix_fields": {
+      "text": "Corrija os campos destacados antes de salvar."
+    },
+    "desktop_plans_in_progress": {
+      "text": "Em andamento"
+    },
+    "desktop_plans_list_hint": {
+      "text": "Os seis planos integrados estão prontos para começar, ou monte um com suas próprias passagens."
+    },
+    "desktop_plans_mark_complete": {
+      "text": "Marcar concluído"
+    },
+    "desktop_plans_no_readings": {
+      "text": "Sem leituras"
+    },
+    "desktop_plans_not_started": {
+      "text": "Não iniciado"
+    },
+    "desktop_plans_open_a11y": {
+      "args": [
+        {
+          "name": "plan",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {plan}"
+    },
+    "desktop_plans_open_arrow": {
+      "text": "Abrir →"
+    },
+    "desktop_plans_open_day_a11y": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "text": "Abrir a leitura do dia {day}"
+    },
+    "desktop_plans_open_plans_a11y": {
+      "text": "Abrir planos de leitura"
+    },
+    "desktop_plans_pill_custom": {
+      "text": "Personalizado"
+    },
+    "desktop_plans_plan_name": {
+      "text": "Nome do plano"
+    },
+    "desktop_plans_progress": {
+      "text": "Progresso"
+    },
+    "desktop_plans_remove_day_a11y": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "text": "Remover dia {day}"
+    },
+    "desktop_plans_restart_body": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Isso apaga {count} dia concluído deste plano e começa de novo no dia 1 neste dispositivo.",
+        "other": "Isso apaga {count} dias concluídos deste plano e começa de novo no dia 1 neste dispositivo."
+      }
+    },
+    "desktop_plans_restart_title": {
+      "args": [
+        {
+          "name": "plan",
+          "type": "string"
+        }
+      ],
+      "text": "Reiniciar {plan}?"
+    },
+    "desktop_plans_subtitle_preview": {
+      "args": [
+        {
+          "name": "platform",
+          "type": "string"
+        }
+      ],
+      "text": "Escolha um ritmo e mantenha o passo. O progresso fica só neste dispositivo; os lembretes do sistema ainda não estão disponíveis em {platform}."
+    },
+    "desktop_plans_today_empty": {
+      "text": "Escolha um plano e as passagens de hoje aparecerão aqui."
+    },
+    "desktop_plans_today_reading": {
+      "text": "Leitura de hoje"
+    },
+    "desktop_plans_view_plan": {
+      "text": "Ver plano →"
+    },
+    "desktop_plans_view_plan_short": {
+      "text": "Ver plano"
+    },
     "desktop_platform_preview": {
       "args": [
         {
@@ -2306,6 +2756,227 @@
         }
       ],
       "text": "Prévia para {platform}"
+    },
+    "desktop_reader_appearance_a11y": {
+      "args": [
+        {
+          "name": "size",
+          "type": "int"
+        },
+        {
+          "name": "spacing",
+          "type": "int"
+        },
+        {
+          "name": "serif",
+          "type": "string"
+        }
+      ],
+      "text": "Aparência de leitura: tamanho {size}, espaçamento entre linhas {spacing}, serif: {serif}. Alterar aparência"
+    },
+    "desktop_reader_back_history": {
+      "text": "Voltar no histórico"
+    },
+    "desktop_reader_change_book": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "text": "{book}. Alterar livro"
+    },
+    "desktop_reader_change_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Capítulo {chapter}. Alterar capítulo"
+    },
+    "desktop_reader_change_translation": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Tradução: {translation}. Alterar tradução"
+    },
+    "desktop_reader_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Capítulo {chapter}"
+    },
+    "desktop_reader_chapter_unavailable": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Este capítulo não está disponível em {translation}."
+    },
+    "desktop_reader_close_study_panel": {
+      "text": "Fechar painel de estudo"
+    },
+    "desktop_reader_decrease": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Diminuir {label}"
+    },
+    "desktop_reader_err_open_library": {
+      "args": [
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível abrir a biblioteca: {error}"
+    },
+    "desktop_reader_export": {
+      "text": "Exportar…"
+    },
+    "desktop_reader_export_markdown_dialog": {
+      "text": "Exportar guia do capítulo como Markdown"
+    },
+    "desktop_reader_export_pdf_dialog": {
+      "text": "Exportar guia do capítulo como PDF"
+    },
+    "desktop_reader_exported_handout": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Guia exportado para {path}"
+    },
+    "desktop_reader_forward_history": {
+      "text": "Avançar no histórico"
+    },
+    "desktop_reader_go_to": {
+      "text": "Ir para…"
+    },
+    "desktop_reader_handout_markdown_menu": {
+      "text": "Guia do capítulo (Markdown)…"
+    },
+    "desktop_reader_handout_pdf_menu": {
+      "text": "Guia do capítulo (PDF)…"
+    },
+    "desktop_reader_increase": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Aumentar {label}"
+    },
+    "desktop_reader_next_chapter": {
+      "text": "Próximo capítulo"
+    },
+    "desktop_reader_no_commentary": {
+      "text": "Nenhum comentário sobre este versículo na biblioteca instalada."
+    },
+    "desktop_reader_not_installed_body": {
+      "text": "Esta tradução é um download gratuito, para o app continuar pequeno. Instale-a em Traduções e pacotes."
+    },
+    "desktop_reader_open_commentary_a11y": {
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {work} em {reference} na mesa de estudo"
+    },
+    "desktop_reader_open_folder_failed": {
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível abrir {folder}. O arquivo está em {file}."
+    },
+    "desktop_reader_open_note_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir nota sobre {reference}"
+    },
+    "desktop_reader_open_reference_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir referência {reference}"
+    },
+    "desktop_reader_open_study_desk_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir a mesa de estudo em {reference}"
+    },
+    "desktop_reader_opening_library": {
+      "text": "Abrindo a biblioteca…"
+    },
+    "desktop_reader_previous_chapter": {
+      "text": "Capítulo anterior"
+    },
+    "desktop_reader_reading_appearance": {
+      "text": "Aparência de leitura"
+    },
+    "desktop_reader_select_book": {
+      "text": "Escolher livro"
+    },
+    "desktop_reader_select_verse_hint": {
+      "text": "Selecione um versículo para adicionar uma nota, destacar, marcar ou copiá-lo."
+    },
+    "desktop_reader_state_off": {
+      "text": "não"
+    },
+    "desktop_reader_state_on": {
+      "text": "sim"
+    },
+    "desktop_reader_stepper_value": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "text": "{label}: {value}"
     },
     "desktop_reading_log_add_dialog_title": {
       "text": "Adicionar leitura"
@@ -2674,6 +3345,330 @@
     },
     "desktop_search_updating_results": {
       "text": "Atualizando resultados"
+    },
+    "desktop_sermons_active_translation": {
+      "text": "a tradução ativa"
+    },
+    "desktop_sermons_add_point_a11y": {
+      "text": "Adicionar um ponto ao esboço"
+    },
+    "desktop_sermons_autosave_note": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Salvo automaticamente neste dispositivo. Exportar escreve o Markdown com {translation} para a passagem."
+    },
+    "desktop_sermons_back": {
+      "text": "← Sermões"
+    },
+    "desktop_sermons_back_a11y": {
+      "text": "Voltar aos sermões salvos"
+    },
+    "desktop_sermons_copy_title": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "{title} (cópia)"
+    },
+    "desktop_sermons_date_label": {
+      "text": "Data do sermão"
+    },
+    "desktop_sermons_delete_title_body": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "\"{title}\" e seu esboço serão removidos deste dispositivo. Isso não pode ser desfeito."
+    },
+    "desktop_sermons_duplicate": {
+      "text": "Duplicar"
+    },
+    "desktop_sermons_empty_body": {
+      "text": "Comece de um modelo; as sugestões ficam como marcadores e o esboço toma sua forma."
+    },
+    "desktop_sermons_export_choose_dest": {
+      "text": "Escolha onde salvar o arquivo Markdown."
+    },
+    "desktop_sermons_export_dialog_title": {
+      "text": "Exportar sermão como Markdown"
+    },
+    "desktop_sermons_export_failed": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível salvar {name}: {reason}"
+    },
+    "desktop_sermons_export_is_folder": {
+      "text": "Esse caminho é uma pasta. Escolha um nome de arquivo terminado em .md."
+    },
+    "desktop_sermons_export_name_example": {
+      "text": "Escolha um nome de arquivo, por exemplo Sermon.md."
+    },
+    "desktop_sermons_export_no_folder": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "A pasta não existe: {path}"
+    },
+    "desktop_sermons_export_not_folder": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Esse caminho de pasta não é uma pasta: {path}"
+    },
+    "desktop_sermons_exported_to": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Exportado para {path}"
+    },
+    "desktop_sermons_list_stats": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "minutes",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} palavra, cerca de {minutes} min",
+        "other": "{count} palavras, cerca de {minutes} min"
+      }
+    },
+    "desktop_sermons_markdown_bible": {
+      "text": "a Bíblia"
+    },
+    "desktop_sermons_markdown_date": {
+      "text": "Data"
+    },
+    "desktop_sermons_markdown_point": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Ponto {number}"
+    },
+    "desktop_sermons_new_template_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Novo sermão ({title})"
+    },
+    "desktop_sermons_no_date": {
+      "text": "Sem data"
+    },
+    "desktop_sermons_no_points": {
+      "text": "Nenhum ponto no esboço ainda. Adicione um para dar forma ao movimento do sermão."
+    },
+    "desktop_sermons_open_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {title}"
+    },
+    "desktop_sermons_open_folder_failed": {
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível abrir {folder}. O arquivo está em {file}."
+    },
+    "desktop_sermons_outline_points": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} ponto do esboço",
+        "other": "{count} pontos do esboço"
+      }
+    },
+    "desktop_sermons_passage_a11y": {
+      "text": "Passagem do sermão"
+    },
+    "desktop_sermons_point_first_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "O ponto {number} é o primeiro"
+    },
+    "desktop_sermons_point_heading_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Título do ponto {number}"
+    },
+    "desktop_sermons_point_last_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "O ponto {number} é o último"
+    },
+    "desktop_sermons_point_move_down_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Mover o ponto {number} para baixo"
+    },
+    "desktop_sermons_point_move_up_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Mover o ponto {number} para cima"
+    },
+    "desktop_sermons_point_notes_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Notas do ponto {number}"
+    },
+    "desktop_sermons_point_reference_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Referência do ponto {number}"
+    },
+    "desktop_sermons_point_transition_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Transição do ponto {number}"
+    },
+    "desktop_sermons_remove_point_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Remover o ponto {number}"
+    },
+    "desktop_sermons_save_failed": {
+      "text": "Não foi possível salvar — veja o aviso acima."
+    },
+    "desktop_sermons_saved": {
+      "text": "Salvo"
+    },
+    "desktop_sermons_series_label": {
+      "text": "Série"
+    },
+    "desktop_sermons_start": {
+      "text": "Começar um sermão"
+    },
+    "desktop_sermons_status_a11y": {
+      "args": [
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ],
+      "text": "Status: {status}"
+    },
+    "desktop_sermons_study_context": {
+      "text": "Estudo: contexto"
+    },
+    "desktop_sermons_study_interpretation": {
+      "text": "Estudo: interpretação"
+    },
+    "desktop_sermons_study_observations": {
+      "text": "Estudo: observações"
+    },
+    "desktop_sermons_subtitle": {
+      "text": "Uma mesa local para preparar e pregar. Nada é escrito por você; cada sermão fica neste dispositivo."
+    },
+    "desktop_sermons_template_menu": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Modelo: {title} ▾"
+    },
+    "desktop_sermons_template_menu_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Modelo: {title}. Alterar modelo"
+    },
+    "desktop_sermons_templates_hint": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "{count} modelos: Expository, Topical, Narrative, Textual, Easter, Advent e Funeral."
     },
     "desktop_settings_about_licences": {
       "text": "Sobre, licenças e apoio"
@@ -6320,7 +7315,7 @@
           "type": "string"
         }
       ],
-      "text": "Emmaus {version} · uma Bíblia de estudo para Android.\n\n42 Bíblias off-line: KJV com Strong e letras vermelhas, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, além de chinês, espanhol, francês, alemão, português, russo, coreano, japonês, turco, vietnamita, tailandês e mais. WLC hebraico, Novo Testamento grego, Vulgata e árabe Van Dyck. Textos de domínio público cortesia de eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). Léxicos e interlinear de STEPBible (CC BY 4.0). Referências cruzadas de openbible.info (CC BY). Comentários: Matthew Henry, Jamieson–Fausset–Brown, notas de Genebra, John Gill e John Lightfoot (domínio público); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (domínio público). Dicionários de domínio público."
+      "text": "Emmaus {version} · uma Bíblia de estudo para Android.\n\n42 Bíblias off-line: KJV com Strong e letras vermelhas, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, além de chinês, espanhol, francês, alemão, português, russo, coreano, japonês, turco, vietnamita, tailandês e mais. WLC hebraico, Novo Testamento grego, Vulgata e árabe Van Dyck. Textos de domínio público cortesia de eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). Léxicos e interlinear de STEPBible (CC BY 4.0). Referências cruzadas de openbible.info (CC BY 4.0). Comentários: Matthew Henry, Jamieson–Fausset–Brown, notas de Genebra, John Gill e John Lightfoot (domínio público); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (domínio público). Dicionários e temas: NEUU Bible Dictionary Dataset (Biblical Dictionaries from CCEL), © 2026 NEUU, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/neuu-org/bible-dictionary-dataset); Hitchcock's Bible Names Dictionary e Nave's Topical Dictionary de BibleData por Brady Stephenson, © 2021–2026 Brady Stephenson, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/bradystephenson/bible-data); Easton's Bible Dictionary (1897) e Smith's Bible Dictionary (1863) são de domínio público."
     },
     "settings_about_licence": {
       "text": "Disponível em código sob a PolyForm Noncommercial License 1.0.0. Gratuito para uso pessoal, de igreja, escolar, de caridade e governamental; o uso comercial exige uma licença paga."
