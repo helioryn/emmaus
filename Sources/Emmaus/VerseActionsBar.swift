@@ -18,6 +18,7 @@ struct VerseActionsBar: View {
             icon(speech.isSpeaking ? "stop.circle" : "speaker.wave.2",
                  speech.isSpeaking ? "Stop reading" : "Read aloud") { app.toggleSpeech() }
             bookmarkButton(t)
+            memoriseButton(t)
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 4)
@@ -94,6 +95,24 @@ struct VerseActionsBar: View {
         .fixedSize()
         .accessibilityLabel("Share")
         .help("Share")
+    }
+
+    private func memoriseButton(_ t: Theme) -> some View {
+        let verse = app.selectedVerse ?? 0
+        let saved = user.isMemoryVerse(book: app.bookId, chapter: app.chapter, verse: verse)
+        return Button {
+            guard verse >= 1 else { return }
+            app.toggleMemory(book: app.bookId, chapter: app.chapter, verse: verse)
+        } label: {
+            Image(systemName: saved ? "graduationcap.fill" : "graduationcap")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundColor(saved ? t.accent : t.ink.opacity(0.85))
+                .frame(width: 30, height: 26)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(saved ? "Remove from memory practice" : "Memorise")
+        .help(saved ? "Remove from memory practice" : "Memorise")
     }
 
     private func bookmarkButton(_ t: Theme) -> some View {

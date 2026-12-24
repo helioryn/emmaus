@@ -89,6 +89,12 @@ final class UserStore: ObservableObject {
     @Published private(set) var pathProgress: Set<String> = []
     @Published private(set) var usedTranslations: Set<String> = []
     @Published private(set) var eventCounts: [String: Int] = [:]
+    /// Verses saved for memory practice, keyed by verse key ("book-chapter-verse").
+    @Published private(set) var memoryVerses: [String: MemoryVerse] = [:]
+    /// Days on which at least one memory review was completed ("yyyy-MM-dd" -> epoch seconds).
+    @Published private(set) var memoryReviewDays: [String: Double] = [:]
+    /// Chapter-level reading log: in-app reading and hand-added reading elsewhere.
+    @Published private(set) var readingLog: [ReadingLogEntry] = []
 
     /// Called after personal progress changes, so milestones can be re-checked.
     var onChange: (() -> Void)?
@@ -187,6 +193,15 @@ final class UserStore: ObservableObject {
             code TEXT PRIMARY KEY, used REAL);
         CREATE TABLE IF NOT EXISTS events(
             name TEXT PRIMARY KEY, count INT);
+        CREATE TABLE IF NOT EXISTS memory_verses(
+            key TEXT PRIMARY KEY, book INT, chapter INT, verse INT, end_verse INT,
+            translation TEXT, added REAL, due TEXT, interval_days INT, reps INT,
+            lapses INT, last_reviewed TEXT);
+        CREATE TABLE IF NOT EXISTS memory_review_days(
+            day TEXT PRIMARY KEY, reviewed REAL);
+        CREATE TABLE IF NOT EXISTS reading_log(
+            date TEXT, book INT, chapter INT, source TEXT, added REAL,
+            PRIMARY KEY(date, book, chapter));
         """)
         ensureSermonColumns()
     }
@@ -255,6 +270,59 @@ final class UserStore: ObservableObject {
         eventCounts = [:]
         for row in db.rows("SELECT name, count FROM events") {
             if let name = row["name"] as? String { eventCounts[name] = row["count"] as? Int ?? 0 }
+        }
+        memoryVerses = [:]
+        for row in db.rows("SELECT * FROM memory_verses") {
+            guard let key = row["key"] as? String,
+                  let book = row["book"] as? Int,
+                  let chapter = row["chapter"] as? Int,
+                  let verse = row["verse"] as? Int,
+                  let translation = row["translation"] as? String,
+                  let due = row["due"] as? String,
+                  (1...66).contains(book), chapter >= 1, verse >= 1,
+                  !translation.trimmingCharacters(in: .whitespaces).isEmpty else { continue }
+            let endVerse: Int? = (row["end_verse"] as? Int).flatMap { $0 != verse ? $0 : nil }
+            var parsed = MemoryVerse(
+                book: book, chapter: chapter, verse: verse, endVerse: endVerse,
+                translation: translation,
+                added: row["added"] as? Double ?? 0,
+                due: due,
+                intervalDays: min(max(row["interval_days"] as? Int ?? 0, 0), MemorySchedule.maxIntervalDays),
+                reps: max(row["reps"] as? Int ?? 0, 0),
+                lapses: max(row["lapses"] as? Int ?? 0, 0),
+                lastReviewed: row["last_reviewed"] as? String
+            )
+            if endVerse != nil && (endVerse! < verse || endVerse! > 200) { continue }
+            parsed.added = max(parsed.added, 0)
+            memoryVerses[key] = parsed
+        }
+        memoryReviewDays = [:]
+        for row in db.rows("SELECT day, reviewed FROM memory_review_days") {
+            guard let day = row["day"] as? String, DayKey.valid(day) != nil else { continue }
+            let reviewed = row["reviewed"] as? Double ?? 0
+            if reviewed > 0 { memoryReviewDays[day] = reviewed }
+        }
+        readingLog = db.rows("SELECT date, book, chapter, source, added FROM reading_log").compactMap { row in
+            guard let date = row["date"] as? String, DayKey.valid(date) != nil,
+                  let book = row["book"] as? Int, let chapter = row["chapter"] as? Int,
+                  (1...66).contains(book), chapter >= 1 else { return nil }
+            let rawSource = (row["source"] as? String ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+            let source: String
+            if rawSource == ReadingLogEntry.sourceReader {
+                source = ReadingLogEntry.sourceReader
+            } else if rawSource == ReadingLogEntry.sourceHistory {
+                source = ReadingLogEntry.sourceHistory
+            } else {
+                source = ReadingLogEntry.sourceManual
+            }
+            return ReadingLogEntry(
+                date: date, book: book, chapter: chapter, source: source,
+                added: max(row["added"] as? Double ?? 0, 0)
+            )
+        }.sorted { a, b in
+            if a.date != b.date { return a.date > b.date }
+            if a.book != b.book { return a.book < b.book }
+            return a.chapter < b.chapter
         }
     }
 
@@ -416,6 +484,20 @@ final class UserStore: ObservableObject {
         let day = Self.dayKey(Date())
         persist("INSERT OR REPLACE INTO activity_days(day,last) VALUES(?,?)", [day, now])
         activityDays.insert(day)
+        // Chapter-level log going forward: the older `history` table only keeps
+        // the last-opened time per chapter, so day-by-day entries start here.
+        if (1...66).contains(book) && chapter >= 1 &&
+            !readingLog.contains(where: { $0.date == day && $0.book == book && $0.chapter == chapter }) {
+            if persist(
+                "INSERT OR IGNORE INTO reading_log(date,book,chapter,source,added) VALUES(?,?,?,?,?)",
+                [day, book, chapter, ReadingLogEntry.sourceReader, now]
+            ) {
+                readingLog.append(ReadingLogEntry(
+                    date: day, book: book, chapter: chapter,
+                    source: ReadingLogEntry.sourceReader, added: now
+                ))
+            }
+        }
         recentReadings.removeAll { $0.book == book && $0.chapter == chapter }
         recentReadings.insert(Location(book: book, chapter: chapter, verse: nil), at: 0)
         if recentReadings.count > 12 { recentReadings = Array(recentReadings.prefix(12)) }
@@ -476,6 +558,216 @@ final class UserStore: ObservableObject {
         return (0..<max(0, count)).reversed().compactMap { offset in
             guard let date = cal.date(byAdding: .day, value: -offset, to: today) else { return nil }
             return ActivityDay(date: date, read: activityDays.contains(Self.dayKey(date)))
+        }
+    }
+
+    // MARK: - Reading log (chapter-level, day by day)
+
+    private func historyMap() -> [String: Double] {
+        var out: [String: Double] = [:]
+        for row in db.rows("SELECT book, chapter, last_read FROM history") {
+            guard let book = row["book"] as? Int, let chapter = row["chapter"] as? Int,
+                  let ts = row["last_read"] as? Double, ts > 0 else { continue }
+            out["\(book)-\(chapter)"] = ts
+        }
+        return out
+    }
+
+    /// Records a chapter read outside the app (paper, another app) on [date].
+    /// The date also counts as a reading day. Returns false when the chapter is
+    /// already logged for that day or is invalid.
+    @discardableResult
+    func addManualReading(date: String, book: Int, chapter: Int) -> Bool {
+        guard let day = DayKey.valid(date), (1...66).contains(book), chapter >= 1 else { return false }
+        if readingLog.contains(where: { $0.date == day && $0.book == book && $0.chapter == chapter }) {
+            return false
+        }
+        let now = Date().timeIntervalSince1970
+        guard persist(
+            "INSERT OR IGNORE INTO reading_log(date,book,chapter,source,added) VALUES(?,?,?,?,?)",
+            [day, book, chapter, ReadingLogEntry.sourceManual, now]
+        ) else { return false }
+        readingLog.append(ReadingLogEntry(
+            date: day, book: book, chapter: chapter,
+            source: ReadingLogEntry.sourceManual, added: now
+        ))
+        if !activityDays.contains(day) {
+            if persist("INSERT OR REPLACE INTO activity_days(day,last) VALUES(?,?)", [day, now]) {
+                activityDays.insert(day)
+            }
+        }
+        changed()
+        return true
+    }
+
+    /// Removes a hand-added reading entry; in-app and history entries are
+    /// untouched. A day marker created by a hand-added entry is handed to the
+    /// earliest remaining manual entry so removal order cannot strand it, and is
+    /// removed once no manual, in-app or history entry remains on that date.
+    @discardableResult
+    func removeManualReading(date: String, book: Int, chapter: Int) -> Bool {
+        guard let day = DayKey.valid(date) else { return false }
+        let matching = readingLog.filter {
+            $0.date == day && $0.book == book && $0.chapter == chapter &&
+                $0.source == ReadingLogEntry.sourceManual
+        }
+        guard !matching.isEmpty else { return false }
+        let marker = db.rows("SELECT last FROM activity_days WHERE day=?", [day]).first?["last"] as? Double
+        let owned = marker.map { m in matching.contains { abs($0.added - m) < 0.0005 } } ?? false
+        guard persist(
+            "DELETE FROM reading_log WHERE date=? AND book=? AND chapter=? AND source=?",
+            [day, book, chapter, ReadingLogEntry.sourceManual]
+        ) else { return false }
+        readingLog.removeAll {
+            $0.date == day && $0.book == book && $0.chapter == chapter &&
+                $0.source == ReadingLogEntry.sourceManual
+        }
+        if owned {
+            let remainingManual = readingLog.filter {
+                $0.date == day && $0.source == ReadingLogEntry.sourceManual
+            }
+            if let earliest = remainingManual.map({ $0.added }).min() {
+                _ = persist("UPDATE activity_days SET last=? WHERE day=?", [earliest, day])
+            } else {
+                let remainingOnDate = ReadingLog.merge(log: readingLog, history: historyMap())
+                    .contains { $0.date == day }
+                if !remainingOnDate {
+                    _ = persist("DELETE FROM activity_days WHERE day=?", [day])
+                    activityDays.remove(day)
+                }
+            }
+        }
+        changed()
+        return true
+    }
+
+    /// Day-by-day entries: stored log merged with the older timestamped history.
+    func readingLogEntries() -> [ReadingLogEntry] {
+        ReadingLog.merge(log: readingLog, history: historyMap())
+    }
+
+    func readingProgress(books: [Book]) -> BibleProgress {
+        ReadingLog.buildProgress(
+            books: books,
+            history: ReadingLog.historyPairs(historyMap()),
+            entries: readingLog
+        )
+    }
+
+    func readingStats(books: [Book], today: String = DayKey.today()) -> ReadingStats {
+        ReadingLog.stats(
+            books: books,
+            history: historyMap(),
+            entries: readingLog,
+            activityDays: activityDays,
+            today: today
+        )
+    }
+
+    // MARK: - Memory practice
+
+    func memoryVerseKey(book: Int, chapter: Int, verse: Int, endVerse: Int? = nil) -> String {
+        MemoryPractice.verseKey(book: book, chapter: chapter, verse: verse, endVerse: endVerse)
+    }
+
+    func memoryVerse(book: Int, chapter: Int, verse: Int, endVerse: Int? = nil) -> MemoryVerse? {
+        memoryVerses[memoryVerseKey(book: book, chapter: chapter, verse: verse, endVerse: endVerse)]
+    }
+
+    func isMemoryVerse(book: Int, chapter: Int, verse: Int, endVerse: Int? = nil) -> Bool {
+        memoryVerses[memoryVerseKey(book: book, chapter: chapter, verse: verse, endVerse: endVerse)] != nil
+    }
+
+    /// Saves a verse (or short range) for memory practice, due today. Returns
+    /// false when the reference is invalid or already saved.
+    @discardableResult
+    func addMemoryVerse(
+        book: Int,
+        chapter: Int,
+        verse: Int,
+        endVerse: Int? = nil,
+        translation: String,
+        today: String = DayKey.today()
+    ) -> Bool {
+        guard (1...66).contains(book), chapter >= 1, verse >= 1 else { return false }
+        if let end = endVerse, end < verse || end - verse + 1 > MemoryPractice.maxRangeVerses { return false }
+        let code = translation.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !code.isEmpty else { return false }
+        let key = memoryVerseKey(book: book, chapter: chapter, verse: verse, endVerse: endVerse)
+        guard memoryVerses[key] == nil else { return false }
+        let day = DayKey.valid(today) ?? DayKey.today()
+        let verseValue = MemorySchedule.newVerse(
+            book: book, chapter: chapter, verse: verse, endVerse: endVerse,
+            translation: code, today: day,
+            now: Date().timeIntervalSince1970 * 1000
+        )
+        guard persistMemoryVerse(verseValue) else { return false }
+        memoryVerses[key] = verseValue
+        return true
+    }
+
+    private func persistMemoryVerse(_ verse: MemoryVerse) -> Bool {
+        let endValue: Any = verse.endVerse ?? NSNull()
+        let lastValue: Any = verse.lastReviewed ?? NSNull()
+        return persist(
+            "INSERT OR REPLACE INTO memory_verses(key,book,chapter,verse,end_verse,translation,added,due,interval_days,reps,lapses,last_reviewed) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            [verse.key, verse.book, verse.chapter, verse.verse, endValue,
+             verse.translation, verse.added, verse.due, verse.intervalDays,
+             verse.reps, verse.lapses, lastValue]
+        )
+    }
+
+    @discardableResult
+    func removeMemoryVerse(book: Int, chapter: Int, verse: Int, endVerse: Int? = nil) -> Bool {
+        let key = memoryVerseKey(book: book, chapter: chapter, verse: verse, endVerse: endVerse)
+        guard memoryVerses[key] != nil else { return false }
+        guard persist("DELETE FROM memory_verses WHERE key=?", [key]) else { return false }
+        memoryVerses.removeValue(forKey: key)
+        return true
+    }
+
+    /// Adds a single verse when missing, removes it when present. Returns the new saved state.
+    @discardableResult
+    func toggleMemoryVerse(book: Int, chapter: Int, verse: Int, translation: String) -> Bool {
+        if isMemoryVerse(book: book, chapter: chapter, verse: verse) {
+            removeMemoryVerse(book: book, chapter: chapter, verse: verse)
+            return false
+        }
+        return addMemoryVerse(book: book, chapter: chapter, verse: verse, translation: translation)
+    }
+
+    /// Applies a review rating, records the review day and saves. Returns the updated verse.
+    @discardableResult
+    func reviewMemoryVerse(key: String, grade: MemoryGrade, today: String = DayKey.today()) -> MemoryVerse? {
+        guard let current = memoryVerses[key] else { return nil }
+        let day = DayKey.valid(today) ?? DayKey.today()
+        let next = MemorySchedule.next(current, grade: grade, today: day)
+        guard persistMemoryVerse(next) else { return next }
+        let now = Date().timeIntervalSince1970
+        _ = persist("INSERT OR REPLACE INTO memory_review_days(day,reviewed) VALUES(?,?)", [day, now])
+        memoryVerses[key] = next
+        memoryReviewDays[day] = now
+        return next
+    }
+
+    func memoryDue(today: String = DayKey.today()) -> [MemoryVerse] {
+        MemorySchedule.dueQueue(Array(memoryVerses.values), today: today)
+    }
+
+    func memoryReviewedToday(today: String = DayKey.today()) -> Int {
+        MemorySchedule.reviewedTodayCount(Array(memoryVerses.values), today: today)
+    }
+
+    func memoryReviewStreak(today: String = DayKey.today()) -> Int {
+        MemorySchedule.reviewStreak(Set(memoryReviewDays.keys), today: today)
+    }
+
+    func memorySavedOrdered() -> [MemoryVerse] {
+        memoryVerses.values.sorted { a, b in
+            if a.book != b.book { return a.book < b.book }
+            if a.chapter != b.chapter { return a.chapter < b.chapter }
+            if a.verse != b.verse { return a.verse < b.verse }
+            return (a.endVerse ?? 0) < (b.endVerse ?? 0)
         }
     }
 

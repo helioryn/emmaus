@@ -7,11 +7,11 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`, 926 keys) |
-| Spanish | `localization/es.json` | AI-drafted full table (926/926 keys), **pending native review** |
-| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (926/926 keys), **pending native review** |
-| French | `localization/fr.json` | AI-drafted full table (926/926 keys), **pending native review** |
-| German | `localization/de.json` | AI-drafted full table (926/926 keys), **pending native review** |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 1028 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (1028/1028 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1028/1028 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (1028/1028 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (1028/1028 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
 Translations are AI-drafted from `en.json` against the biblical-term glossary
@@ -235,7 +235,7 @@ translation codes, licence names or attribution URLs.
 - **Speech UI/status** (`DesktopSpeechUi.kt`), **Updates card**
   (`DesktopUpdateUi.kt`), **share card preview dialogs + mark card image label**
   (`DesktopShareCardDialogs.kt`, `DesktopShareCards.kt`) — pass 2.
-- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (926).
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1028).
 - **Still hardcoded English (next slices):** desktop Reader
   (`DesktopApp.kt`/`DesktopReading.kt` and reader helpers), Search
   (`DesktopSearch.kt`/`DesktopSearchScreen.kt` + `ReferenceJumpDialog`),

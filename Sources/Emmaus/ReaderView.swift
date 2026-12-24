@@ -238,6 +238,10 @@ struct ReaderView: View {
                                         app.selectVerse(verse.number)
                                         app.toggleBookmark()
                                     },
+                                    onMemorise: {
+                                        app.selectVerse(verse.number)
+                                        app.toggleMemory(book: app.bookId, chapter: app.chapter, verse: verse.number)
+                                    },
                                     onNote: {
                                         app.selectVerse(verse.number)
                                         app.requestNoteFocus()
@@ -510,6 +514,7 @@ struct VerseBlock: View {
     let onWordText: (String) -> Void
     let onShare: () -> Void
     let onBookmark: () -> Void
+    let onMemorise: () -> Void
     let onNote: () -> Void
     let onHighlight: (Int?) -> Void
     let onCopy: () -> Void
@@ -597,6 +602,7 @@ struct VerseBlock: View {
         .accessibilityAction(named: "Copy") { onCopy() }
         .accessibilityAction(named: "Read aloud") { onSpeak() }
         .accessibilityAction(named: "Bookmark") { onBookmark() }
+        .accessibilityAction(named: isMemorised ? "Remove from memory practice" : "Memorise") { onMemorise() }
         .accessibilityAction(named: "Add note") { onNote() }
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .overlay(alignment: .bottomTrailing) {
@@ -677,6 +683,7 @@ struct VerseBlock: View {
         }
         Button(user.isBookmarked(book: book, chapter: chapter, verse: verse.number) ? "Remove Bookmark" : "Bookmark",
                action: onBookmark)
+        Button(isMemorised ? "Remove from Memory Practice" : "Memorise", action: onMemorise)
         Button("Add Note…", action: onNote)
         Divider()
         if !strongsIDs.isEmpty {
@@ -690,6 +697,10 @@ struct VerseBlock: View {
         Button("Compare Translations", action: onCompare)
         Divider()
         Button("Read Aloud", action: onSpeak)
+    }
+
+    private var isMemorised: Bool {
+        user.isMemoryVerse(book: book, chapter: chapter, verse: verse.number)
     }
 
     private var strongsIDs: [String] {

@@ -329,6 +329,9 @@
     "common_back_home": {
       "text": "← Start"
     },
+    "common_back_library": {
+      "text": "← Bibliothek"
+    },
     "common_chapters": {
       "text": "Kapitel"
     },
@@ -1898,6 +1901,39 @@
     "journey_next_mark": {
       "text": "Nächste Marke"
     },
+    "journey_reading_log_counts": {
+      "args": [
+        {
+          "name": "chaptersRead",
+          "type": "int"
+        },
+        {
+          "name": "totalChapters",
+          "type": "int"
+        },
+        {
+          "name": "booksFinished",
+          "type": "int"
+        },
+        {
+          "name": "booksTotal",
+          "type": "int"
+        }
+      ],
+      "text": "{chaptersRead} von {totalChapters} Kapiteln · {booksFinished} von {booksTotal} Büchern fertig gelesen"
+    },
+    "journey_reading_log_hint": {
+      "text": "Tag für Tag, Monats- und Jahressummen und eine Karte zum Ausfüllen der 66 Bücher. Trage auch Lesen von anderswo ein. Basiert auf dem, was auf diesem Gerät festgehalten ist."
+    },
+    "journey_reading_log_progress": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "string"
+        }
+      ],
+      "text": "Bisher gelesene Bibel: {percent} →"
+    },
     "journey_scene_a11y_all": {
       "args": [
         {
@@ -1965,6 +2001,12 @@
     "library_journey_title": {
       "text": "Weg"
     },
+    "library_memory_subtitle": {
+      "text": "Verse zum Auswendiglernen, mit sanfter verteilter Wiederholung und Üben mit den Anfangsbuchstaben"
+    },
+    "library_memory_title": {
+      "text": "Auswendiglernen"
+    },
     "library_packs_subtitle": {
       "text": "Installiere weitere Bibeln oder entferne, die du nicht mehr brauchst"
     },
@@ -2003,6 +2045,316 @@
     },
     "mark_card_share": {
       "text": "Marke teilen"
+    },
+    "memory_a11y_hide": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} ausblenden"
+    },
+    "memory_a11y_show": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} anzeigen"
+    },
+    "memory_add_verse": {
+      "text": "Vers hinzufügen"
+    },
+    "memory_again_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} bleibt in der heutigen Warteschlange."
+    },
+    "memory_all_clear": {
+      "text": "Alles erledigt"
+    },
+    "memory_already_saved": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} ist bereits gespeichert."
+    },
+    "memory_check": {
+      "text": "Prüfen"
+    },
+    "memory_due_today": {
+      "text": "heute fällig"
+    },
+    "memory_full_verse_note": {
+      "text": "Das ist der ganze Vers. Blende ihn wieder aus, wenn du ihn aus dem Gedächtnis versuchen möchtest."
+    },
+    "memory_grade_hint": {
+      "text": "Bewerte, wie gut du dich erinnert hast. „Nochmal“ bringt den Vers später heute zurück; es gibt keine Strafe."
+    },
+    "memory_hide_verse": {
+      "text": "Vers ausblenden"
+    },
+    "memory_missing_body": {
+      "text": "Die Angabe liegt vielleicht außerhalb dieser Übersetzung, oder der Vers fehlt in der Bibliothek. Entferne ihn, damit die heutige Warteschlange weitergehen kann."
+    },
+    "memory_missing_practice_body": {
+      "text": "Entferne ihn, wenn die Angabe falsch ist oder der Vers in deiner Bibliothek fehlt."
+    },
+    "memory_missing_title": {
+      "text": "Der Versetext ist für diese Angabe nicht verfügbar."
+    },
+    "memory_next_due_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference}: nächste Wiederholung am {date}."
+    },
+    "memory_next_hint": {
+      "text": "Nächster Hinweis"
+    },
+    "memory_practice": {
+      "text": "Üben"
+    },
+    "memory_practice_empty": {
+      "text": "Speichere unten einen Vers, dann erscheint er hier zum Üben mit den Anfangsbuchstaben."
+    },
+    "memory_practise": {
+      "text": "Üben"
+    },
+    "memory_prompt_a11y_first": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Anfangsbuchstaben-Hinweis für {reference}"
+    },
+    "memory_prompt_a11y_full": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Vollständiger Vers für {reference}"
+    },
+    "memory_prompt_a11y_peek": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Worthinweise für {reference}"
+    },
+    "memory_queue_empty_done": {
+      "text": "Heute ist nichts fällig. Komm morgen wieder oder übe unten einen gespeicherten Vers."
+    },
+    "memory_queue_empty_new": {
+      "text": "Noch nichts zu wiederholen. Speichere unten einen Vers, um zu beginnen."
+    },
+    "memory_reference": {
+      "text": "Referenz"
+    },
+    "memory_reference_a11y": {
+      "text": "Versangabe zum Speichern für das Auswendiglernen"
+    },
+    "memory_reference_hint_empty": {
+      "text": "Gib einen Vers ein, wie John 3:16 oder Psalm 23:1."
+    },
+    "memory_reference_hint_save": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Speichert {reference} ({translation}) für das Auswendiglernen."
+    },
+    "memory_reference_hint_try": {
+      "text": "Probiere ein Buch, Kapitel und Vers — zum Beispiel John 3:16, Romans 8:28 oder Ps 23:1."
+    },
+    "memory_reference_placeholder": {
+      "text": "John 3:16 oder Psalm 23:1"
+    },
+    "memory_remove": {
+      "text": "Entfernen"
+    },
+    "memory_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} aus dem Auswendiglernen entfernen"
+    },
+    "memory_remove_from_practice": {
+      "text": "Aus dem Auswendiglernen entfernen"
+    },
+    "memory_removed_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} wurde aus dem Auswendiglernen entfernt."
+    },
+    "memory_review_streak": {
+      "text": "Wiederholungsserie"
+    },
+    "memory_reviewed_times": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "{count}× wiederholt"
+    },
+    "memory_reviewed_today": {
+      "text": "heute wiederholt"
+    },
+    "memory_save_a11y": {
+      "text": "Den Vers für das Auswendiglernen speichern"
+    },
+    "memory_save_verse": {
+      "text": "Vers speichern"
+    },
+    "memory_saved": {
+      "text": "gespeichert"
+    },
+    "memory_saved_empty": {
+      "text": "Noch keine gespeicherten Verse. Füge oben einen hinzu, wähle einen Startvers oder tippe im Leser bei einem Vers auf Memorieren."
+    },
+    "memory_saved_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} ({translation}) für das Auswendiglernen gespeichert."
+    },
+    "memory_saved_verses": {
+      "text": "Gespeicherte Verse"
+    },
+    "memory_show_verse": {
+      "text": "Vers anzeigen"
+    },
+    "memory_stage_first_letters": {
+      "text": "Anfangsbuchstaben"
+    },
+    "memory_stage_full": {
+      "text": "Ganzer Vers"
+    },
+    "memory_stage_peek_words": {
+      "text": "Wörter zeigen"
+    },
+    "memory_starter_not_available": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "In {translation} nicht verfügbar."
+    },
+    "memory_starter_saved": {
+      "text": "Gespeichert ✓"
+    },
+    "memory_starter_verses": {
+      "text": "Startverse"
+    },
+    "memory_starters_body": {
+      "text": "Optional. Der Versetext stammt aus deiner installierten Bibliothek in der oben gewählten Übersetzung."
+    },
+    "memory_subtitle": {
+      "text": "Blende die Wörter nach und nach aus und lass sie sacken. Nichts wird bewertet, und alles bleibt auf diesem Gerät."
+    },
+    "memory_to_review": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} zu wiederholen",
+        "other": "{count} zu wiederholen"
+      }
+    },
+    "memory_translation_a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "Übersetzung für neue Auswendig-Lernverse: {name}. Übersetzung ändern"
+    },
+    "memory_translation_fallback": {
+      "args": [
+        {
+          "name": "shown",
+          "type": "string"
+        },
+        {
+          "name": "stored",
+          "type": "string"
+        }
+      ],
+      "text": "{shown} (Ersatz; {stored} nicht verfügbar)"
+    },
+    "memory_translation_picker": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Übersetzung: {translation}"
+    },
+    "memory_type_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Aus dem Gedächtnis schreiben für {reference}"
+    },
+    "memory_type_label": {
+      "text": "Aus dem Gedächtnis schreiben (optionale Selbstkontrolle)"
+    },
+    "memory_type_placeholder": {
+      "text": "Tippe den Vers so, wie du ihn erinnerst"
     },
     "milestone_category_paths": {
       "text": "Wege"
@@ -3098,6 +3450,171 @@
       ],
       "text": "Vers {number}, {text}. {code}: {parallel}"
     },
+    "reading_log_add_reading": {
+      "text": "Lesen hinzufügen…"
+    },
+    "reading_log_added_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} am {date} hinzugefügt."
+    },
+    "reading_log_already_notice": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} steht bereits am {date} in deinem Lesetagebuch."
+    },
+    "reading_log_back": {
+      "text": "← Weg"
+    },
+    "reading_log_best_streak": {
+      "text": "beste Serie"
+    },
+    "reading_log_bible_so_far": {
+      "text": "Bisher gelesene Bibel"
+    },
+    "reading_log_book_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "read",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{book}: {read} von {total} Kapiteln gelesen"
+    },
+    "reading_log_chapters_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} Kapitel",
+        "other": "{count} Kapitel"
+      }
+    },
+    "reading_log_chapters_this_month": {
+      "text": "Kapitel diesen Monat"
+    },
+    "reading_log_chapters_this_year": {
+      "text": "Kapitel dieses Jahr"
+    },
+    "reading_log_current_streak": {
+      "text": "aktuelle Serie"
+    },
+    "reading_log_date_a11y": {
+      "text": "Lesedatum als YYYY-MM-DD"
+    },
+    "reading_log_date_error": {
+      "text": "Gib ein Datum als YYYY-MM-DD ein."
+    },
+    "reading_log_date_future": {
+      "text": "Wähle heute oder ein früheres Datum."
+    },
+    "reading_log_date_label": {
+      "text": "Datum (YYYY-MM-DD)"
+    },
+    "reading_log_day_by_day": {
+      "text": "Tag für Tag"
+    },
+    "reading_log_days_this_month": {
+      "text": "Tage diesen Monat"
+    },
+    "reading_log_days_this_year": {
+      "text": "Tage dieses Jahr"
+    },
+    "reading_log_dialog_body": {
+      "text": "Halte ein Kapitel fest, das du auf Papier oder in einer anderen App gelesen hast. Es zählt für dein Lesetagebuch, deine Serie und die bisher gelesene Bibel."
+    },
+    "reading_log_earlier_hint": {
+      "text": "Frühere Kapitel werden nach dem letzten Öffnen in Emmaus datiert."
+    },
+    "reading_log_elsewhere_body": {
+      "text": "Auf Papier oder in einer anderen App gelesen? Füge das Kapitel hinzu, damit dein Lesetagebuch, deine Serie und die bisher gelesene Bibel es mitzählen."
+    },
+    "reading_log_elsewhere_title": {
+      "text": "Anderswo gelesen"
+    },
+    "reading_log_empty": {
+      "text": "Noch nichts festgehalten. Öffne ein Kapitel in Emmaus, um dein Lesetagebuch zu beginnen, oder trage Lesen von anderswo ein."
+    },
+    "reading_log_logs_preview": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "Trägt {reference} am {date} ein."
+    },
+    "reading_log_progress_hint": {
+      "text": "Basiert auf den Kapiteln in deiner Lesegeschichte und deinem Lesetagebuch. Gefüllte Bücher sind fertig; eingefärbte Bücher sind begonnen. Wähle ein Buch, um es zu öffnen."
+    },
+    "reading_log_ref_error": {
+      "text": "Probiere ein Buch und ein Kapitel, wie John 3, Ps 23 oder 1 Cor 13."
+    },
+    "reading_log_reference_a11y": {
+      "text": "Gelesene Stelle, wie John 3"
+    },
+    "reading_log_reference_hint": {
+      "text": "Gib ein Buch und ein Kapitel ein, wie John 3 oder Ps 23."
+    },
+    "reading_log_reference_placeholder": {
+      "text": "John 3 oder Ps 23"
+    },
+    "reading_log_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} vom {date} entfernen"
+    },
+    "reading_log_rhythm": {
+      "text": "Rhythmus"
+    },
+    "reading_log_rhythm_hint": {
+      "text": "Die Zahlen stammen aus den Kapiteln in deinem Lesetagebuch und den Tagen, an denen du in Emmaus gelesen hast (einschließlich manuell hinzugefügter Lektüre)."
+    },
+    "reading_log_subtitle": {
+      "text": "Was du gelesen hast, Tag für Tag — in Emmaus geöffnete Kapitel und Lektüre, die du selbst hinzufügst. Bleibt auf diesem Gerät."
+    },
+    "reading_log_title": {
+      "text": "Lesetagebuch"
+    },
     "reminder_channel_description": {
       "text": "Eine Lesplan-Erinnerung und ein Vers für den Tag."
     },
@@ -3955,11 +4472,17 @@
     "verse_actions_highlight": {
       "text": "Markieren"
     },
+    "verse_actions_memorise": {
+      "text": "Memorieren"
+    },
     "verse_actions_remove_bookmark": {
       "text": "Lesezeichen entfernen"
     },
     "verse_actions_remove_highlight": {
       "text": "Markierung entfernen"
+    },
+    "verse_actions_remove_memorise": {
+      "text": "Aus dem Auswendiglernen entfernen"
     },
     "verse_actions_study": {
       "text": "Diesen Vers studieren"
