@@ -115,12 +115,47 @@ internal object DesktopStringKeys {
     const val desktop_about_welcome_body = "desktop_about_welcome_body"
     const val desktop_about_ytc_link = "desktop_about_ytc_link"
     const val desktop_back_home_a11y = "desktop_back_home_a11y"
+    const val desktop_backup_empty = "desktop_backup_empty"
+    const val desktop_backup_filename = "desktop_backup_filename"
+    const val desktop_backup_invalid_json = "desktop_backup_invalid_json"
+    const val desktop_backup_key_list = "desktop_backup_key_list"
+    const val desktop_backup_key_object = "desktop_backup_key_object"
+    const val desktop_backup_key_text = "desktop_backup_key_text"
+    const val desktop_backup_not_emmaus = "desktop_backup_not_emmaus"
+    const val desktop_backup_summary_bookmarks = "desktop_backup_summary_bookmarks"
+    const val desktop_backup_summary_highlights = "desktop_backup_summary_highlights"
+    const val desktop_backup_summary_history = "desktop_backup_summary_history"
+    const val desktop_backup_summary_memory = "desktop_backup_summary_memory"
+    const val desktop_backup_summary_notes = "desktop_backup_summary_notes"
+    const val desktop_backup_summary_plan_days = "desktop_backup_summary_plan_days"
+    const val desktop_backup_summary_reading_log = "desktop_backup_summary_reading_log"
+    const val desktop_backup_summary_sermon_notes = "desktop_backup_summary_sermon_notes"
+    const val desktop_backup_summary_sermons = "desktop_backup_summary_sermons"
+    const val desktop_backup_summary_settings = "desktop_backup_summary_settings"
+    const val desktop_backup_summary_threads = "desktop_backup_summary_threads"
     const val desktop_close_milestone_a11y = "desktop_close_milestone_a11y"
     const val desktop_dictionary_close_entry_a11y = "desktop_dictionary_close_entry_a11y"
     const val desktop_dictionary_dialog_title = "desktop_dictionary_dialog_title"
     const val desktop_dictionary_open_entry_a11y = "desktop_dictionary_open_entry_a11y"
     const val desktop_dictionary_search_a11y = "desktop_dictionary_search_a11y"
     const val desktop_dictionary_subtitle = "desktop_dictionary_subtitle"
+    const val desktop_export_choose_name_example = "desktop_export_choose_name_example"
+    const val desktop_export_choose_where = "desktop_export_choose_where"
+    const val desktop_export_example_backup = "desktop_export_example_backup"
+    const val desktop_export_example_handout_md = "desktop_export_example_handout_md"
+    const val desktop_export_example_handout_pdf = "desktop_export_example_handout_pdf"
+    const val desktop_export_folder_missing = "desktop_export_folder_missing"
+    const val desktop_export_folder_not_folder = "desktop_export_folder_not_folder"
+    const val desktop_export_handout_filename_base = "desktop_export_handout_filename_base"
+    const val desktop_export_handout_filename_fallback = "desktop_export_handout_filename_fallback"
+    const val desktop_export_kind_backup = "desktop_export_kind_backup"
+    const val desktop_export_kind_markdown = "desktop_export_kind_markdown"
+    const val desktop_export_kind_pdf = "desktop_export_kind_pdf"
+    const val desktop_export_note_filename_base = "desktop_export_note_filename_base"
+    const val desktop_export_note_filename_fallback = "desktop_export_note_filename_fallback"
+    const val desktop_export_notes_filename = "desktop_export_notes_filename"
+    const val desktop_export_path_is_folder = "desktop_export_path_is_folder"
+    const val desktop_export_save_failed = "desktop_export_save_failed"
     const val desktop_filter_a11y = "desktop_filter_a11y"
     const val desktop_first_run_choose_dialog = "desktop_first_run_choose_dialog"
     const val desktop_first_run_choose_file = "desktop_first_run_choose_file"
@@ -278,6 +313,20 @@ internal object DesktopStringKeys {
     const val desktop_packs_remove_failed_file = "desktop_packs_remove_failed_file"
     const val desktop_path_progress = "desktop_path_progress"
     const val desktop_platform_preview = "desktop_platform_preview"
+    const val desktop_reading_log_add_dialog_title = "desktop_reading_log_add_dialog_title"
+    const val desktop_reading_log_back_a11y = "desktop_reading_log_back_a11y"
+    const val desktop_reading_log_chapters_line = "desktop_reading_log_chapters_line"
+    const val desktop_reading_log_logs_preview_no_date = "desktop_reading_log_logs_preview_no_date"
+    const val desktop_reading_log_open_book_a11y = "desktop_reading_log_open_book_a11y"
+    const val desktop_reading_log_progress_link = "desktop_reading_log_progress_link"
+    const val desktop_reading_log_source_history = "desktop_reading_log_source_history"
+    const val desktop_reading_log_source_manual = "desktop_reading_log_source_manual"
+    const val desktop_reading_log_source_reader = "desktop_reading_log_source_reader"
+    const val desktop_reading_log_summary_a11y = "desktop_reading_log_summary_a11y"
+    const val desktop_reading_log_summary_note = "desktop_reading_log_summary_note"
+    const val desktop_reading_log_today = "desktop_reading_log_today"
+    const val desktop_reading_log_tomorrow = "desktop_reading_log_tomorrow"
+    const val desktop_reading_log_yesterday = "desktop_reading_log_yesterday"
     const val desktop_screen_about = "desktop_screen_about"
     const val desktop_script_arabic_persian = "desktop_script_arabic_persian"
     const val desktop_script_cjk = "desktop_script_cjk"
@@ -405,6 +454,16 @@ internal object DesktopStringKeys {
     const val desktop_share_verse_kind = "desktop_share_verse_kind"
     const val desktop_share_verse_preview_a11y = "desktop_share_verse_preview_a11y"
     const val desktop_share_verse_title = "desktop_share_verse_title"
+    const val desktop_speech_engine_description_linux = "desktop_speech_engine_description_linux"
+    const val desktop_speech_engine_description_windows = "desktop_speech_engine_description_windows"
+    const val desktop_speech_exit_detail = "desktop_speech_exit_detail"
+    const val desktop_speech_exit_failed = "desktop_speech_exit_failed"
+    const val desktop_speech_exit_hint = "desktop_speech_exit_hint"
+    const val desktop_speech_interrupted = "desktop_speech_interrupted"
+    const val desktop_speech_launch_failed = "desktop_speech_launch_failed"
+    const val desktop_speech_no_engine_message = "desktop_speech_no_engine_message"
+    const val desktop_speech_no_engine_summary = "desktop_speech_no_engine_summary"
+    const val desktop_speech_passage_fallback = "desktop_speech_passage_fallback"
     const val desktop_speech_preset_a11y = "desktop_speech_preset_a11y"
     const val desktop_speech_preset_item = "desktop_speech_preset_item"
     const val desktop_speech_retry_a11y = "desktop_speech_retry_a11y"
@@ -414,6 +473,9 @@ internal object DesktopStringKeys {
     const val desktop_speech_speed_subtitle = "desktop_speech_speed_subtitle"
     const val desktop_speech_stop = "desktop_speech_stop"
     const val desktop_speech_stop_a11y = "desktop_speech_stop_a11y"
+    const val desktop_speech_windows_message = "desktop_speech_windows_message"
+    const val desktop_speech_windows_settings_subtitle = "desktop_speech_windows_settings_subtitle"
+    const val desktop_speech_windows_summary = "desktop_speech_windows_summary"
     const val desktop_speed_default = "desktop_speed_default"
     const val desktop_speed_original = "desktop_speed_original"
     const val desktop_support_no_donation_page = "desktop_support_no_donation_page"
@@ -1302,7 +1364,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1291)
+        val map = LinkedHashMap<String, DesktopString>(1353)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1413,12 +1475,47 @@ internal object DesktopStringsGenerated {
         map["desktop_about_welcome_body"] = DesktopString(text = "See a short tour of what Emmaus does, or replay it any time.")
         map["desktop_about_ytc_link"] = DesktopString(text = "YTC on eBible.org")
         map["desktop_back_home_a11y"] = DesktopString(text = "Back to Home")
+        map["desktop_backup_empty"] = DesktopString(text = "The backup file is empty.")
+        map["desktop_backup_filename"] = DesktopString(args = listOf(DesktopArg("date", "string")), text = "Emmaus-backup-{date}.json")
+        map["desktop_backup_invalid_json"] = DesktopString(text = "That file is not valid JSON.")
+        map["desktop_backup_key_list"] = DesktopString(args = listOf(DesktopArg("key", "string")), text = "That file is not a valid Emmaus backup: \"{key}\" should be a list.")
+        map["desktop_backup_key_object"] = DesktopString(args = listOf(DesktopArg("key", "string")), text = "That file is not a valid Emmaus backup: \"{key}\" should be an object.")
+        map["desktop_backup_key_text"] = DesktopString(args = listOf(DesktopArg("key", "string")), text = "That file is not a valid Emmaus backup: \"{key}\" should be text.")
+        map["desktop_backup_not_emmaus"] = DesktopString(text = "That file does not look like an Emmaus backup.")
+        map["desktop_backup_summary_bookmarks"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} bookmark", "other" to "{count} bookmarks"))
+        map["desktop_backup_summary_highlights"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} highlight", "other" to "{count} highlights"))
+        map["desktop_backup_summary_history"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} chapter read", "other" to "{count} chapters read"))
+        map["desktop_backup_summary_memory"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} memory verse", "other" to "{count} memory verses"))
+        map["desktop_backup_summary_notes"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} note", "other" to "{count} notes"))
+        map["desktop_backup_summary_plan_days"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} plan day", "other" to "{count} plan days"))
+        map["desktop_backup_summary_reading_log"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} reading entry", "other" to "{count} reading entries"))
+        map["desktop_backup_summary_sermon_notes"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} sermon note", "other" to "{count} sermon notes"))
+        map["desktop_backup_summary_sermons"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} sermon", "other" to "{count} sermons"))
+        map["desktop_backup_summary_settings"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} setting", "other" to "{count} settings"))
+        map["desktop_backup_summary_threads"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} thread", "other" to "{count} threads"))
         map["desktop_close_milestone_a11y"] = DesktopString(text = "Close milestone details")
         map["desktop_dictionary_close_entry_a11y"] = DesktopString(text = "Close dictionary entry")
         map["desktop_dictionary_dialog_title"] = DesktopString(args = listOf(DesktopArg("headword", "string")), text = "Dictionary: {headword}")
         map["desktop_dictionary_open_entry_a11y"] = DesktopString(args = listOf(DesktopArg("headword", "string")), text = "Open dictionary entry {headword}")
         map["desktop_dictionary_search_a11y"] = DesktopString(text = "Dictionary search")
         map["desktop_dictionary_subtitle"] = DesktopString(text = "Easton, Smith and Hitchcock")
+        map["desktop_export_choose_name_example"] = DesktopString(args = listOf(DesktopArg("example", "string")), text = "Choose a file name, for example {example}.")
+        map["desktop_export_choose_where"] = DesktopString(args = listOf(DesktopArg("kind", "string")), text = "Choose where to save the {kind}.")
+        map["desktop_export_example_backup"] = DesktopString(text = "Emmaus-backup.json")
+        map["desktop_export_example_handout_md"] = DesktopString(text = "Handout.md")
+        map["desktop_export_example_handout_pdf"] = DesktopString(text = "Handout.pdf")
+        map["desktop_export_folder_missing"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "The folder does not exist: {path}")
+        map["desktop_export_folder_not_folder"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "That folder path is not a folder: {path}")
+        map["desktop_export_handout_filename_base"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "{reference} Handout")
+        map["desktop_export_handout_filename_fallback"] = DesktopString(text = "Chapter Handout")
+        map["desktop_export_kind_backup"] = DesktopString(text = "backup file")
+        map["desktop_export_kind_markdown"] = DesktopString(text = "Markdown file")
+        map["desktop_export_kind_pdf"] = DesktopString(text = "PDF file")
+        map["desktop_export_note_filename_base"] = DesktopString(args = listOf(DesktopArg("book", "string"), DesktopArg("chapter", "int"), DesktopArg("verse", "int")), text = "Emmaus Note - {book} {chapter}.{verse}")
+        map["desktop_export_note_filename_fallback"] = DesktopString(text = "Emmaus Note")
+        map["desktop_export_notes_filename"] = DesktopString(text = "Emmaus Notes.md")
+        map["desktop_export_path_is_folder"] = DesktopString(args = listOf(DesktopArg("extension", "string")), text = "That path is a folder. Choose a file name ending in .{extension}.")
+        map["desktop_export_save_failed"] = DesktopString(args = listOf(DesktopArg("name", "string"), DesktopArg("reason", "string")), text = "Could not save {name}: {reason}")
         map["desktop_filter_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "{label} filter")
         map["desktop_first_run_choose_dialog"] = DesktopString(text = "Choose bible.db")
         map["desktop_first_run_choose_file"] = DesktopString(text = "Choose file…")
@@ -1576,6 +1673,20 @@ internal object DesktopStringsGenerated {
         map["desktop_packs_remove_failed_file"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Could not remove {code}: the pack file could not be deleted.")
         map["desktop_path_progress"] = DesktopString(args = listOf(DesktopArg("done", "int"), DesktopArg("total", "int")), text = "{done} of {total}")
         map["desktop_platform_preview"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "{platform} preview")
+        map["desktop_reading_log_add_dialog_title"] = DesktopString(text = "Add reading")
+        map["desktop_reading_log_back_a11y"] = DesktopString(text = "Back to Journey")
+        map["desktop_reading_log_chapters_line"] = DesktopString(args = listOf(DesktopArg("read", "int"), DesktopArg("total", "int"), DesktopArg("finished", "int"), DesktopArg("books", "int")), text = "{read} of {total} chapters · {finished} of {books} books finished")
+        map["desktop_reading_log_logs_preview_no_date"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Logs {reference}.")
+        map["desktop_reading_log_open_book_a11y"] = DesktopString(args = listOf(DesktopArg("book", "string")), text = "Open {book} chapter 1")
+        map["desktop_reading_log_progress_link"] = DesktopString(args = listOf(DesktopArg("percent", "string")), text = "Bible read so far: {percent}  →")
+        map["desktop_reading_log_source_history"] = DesktopString(text = "from earlier reading")
+        map["desktop_reading_log_source_manual"] = DesktopString(text = "added by hand")
+        map["desktop_reading_log_source_reader"] = DesktopString(text = "read here")
+        map["desktop_reading_log_summary_a11y"] = DesktopString(text = "Open reading log and Bible read so far")
+        map["desktop_reading_log_summary_note"] = DesktopString(text = "Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did elsewhere too. Based on what is recorded on this device.")
+        map["desktop_reading_log_today"] = DesktopString(text = "Today")
+        map["desktop_reading_log_tomorrow"] = DesktopString(text = "Tomorrow")
+        map["desktop_reading_log_yesterday"] = DesktopString(text = "Yesterday")
         map["desktop_screen_about"] = DesktopString(text = "About")
         map["desktop_script_arabic_persian"] = DesktopString(text = "Arabic/Persian")
         map["desktop_script_cjk"] = DesktopString(text = "CJK")
@@ -1703,6 +1814,16 @@ internal object DesktopStringsGenerated {
         map["desktop_share_verse_kind"] = DesktopString(text = "verse card")
         map["desktop_share_verse_preview_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Verse card preview for {reference}")
         map["desktop_share_verse_title"] = DesktopString(text = "Verse card")
+        map["desktop_speech_engine_description_linux"] = DesktopString(text = "Uses Speech Dispatcher (spd-say) when installed, otherwise espeak-ng or espeak. On espeak-ng the default 0.75× is about 125 words per minute; 1.0× matches the earlier pace.")
+        map["desktop_speech_engine_description_windows"] = DesktopString(text = "Read aloud uses Speech Dispatcher (spd-say) or espeak-ng on Linux; it is not available in the Windows preview yet. The reading speed is saved for when it is added.")
+        map["desktop_speech_exit_detail"] = DesktopString(args = listOf(DesktopArg("label", "string"), DesktopArg("status", "string"), DesktopArg("detail", "string")), text = "{label} {status}: {detail}")
+        map["desktop_speech_exit_failed"] = DesktopString(args = listOf(DesktopArg("code", "int")), text = "failed (exit {code})")
+        map["desktop_speech_exit_hint"] = DesktopString(args = listOf(DesktopArg("label", "string"), DesktopArg("status", "string")), text = "{label} {status}. Check that the speech engine is installed and working, then try again.")
+        map["desktop_speech_interrupted"] = DesktopString(text = "was interrupted")
+        map["desktop_speech_launch_failed"] = DesktopString(args = listOf(DesktopArg("engine", "string"), DesktopArg("command", "string"), DesktopArg("reason", "string")), text = "Could not start {engine} ({command}): {reason}. Check that the speech engine is installed and working, then choose Retry.")
+        map["desktop_speech_no_engine_message"] = DesktopString(text = "No speech engine found. Install Speech Dispatcher (sudo apt install speech-dispatcher) or espeak-ng (sudo apt install espeak-ng), then choose Retry.")
+        map["desktop_speech_no_engine_summary"] = DesktopString(text = "No speech engine found")
+        map["desktop_speech_passage_fallback"] = DesktopString(text = "Passage")
         map["desktop_speech_preset_a11y"] = DesktopString(args = listOf(DesktopArg("name", "string"), DesktopArg("label", "string")), text = "Set reading speed to {name}, {label}")
         map["desktop_speech_preset_item"] = DesktopString(args = listOf(DesktopArg("name", "string"), DesktopArg("label", "string")), text = "{name} · {label}")
         map["desktop_speech_retry_a11y"] = DesktopString(text = "Retry speech engine detection")
@@ -1712,6 +1833,9 @@ internal object DesktopStringsGenerated {
         map["desktop_speech_speed_subtitle"] = DesktopString(text = "Read-aloud speed · 1.0× is the earlier pace")
         map["desktop_speech_stop"] = DesktopString(text = "Stop")
         map["desktop_speech_stop_a11y"] = DesktopString(text = "Stop reading aloud")
+        map["desktop_speech_windows_message"] = DesktopString(text = "Read aloud uses Speech Dispatcher or espeak-ng on Linux; it is not available in the Windows preview yet.")
+        map["desktop_speech_windows_settings_subtitle"] = DesktopString(text = "Not available in the Windows preview yet. The reading speed is saved for when it is added.")
+        map["desktop_speech_windows_summary"] = DesktopString(text = "Not available in the Windows preview yet")
         map["desktop_speed_default"] = DesktopString(text = "Default")
         map["desktop_speed_original"] = DesktopString(text = "Original speed")
         map["desktop_support_no_donation_page"] = DesktopString(text = "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps.")

@@ -78,23 +78,28 @@ fun ReadingLogSummaryCard(
             .semantics { role = Role.Button }
             .clickable(
                 role = Role.Button,
-                onClickLabel = "Open reading log and Bible read so far"
+                onClickLabel = DesktopStrings.text(DesktopStringKeys.desktop_reading_log_summary_a11y)
             ) { onOpenLog() }
             .padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Reading log")
+            SectionLabel(DesktopStrings.text(DesktopStringKeys.reading_log_title))
             Spacer(Modifier.weight(1f))
             Text(
-                "Bible read so far: ${progress.percentLabel}  →",
+                DesktopStrings.text(DesktopStringKeys.desktop_reading_log_progress_link, progress.percentLabel),
                 color = c.muted,
                 fontSize = DesktopType.caption
             )
         }
         Text(
-            "${progress.chaptersRead} of ${progress.totalChapters} chapters · " +
-                "${progress.booksFinished} of ${progress.books.size} books finished",
+            DesktopStrings.text(
+                DesktopStringKeys.desktop_reading_log_chapters_line,
+                progress.chaptersRead,
+                progress.totalChapters,
+                progress.booksFinished,
+                progress.books.size
+            ),
             color = c.ink,
             fontFamily = ReadingFont,
             fontSize = 22.sp,
@@ -110,13 +115,12 @@ fun ReadingLogSummaryCard(
             trackColor = c.border.copy(alpha = 0.6f)
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            DesktopStat("${stats.daysThisMonth}", "days this month", Modifier.weight(1f))
-            DesktopStat("${stats.chaptersThisMonth}", "chapters this month", Modifier.weight(1f))
-            DesktopStat("${stats.currentStreak}", "day streak", Modifier.weight(1f))
+            DesktopStat("${stats.daysThisMonth}", DesktopStrings.text(DesktopStringKeys.reading_log_days_this_month), Modifier.weight(1f))
+            DesktopStat("${stats.chaptersThisMonth}", DesktopStrings.text(DesktopStringKeys.reading_log_chapters_this_month), Modifier.weight(1f))
+            DesktopStat("${stats.currentStreak}", DesktopStrings.text(DesktopStringKeys.journey_day_streak), Modifier.weight(1f))
         }
         Text(
-            "Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did " +
-                "elsewhere too. Based on what is recorded on this device.",
+            DesktopStrings.text(DesktopStringKeys.desktop_reading_log_summary_note),
             color = c.muted,
             fontSize = DesktopType.caption,
             lineHeight = 19.sp
@@ -163,7 +167,7 @@ fun DesktopReadingLogScreen(
             item {
                 Column {
                     Text(
-                        "← Journey",
+                        DesktopStrings.text(DesktopStringKeys.reading_log_back),
                         color = c.accent,
                         fontSize = DesktopType.label,
                         fontWeight = FontWeight.Medium,
@@ -172,14 +176,16 @@ fun DesktopReadingLogScreen(
                             .controlFocusRing(RoundedCornerShape(8.dp))
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Back to Journey"
+                                contentDescription = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_reading_log_back_a11y
+                                )
                             }
                             .clickable(role = Role.Button, onClick = onBack)
                             .padding(vertical = 6.dp)
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Reading log",
+                        DesktopStrings.text(DesktopStringKeys.reading_log_title),
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 31.sp,
@@ -187,8 +193,7 @@ fun DesktopReadingLogScreen(
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
-                        "What you have read, day by day — chapters opened in Emmaus and readings you " +
-                            "add yourself. Kept on this device.",
+                        DesktopStrings.text(DesktopStringKeys.reading_log_subtitle),
                         color = c.muted,
                         fontSize = 14.5.sp,
                         lineHeight = 21.sp,
@@ -215,22 +220,21 @@ fun DesktopReadingLogScreen(
             item {
                 val stats = store.readingStats(books, today)
                 LogCard {
-                    SectionLabel("Rhythm")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.reading_log_rhythm))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DesktopStat("${stats.daysThisMonth}", "days this month", Modifier.weight(1f))
-                        DesktopStat("${stats.chaptersThisMonth}", "chapters this month", Modifier.weight(1f))
+                        DesktopStat("${stats.daysThisMonth}", DesktopStrings.text(DesktopStringKeys.reading_log_days_this_month), Modifier.weight(1f))
+                        DesktopStat("${stats.chaptersThisMonth}", DesktopStrings.text(DesktopStringKeys.reading_log_chapters_this_month), Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DesktopStat("${stats.daysThisYear}", "days this year", Modifier.weight(1f))
-                        DesktopStat("${stats.chaptersThisYear}", "chapters this year", Modifier.weight(1f))
+                        DesktopStat("${stats.daysThisYear}", DesktopStrings.text(DesktopStringKeys.reading_log_days_this_year), Modifier.weight(1f))
+                        DesktopStat("${stats.chaptersThisYear}", DesktopStrings.text(DesktopStringKeys.reading_log_chapters_this_year), Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DesktopStat("${stats.currentStreak}", "current streak", Modifier.weight(1f))
-                        DesktopStat("${stats.bestStreak}", "best streak", Modifier.weight(1f))
+                        DesktopStat("${stats.currentStreak}", DesktopStrings.text(DesktopStringKeys.reading_log_current_streak), Modifier.weight(1f))
+                        DesktopStat("${stats.bestStreak}", DesktopStrings.text(DesktopStringKeys.reading_log_best_streak), Modifier.weight(1f))
                     }
                     Text(
-                        "Counts come from the chapters in your log and the days you have read in Emmaus " +
-                            "(including hand-added reading).",
+                        DesktopStrings.text(DesktopStringKeys.reading_log_rhythm_hint),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         lineHeight = 19.sp
@@ -242,7 +246,7 @@ fun DesktopReadingLogScreen(
                 val progress = store.readingProgress(books)
                 LogCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionLabel("Bible read so far")
+                        SectionLabel(DesktopStrings.text(DesktopStringKeys.reading_log_bible_so_far))
                         Spacer(Modifier.weight(1f))
                         Text(
                             progress.percentLabel,
@@ -253,8 +257,13 @@ fun DesktopReadingLogScreen(
                         )
                     }
                     Text(
-                        "${progress.chaptersRead} of ${progress.totalChapters} chapters · " +
-                            "${progress.booksFinished} of ${progress.books.size} books finished",
+                        DesktopStrings.text(
+                            DesktopStringKeys.desktop_reading_log_chapters_line,
+                            progress.chaptersRead,
+                            progress.totalChapters,
+                            progress.booksFinished,
+                            progress.books.size
+                        ),
                         color = c.ink.copy(alpha = 0.88f),
                         fontSize = DesktopType.body
                     )
@@ -268,8 +277,7 @@ fun DesktopReadingLogScreen(
                         trackColor = c.border.copy(alpha = 0.6f)
                     )
                     Text(
-                        "Based on chapters recorded in your reading history and reading log. " +
-                            "Filled books are finished; tinted books are started. Select a book to open it.",
+                        DesktopStrings.text(DesktopStringKeys.reading_log_progress_hint),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         lineHeight = 19.sp
@@ -305,11 +313,19 @@ fun DesktopReadingLogScreen(
                                     .controlFocusRing(RoundedCornerShape(9.dp))
                                     .semantics {
                                         role = Role.Button
-                                        contentDescription = "${book.name}: $read of ${item.totalChapters} chapters read"
+                                        contentDescription = DesktopStrings.text(
+                                            DesktopStringKeys.reading_log_book_a11y,
+                                            book.name,
+                                            read,
+                                            item.totalChapters
+                                        )
                                     }
                                     .clickable(
                                         role = Role.Button,
-                                        onClickLabel = "Open ${book.name} chapter 1"
+                                        onClickLabel = DesktopStrings.text(
+                                            DesktopStringKeys.desktop_reading_log_open_book_a11y,
+                                            book.name
+                                        )
                                     ) { onOpen(book.id, 1, null) }
                                     .padding(horizontal = 7.dp, vertical = 6.dp),
                                 verticalArrangement = Arrangement.Center
@@ -340,17 +356,19 @@ fun DesktopReadingLogScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Column(Modifier.weight(1f)) {
-                            SectionLabel("Reading done elsewhere")
+                            SectionLabel(DesktopStrings.text(DesktopStringKeys.reading_log_elsewhere_title))
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "Read on paper or in another app? Add the chapter so your log, streak " +
-                                    "and Bible read so far include it.",
+                                DesktopStrings.text(DesktopStringKeys.reading_log_elsewhere_body),
                                 color = c.muted,
                                 fontSize = DesktopType.body,
                                 lineHeight = 21.sp
                             )
                         }
-                        DesktopActionPill("Add reading…", primary = true) { showAdd = true }
+                        DesktopActionPill(
+                            DesktopStrings.text(DesktopStringKeys.reading_log_add_reading),
+                            primary = true
+                        ) { showAdd = true }
                     }
                 }
             }
@@ -358,10 +376,10 @@ fun DesktopReadingLogScreen(
             val days = DesktopReadingLog.days(store.readingLogEntries(), books)
             item {
                 Column {
-                    SectionLabel("Day by day")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.reading_log_day_by_day))
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Earlier chapters are dated by when each chapter was last opened in Emmaus.",
+                        DesktopStrings.text(DesktopStringKeys.reading_log_earlier_hint),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         lineHeight = 19.sp
@@ -372,8 +390,7 @@ fun DesktopReadingLogScreen(
                 item {
                     LogCard {
                         Text(
-                            "Nothing logged yet. Open a chapter in Emmaus to start your log, or add " +
-                                "reading you did elsewhere.",
+                            DesktopStrings.text(DesktopStringKeys.reading_log_empty),
                             color = c.muted,
                             fontSize = DesktopType.body,
                             lineHeight = 22.sp
@@ -399,7 +416,7 @@ fun DesktopReadingLogScreen(
                             )
                             Spacer(Modifier.weight(1f))
                             Text(
-                                "${day.chapterCount} ${if (day.chapterCount == 1) "chapter" else "chapters"}",
+                                DesktopStrings.plural(DesktopStringKeys.reading_log_chapters_count, day.chapterCount),
                                 color = c.muted,
                                 fontSize = DesktopType.caption
                             )
@@ -407,7 +424,7 @@ fun DesktopReadingLogScreen(
                         day.entries.forEach { entry ->
                             val bookName = books.firstOrNull { it.id == entry.book }?.name
                                 ?: ComicBookNames[entry.book]
-                                ?: "Book ${entry.book}"
+                                ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, entry.book)
                             val label = "$bookName ${entry.chapter}"
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -432,7 +449,11 @@ fun DesktopReadingLogScreen(
                                             .controlFocusRing(RoundedCornerShape(8.dp))
                                             .semantics {
                                                 role = Role.Button
-                                                contentDescription = "Remove $label from ${entry.date}"
+                                                contentDescription = DesktopStrings.text(
+                                                    DesktopStringKeys.reading_log_remove_a11y,
+                                                    label,
+                                                    entry.date.toString()
+                                                )
                                             }
                                             .clickable(role = Role.Button) {
                                                 store.removeManualReading(entry.date, entry.book, entry.chapter)
@@ -441,7 +462,7 @@ fun DesktopReadingLogScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            "Remove",
+                                            DesktopStrings.text(DesktopStringKeys.desktop_notebook_remove_action),
                                             color = c.accent,
                                             fontSize = DesktopType.caption,
                                             fontWeight = FontWeight.SemiBold
@@ -461,19 +482,21 @@ fun DesktopReadingLogScreen(
         var refText by remember { mutableStateOf("") }
         val parsedDate = DesktopReadingLog.parseDate(dateText)
         val dateError = when {
-            dateText.isBlank() -> "Enter a date as YYYY-MM-DD."
-            parsedDate == null -> "Enter a date as YYYY-MM-DD."
-            parsedDate.isAfter(today) -> "Choose today or an earlier date."
+            dateText.isBlank() -> DesktopStrings.text(DesktopStringKeys.reading_log_date_error)
+            parsedDate == null -> DesktopStrings.text(DesktopStringKeys.reading_log_date_error)
+            parsedDate.isAfter(today) -> DesktopStrings.text(DesktopStringKeys.reading_log_date_future)
             else -> null
         }
         val parsedRef = remember(refText, books) { DesktopReferenceParser.parse(refText, books) }
         val refError = when {
             refText.isBlank() -> null
-            parsedRef == null -> "Try a book and chapter, like John 3, Ps 23 or 1 Cor 13."
+            parsedRef == null -> DesktopStrings.text(DesktopStringKeys.reading_log_ref_error)
             else -> null
         }
         val refBookName = parsedRef?.let { ref ->
-            books.firstOrNull { it.id == ref.book }?.name ?: ComicBookNames[ref.book] ?: "Book ${ref.book}"
+            books.firstOrNull { it.id == ref.book }?.name
+                ?: ComicBookNames[ref.book]
+                ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, ref.book)
         }
 
         fun submitAdd() {
@@ -483,11 +506,12 @@ fun DesktopReadingLogScreen(
             val added = store.addManualReading(date, ref.book, ref.chapter)
             val name = books.firstOrNull { it.id == ref.book }?.name
                 ?: ComicBookNames[ref.book]
-                ?: "Book ${ref.book}"
+                ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, ref.book)
+            val reference = "$name ${ref.chapter}"
             notice = if (added) {
-                "Added $name ${ref.chapter} on $date."
+                DesktopStrings.text(DesktopStringKeys.reading_log_added_notice, reference, date.toString())
             } else {
-                "$name ${ref.chapter} is already in your log for $date."
+                DesktopStrings.text(DesktopStringKeys.reading_log_already_notice, reference, date.toString())
             }
             showAdd = false
         }
@@ -497,14 +521,18 @@ fun DesktopReadingLogScreen(
                 Modifier
                     .widthIn(min = 340.dp, max = 520.dp)
                     .clip(RoundedCornerShape(18.dp))
-                    .semantics { paneTitle = DesktopA11y.dialogTitle("Add reading") }
+                    .semantics {
+                        paneTitle = DesktopA11y.dialogTitle(
+                            DesktopStrings.text(DesktopStringKeys.desktop_reading_log_add_dialog_title)
+                        )
+                    }
                     .background(c.surface)
                     .border(1.dp, c.border, RoundedCornerShape(18.dp))
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    "Add reading",
+                    DesktopStrings.text(DesktopStringKeys.desktop_reading_log_add_dialog_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 22.sp,
@@ -512,8 +540,7 @@ fun DesktopReadingLogScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "Record a chapter you read on paper or in another app. It counts toward your " +
-                        "log, streak and Bible read so far.",
+                    DesktopStrings.text(DesktopStringKeys.reading_log_dialog_body),
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp
@@ -523,8 +550,10 @@ fun DesktopReadingLogScreen(
                     onValueChange = { dateText = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .semantics { contentDescription = "Reading date as YYYY-MM-DD" },
-                    label = { Text("Date (YYYY-MM-DD)") },
+                        .semantics {
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.reading_log_date_a11y)
+                        },
+                    label = { Text(DesktopStrings.text(DesktopStringKeys.reading_log_date_label)) },
                     singleLine = true,
                     isError = dateError != null,
                     textStyle = TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
@@ -538,9 +567,16 @@ fun DesktopReadingLogScreen(
                     onValueChange = { refText = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .semantics { contentDescription = "Reference read, like John 3" },
-                    label = { Text("Reference") },
-                    placeholder = { Text("John 3 or Ps 23", fontSize = DesktopType.body) },
+                        .semantics {
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.reading_log_reference_a11y)
+                        },
+                    label = { Text(DesktopStrings.text(DesktopStringKeys.memory_reference)) },
+                    placeholder = {
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.reading_log_reference_placeholder),
+                            fontSize = DesktopType.body
+                        )
+                    },
                     singleLine = true,
                     isError = refError != null,
                     textStyle = TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
@@ -548,24 +584,31 @@ fun DesktopReadingLogScreen(
                 )
                 when {
                     refError != null -> Text(refError, color = c.red, fontSize = DesktopType.caption)
-                    parsedRef != null -> Text(
-                        "Logs ${refBookName ?: "Book ${parsedRef.book}"} ${parsedRef.chapter}" +
-                            if (parsedDate != null && !parsedDate.isAfter(today)) " on $parsedDate." else ".",
-                        color = c.accent,
-                        fontSize = DesktopType.caption,
-                        fontWeight = FontWeight.Medium
-                    )
+                    parsedRef != null -> {
+                        val reference = "${refBookName ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, parsedRef.book)} ${parsedRef.chapter}"
+                        val preview = if (parsedDate != null && !parsedDate.isAfter(today)) {
+                            DesktopStrings.text(DesktopStringKeys.reading_log_logs_preview, reference, parsedDate.toString())
+                        } else {
+                            DesktopStrings.text(DesktopStringKeys.desktop_reading_log_logs_preview_no_date, reference)
+                        }
+                        Text(
+                            preview,
+                            color = c.accent,
+                            fontSize = DesktopType.caption,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                     else -> Text(
-                        "Enter a book and chapter, like John 3 or Ps 23.",
+                        DesktopStrings.text(DesktopStringKeys.reading_log_reference_hint),
                         color = c.muted,
                         fontSize = DesktopType.caption
                     )
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Spacer(Modifier.weight(1f))
-                    DesktopActionPill("Cancel") { showAdd = false }
+                    DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_cancel)) { showAdd = false }
                     DesktopActionPill(
-                        label = "Add reading",
+                        label = DesktopStrings.text(DesktopStringKeys.desktop_reading_log_add_dialog_title),
                         primary = true,
                         enabled = dateError == null && parsedRef != null
                     ) { submitAdd() }

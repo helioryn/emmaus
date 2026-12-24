@@ -19,25 +19,19 @@ data class BackupSummary(
     val readingLog: Int = 0,
     val sermonNotes: Int = 0
 ) {
-    fun line(): String = buildString {
-        append("$notes ${plural(notes, "note")}, ")
-        append("$highlights ${plural(highlights, "highlight")}, ")
-        append("$bookmarks ${plural(bookmarks, "bookmark")}, ")
-        append("$planDays plan ${plural(planDays, "day")}, ")
-        append("$sermons ${plural(sermons, "sermon")}, ")
-        append("$threads ${plural(threads, "thread")}, ")
-        append("$history ${plural(history, "chapter")} read, ")
-        append("$memoryVerses memory ${plural(memoryVerses, "verse")}, ")
-        append("$readingLog reading ${plural(readingLog, "entry")}, ")
-        append("$settings ${plural(settings, "setting")}, ")
-        append("$sermonNotes sermon ${plural(sermonNotes, "note")}")
-    }
-
-    private fun plural(count: Int, word: String): String = when {
-        count == 1 -> word
-        word.endsWith("y") -> word.dropLast(1) + "ies"
-        else -> "${word}s"
-    }
+    fun line(): String = listOf(
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_notes, notes),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_highlights, highlights),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_bookmarks, bookmarks),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_plan_days, planDays),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_sermons, sermons),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_threads, threads),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_history, history),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_memory, memoryVerses),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_reading_log, readingLog),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_settings, settings),
+        DesktopStrings.plural(DesktopStringKeys.desktop_backup_summary_sermon_notes, sermonNotes)
+    ).joinToString(", ")
 }
 
 sealed interface BackupParse {
@@ -74,32 +68,34 @@ object DesktopBackup {
     fun isKnownKey(key: String): Boolean = key in KNOWN_KEYS
 
     fun parse(text: String): BackupParse {
-        if (text.isBlank()) return BackupParse.Invalid("The backup file is empty.")
+        if (text.isBlank()) {
+            return BackupParse.Invalid(DesktopStrings.text(DesktopStringKeys.desktop_backup_empty))
+        }
         val root = try {
             JSONObject(text)
         } catch (_: Exception) {
-            return BackupParse.Invalid("That file is not valid JSON.")
+            return BackupParse.Invalid(DesktopStrings.text(DesktopStringKeys.desktop_backup_invalid_json))
         }
         if (KNOWN_KEYS.none { root.has(it) && !root.isNull(it) }) {
-            return BackupParse.Invalid("That file does not look like an Emmaus backup.")
+            return BackupParse.Invalid(DesktopStrings.text(DesktopStringKeys.desktop_backup_not_emmaus))
         }
         for (key in OBJECT_KEYS) {
             if (root.has(key) && !root.isNull(key) && root.opt(key) !is JSONObject) {
                 return BackupParse.Invalid(
-                    "That file is not a valid Emmaus backup: \"$key\" should be an object."
+                    DesktopStrings.text(DesktopStringKeys.desktop_backup_key_object, key)
                 )
             }
         }
         for (key in ARRAY_KEYS) {
             if (root.has(key) && !root.isNull(key) && root.opt(key) !is JSONArray) {
                 return BackupParse.Invalid(
-                    "That file is not a valid Emmaus backup: \"$key\" should be a list."
+                    DesktopStrings.text(DesktopStringKeys.desktop_backup_key_list, key)
                 )
             }
         }
         if (root.has(STRING_KEY) && !root.isNull(STRING_KEY) && root.opt(STRING_KEY) !is String) {
             return BackupParse.Invalid(
-                "That file is not a valid Emmaus backup: \"$STRING_KEY\" should be text."
+                DesktopStrings.text(DesktopStringKeys.desktop_backup_key_text, STRING_KEY)
             )
         }
         return BackupParse.Valid(root, summary(root))
@@ -126,7 +122,8 @@ object DesktopBackup {
             SECRET_PARTS.none { normalized.contains(it) }
         }
 
-    fun fileName(today: LocalDate = LocalDate.now()): String = "Emmaus-backup-$today.json"
+    fun fileName(today: LocalDate = LocalDate.now()): String =
+        DesktopStrings.text(DesktopStringKeys.desktop_backup_filename, today.toString())
 
     /** Sibling safety copy written before an import replaces the current file. */
     fun safetyBackup(source: File, now: Long = System.currentTimeMillis()): File {

@@ -140,22 +140,20 @@ sealed interface DesktopSpeechState {
 object DesktopSpeech {
     const val ESPEAK_BASE_WPM = 175
 
-    const val NO_ENGINE_SUMMARY = "No speech engine found"
+    val NO_ENGINE_SUMMARY: String
+        get() = DesktopStrings.text(DesktopStringKeys.desktop_speech_no_engine_summary)
 
-    const val NO_ENGINE_MESSAGE =
-        "No speech engine found. Install Speech Dispatcher " +
-            "(sudo apt install speech-dispatcher) or espeak-ng " +
-            "(sudo apt install espeak-ng), then choose Retry."
+    val NO_ENGINE_MESSAGE: String
+        get() = DesktopStrings.text(DesktopStringKeys.desktop_speech_no_engine_message)
 
-    const val WINDOWS_UNAVAILABLE_SUMMARY = "Not available in the Windows preview yet"
+    val WINDOWS_UNAVAILABLE_SUMMARY: String
+        get() = DesktopStrings.text(DesktopStringKeys.desktop_speech_windows_summary)
 
-    const val WINDOWS_UNAVAILABLE_MESSAGE =
-        "Read aloud uses Speech Dispatcher or espeak-ng on Linux; " +
-            "it is not available in the Windows preview yet."
+    val WINDOWS_UNAVAILABLE_MESSAGE: String
+        get() = DesktopStrings.text(DesktopStringKeys.desktop_speech_windows_message)
 
-    const val WINDOWS_SETTINGS_SUBTITLE =
-        "Not available in the Windows preview yet. " +
-            "The reading speed is saved for when it is added."
+    val WINDOWS_SETTINGS_SUBTITLE: String
+        get() = DesktopStrings.text(DesktopStringKeys.desktop_speech_windows_settings_subtitle)
 
     /**
      * Platform-aware Settings card subtitle for read aloud. Windows has no
@@ -176,11 +174,9 @@ object DesktopSpeech {
     /** Platform-aware Settings explanation for how read-aloud works. */
     fun engineDescription(isWindows: Boolean): String =
         if (isWindows) {
-            "Read aloud uses Speech Dispatcher (spd-say) or espeak-ng on Linux; it is not " +
-                "available in the Windows preview yet. The reading speed is saved for when it is added."
+            DesktopStrings.text(DesktopStringKeys.desktop_speech_engine_description_windows)
         } else {
-            "Uses Speech Dispatcher (spd-say) when installed, otherwise espeak-ng or espeak. " +
-                "On espeak-ng the default 0.75× is about 125 words per minute; 1.0× matches the earlier pace."
+            DesktopStrings.text(DesktopStringKeys.desktop_speech_engine_description_linux)
         }
 
     private val REMOVED_ELEMENTS = Regex(
@@ -313,19 +309,28 @@ object DesktopSpeech {
     fun launchErrorMessage(engine: DesktopSpeechEngine, error: Exception?): String {
         val reason = error?.message?.takeIf { it.isNotBlank() }
             ?: error?.javaClass?.simpleName
-            ?: "unknown error"
-        return "Could not start ${engine.label} (${engine.command}): $reason. " +
-            "Check that the speech engine is installed and working, then choose Retry."
+            ?: DesktopStrings.text(DesktopStringKeys.app_unknown_error)
+        return DesktopStrings.text(
+            DesktopStringKeys.desktop_speech_launch_failed,
+            engine.label,
+            engine.command,
+            reason
+        )
     }
 
     fun exitErrorMessage(engineLabel: String?, code: Int?, output: String): String {
-        val label = engineLabel?.takeIf { it.isNotBlank() } ?: "Speech engine"
-        val status = if (code == null) "was interrupted" else "failed (exit $code)"
+        val label = engineLabel?.takeIf { it.isNotBlank() }
+            ?: DesktopStrings.text(DesktopStringKeys.desktop_settings_speech_engine)
+        val status = if (code == null) {
+            DesktopStrings.text(DesktopStringKeys.desktop_speech_interrupted)
+        } else {
+            DesktopStrings.text(DesktopStringKeys.desktop_speech_exit_failed, code)
+        }
         val detail = output.replace(WHITESPACE, " ").trim().take(200)
         return if (detail.isEmpty()) {
-            "$label $status. Check that the speech engine is installed and working, then try again."
+            DesktopStrings.text(DesktopStringKeys.desktop_speech_exit_hint, label, status)
         } else {
-            "$label $status: $detail"
+            DesktopStrings.text(DesktopStringKeys.desktop_speech_exit_detail, label, status, detail)
         }
     }
 }
@@ -410,7 +415,9 @@ class DesktopSpeechController(
             gen = generation
             currentHandle = handle
             currentEngine = detected
-            state = DesktopSpeechState.Speaking(label.ifBlank { "Passage" })
+            state = DesktopSpeechState.Speaking(
+                label.ifBlank { DesktopStrings.text(DesktopStringKeys.desktop_speech_passage_fallback) }
+            )
         }
         async { waitForExit(gen, handle, detected) }
     }

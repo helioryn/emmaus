@@ -434,7 +434,11 @@ fun DesktopSermonNotesScreen(
                     SectionLabel(DesktopStrings.text(DesktopStringKeys.sermon_notes_photos))
                     Spacer(Modifier.weight(1f))
                     SnPill(DesktopStrings.text(DesktopStringKeys.sermon_notes_add_photo)) {
-                        val dialog = FileDialog(null as Frame?, "Add a photo", FileDialog.LOAD)
+                        val dialog = FileDialog(
+                            null as Frame?,
+                            DesktopStrings.text(DesktopStringKeys.sermon_notes_add_photo),
+                            FileDialog.LOAD
+                        )
                         dialog.isVisible = true
                         val chosen = dialog.file ?: return@SnPill
                         val source = if (dialog.directory != null) File(dialog.directory, chosen) else File(chosen)
@@ -619,6 +623,7 @@ fun DesktopSermonNotesScreen(
             onCancel = { confirmDelete = false },
             onConfirm = {
                 confirmDelete = false
+                current.photos.forEach { DesktopSermonNotes.removeOwnedPhoto(it, store) }
                 store.deleteSermonNote(current.id)
                 draft = null
             }
@@ -656,7 +661,7 @@ private fun exportNote(
     val extension = if (markdown) "md" else "json"
     val dialog = FileDialog(
         null as Frame?,
-        if (markdown) "Export sermon note as Markdown" else "Export sermon note as JSON",
+        DesktopStrings.text(DesktopStringKeys.sermon_notes_export_title),
         FileDialog.SAVE
     )
     dialog.file = if (markdown) DesktopSermonNotes.markdownFileName(note) else DesktopSermonNotes.jsonFileName(note)

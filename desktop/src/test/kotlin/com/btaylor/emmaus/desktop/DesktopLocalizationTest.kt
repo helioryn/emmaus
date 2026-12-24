@@ -10,6 +10,7 @@ import com.btaylor.emmaus.data.SearchScopeKind
 import java.io.File
 import java.nio.file.Files
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -438,6 +439,54 @@ class DesktopLocalizationTest {
                 "Notiz zu John 3:16",
                 DesktopStrings.text(DesktopStringKeys.desktop_note_dialog_title, "John 3:16")
             )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
+    fun readingLogSpeechExportsAndBackupKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            val today = LocalDate.of(2026, 12, 24)
+            assertEquals(
+                "Hoy",
+                DesktopReadingLog.dayLabel(today, today)
+            )
+            assertEquals(
+                "leído aquí",
+                DesktopReadingLog.sourceLabel(ReadingLogEntry.SOURCE_READER)
+            )
+            assertEquals(
+                "No se encontró ningún motor de voz",
+                DesktopSpeech.NO_ENGINE_SUMMARY
+            )
+            assertEquals(
+                "3 notas, 2 resaltados, 1 marcador, 5 días de plan, 0 sermones, 1 hilo, " +
+                    "10 capítulos leídos, 2 versículos para memorizar, 3 entradas de lectura, 4 ajustes, " +
+                    "0 notas de sermón",
+                BackupSummary(3, 2, 1, 5, 0, 1, 4, 10, 2, 3).line()
+            )
+            assertEquals("Notas de Emmaus.md", DesktopExports.notesFileName())
+            assertEquals(
+                "Elige dónde guardar: archivo PDF.",
+                DesktopExports.exportError(null, "archivo PDF", "pdf", "Folleto.pdf")
+            )
+            assertEquals(
+                "Emmaus-backup-2026-12-24.json",
+                DesktopBackup.fileName(today)
+            )
+            assertEquals(
+                "Ese archivo no es JSON válido.",
+                (DesktopBackup.parse("{ nope") as BackupParse.Invalid).message
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals(
+                "Wähle, wohin gespeichert wird: PDF-Datei.",
+                DesktopExports.exportError(null, "PDF-Datei", "pdf", "Handout.pdf")
+            )
+            assertEquals("Heute", DesktopReadingLog.dayLabel(today, today))
         } finally {
             DesktopStrings.reset()
         }

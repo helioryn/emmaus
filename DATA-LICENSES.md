@@ -120,6 +120,46 @@ goes to `rest.api.bible`, and the app ships only public-domain or openly license
 texts. Translation packs keep the licence and attribution of the text they carry;
 install only packs whose terms you accept.
 
+## Reference data
+
+Besides Scripture, `bible.db` ships the study reference library: the `strongs`
+lexicon, `interlinear` word data, `morph` codes, `cross_refs`, `dictionary`
+entries and `topics` (plus the `occurrences` concordance extracted from the
+bundled KJV OSIS text, documented above). `tools_download.sh` fetches the source
+files and `tools/import_bible.py` builds these tables. Commentaries are covered
+in their own section above.
+
+| Dataset | Author / source | Licence | Attribution to display |
+|---|---|---|---|
+| `interlinear`, `morph`, and extended `strongs` entries | STEPBible (Tyndale House Cambridge) — [STEPBible-Data](https://github.com/STEPBible/STEPBible-Data): TAHOT, TAGNT, TBESH, TBESG, TEHMC, TEGMC | **CC BY 4.0**, https://creativecommons.org/licenses/by/4.0/ | "STEP Bible", https://www.STEPBible.org, CC BY 4.0. |
+| `strongs` base entries | Open Scriptures — [strongs](https://github.com/openscriptures/strongs) (`strongs-hebrew-dictionary.js`, `strongs-greek-dictionary.js`) | **CC BY-SA** (file headers: "Copyright 2010 [Hebrew] / 2009 [Greek], Open Scriptures. CC-BY-SA."; licence version not stated, see note below) | "Strong's Hebrew and Greek dictionaries, Copyright 2009–2010 Open Scriptures, CC BY-SA. https://github.com/openscriptures/strongs" |
+| `cross_refs` | openbible.info — [Bible Cross References](https://www.openbible.info/labs/cross-references/) (`cross_references.txt`, 2024-11-04) | **CC BY 4.0**, https://creativecommons.org/licenses/by/4.0/ (site licence link; file header `#www.openbible.info CC-BY`) | "Cross references from www.openbible.info (CC BY 4.0)." |
+| `dictionary` — Easton, Smith | NEUU — [Bible Dictionary Dataset](https://github.com/neuu-org/bible-dictionary-dataset) (`data/01_parsed/*.json`) | Dataset and scripts **CC BY 4.0**, Copyright © 2026 NEUU, https://creativecommons.org/licenses/by/4.0/; source dictionaries public domain (Easton 1897, Smith 1863) | "Bible Dictionary Dataset: Biblical Dictionaries from CCEL, © 2026 NEUU, CC BY 4.0. https://github.com/neuu-org/bible-dictionary-dataset. Easton's Bible Dictionary (1897) and Smith's Bible Dictionary (1863), public domain." |
+| `dictionary` — Hitchcock, `topics` — Nave's | Brady Stephenson — [BibleData](https://github.com/bradystephenson/bible-data) (`HitchcocksBibleNamesDictionary.csv`, `NavesTopicalDictionary.csv`) | **CC BY 4.0**, Copyright © 2021–2026 Brady Stephenson, https://creativecommons.org/licenses/by/4.0/ | "Hitchcock's Bible Names Dictionary and Nave's Topical Dictionary from BibleData by Brady Stephenson, © 2021–2026 Brady Stephenson, CC BY 4.0, https://github.com/bradystephenson/bible-data. Cite: Brady Stephenson (2026), BibleData: Structured Datasets from the Holy Bible, https://doi.org/10.5281/zenodo.19539956." |
+| `dictionary` — Easton JSON (downloaded only) | garydavenport73 — [eastons-bible-dictionary-json](https://github.com/garydavenport73/eastons-bible-dictionary-json) (`eastons.json`) | **MIT**, Copyright © 2026 garydavenport73, https://github.com/garydavenport73/eastons-bible-dictionary-json/blob/main/LICENSE; Easton's text (1897) public domain | "Easton's Bible Dictionary (1897), public domain; JSON conversion by garydavenport73 (MIT)." |
+| `verses` — ARB (Arabic Van Dyck) | MaatheusGois — [bible](https://github.com/maatheusgois/bible) (`versions/ar/svd.json`) | Repository **MIT**, Copyright © 2024 MaatheusGois, https://github.com/maatheusgois/bible/blob/main/LICENSE; text public domain (Arabic Van Dyck; eBible.org `arb_vdv` metadata in the older file copy marks it public domain, attribution not required) | "Arabic Van Dyck Bible, public domain. Downloaded via MaatheusGois/bible (MIT, Copyright © 2024 MaatheusGois)." |
+| Download host — `scrollmapper/bible_databases` | [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases): `sources/en/KJV/KJV.json`, `KJV-osis.json`, `formats/json/` ASV, BSB, YLT, VulgClementine, WLC, TR, Byz; `sources/extras/cross_references.txt` | Repository **MIT**, Copyright © 2024 Scrollmapper, https://github.com/scrollmapper/bible_databases/blob/master/LICENSE. Texts keep their own terms — see the translation tables above and the note below. | "Scripture texts and cross-references downloaded from scrollmapper/bible_databases, MIT License, Copyright © 2024 Scrollmapper." |
+
+Notes:
+
+- **Downloaded vs imported.** `eastons.json` (garydavenport73) is fetched by
+  `tools_download.sh` but not read by the current `tools/import_bible.py`; the
+  Easton and Smith rows in `dictionary` come from the NEUU dataset, and
+  Hitchcock and Nave's from Brady Stephenson's BibleData files. `bible.db` builds
+  `dictionary` from the NEUU letter files (currently Easton `EAS` and Smith
+  `SMI` definitions; the importer also maps a Hitchcock `HTT` code if present)
+  and from `Hitchcock.json`.
+- **Scrollmapper per-translation notices.** The per-translation README files in
+  `scrollmapper/bible_databases` label ASV, YLT, VulgClementine and WLC as
+  Public Domain, BSB as CC0, KJV as **GPL**, and TR and Byz as
+  **CC BY-NC-SA 4.0**. The KJV, TR and Byz labels conflict with the
+  public-domain wording in the Scripture translations table above; this section
+  records the source labels as found and the discrepancy needs maintainer
+  verification before redistribution.
+- **Open Scriptures Strong's licence version.** The JS dictionary headers state
+  `CC-BY-SA` without a version and the repository has no `LICENSE` file.
+  Attribution is shown; confirm the licence version with Open Scriptures.
+
 ## What the app displays
 
 Emmaus shows the attribution for openly licensed data in the reader footer, on

@@ -744,6 +744,7 @@ fun SermonNotesScreen(vm: AppViewModel) {
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
+                    current.photos.forEach { removeNotePhoto(context, it) }
                     vm.deleteSermonNote(current.id)
                     draft = null
                 }) {

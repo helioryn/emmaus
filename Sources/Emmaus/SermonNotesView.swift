@@ -724,6 +724,9 @@ struct SermonNotesView: View {
         photoError = nil
         composerText = ""
         composerKind = SermonNotes.kindNote
+        for path in current.photos {
+            _ = SermonPhotoStore.removeOwned(path)
+        }
         user.deleteSermonNote(current.id)
         draft = user.sermonNotes.first
     }
