@@ -121,9 +121,9 @@ fun DesktopMemoryScreen(
         }
         val added = store.addMemoryVerse(ref.book, ref.chapter, verse, null, chosenTranslation, today)
         notice = if (added) {
-            "Saved $label ($chosenTranslation) for memory practice."
+            DesktopStrings.text(DesktopStringKeys.memory_saved_notice, label, chosenTranslation)
         } else {
-            "$label is already saved."
+            DesktopStrings.text(DesktopStringKeys.memory_already_saved, label)
         }
         noticeIsError = false
         if (added) {
@@ -148,9 +148,9 @@ fun DesktopMemoryScreen(
             today
         )
         notice = if (added) {
-            "Saved ${starter.label} ($chosenTranslation) for memory practice."
+            DesktopStrings.text(DesktopStringKeys.memory_saved_notice, starter.label, chosenTranslation)
         } else {
-            "${starter.label} is already saved."
+            DesktopStrings.text(DesktopStringKeys.memory_already_saved, starter.label)
         }
         noticeIsError = false
     }
@@ -167,7 +167,7 @@ fun DesktopMemoryScreen(
         ) {
             Column {
                 Text(
-                    "Memory",
+                    DesktopStrings.text(DesktopStringKeys.desktop_nav_memory),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = 31.sp,
@@ -175,8 +175,7 @@ fun DesktopMemoryScreen(
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    "Hide the words a little at a time and let them sink in. Nothing is scored, " +
-                        "and everything stays on this device.",
+                    DesktopStrings.text(DesktopStringKeys.memory_subtitle),
                     color = c.muted,
                     fontSize = 14.5.sp,
                     lineHeight = 21.sp,
@@ -186,20 +185,24 @@ fun DesktopMemoryScreen(
 
             MemoryCard {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    DesktopStat("${due.size}", "due today", Modifier.weight(1f))
-                    DesktopStat("$reviewedToday", "reviewed today", Modifier.weight(1f))
-                    DesktopStat("$reviewStreak", "review streak", Modifier.weight(1f))
-                    DesktopStat("${saved.size}", "saved", Modifier.weight(1f))
+                    DesktopStat("${due.size}", DesktopStrings.text(DesktopStringKeys.memory_due_today), Modifier.weight(1f))
+                    DesktopStat("$reviewedToday", DesktopStrings.text(DesktopStringKeys.memory_reviewed_today), Modifier.weight(1f))
+                    DesktopStat("$reviewStreak", DesktopStrings.text(DesktopStringKeys.memory_review_streak), Modifier.weight(1f))
+                    DesktopStat("${saved.size}", DesktopStrings.text(DesktopStringKeys.memory_saved), Modifier.weight(1f))
                 }
             }
 
             // Review queue
             MemoryCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("Due today")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_memory_due_heading))
                     Spacer(Modifier.weight(1f))
                     Text(
-                        if (due.isEmpty()) "All clear" else "${due.size} to review",
+                        if (due.isEmpty()) {
+                            DesktopStrings.text(DesktopStringKeys.memory_all_clear)
+                        } else {
+                            DesktopStrings.plural(DesktopStringKeys.memory_to_review, due.size)
+                        },
                         color = c.muted,
                         fontSize = DesktopType.caption
                     )
@@ -208,9 +211,9 @@ fun DesktopMemoryScreen(
                 if (top == null) {
                     Text(
                         if (saved.isEmpty()) {
-                            "Nothing to review yet. Save a verse below to begin."
+                            DesktopStrings.text(DesktopStringKeys.memory_queue_empty_new)
                         } else {
-                            "Nothing is due today. Come back tomorrow, or practise any saved verse below."
+                            DesktopStrings.text(DesktopStringKeys.memory_queue_empty_done)
                         },
                         color = c.muted,
                         fontSize = DesktopType.body,
@@ -247,8 +250,16 @@ fun DesktopMemoryScreen(
                         }
                         if (!missing) {
                             MemoryButton(
-                                label = if (revealed) "Hide verse" else "Show verse",
-                                description = if (revealed) "Hide $label" else "Show $label",
+                                label = if (revealed) {
+                                    DesktopStrings.text(DesktopStringKeys.memory_hide_verse)
+                                } else {
+                                    DesktopStrings.text(DesktopStringKeys.memory_show_verse)
+                                },
+                                description = if (revealed) {
+                                    DesktopStrings.text(DesktopStringKeys.memory_a11y_hide, label)
+                                } else {
+                                    DesktopStrings.text(DesktopStringKeys.memory_a11y_show, label)
+                                },
                                 enabled = ready != null
                             ) {
                                 reviewRevealedKey = if (revealed) null else top.key
@@ -274,40 +285,53 @@ fun DesktopMemoryScreen(
                                     .background(c.surfaceAlt.copy(alpha = 0.55f))
                                     .padding(14.dp)
                                     .semantics {
-                                        contentDescription = (if (revealed) "Verse" else "First-letter prompt") +
-                                            " for $label. $shown"
+                                        val promptLabel = DesktopStrings.text(
+                                            if (revealed) {
+                                                DesktopStringKeys.desktop_memory_prompt_a11y_verse
+                                            } else {
+                                                DesktopStringKeys.memory_prompt_a11y_first
+                                            },
+                                            label
+                                        )
+                                        contentDescription = "$promptLabel. $shown"
                                     }
                             )
                         }
                         missing -> {
                             Text(
-                                "Verse text isn't available for this reference.",
+                                DesktopStrings.text(DesktopStringKeys.memory_missing_title),
                                 color = c.red,
                                 fontSize = DesktopType.body,
                                 lineHeight = 22.sp,
                                 modifier = Modifier.semantics {
-                                    contentDescription = "Verse text isn't available for $label"
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_memory_missing_title_ref,
+                                        label
+                                    )
                                 }
                             )
                             Text(
-                                "The reference may be out of range for this translation, or the verse " +
-                                    "is missing from the library. Remove it so today's queue can continue.",
+                                DesktopStrings.text(DesktopStringKeys.memory_missing_body),
                                 color = c.muted,
                                 fontSize = DesktopType.caption,
                                 lineHeight = 19.sp
                             )
                             MemoryButton(
-                                label = "Remove from memory practice",
-                                description = "Remove $label from memory practice",
+                                label = DesktopStrings.text(DesktopStringKeys.memory_remove_from_practice),
+                                description = DesktopStrings.text(DesktopStringKeys.memory_remove_a11y, label),
                                 primary = true
                             ) {
                                 store.removeMemoryVerse(top.book, top.chapter, top.verse, top.endVerse)
                                 reviewRevealedKey = null
-                                reviewNotice = "Removed $label from memory practice."
+                                reviewNotice = DesktopStrings.text(DesktopStringKeys.memory_removed_notice, label)
                             }
                         }
                         else -> {
-                            Text("Loading verse text…", color = c.muted, fontSize = DesktopType.label)
+                            Text(
+                                DesktopStrings.text(DesktopStringKeys.desktop_memory_loading_text),
+                                color = c.muted,
+                                fontSize = DesktopType.label
+                            )
                         }
                     }
                     if (!missing) {
@@ -318,15 +342,27 @@ fun DesktopMemoryScreen(
                             MemoryGrade.entries.forEach { grade ->
                                 MemoryButton(
                                     label = grade.label,
-                                    description = "${grade.label} for $label: ${grade.detail}",
+                                    description = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_memory_grade_a11y,
+                                        grade.label,
+                                        label,
+                                        grade.detail
+                                    ),
                                     primary = grade == MemoryGrade.GOOD,
                                     enabled = ready != null
                                 ) {
                                     val updated = store.reviewMemoryVerse(top.key, grade, today)
                                     reviewRevealedKey = null
                                     reviewNotice = when (grade) {
-                                        MemoryGrade.AGAIN -> "$label stays in today's queue."
-                                        else -> "$label next due ${updated?.due ?: today}."
+                                        MemoryGrade.AGAIN -> DesktopStrings.text(
+                                            DesktopStringKeys.memory_again_notice,
+                                            label
+                                        )
+                                        else -> DesktopStrings.text(
+                                            DesktopStringKeys.memory_next_due_notice,
+                                            label,
+                                            (updated?.due ?: today).toString()
+                                        )
                                     }
                                     if (selectedKey == top.key) {
                                         // Keep a manual practice selection in step with the review.
@@ -338,8 +374,7 @@ fun DesktopMemoryScreen(
                             }
                         }
                         Text(
-                            "Rate how well you remembered it. Again brings it back later today; " +
-                                "there is no penalty.",
+                            DesktopStrings.text(DesktopStringKeys.memory_grade_hint),
                             color = c.muted,
                             fontSize = DesktopType.caption,
                             lineHeight = 19.sp
@@ -359,10 +394,10 @@ fun DesktopMemoryScreen(
 
             // Practice
             MemoryCard {
-                SectionLabel("Practice")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.memory_practice))
                 if (saved.isEmpty()) {
                     Text(
-                        "Save a verse below and it will appear here for first-letter practice.",
+                        DesktopStrings.text(DesktopStringKeys.memory_practice_empty),
                         color = c.muted,
                         fontSize = DesktopType.body,
                         lineHeight = 22.sp
@@ -387,7 +422,10 @@ fun DesktopMemoryScreen(
                         saved.forEach { item ->
                             MemoryButton(
                                 label = item.label(books),
-                                description = "Practise ${item.label(books)}",
+                                description = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_memory_practise_a11y,
+                                    item.label(books)
+                                ),
                                 active = item.key == verse.key
                             ) {
                                 practiceKey = item.key
@@ -420,9 +458,17 @@ fun DesktopMemoryScreen(
                                 RevealStage.entries.forEach { option ->
                                     MemoryButton(
                                         label = option.label,
-                                        description = "Show ${option.label.lowercase()} for $label",
+                                        description = DesktopStrings.text(
+                                            DesktopStringKeys.desktop_memory_show_stage_a11y,
+                                            option.label.lowercase(),
+                                            label
+                                        ),
                                         active = stage == option,
-                                        stateDescription = if (stage == option) "Shown" else null
+                                        stateDescription = if (stage == option) {
+                                            DesktopStrings.text(DesktopStringKeys.desktop_memory_shown_state)
+                                        } else {
+                                            null
+                                        }
                                     ) {
                                         stage = option
                                     }
@@ -448,22 +494,28 @@ fun DesktopMemoryScreen(
                             if (stage != RevealStage.FULL) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     MemoryButton(
-                                        label = "Next hint",
-                                        description = "Reveal the next hint for $label",
+                                        label = DesktopStrings.text(DesktopStringKeys.memory_next_hint),
+                                        description = DesktopStrings.text(
+                                            DesktopStringKeys.desktop_memory_reveal_hint_a11y,
+                                            label
+                                        ),
                                         primary = true
                                     ) {
                                         stage = MemoryPrompt.nextStage(stage)
                                     }
                                     MemoryButton(
-                                        label = "Full verse",
-                                        description = "Show the full verse for $label"
+                                        label = DesktopStrings.text(DesktopStringKeys.memory_stage_full),
+                                        description = DesktopStrings.text(
+                                            DesktopStringKeys.desktop_memory_show_full_a11y,
+                                            label
+                                        )
                                     ) {
                                         stage = RevealStage.FULL
                                     }
                                 }
                             } else {
                                 Text(
-                                    "This is the whole verse. Hide it again whenever you are ready to try from memory.",
+                                    DesktopStrings.text(DesktopStringKeys.memory_full_verse_note),
                                     color = c.muted,
                                     fontSize = DesktopType.caption,
                                     lineHeight = 19.sp
@@ -477,9 +529,19 @@ fun DesktopMemoryScreen(
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .semantics { contentDescription = "Type from memory for $label" },
-                                label = { Text("Type from memory (optional self-check)") },
-                                placeholder = { Text("Start typing the verse as you remember it", fontSize = DesktopType.body) },
+                                    .semantics {
+                                        contentDescription = DesktopStrings.text(
+                                            DesktopStringKeys.memory_type_a11y,
+                                            label
+                                        )
+                                    },
+                                label = { Text(DesktopStrings.text(DesktopStringKeys.memory_type_label)) },
+                                placeholder = {
+                                    Text(
+                                        DesktopStrings.text(DesktopStringKeys.memory_type_placeholder),
+                                        fontSize = DesktopType.body
+                                    )
+                                },
                                 textStyle = TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
                                 colors = memoryFieldColors()
                             )
@@ -488,16 +550,21 @@ fun DesktopMemoryScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 MemoryButton(
-                                    label = "Check",
-                                    description = "Compare what you typed with $label",
+                                    label = DesktopStrings.text(DesktopStringKeys.memory_check),
+                                    description = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_memory_check_a11y,
+                                        label
+                                    ),
                                     primary = true,
                                     enabled = typed.isNotBlank()
                                 ) {
                                     recall = MemoryRecall.check(typed, ready.text)
                                 }
                                 MemoryButton(
-                                    label = "Clear",
-                                    description = "Clear the self-check and go back to first letters"
+                                    label = DesktopStrings.text(DesktopStringKeys.common_action_clear),
+                                    description = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_memory_clear_check_a11y
+                                    )
                                 ) {
                                     typed = ""
                                     recall = null
@@ -516,23 +583,26 @@ fun DesktopMemoryScreen(
                         }
                         missing -> {
                             Text(
-                                "Verse text isn't available for this reference.",
+                                DesktopStrings.text(DesktopStringKeys.memory_missing_title),
                                 color = c.red,
                                 fontSize = DesktopType.body,
                                 lineHeight = 22.sp,
                                 modifier = Modifier.semantics {
-                                    contentDescription = "Verse text isn't available for $label"
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_memory_missing_title_ref,
+                                        label
+                                    )
                                 }
                             )
                             Text(
-                                "Remove it if the reference is wrong or the verse is missing from your library.",
+                                DesktopStrings.text(DesktopStringKeys.memory_missing_practice_body),
                                 color = c.muted,
                                 fontSize = DesktopType.caption,
                                 lineHeight = 19.sp
                             )
                             MemoryButton(
-                                label = "Remove from memory practice",
-                                description = "Remove $label from memory practice",
+                                label = DesktopStrings.text(DesktopStringKeys.memory_remove_from_practice),
+                                description = DesktopStrings.text(DesktopStringKeys.memory_remove_a11y, label),
                                 primary = true
                             ) {
                                 store.removeMemoryVerse(verse.book, verse.chapter, verse.verse, verse.endVerse)
@@ -540,7 +610,11 @@ fun DesktopMemoryScreen(
                             }
                         }
                         else -> {
-                            Text("Loading verse text…", color = c.muted, fontSize = DesktopType.label)
+                            Text(
+                                DesktopStrings.text(DesktopStringKeys.desktop_memory_loading_text),
+                                color = c.muted,
+                                fontSize = DesktopType.label
+                            )
                         }
                     }
                 }
@@ -549,11 +623,12 @@ fun DesktopMemoryScreen(
             // Add a verse
             MemoryCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("Add a verse")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.memory_add_verse))
                     Spacer(Modifier.weight(1f))
                     Box {
+                        val chosenShort = bible.translation(chosenTranslation)?.short ?: chosenTranslation
                         Text(
-                            "Translation: ${bible.translation(chosenTranslation)?.short ?: chosenTranslation} ▾",
+                            DesktopStrings.text(DesktopStringKeys.memory_translation_picker, chosenShort) + " ▾",
                             color = c.accent,
                             fontSize = DesktopType.label,
                             fontWeight = FontWeight.SemiBold,
@@ -563,8 +638,10 @@ fun DesktopMemoryScreen(
                                 .controlFocusRing()
                                 .semantics {
                                     role = Role.Button
-                                    contentDescription = "Translation for new memory verses: " +
-                                        "${bible.translation(chosenTranslation)?.short ?: chosenTranslation}. Change translation"
+                                    contentDescription = DesktopStrings.text(
+                                        DesktopStringKeys.memory_translation_a11y,
+                                        chosenShort
+                                    )
                                 }
                                 .clickable(role = Role.Button) { translationMenu = true }
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -578,7 +655,11 @@ fun DesktopMemoryScreen(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            "${tr.short} — ${tr.name}",
+                                            DesktopStrings.text(
+                                                DesktopStringKeys.reader_translation_entry,
+                                                tr.short,
+                                                tr.name
+                                            ),
                                             color = c.ink,
                                             fontSize = DesktopType.body
                                         )
@@ -612,16 +693,23 @@ fun DesktopMemoryScreen(
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .semantics { contentDescription = "Verse reference to save for memory practice" },
-                        label = { Text("Reference") },
-                        placeholder = { Text("John 3:16 or Psalm 23:1", fontSize = DesktopType.body) },
+                            .semantics {
+                                contentDescription = DesktopStrings.text(DesktopStringKeys.memory_reference_a11y)
+                            },
+                        label = { Text(DesktopStrings.text(DesktopStringKeys.memory_reference)) },
+                        placeholder = {
+                            Text(
+                                DesktopStrings.text(DesktopStringKeys.memory_reference_placeholder),
+                                fontSize = DesktopType.body
+                            )
+                        },
                         singleLine = true,
                         textStyle = TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
                         colors = memoryFieldColors()
                     )
                     MemoryButton(
-                        label = "Save verse",
-                        description = "Save the verse for memory practice",
+                        label = DesktopStrings.text(DesktopStringKeys.memory_save_verse),
+                        description = DesktopStrings.text(DesktopStringKeys.memory_save_a11y),
                         primary = true,
                         enabled = parsedRef?.verse != null
                     ) {
@@ -629,10 +717,15 @@ fun DesktopMemoryScreen(
                     }
                 }
                 val hint = when {
-                    referenceInput.isBlank() -> "Enter a verse like John 3:16 or Psalm 23:1."
+                    referenceInput.isBlank() ->
+                        DesktopStrings.text(DesktopStringKeys.memory_reference_hint_empty)
                     parsedRef == null || parsedRef.verse == null ->
-                        "Try a book, chapter and verse — for example John 3:16, Romans 8:28 or Ps 23:1."
-                    else -> "Will save ${parsedRef.label(books)} ($chosenTranslation) for memory practice."
+                        DesktopStrings.text(DesktopStringKeys.memory_reference_hint_try)
+                    else -> DesktopStrings.text(
+                        DesktopStringKeys.memory_reference_hint_save,
+                        parsedRef.label(books),
+                        chosenTranslation
+                    )
                 }
                 Text(
                     hint,
@@ -651,9 +744,9 @@ fun DesktopMemoryScreen(
                     )
                 }
                 Spacer(Modifier.height(2.dp))
-                SectionLabel("Starter verses")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.memory_starter_verses))
                 Text(
-                    "Optional. The verse text comes from your installed library in the translation chosen above.",
+                    DesktopStrings.text(DesktopStringKeys.memory_starters_body),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 19.sp
@@ -693,7 +786,11 @@ fun DesktopMemoryScreen(
                                     )
                                     if (preview.fallbackFrom != null) {
                                         Text(
-                                            "Showing ${preview.translation}; ${preview.fallbackFrom} is not available here.",
+                                            DesktopStrings.text(
+                                                DesktopStringKeys.desktop_memory_showing_fallback,
+                                                preview.translation,
+                                                preview.fallbackFrom
+                                            ),
                                             color = c.muted,
                                             fontSize = DesktopType.caption,
                                             lineHeight = 18.sp
@@ -701,7 +798,10 @@ fun DesktopMemoryScreen(
                                     }
                                 }
                                 previewState.isMissing -> Text(
-                                    "Not available in $chosenTranslation.",
+                                    DesktopStrings.text(
+                                        DesktopStringKeys.memory_starter_not_available,
+                                        chosenTranslation
+                                    ),
                                     color = c.muted,
                                     fontSize = DesktopType.caption,
                                     lineHeight = 18.sp
@@ -709,9 +809,16 @@ fun DesktopMemoryScreen(
                             }
                         }
                         MemoryButton(
-                            label = if (already) "Saved ✓" else "Add",
-                            description = if (already) "${starter.label} is already saved"
-                            else "Add ${starter.label} to memory practice",
+                            label = if (already) {
+                                DesktopStrings.text(DesktopStringKeys.memory_starter_saved)
+                            } else {
+                                DesktopStrings.text(DesktopStringKeys.common_action_add)
+                            },
+                            description = if (already) {
+                                DesktopStrings.text(DesktopStringKeys.desktop_memory_starter_already_a11y, starter.label)
+                            } else {
+                                DesktopStrings.text(DesktopStringKeys.desktop_memory_add_starter_a11y, starter.label)
+                            },
                             enabled = !already
                         ) {
                             addStarter(starter)
@@ -723,14 +830,13 @@ fun DesktopMemoryScreen(
             // Saved verses
             MemoryCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("Saved verses")
+                    SectionLabel(DesktopStrings.text(DesktopStringKeys.memory_saved_verses))
                     Spacer(Modifier.weight(1f))
                     Text("${saved.size}", color = c.muted, fontSize = DesktopType.caption)
                 }
                 if (saved.isEmpty()) {
                     Text(
-                        "No saved verses yet. Add one above, pick a starter, or choose Memorise " +
-                            "on any verse in the reader.",
+                        DesktopStrings.text(DesktopStringKeys.memory_saved_empty),
                         color = c.muted,
                         fontSize = DesktopType.body,
                         lineHeight = 22.sp
@@ -753,20 +859,30 @@ fun DesktopMemoryScreen(
                                 )
                                 Text(
                                     "${verse.translation} · ${MemorySchedule.dueLabel(verse, today)}" +
-                                        if (verse.reps > 0) " · reviewed ${verse.reps}×" else "",
+                                        if (verse.reps > 0) {
+                                            " · " + DesktopStrings.text(
+                                                DesktopStringKeys.memory_reviewed_times,
+                                                verse.reps
+                                            )
+                                        } else {
+                                            ""
+                                        },
                                     color = c.muted,
                                     fontSize = DesktopType.caption
                                 )
                             }
                             MemoryButton(
-                                label = "Practise",
-                                description = "Practise $label"
+                                label = DesktopStrings.text(DesktopStringKeys.memory_practise),
+                                description = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_memory_practise_a11y,
+                                    label
+                                )
                             ) {
                                 practiceKey = verse.key
                             }
                             MemoryButton(
-                                label = "Remove",
-                                description = "Remove $label from memory practice"
+                                label = DesktopStrings.text(DesktopStringKeys.desktop_notebook_remove_action),
+                                description = DesktopStrings.text(DesktopStringKeys.memory_remove_a11y, label)
                             ) {
                                 store.removeMemoryVerse(verse.book, verse.chapter, verse.verse, verse.endVerse)
                                 if (practiceKey == verse.key) practiceKey = null
@@ -792,8 +908,11 @@ private sealed interface VerseTextLoad {
 
 /** Honest translation caption: says so when a KJV fallback is shown for a missing pack. */
 private fun translationLine(stored: String, fallbackFrom: String?, shown: String?): String =
-    if (fallbackFrom != null && shown != null) "$shown (fallback; $fallbackFrom unavailable)"
-    else stored
+    if (fallbackFrom != null && shown != null) {
+        DesktopStrings.text(DesktopStringKeys.memory_translation_fallback, shown, fallbackFrom)
+    } else {
+        stored
+    }
 
 /**
  * Loads a verse (or short range) off the UI thread. Tries the stored

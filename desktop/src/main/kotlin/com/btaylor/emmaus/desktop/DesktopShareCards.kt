@@ -265,27 +265,47 @@ object DesktopShareCards {
     ): ByteArray = pngBytes(renderMilestoneCard(milestone, date, locale))
 
     fun verseCardFileName(reference: String): String {
-        val label = reference.trim().ifEmpty { "Card" }
-        return DesktopExports.safeFileName("Emmaus Verse - $label", "png", "Emmaus Verse Card")
+        val label = reference.trim().ifEmpty {
+            DesktopStrings.text(DesktopStringKeys.desktop_share_filename_card)
+        }
+        return DesktopExports.safeFileName(
+            DesktopStrings.text(DesktopStringKeys.desktop_share_filename_verse, label),
+            "png",
+            DesktopStrings.text(DesktopStringKeys.desktop_share_filename_verse_fallback)
+        )
     }
 
     fun milestoneCardFileName(title: String): String {
-        val label = title.trim().ifEmpty { "Card" }
-        return DesktopExports.safeFileName("Emmaus Mark - $label", "png", "Emmaus Mark Card")
+        val label = title.trim().ifEmpty {
+            DesktopStrings.text(DesktopStringKeys.desktop_share_filename_card)
+        }
+        return DesktopExports.safeFileName(
+            DesktopStrings.text(DesktopStringKeys.desktop_share_filename_mark, label),
+            "png",
+            DesktopStrings.text(DesktopStringKeys.desktop_share_filename_mark_fallback)
+        )
     }
 
-    fun verseCardExportError(target: File?): String? =
-        DesktopExports.exportError(target, "verse card PNG", "png", "Emmaus Verse Card.png")
+    fun verseCardExportError(target: File?): String? = DesktopExports.exportError(
+        target,
+        DesktopStrings.text(DesktopStringKeys.desktop_share_kind_verse_png),
+        "png",
+        DesktopStrings.text(DesktopStringKeys.desktop_share_example_verse_png)
+    )
 
-    fun milestoneCardExportError(target: File?): String? =
-        DesktopExports.exportError(target, "mark card PNG", "png", "Emmaus Mark Card.png")
+    fun milestoneCardExportError(target: File?): String? = DesktopExports.exportError(
+        target,
+        DesktopStrings.text(DesktopStringKeys.desktop_share_kind_mark_png),
+        "png",
+        DesktopStrings.text(DesktopStringKeys.desktop_share_example_mark_png)
+    )
 
     fun writeVerseCard(spec: VerseCardSpec, target: File): String? {
         verseCardExportError(target)?.let { return it }
         val bytes = try {
             verseCardPng(spec)
         } catch (error: Exception) {
-            return renderError("verse card", error)
+            return renderError(DesktopStrings.text(DesktopStringKeys.desktop_share_verse_kind), error)
         }
         return DesktopExports.writeBytesAtomically(bytes, target)
     }
@@ -300,19 +320,21 @@ object DesktopShareCards {
         val bytes = try {
             milestoneCardPng(milestone, date, locale)
         } catch (error: Exception) {
-            return renderError("mark card", error)
+            return renderError(DesktopStrings.text(DesktopStringKeys.desktop_share_mark_kind), error)
         }
         return DesktopExports.writeBytesAtomically(bytes, target)
     }
 
     private fun renderError(kind: String, error: Exception): String {
         val reason = error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
-        return "Could not render the $kind: $reason"
+        return DesktopStrings.text(DesktopStringKeys.desktop_share_render_failed, kind, reason)
     }
 
     private fun pngBytes(image: BufferedImage): ByteArray {
         val out = ByteArrayOutputStream()
-        check(ImageIO.write(image, "png", out)) { "No PNG writer is available" }
+        check(ImageIO.write(image, "png", out)) {
+            DesktopStrings.text(DesktopStringKeys.desktop_share_no_png_writer)
+        }
         return out.toByteArray()
     }
 
