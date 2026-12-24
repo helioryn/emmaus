@@ -117,11 +117,11 @@ private fun hintText(issue: SermonReferenceIssue?): String? = when (issue) {
 @Composable
 private fun dateHeading(dateISO: String): String {
     val trimmed = dateISO.trim()
+    if (trimmed.isEmpty()) return stringResource(R.string.sermon_notes_field_date)
     val today = LocalDate.now()
     return when (trimmed) {
         today.toString() -> stringResource(R.string.sermon_notes_date_today)
         today.minusDays(1).toString() -> stringResource(R.string.sermon_notes_date_yesterday)
-        trimmed.isEmpty() -> stringResource(R.string.sermon_notes_field_date)
         else -> trimmed
     }
 }
