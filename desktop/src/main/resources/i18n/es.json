@@ -5079,6 +5079,9 @@
     "journey_the_garden_path": {
       "text": "El sendero del jardín"
     },
+    "library_chapter_guides_subtitle": {
+      "text": "Entiende este capítulo: qué ocurre, preguntas, conexiones y más"
+    },
     "library_dictionary_subtitle": {
       "text": "Easton, Smith, Hitchcock y Nave, con búsqueda"
     },
@@ -5117,6 +5120,9 @@
     },
     "library_sermons_title": {
       "text": "Sermones"
+    },
+    "library_study_desk_subtitle": {
+      "text": "Comentarios por época, junto al texto, con búsqueda y recientes"
     },
     "library_subtitle": {
       "text": "Herramientas para estudiar el texto y las Biblias que guardas en este dispositivo."
@@ -7595,6 +7601,313 @@
     },
     "study_cross_references": {
       "text": "Referencias cruzadas"
+    },
+    "study_desk_also_here": {
+      "text": "También en este versículo"
+    },
+    "study_desk_back_to_reading": {
+      "text": "Volver a la lectura"
+    },
+    "study_desk_back_to_reading_a11y": {
+      "text": "Volver al panel de lectura"
+    },
+    "study_desk_chapter_overview": {
+      "text": "Resumen del capítulo"
+    },
+    "study_desk_empty_body": {
+      "text": "Esta biblioteca bíblica no incluye ningún texto de comentarios. Abre otra biblioteca o vuelve a crearla con los datos de comentarios."
+    },
+    "study_desk_empty_title": {
+      "text": "No hay comentarios en esta biblioteca"
+    },
+    "study_desk_era_18_19": {
+      "text": "Siglos XVIII–XIX"
+    },
+    "study_desk_era_early_church": {
+      "text": "Iglesia primitiva"
+    },
+    "study_desk_era_modern": {
+      "text": "Modernos"
+    },
+    "study_desk_era_other": {
+      "text": "Otros"
+    },
+    "study_desk_era_puritans": {
+      "text": "Puritanos"
+    },
+    "study_desk_era_reformation": {
+      "text": "Reforma"
+    },
+    "study_desk_go_next_note_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ir a la nota siguiente en {reference}"
+    },
+    "study_desk_go_previous_note_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ir a la nota anterior en {reference}"
+    },
+    "study_desk_hide_overview": {
+      "text": "Ocultar resumen"
+    },
+    "study_desk_hide_overview_a11y": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "string"
+        }
+      ],
+      "text": "Ocultar el resumen del capítulo para {chapter}"
+    },
+    "study_desk_jump_a11y": {
+      "text": "Ir a una referencia bíblica"
+    },
+    "study_desk_jump_placeholder": {
+      "text": "Ir a John 3:16"
+    },
+    "study_desk_library_label": {
+      "text": "Biblioteca de comentarios"
+    },
+    "study_desk_loading_library": {
+      "text": "Abriendo la biblioteca de comentarios…"
+    },
+    "study_desk_loading_note": {
+      "text": "Cargando la nota…"
+    },
+    "study_desk_matches": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} coincidencia",
+        "other": "{count} coincidencias"
+      }
+    },
+    "study_desk_next": {
+      "text": "Siguiente →"
+    },
+    "study_desk_next_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Nota siguiente en {reference}"
+    },
+    "study_desk_next_note": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Nota siguiente · {reference}"
+    },
+    "study_desk_no_matches": {
+      "text": "Sin coincidencias"
+    },
+    "study_desk_no_matches_body": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "text": "Ninguno de los comentarios incluidos menciona «{query}». Prueba con menos palabras o busca en todas las obras en lugar de solo esta."
+    },
+    "study_desk_no_next_a11y": {
+      "text": "No hay nota siguiente en esta obra"
+    },
+    "study_desk_no_note_here": {
+      "text": "No hay nota aquí"
+    },
+    "study_desk_no_note_neighbors": {
+      "text": "Usa Anterior o Siguiente para llegar a la nota más cercana, o elige otra obra en este versículo."
+    },
+    "study_desk_no_note_work": {
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{work} no tiene nota sobre {reference}."
+    },
+    "study_desk_no_note_work_body": {
+      "text": "Esta obra no tiene notas en esta parte de la Biblia. Elige otra obra de la biblioteca."
+    },
+    "study_desk_no_previous_a11y": {
+      "text": "No hay nota anterior en esta obra"
+    },
+    "study_desk_notes_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} nota",
+        "other": "{count} notas"
+      }
+    },
+    "study_desk_open_entry_a11y": {
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {work} en {reference}"
+    },
+    "study_desk_open_in_reader": {
+      "text": "Abrir en el lector"
+    },
+    "study_desk_open_in_reader_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {reference} en el lector"
+    },
+    "study_desk_open_recent_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {label} en el escritorio de estudio"
+    },
+    "study_desk_other_work_a11y": {
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Mostrar {work} en {reference}"
+    },
+    "study_desk_overview_empty": {
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "string"
+        }
+      ],
+      "text": "{work} no tiene notas en {chapter}."
+    },
+    "study_desk_previous": {
+      "text": "← Anterior"
+    },
+    "study_desk_previous_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Nota anterior en {reference}"
+    },
+    "study_desk_previous_note": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Nota anterior · {reference}"
+    },
+    "study_desk_recently_read": {
+      "text": "Leído recientemente"
+    },
+    "study_desk_scope_in_all": {
+      "text": "en todas las obras"
+    },
+    "study_desk_scope_in_work": {
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        }
+      ],
+      "text": "en {work}"
+    },
+    "study_desk_search_a11y": {
+      "text": "Buscar dentro de los comentarios"
+    },
+    "study_desk_search_action_a11y": {
+      "text": "Buscar en los comentarios"
+    },
+    "study_desk_search_all_works": {
+      "text": "Todas las obras"
+    },
+    "study_desk_search_all_works_a11y": {
+      "text": "Buscar en todas las obras de comentarios"
+    },
+    "study_desk_search_button": {
+      "text": "Buscar"
+    },
+    "study_desk_search_placeholder": {
+      "text": "Buscar en los comentarios"
+    },
+    "study_desk_search_results": {
+      "text": "Resultados de búsqueda"
+    },
+    "study_desk_search_this_work": {
+      "text": "Esta obra"
+    },
+    "study_desk_search_this_work_a11y": {
+      "text": "Buscar solo en la obra de comentarios seleccionada"
+    },
+    "study_desk_searching": {
+      "text": "Buscando…"
+    },
+    "study_desk_show_overview": {
+      "text": "Mostrar resumen"
+    },
+    "study_desk_show_overview_a11y": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "string"
+        }
+      ],
+      "text": "Mostrar el resumen del capítulo para {chapter}"
+    },
+    "study_desk_subtitle": {
+      "text": "Comentarios junto al texto. Elige una obra, sigue las notas o busca dentro de la biblioteca."
     },
     "study_follow_from_verse": {
       "text": "Seguir desde este versículo"

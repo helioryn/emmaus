@@ -79,18 +79,28 @@ object BibleSearchSql {
 
     /**
      * Commentary entries whose body mentions every term in [query], with LIKE
-     * wildcards escaped so "100%" and "gr_ce" are literal characters.
+     * wildcards escaped so "100%" and "gr_ce" are literal characters. When
+     * [work] is given, only that commentary work is searched; null searches
+     * every bundled work.
      */
-    fun commentaryQuery(query: String, limit: Int): Query? {
+    fun commentaryQuery(query: String, limit: Int, work: String? = null): Query? {
         val terms = literalLikeTerms(query)
         if (terms.isEmpty() || limit <= 0) return null
         val used = terms.take(MAX_LITERAL_TERMS)
-        val predicates = used.joinToString(" AND ") { "body LIKE ? ESCAPE '\\'" }
-        val args = used.map { "%${escapeLike(it)}%" }.toMutableList()
+        val clauses = mutableListOf<String>()
+        val args = mutableListOf<String>()
+        if (work != null) {
+            clauses += "work = ?"
+            args += work
+        }
+        used.forEach { term ->
+            clauses += "body LIKE ? ESCAPE '\\'"
+            args += "%${escapeLike(term)}%"
+        }
         args += limit.toString()
         return Query(
             "SELECT work,book,chapter,verse_start,verse_end,body FROM commentaries " +
-                "WHERE $predicates ORDER BY book,chapter,verse_start LIMIT ?",
+                "WHERE ${clauses.joinToString(" AND ")} ORDER BY book,chapter,verse_start LIMIT ?",
             args.toTypedArray()
         )
     }

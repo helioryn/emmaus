@@ -53,7 +53,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -223,11 +225,11 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
             }
         }
 
-        if (vm.commentary.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel(stringResource(R.string.study_commentary))
-                    Spacer(Modifier.weight(1f))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SectionLabel(stringResource(R.string.study_commentary))
+                Spacer(Modifier.weight(1f))
+                if (vm.commentary.isNotEmpty()) {
                     var menu by remember { mutableStateOf(false) }
                     Box {
                         TextButton(onClick = { menu = true }) {
@@ -247,6 +249,43 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
                         }
                     }
                 }
+            }
+            val reference = refLabel(vm.activeBook, vm.chapter, verse)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(c.surfaceAlt.copy(alpha = 0.55f))
+                    .clickable(role = Role.Button) {
+                        vm.openStudyDesk(vm.bookId, vm.chapter, verse, vm.selectedWork)
+                    }
+                    .semantics {
+                        role = Role.Button
+                        contentDescription = vm.text(
+                            R.string.desktop_reader_open_study_desk_a11y,
+                            reference
+                        )
+                    }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.desktop_nav_study),
+                    color = c.accent,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                Text("→", color = c.muted, fontSize = 12.sp)
+            }
+            if (vm.commentary.isEmpty()) {
+                Text(
+                    stringResource(R.string.desktop_reader_no_commentary),
+                    color = c.muted,
+                    fontSize = 10.sp
+                )
+            } else {
                 vm.commentaryForSelected().forEach { entry ->
                     CommentaryBlock(vm, entry, c.ink, c.muted, c.surfaceAlt)
                 }

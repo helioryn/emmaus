@@ -7862,6 +7862,319 @@
           "type": "string"
         }
       ]
+    },
+    "library_chapter_guides_subtitle": {
+      "text": "Understand this chapter: what happens, questions, connections and more"
+    },
+    "library_study_desk_subtitle": {
+      "text": "Commentaries by era, beside the text, with search and recently read"
+    },
+    "study_desk_subtitle": {
+      "text": "Commentaries beside the text. Choose a work, follow the notes, or search inside the library."
+    },
+    "study_desk_jump_placeholder": {
+      "text": "Jump to John 3:16"
+    },
+    "study_desk_jump_a11y": {
+      "text": "Jump to a Bible reference"
+    },
+    "study_desk_search_placeholder": {
+      "text": "Find in commentaries"
+    },
+    "study_desk_search_a11y": {
+      "text": "Search inside commentaries"
+    },
+    "study_desk_search_this_work": {
+      "text": "This work"
+    },
+    "study_desk_search_all_works": {
+      "text": "All works"
+    },
+    "study_desk_search_this_work_a11y": {
+      "text": "Search only in the selected commentary work"
+    },
+    "study_desk_search_all_works_a11y": {
+      "text": "Search in every commentary work"
+    },
+    "study_desk_search_button": {
+      "text": "Search"
+    },
+    "study_desk_searching": {
+      "text": "Searching…"
+    },
+    "study_desk_search_action_a11y": {
+      "text": "Search commentaries"
+    },
+    "study_desk_loading_library": {
+      "text": "Opening the commentary library…"
+    },
+    "study_desk_library_label": {
+      "text": "Commentary library"
+    },
+    "study_desk_empty_title": {
+      "text": "No commentaries in this library"
+    },
+    "study_desk_empty_body": {
+      "text": "This Bible library does not include any commentary text. Open another library or rebuild it with the commentary data."
+    },
+    "study_desk_recently_read": {
+      "text": "Recently read"
+    },
+    "study_desk_open_recent_a11y": {
+      "text": "Open {label} in the Study desk",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_notes_count": {
+      "plural": {
+        "one": "{count} note",
+        "other": "{count} notes"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "study_desk_era_early_church": {
+      "text": "Early Church"
+    },
+    "study_desk_era_reformation": {
+      "text": "Reformation"
+    },
+    "study_desk_era_puritans": {
+      "text": "Puritans"
+    },
+    "study_desk_era_18_19": {
+      "text": "18th–19th century"
+    },
+    "study_desk_era_modern": {
+      "text": "Modern"
+    },
+    "study_desk_era_other": {
+      "text": "Other"
+    },
+    "study_desk_open_in_reader": {
+      "text": "Open in reader"
+    },
+    "study_desk_open_in_reader_a11y": {
+      "text": "Open {reference} in the reader",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_previous": {
+      "text": "← Previous"
+    },
+    "study_desk_next": {
+      "text": "Next →"
+    },
+    "study_desk_previous_a11y": {
+      "text": "Previous note at {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_next_a11y": {
+      "text": "Next note at {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_no_previous_a11y": {
+      "text": "No previous note in this work"
+    },
+    "study_desk_no_next_a11y": {
+      "text": "No next note in this work"
+    },
+    "study_desk_also_here": {
+      "text": "Also at this verse"
+    },
+    "study_desk_other_work_a11y": {
+      "text": "Show {work} at {reference}",
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_loading_note": {
+      "text": "Loading the note…"
+    },
+    "study_desk_no_note_here": {
+      "text": "No note here"
+    },
+    "study_desk_no_note_work": {
+      "text": "{work} has no note on {reference}.",
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_no_note_neighbors": {
+      "text": "Use Previous or Next to reach the nearest note, or choose another work at this verse."
+    },
+    "study_desk_no_note_work_body": {
+      "text": "This work has no notes in this part of the Bible. Choose another work from the library."
+    },
+    "study_desk_next_note": {
+      "text": "Next note · {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_previous_note": {
+      "text": "Previous note · {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_go_next_note_a11y": {
+      "text": "Go to the next note at {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_go_previous_note_a11y": {
+      "text": "Go to the previous note at {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_chapter_overview": {
+      "text": "Chapter overview"
+    },
+    "study_desk_show_overview": {
+      "text": "Show overview"
+    },
+    "study_desk_hide_overview": {
+      "text": "Hide overview"
+    },
+    "study_desk_show_overview_a11y": {
+      "text": "Show the chapter overview for {chapter}",
+      "args": [
+        {
+          "name": "chapter",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_hide_overview_a11y": {
+      "text": "Hide the chapter overview for {chapter}",
+      "args": [
+        {
+          "name": "chapter",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_overview_empty": {
+      "text": "{work} has no notes in {chapter}.",
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_open_entry_a11y": {
+      "text": "Open {work} at {reference}",
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_search_results": {
+      "text": "Search results"
+    },
+    "study_desk_back_to_reading": {
+      "text": "Back to reading"
+    },
+    "study_desk_back_to_reading_a11y": {
+      "text": "Back to the reading pane"
+    },
+    "study_desk_scope_in_work": {
+      "text": "in {work}",
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        }
+      ]
+    },
+    "study_desk_scope_in_all": {
+      "text": "in all works"
+    },
+    "study_desk_matches": {
+      "plural": {
+        "one": "{count} match",
+        "other": "{count} matches"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "study_desk_no_matches": {
+      "text": "No matches"
+    },
+    "study_desk_no_matches_body": {
+      "text": "None of the bundled commentaries mention “{query}”. Try fewer words, or search all works instead of just this one.",
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ]
     }
   }
 }

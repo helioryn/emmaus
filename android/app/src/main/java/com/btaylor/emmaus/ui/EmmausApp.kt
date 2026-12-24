@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -93,7 +94,8 @@ fun EmmausApp(vm: AppViewModel) {
             // Study tools live under Library, so back returns there rather than Home.
             vm.screen = when (vm.screen) {
                 Screen.WORD, Screen.PLANS, Screen.PACKS, Screen.SERMONS, Screen.SERMON_NOTES,
-                Screen.DICTIONARY, Screen.TOPICS, Screen.MEMORY -> Screen.LIBRARY
+                Screen.DICTIONARY, Screen.TOPICS, Screen.MEMORY, Screen.STUDY, Screen.GUIDES ->
+                    Screen.LIBRARY
                 Screen.READING_LOG -> Screen.JOURNEY
                 else -> Screen.HOME
             }
@@ -167,6 +169,8 @@ fun EmmausApp(vm: AppViewModel) {
                         Screen.NOTEBOOK -> NotebookScreen(vm)
                         Screen.MEMORY -> MemoryScreen(vm)
                         Screen.READING_LOG -> ReadingLogScreen(vm)
+                        Screen.STUDY -> key(vm.studyRequest) { StudyDeskScreen(vm) }
+                        Screen.GUIDES -> key(vm.guidesRequest) { ChapterGuidesScreen(vm) }
                     }
                 }
             }
