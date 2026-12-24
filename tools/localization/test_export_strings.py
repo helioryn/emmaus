@@ -70,6 +70,33 @@ class StringTableSchemaTests(unittest.TestCase):
                 name,
             )
 
+    def test_settings_about_body_keeps_required_attributions_verbatim(self):
+        required = [
+            "Yorumsuz Türkçe Çeviri (YTC)",
+            "© 2023-2025 İsmail Serinken and eBible.org",
+            "CC BY-ND 4.0",
+            "https://creativecommons.org/licenses/by-nd/4.0/;",
+            "https://ebible.org/turytc/",
+            "Tyndale Open Study Notes",
+            "https://creativecommons.org/licenses/by-sa/4.0/",
+            "https://tyndaleopenresources.com/",
+            "NEUU Bible Dictionary Dataset",
+            "© 2026 NEUU",
+            "CC BY 4.0",
+            "https://creativecommons.org/licenses/by/4.0/",
+            "https://github.com/neuu-org/bible-dictionary-dataset",
+            "BibleData",
+            "Brady Stephenson",
+            "© 2021–2026 Brady Stephenson",
+            "https://github.com/bradystephenson/bible-data",
+            "Hitchcock's Bible Names Dictionary",
+            "Nave's Topical Dictionary",
+        ]
+        for name, table in [("en", self.english), *sorted(self.tables.items())]:
+            text = table["strings"]["settings_about_body"]["text"]
+            for needle in required:
+                self.assertIn(needle, text, f"{name}: missing {needle!r} in settings_about_body")
+
     def test_compare_tables_rejects_mismatched_args_and_unknown_keys(self):
         bad = {
             "schema": 1,
