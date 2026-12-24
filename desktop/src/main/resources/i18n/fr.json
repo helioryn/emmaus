@@ -527,6 +527,171 @@
     "desktop_back_home_a11y": {
       "text": "Retour à l’accueil"
     },
+    "desktop_backup_empty": {
+      "text": "Le fichier de sauvegarde est vide."
+    },
+    "desktop_backup_filename": {
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus-backup-{date}.json"
+    },
+    "desktop_backup_invalid_json": {
+      "text": "Ce fichier n’est pas un JSON valide."
+    },
+    "desktop_backup_key_list": {
+      "args": [
+        {
+          "name": "key",
+          "type": "string"
+        }
+      ],
+      "text": "Ce fichier n’est pas une sauvegarde Emmaus valide : « {key} » doit être une liste."
+    },
+    "desktop_backup_key_object": {
+      "args": [
+        {
+          "name": "key",
+          "type": "string"
+        }
+      ],
+      "text": "Ce fichier n’est pas une sauvegarde Emmaus valide : « {key} » doit être un objet."
+    },
+    "desktop_backup_key_text": {
+      "args": [
+        {
+          "name": "key",
+          "type": "string"
+        }
+      ],
+      "text": "Ce fichier n’est pas une sauvegarde Emmaus valide : « {key} » doit être du texte."
+    },
+    "desktop_backup_not_emmaus": {
+      "text": "Ce fichier ne ressemble pas à une sauvegarde Emmaus."
+    },
+    "desktop_backup_summary_bookmarks": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} marque-page",
+        "other": "{count} marque-pages"
+      }
+    },
+    "desktop_backup_summary_highlights": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} surlignage",
+        "other": "{count} surlignages"
+      }
+    },
+    "desktop_backup_summary_history": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} chapitre lu",
+        "other": "{count} chapitres lus"
+      }
+    },
+    "desktop_backup_summary_memory": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} verset à mémoriser",
+        "other": "{count} versets à mémoriser"
+      }
+    },
+    "desktop_backup_summary_notes": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} note",
+        "other": "{count} notes"
+      }
+    },
+    "desktop_backup_summary_plan_days": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} jour de plan",
+        "other": "{count} jours de plan"
+      }
+    },
+    "desktop_backup_summary_reading_log": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} entrée de lecture",
+        "other": "{count} entrées de lecture"
+      }
+    },
+    "desktop_backup_summary_sermons": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} sermon",
+        "other": "{count} sermons"
+      }
+    },
+    "desktop_backup_summary_settings": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} réglage",
+        "other": "{count} réglages"
+      }
+    },
+    "desktop_backup_summary_threads": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} fil",
+        "other": "{count} fils"
+      }
+    },
     "desktop_close_milestone_a11y": {
       "text": "Fermer les détails de la marque"
     },
@@ -556,6 +721,117 @@
     },
     "desktop_dictionary_subtitle": {
       "text": "Easton, Smith et Hitchcock"
+    },
+    "desktop_export_choose_name_example": {
+      "args": [
+        {
+          "name": "example",
+          "type": "string"
+        }
+      ],
+      "text": "Choisissez un nom de fichier, par exemple {example}."
+    },
+    "desktop_export_choose_where": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "text": "Choisissez où enregistrer : {kind}."
+    },
+    "desktop_export_example_backup": {
+      "text": "Emmaus-backup.json"
+    },
+    "desktop_export_example_handout_md": {
+      "text": "Document.md"
+    },
+    "desktop_export_example_handout_pdf": {
+      "text": "Document.pdf"
+    },
+    "desktop_export_folder_missing": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Le dossier n’existe pas : {path}"
+    },
+    "desktop_export_folder_not_folder": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Ce chemin de dossier n’est pas un dossier : {path}"
+    },
+    "desktop_export_handout_filename_base": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Document {reference}"
+    },
+    "desktop_export_handout_filename_fallback": {
+      "text": "Document du chapitre"
+    },
+    "desktop_export_kind_backup": {
+      "text": "fichier de sauvegarde"
+    },
+    "desktop_export_kind_markdown": {
+      "text": "fichier Markdown"
+    },
+    "desktop_export_kind_pdf": {
+      "text": "fichier PDF"
+    },
+    "desktop_export_note_filename_base": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        },
+        {
+          "name": "verse",
+          "type": "int"
+        }
+      ],
+      "text": "Note Emmaus - {book} {chapter}.{verse}"
+    },
+    "desktop_export_note_filename_fallback": {
+      "text": "Note Emmaus"
+    },
+    "desktop_export_notes_filename": {
+      "text": "Notes Emmaus.md"
+    },
+    "desktop_export_path_is_folder": {
+      "args": [
+        {
+          "name": "extension",
+          "type": "string"
+        }
+      ],
+      "text": "Ce chemin est un dossier. Choisissez un nom de fichier se terminant par .{extension}."
+    },
+    "desktop_export_save_failed": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible d’enregistrer {name} : {reason}"
     },
     "desktop_filter_a11y": {
       "args": [
@@ -1586,6 +1862,84 @@
       ],
       "text": "Aperçu {platform}"
     },
+    "desktop_reading_log_add_dialog_title": {
+      "text": "Ajouter une lecture"
+    },
+    "desktop_reading_log_back_a11y": {
+      "text": "Retour à Chemin"
+    },
+    "desktop_reading_log_chapters_line": {
+      "args": [
+        {
+          "name": "read",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "finished",
+          "type": "int"
+        },
+        {
+          "name": "books",
+          "type": "int"
+        }
+      ],
+      "text": "{read} chapitres sur {total} · {finished} livres sur {books} terminés"
+    },
+    "desktop_reading_log_logs_preview_no_date": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Enregistre {reference}."
+    },
+    "desktop_reading_log_open_book_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir {book}, chapitre 1"
+    },
+    "desktop_reading_log_progress_link": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "string"
+        }
+      ],
+      "text": "Bible lue jusqu’ici : {percent}  →"
+    },
+    "desktop_reading_log_source_history": {
+      "text": "de lectures précédentes"
+    },
+    "desktop_reading_log_source_manual": {
+      "text": "ajouté à la main"
+    },
+    "desktop_reading_log_source_reader": {
+      "text": "lu ici"
+    },
+    "desktop_reading_log_summary_a11y": {
+      "text": "Ouvrir le journal de lecture et la Bible lue jusqu’ici"
+    },
+    "desktop_reading_log_summary_note": {
+      "text": "Journal jour par jour, totaux mensuels et annuels et carte de 66 livres à compléter. Ajoutez aussi les lectures faites ailleurs. Basé sur ce qui est enregistré sur cet appareil."
+    },
+    "desktop_reading_log_today": {
+      "text": "Aujourd’hui"
+    },
+    "desktop_reading_log_tomorrow": {
+      "text": "Demain"
+    },
+    "desktop_reading_log_yesterday": {
+      "text": "Hier"
+    },
     "desktop_screen_about": {
       "text": "À propos"
     },
@@ -2181,6 +2535,80 @@
     "desktop_share_verse_title": {
       "text": "Carte de verset"
     },
+    "desktop_speech_engine_description_linux": {
+      "text": "Utilise Speech Dispatcher (spd-say) s’il est installé, sinon espeak-ng ou espeak. Avec espeak-ng, le 0,75× par défaut correspond à environ 125 mots par minute ; 1,0× correspond au rythme précédent."
+    },
+    "desktop_speech_engine_description_windows": {
+      "text": "La lecture à voix haute utilise Speech Dispatcher (spd-say) ou espeak-ng sous Linux ; ce n’est pas encore disponible dans l’aperçu Windows. La vitesse de lecture est enregistrée pour quand elle sera ajoutée."
+    },
+    "desktop_speech_exit_detail": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "{label} {status} : {detail}"
+    },
+    "desktop_speech_exit_failed": {
+      "args": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ],
+      "text": "a échoué (code de sortie {code})"
+    },
+    "desktop_speech_exit_hint": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ],
+      "text": "{label} {status}. Vérifiez que le moteur vocal est installé et fonctionne, puis réessayez."
+    },
+    "desktop_speech_interrupted": {
+      "text": "a été interrompu"
+    },
+    "desktop_speech_launch_failed": {
+      "args": [
+        {
+          "name": "engine",
+          "type": "string"
+        },
+        {
+          "name": "command",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible de démarrer {engine} ({command}) : {reason}. Vérifiez que le moteur vocal est installé et fonctionne, puis choisissez Réessayer."
+    },
+    "desktop_speech_no_engine_message": {
+      "text": "Aucun moteur vocal trouvé. Installez Speech Dispatcher (sudo apt install speech-dispatcher) ou espeak-ng (sudo apt install espeak-ng), puis choisissez Réessayer."
+    },
+    "desktop_speech_no_engine_summary": {
+      "text": "Aucun moteur vocal trouvé"
+    },
+    "desktop_speech_passage_fallback": {
+      "text": "Passage"
+    },
     "desktop_speech_preset_a11y": {
       "args": [
         {
@@ -2243,6 +2671,15 @@
     },
     "desktop_speech_stop_a11y": {
       "text": "Arrêter la lecture à voix haute"
+    },
+    "desktop_speech_windows_message": {
+      "text": "La lecture à voix haute utilise Speech Dispatcher ou espeak-ng sous Linux ; ce n’est pas encore disponible dans l’aperçu Windows."
+    },
+    "desktop_speech_windows_settings_subtitle": {
+      "text": "Pas encore disponible dans l’aperçu Windows. La vitesse de lecture est enregistrée pour quand elle sera ajoutée."
+    },
+    "desktop_speech_windows_summary": {
+      "text": "Pas encore disponible dans l’aperçu Windows"
     },
     "desktop_speed_default": {
       "text": "Par défaut"

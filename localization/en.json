@@ -529,6 +529,171 @@
     "desktop_back_home_a11y": {
       "text": "Back to Home"
     },
+    "desktop_backup_empty": {
+      "text": "The backup file is empty."
+    },
+    "desktop_backup_filename": {
+      "text": "Emmaus-backup-{date}.json",
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_backup_invalid_json": {
+      "text": "That file is not valid JSON."
+    },
+    "desktop_backup_key_list": {
+      "text": "That file is not a valid Emmaus backup: \"{key}\" should be a list.",
+      "args": [
+        {
+          "name": "key",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_backup_key_object": {
+      "text": "That file is not a valid Emmaus backup: \"{key}\" should be an object.",
+      "args": [
+        {
+          "name": "key",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_backup_key_text": {
+      "text": "That file is not a valid Emmaus backup: \"{key}\" should be text.",
+      "args": [
+        {
+          "name": "key",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_backup_not_emmaus": {
+      "text": "That file does not look like an Emmaus backup."
+    },
+    "desktop_backup_summary_bookmarks": {
+      "plural": {
+        "one": "{count} bookmark",
+        "other": "{count} bookmarks"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_backup_summary_highlights": {
+      "plural": {
+        "one": "{count} highlight",
+        "other": "{count} highlights"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_backup_summary_history": {
+      "plural": {
+        "one": "{count} chapter read",
+        "other": "{count} chapters read"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_backup_summary_memory": {
+      "plural": {
+        "one": "{count} memory verse",
+        "other": "{count} memory verses"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_backup_summary_notes": {
+      "plural": {
+        "one": "{count} note",
+        "other": "{count} notes"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_backup_summary_plan_days": {
+      "plural": {
+        "one": "{count} plan day",
+        "other": "{count} plan days"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_backup_summary_reading_log": {
+      "plural": {
+        "one": "{count} reading entry",
+        "other": "{count} reading entries"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_backup_summary_sermons": {
+      "plural": {
+        "one": "{count} sermon",
+        "other": "{count} sermons"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_backup_summary_settings": {
+      "plural": {
+        "one": "{count} setting",
+        "other": "{count} settings"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_backup_summary_threads": {
+      "plural": {
+        "one": "{count} thread",
+        "other": "{count} threads"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
     "desktop_close_milestone_a11y": {
       "text": "Close milestone details"
     },
@@ -558,6 +723,117 @@
     },
     "desktop_dictionary_subtitle": {
       "text": "Easton, Smith and Hitchcock"
+    },
+    "desktop_export_choose_name_example": {
+      "text": "Choose a file name, for example {example}.",
+      "args": [
+        {
+          "name": "example",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_export_choose_where": {
+      "text": "Choose where to save the {kind}.",
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_export_example_backup": {
+      "text": "Emmaus-backup.json"
+    },
+    "desktop_export_example_handout_md": {
+      "text": "Handout.md"
+    },
+    "desktop_export_example_handout_pdf": {
+      "text": "Handout.pdf"
+    },
+    "desktop_export_folder_missing": {
+      "text": "The folder does not exist: {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_export_folder_not_folder": {
+      "text": "That folder path is not a folder: {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_export_handout_filename_base": {
+      "text": "{reference} Handout",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_export_handout_filename_fallback": {
+      "text": "Chapter Handout"
+    },
+    "desktop_export_kind_backup": {
+      "text": "backup file"
+    },
+    "desktop_export_kind_markdown": {
+      "text": "Markdown file"
+    },
+    "desktop_export_kind_pdf": {
+      "text": "PDF file"
+    },
+    "desktop_export_note_filename_base": {
+      "text": "Emmaus Note - {book} {chapter}.{verse}",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        },
+        {
+          "name": "verse",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_export_note_filename_fallback": {
+      "text": "Emmaus Note"
+    },
+    "desktop_export_notes_filename": {
+      "text": "Emmaus Notes.md"
+    },
+    "desktop_export_path_is_folder": {
+      "text": "That path is a folder. Choose a file name ending in .{extension}.",
+      "args": [
+        {
+          "name": "extension",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_export_save_failed": {
+      "text": "Could not save {name}: {reason}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ]
     },
     "desktop_filter_a11y": {
       "text": "{label} filter",
@@ -1588,6 +1864,84 @@
         }
       ]
     },
+    "desktop_reading_log_add_dialog_title": {
+      "text": "Add reading"
+    },
+    "desktop_reading_log_back_a11y": {
+      "text": "Back to Journey"
+    },
+    "desktop_reading_log_chapters_line": {
+      "text": "{read} of {total} chapters · {finished} of {books} books finished",
+      "args": [
+        {
+          "name": "read",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "finished",
+          "type": "int"
+        },
+        {
+          "name": "books",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_reading_log_logs_preview_no_date": {
+      "text": "Logs {reference}.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reading_log_open_book_a11y": {
+      "text": "Open {book} chapter 1",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reading_log_progress_link": {
+      "text": "Bible read so far: {percent}  →",
+      "args": [
+        {
+          "name": "percent",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reading_log_source_history": {
+      "text": "from earlier reading"
+    },
+    "desktop_reading_log_source_manual": {
+      "text": "added by hand"
+    },
+    "desktop_reading_log_source_reader": {
+      "text": "read here"
+    },
+    "desktop_reading_log_summary_a11y": {
+      "text": "Open reading log and Bible read so far"
+    },
+    "desktop_reading_log_summary_note": {
+      "text": "Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did elsewhere too. Based on what is recorded on this device."
+    },
+    "desktop_reading_log_today": {
+      "text": "Today"
+    },
+    "desktop_reading_log_tomorrow": {
+      "text": "Tomorrow"
+    },
+    "desktop_reading_log_yesterday": {
+      "text": "Yesterday"
+    },
     "desktop_screen_about": {
       "text": "About"
     },
@@ -2183,6 +2537,80 @@
     "desktop_share_verse_title": {
       "text": "Verse card"
     },
+    "desktop_speech_engine_description_linux": {
+      "text": "Uses Speech Dispatcher (spd-say) when installed, otherwise espeak-ng or espeak. On espeak-ng the default 0.75× is about 125 words per minute; 1.0× matches the earlier pace."
+    },
+    "desktop_speech_engine_description_windows": {
+      "text": "Read aloud uses Speech Dispatcher (spd-say) or espeak-ng on Linux; it is not available in the Windows preview yet. The reading speed is saved for when it is added."
+    },
+    "desktop_speech_exit_detail": {
+      "text": "{label} {status}: {detail}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_exit_failed": {
+      "text": "failed (exit {code})",
+      "args": [
+        {
+          "name": "code",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_speech_exit_hint": {
+      "text": "{label} {status}. Check that the speech engine is installed and working, then try again.",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_interrupted": {
+      "text": "was interrupted"
+    },
+    "desktop_speech_launch_failed": {
+      "text": "Could not start {engine} ({command}): {reason}. Check that the speech engine is installed and working, then choose Retry.",
+      "args": [
+        {
+          "name": "engine",
+          "type": "string"
+        },
+        {
+          "name": "command",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_no_engine_message": {
+      "text": "No speech engine found. Install Speech Dispatcher (sudo apt install speech-dispatcher) or espeak-ng (sudo apt install espeak-ng), then choose Retry."
+    },
+    "desktop_speech_no_engine_summary": {
+      "text": "No speech engine found"
+    },
+    "desktop_speech_passage_fallback": {
+      "text": "Passage"
+    },
     "desktop_speech_preset_a11y": {
       "text": "Set reading speed to {name}, {label}",
       "args": [
@@ -2245,6 +2673,15 @@
     },
     "desktop_speech_stop_a11y": {
       "text": "Stop reading aloud"
+    },
+    "desktop_speech_windows_message": {
+      "text": "Read aloud uses Speech Dispatcher or espeak-ng on Linux; it is not available in the Windows preview yet."
+    },
+    "desktop_speech_windows_settings_subtitle": {
+      "text": "Not available in the Windows preview yet. The reading speed is saved for when it is added."
+    },
+    "desktop_speech_windows_summary": {
+      "text": "Not available in the Windows preview yet"
     },
     "desktop_speed_default": {
       "text": "Default"

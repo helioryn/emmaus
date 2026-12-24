@@ -107,16 +107,16 @@ object DesktopReadingLog {
     }
 
     fun dayLabel(date: LocalDate, today: LocalDate): String = when (date) {
-        today -> "Today"
-        today.minusDays(1) -> "Yesterday"
-        today.plusDays(1) -> "Tomorrow"
+        today -> DesktopStrings.text(DesktopStringKeys.desktop_reading_log_today)
+        today.minusDays(1) -> DesktopStrings.text(DesktopStringKeys.desktop_reading_log_yesterday)
+        today.plusDays(1) -> DesktopStrings.text(DesktopStringKeys.desktop_reading_log_tomorrow)
         else -> date.format(dayFormat())
     }
 
     fun sourceLabel(source: String): String = when (source) {
-        ReadingLogEntry.SOURCE_READER -> "read here"
-        ReadingLogEntry.SOURCE_HISTORY -> "from earlier reading"
-        else -> "added by hand"
+        ReadingLogEntry.SOURCE_READER -> DesktopStrings.text(DesktopStringKeys.desktop_reading_log_source_reader)
+        ReadingLogEntry.SOURCE_HISTORY -> DesktopStrings.text(DesktopStringKeys.desktop_reading_log_source_history)
+        else -> DesktopStrings.text(DesktopStringKeys.desktop_reading_log_source_manual)
     }
 
     // JSON (stored under the top-level `readingLog` array)
@@ -234,7 +234,8 @@ object DesktopReadingLog {
                 end = sorted[j].chapter
                 j++
             }
-            val name = names[book] ?: com.btaylor.emmaus.data.ComicBookNames[book] ?: "Book $book"
+            val name = names[book] ?: com.btaylor.emmaus.data.ComicBookNames[book]
+                ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, book)
             out += if (end > start) "$name $start–$end" else "$name $start"
             i = j
         }

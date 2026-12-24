@@ -120,12 +120,76 @@
     <string name="desktop_about_welcome_body">"See a short tour of what Emmaus does, or replay it any time."</string>
     <string name="desktop_about_ytc_link">"YTC on eBible.org"</string>
     <string name="desktop_back_home_a11y">"Back to Home"</string>
+    <string name="desktop_backup_empty">"The backup file is empty."</string>
+    <string name="desktop_backup_filename">"Emmaus-backup-%1$s.json"</string>
+    <string name="desktop_backup_invalid_json">"That file is not valid JSON."</string>
+    <string name="desktop_backup_key_list">"That file is not a valid Emmaus backup: \"%1$s\" should be a list."</string>
+    <string name="desktop_backup_key_object">"That file is not a valid Emmaus backup: \"%1$s\" should be an object."</string>
+    <string name="desktop_backup_key_text">"That file is not a valid Emmaus backup: \"%1$s\" should be text."</string>
+    <string name="desktop_backup_not_emmaus">"That file does not look like an Emmaus backup."</string>
+    <plurals name="desktop_backup_summary_bookmarks">
+        <item quantity="one">"%1$d bookmark"</item>
+        <item quantity="other">"%1$d bookmarks"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_highlights">
+        <item quantity="one">"%1$d highlight"</item>
+        <item quantity="other">"%1$d highlights"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_history">
+        <item quantity="one">"%1$d chapter read"</item>
+        <item quantity="other">"%1$d chapters read"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_memory">
+        <item quantity="one">"%1$d memory verse"</item>
+        <item quantity="other">"%1$d memory verses"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_notes">
+        <item quantity="one">"%1$d note"</item>
+        <item quantity="other">"%1$d notes"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_plan_days">
+        <item quantity="one">"%1$d plan day"</item>
+        <item quantity="other">"%1$d plan days"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_reading_log">
+        <item quantity="one">"%1$d reading entry"</item>
+        <item quantity="other">"%1$d reading entries"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_sermons">
+        <item quantity="one">"%1$d sermon"</item>
+        <item quantity="other">"%1$d sermons"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_settings">
+        <item quantity="one">"%1$d setting"</item>
+        <item quantity="other">"%1$d settings"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_threads">
+        <item quantity="one">"%1$d thread"</item>
+        <item quantity="other">"%1$d threads"</item>
+    </plurals>
     <string name="desktop_close_milestone_a11y">"Close milestone details"</string>
     <string name="desktop_dictionary_close_entry_a11y">"Close dictionary entry"</string>
     <string name="desktop_dictionary_dialog_title">"Dictionary: %1$s"</string>
     <string name="desktop_dictionary_open_entry_a11y">"Open dictionary entry %1$s"</string>
     <string name="desktop_dictionary_search_a11y">"Dictionary search"</string>
     <string name="desktop_dictionary_subtitle">"Easton, Smith and Hitchcock"</string>
+    <string name="desktop_export_choose_name_example">"Choose a file name, for example %1$s."</string>
+    <string name="desktop_export_choose_where">"Choose where to save the %1$s."</string>
+    <string name="desktop_export_example_backup">"Emmaus-backup.json"</string>
+    <string name="desktop_export_example_handout_md">"Handout.md"</string>
+    <string name="desktop_export_example_handout_pdf">"Handout.pdf"</string>
+    <string name="desktop_export_folder_missing">"The folder does not exist: %1$s"</string>
+    <string name="desktop_export_folder_not_folder">"That folder path is not a folder: %1$s"</string>
+    <string name="desktop_export_handout_filename_base">"%1$s Handout"</string>
+    <string name="desktop_export_handout_filename_fallback">"Chapter Handout"</string>
+    <string name="desktop_export_kind_backup">"backup file"</string>
+    <string name="desktop_export_kind_markdown">"Markdown file"</string>
+    <string name="desktop_export_kind_pdf">"PDF file"</string>
+    <string name="desktop_export_note_filename_base">"Emmaus Note - %1$s %2$d.%3$d"</string>
+    <string name="desktop_export_note_filename_fallback">"Emmaus Note"</string>
+    <string name="desktop_export_notes_filename">"Emmaus Notes.md"</string>
+    <string name="desktop_export_path_is_folder">"That path is a folder. Choose a file name ending in .%1$s."</string>
+    <string name="desktop_export_save_failed">"Could not save %1$s: %2$s"</string>
     <string name="desktop_filter_a11y">"%1$s filter"</string>
     <string name="desktop_first_run_choose_dialog">"Choose bible.db"</string>
     <string name="desktop_first_run_choose_file">"Choose file…"</string>
@@ -295,6 +359,20 @@
     <string name="desktop_packs_remove_failed_file">"Could not remove %1$s: the pack file could not be deleted."</string>
     <string name="desktop_path_progress">"%1$d of %2$d"</string>
     <string name="desktop_platform_preview">"%1$s preview"</string>
+    <string name="desktop_reading_log_add_dialog_title">"Add reading"</string>
+    <string name="desktop_reading_log_back_a11y">"Back to Journey"</string>
+    <string name="desktop_reading_log_chapters_line">"%1$d of %2$d chapters · %3$d of %4$d books finished"</string>
+    <string name="desktop_reading_log_logs_preview_no_date">"Logs %1$s."</string>
+    <string name="desktop_reading_log_open_book_a11y">"Open %1$s chapter 1"</string>
+    <string name="desktop_reading_log_progress_link">"Bible read so far: %1$s  →"</string>
+    <string name="desktop_reading_log_source_history">"from earlier reading"</string>
+    <string name="desktop_reading_log_source_manual">"added by hand"</string>
+    <string name="desktop_reading_log_source_reader">"read here"</string>
+    <string name="desktop_reading_log_summary_a11y">"Open reading log and Bible read so far"</string>
+    <string name="desktop_reading_log_summary_note">"Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did elsewhere too. Based on what is recorded on this device."</string>
+    <string name="desktop_reading_log_today">"Today"</string>
+    <string name="desktop_reading_log_tomorrow">"Tomorrow"</string>
+    <string name="desktop_reading_log_yesterday">"Yesterday"</string>
     <string name="desktop_screen_about">"About"</string>
     <string name="desktop_script_arabic_persian">"Arabic/Persian"</string>
     <string name="desktop_script_cjk">"CJK"</string>
@@ -422,6 +500,16 @@
     <string name="desktop_share_verse_kind">"verse card"</string>
     <string name="desktop_share_verse_preview_a11y">"Verse card preview for %1$s"</string>
     <string name="desktop_share_verse_title">"Verse card"</string>
+    <string name="desktop_speech_engine_description_linux">"Uses Speech Dispatcher (spd-say) when installed, otherwise espeak-ng or espeak. On espeak-ng the default 0.75× is about 125 words per minute; 1.0× matches the earlier pace."</string>
+    <string name="desktop_speech_engine_description_windows">"Read aloud uses Speech Dispatcher (spd-say) or espeak-ng on Linux; it is not available in the Windows preview yet. The reading speed is saved for when it is added."</string>
+    <string name="desktop_speech_exit_detail">"%1$s %2$s: %3$s"</string>
+    <string name="desktop_speech_exit_failed">"failed (exit %1$d)"</string>
+    <string name="desktop_speech_exit_hint">"%1$s %2$s. Check that the speech engine is installed and working, then try again."</string>
+    <string name="desktop_speech_interrupted">"was interrupted"</string>
+    <string name="desktop_speech_launch_failed">"Could not start %1$s (%2$s): %3$s. Check that the speech engine is installed and working, then choose Retry."</string>
+    <string name="desktop_speech_no_engine_message">"No speech engine found. Install Speech Dispatcher (sudo apt install speech-dispatcher) or espeak-ng (sudo apt install espeak-ng), then choose Retry."</string>
+    <string name="desktop_speech_no_engine_summary">"No speech engine found"</string>
+    <string name="desktop_speech_passage_fallback">"Passage"</string>
     <string name="desktop_speech_preset_a11y">"Set reading speed to %1$s, %2$s"</string>
     <string name="desktop_speech_preset_item">"%1$s · %2$s"</string>
     <string name="desktop_speech_retry_a11y">"Retry speech engine detection"</string>
@@ -431,6 +519,9 @@
     <string name="desktop_speech_speed_subtitle">"Read-aloud speed · 1.0× is the earlier pace"</string>
     <string name="desktop_speech_stop">"Stop"</string>
     <string name="desktop_speech_stop_a11y">"Stop reading aloud"</string>
+    <string name="desktop_speech_windows_message">"Read aloud uses Speech Dispatcher or espeak-ng on Linux; it is not available in the Windows preview yet."</string>
+    <string name="desktop_speech_windows_settings_subtitle">"Not available in the Windows preview yet. The reading speed is saved for when it is added."</string>
+    <string name="desktop_speech_windows_summary">"Not available in the Windows preview yet"</string>
     <string name="desktop_speed_default">"Default"</string>
     <string name="desktop_speed_original">"Original speed"</string>
     <string name="desktop_support_no_donation_page">"A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps."</string>

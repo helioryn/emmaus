@@ -120,12 +120,76 @@
     <string name="desktop_about_welcome_body">"Sieh dir eine kurze Tour durch Emmaus an oder wiederhole sie jederzeit."</string>
     <string name="desktop_about_ytc_link">"YTC auf eBible.org"</string>
     <string name="desktop_back_home_a11y">"Zurück zum Start"</string>
+    <string name="desktop_backup_empty">"Die Sicherungsdatei ist leer."</string>
+    <string name="desktop_backup_filename">"Emmaus-backup-%1$s.json"</string>
+    <string name="desktop_backup_invalid_json">"Diese Datei ist kein gültiges JSON."</string>
+    <string name="desktop_backup_key_list">"Diese Datei ist keine gültige Emmaus-Sicherung: „%1$s“ sollte eine Liste sein."</string>
+    <string name="desktop_backup_key_object">"Diese Datei ist keine gültige Emmaus-Sicherung: „%1$s“ sollte ein Objekt sein."</string>
+    <string name="desktop_backup_key_text">"Diese Datei ist keine gültige Emmaus-Sicherung: „%1$s“ sollte Text sein."</string>
+    <string name="desktop_backup_not_emmaus">"Diese Datei sieht nicht wie eine Emmaus-Sicherung aus."</string>
+    <plurals name="desktop_backup_summary_bookmarks">
+        <item quantity="one">"%1$d Lesezeichen"</item>
+        <item quantity="other">"%1$d Lesezeichen"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_highlights">
+        <item quantity="one">"%1$d Markierung"</item>
+        <item quantity="other">"%1$d Markierungen"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_history">
+        <item quantity="one">"%1$d gelesenes Kapitel"</item>
+        <item quantity="other">"%1$d gelesene Kapitel"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_memory">
+        <item quantity="one">"%1$d Merkvers"</item>
+        <item quantity="other">"%1$d Merkverse"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_notes">
+        <item quantity="one">"%1$d Notiz"</item>
+        <item quantity="other">"%1$d Notizen"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_plan_days">
+        <item quantity="one">"%1$d Plantag"</item>
+        <item quantity="other">"%1$d Plantage"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_reading_log">
+        <item quantity="one">"%1$d Lesetagebuch-Eintrag"</item>
+        <item quantity="other">"%1$d Lesetagebuch-Einträge"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_sermons">
+        <item quantity="one">"%1$d Predigt"</item>
+        <item quantity="other">"%1$d Predigten"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_settings">
+        <item quantity="one">"%1$d Einstellung"</item>
+        <item quantity="other">"%1$d Einstellungen"</item>
+    </plurals>
+    <plurals name="desktop_backup_summary_threads">
+        <item quantity="one">"%1$d Faden"</item>
+        <item quantity="other">"%1$d Fäden"</item>
+    </plurals>
     <string name="desktop_close_milestone_a11y">"Details der Marke schließen"</string>
     <string name="desktop_dictionary_close_entry_a11y">"Wörterbucheintrag schließen"</string>
     <string name="desktop_dictionary_dialog_title">"Wörterbuch: %1$s"</string>
     <string name="desktop_dictionary_open_entry_a11y">"Wörterbucheintrag %1$s öffnen"</string>
     <string name="desktop_dictionary_search_a11y">"Wörterbuch durchsuchen"</string>
     <string name="desktop_dictionary_subtitle">"Easton, Smith und Hitchcock"</string>
+    <string name="desktop_export_choose_name_example">"Wähle einen Dateinamen, zum Beispiel %1$s."</string>
+    <string name="desktop_export_choose_where">"Wähle, wohin gespeichert wird: %1$s."</string>
+    <string name="desktop_export_example_backup">"Emmaus-backup.json"</string>
+    <string name="desktop_export_example_handout_md">"Handout.md"</string>
+    <string name="desktop_export_example_handout_pdf">"Handout.pdf"</string>
+    <string name="desktop_export_folder_missing">"Der Ordner existiert nicht: %1$s"</string>
+    <string name="desktop_export_folder_not_folder">"Dieser Ordnerpfad ist kein Ordner: %1$s"</string>
+    <string name="desktop_export_handout_filename_base">"Handout %1$s"</string>
+    <string name="desktop_export_handout_filename_fallback">"Kapitel-Handout"</string>
+    <string name="desktop_export_kind_backup">"Sicherungsdatei"</string>
+    <string name="desktop_export_kind_markdown">"Markdown-Datei"</string>
+    <string name="desktop_export_kind_pdf">"PDF-Datei"</string>
+    <string name="desktop_export_note_filename_base">"Emmaus-Notiz - %1$s %2$d.%3$d"</string>
+    <string name="desktop_export_note_filename_fallback">"Emmaus-Notiz"</string>
+    <string name="desktop_export_notes_filename">"Emmaus-Notizen.md"</string>
+    <string name="desktop_export_path_is_folder">"Dieser Pfad ist ein Ordner. Wähle einen Dateinamen, der auf .%1$s endet."</string>
+    <string name="desktop_export_save_failed">"%1$s konnte nicht gespeichert werden: %2$s"</string>
     <string name="desktop_filter_a11y">"Filter: %1$s"</string>
     <string name="desktop_first_run_choose_dialog">"bible.db auswählen"</string>
     <string name="desktop_first_run_choose_file">"Datei auswählen…"</string>
@@ -295,6 +359,20 @@
     <string name="desktop_packs_remove_failed_file">"%1$s konnte nicht entfernt werden: Die Paketdatei konnte nicht gelöscht werden."</string>
     <string name="desktop_path_progress">"%1$d von %2$d"</string>
     <string name="desktop_platform_preview">"%1$s-Vorschau"</string>
+    <string name="desktop_reading_log_add_dialog_title">"Lesung hinzufügen"</string>
+    <string name="desktop_reading_log_back_a11y">"Zurück zum Weg"</string>
+    <string name="desktop_reading_log_chapters_line">"%1$d von %2$d Kapiteln · %3$d von %4$d Büchern abgeschlossen"</string>
+    <string name="desktop_reading_log_logs_preview_no_date">"Trägt %1$s ein."</string>
+    <string name="desktop_reading_log_open_book_a11y">"%1$s, Kapitel 1 öffnen"</string>
+    <string name="desktop_reading_log_progress_link">"Bibel bisher gelesen: %1$s  →"</string>
+    <string name="desktop_reading_log_source_history">"aus früherem Lesen"</string>
+    <string name="desktop_reading_log_source_manual">"von Hand hinzugefügt"</string>
+    <string name="desktop_reading_log_source_reader">"hier gelesen"</string>
+    <string name="desktop_reading_log_summary_a11y">"Lesetagebuch und bisher gelesene Bibel öffnen"</string>
+    <string name="desktop_reading_log_summary_note">"Tag-für-Tag-Protokoll, Monats- und Jahressummen und eine 66-Bücher-Karte zum Ausfüllen. Füge auch Lesen von anderswo hinzu. Basierend auf dem, was auf diesem Gerät erfasst ist."</string>
+    <string name="desktop_reading_log_today">"Heute"</string>
+    <string name="desktop_reading_log_tomorrow">"Morgen"</string>
+    <string name="desktop_reading_log_yesterday">"Gestern"</string>
     <string name="desktop_screen_about">"Über"</string>
     <string name="desktop_script_arabic_persian">"Arabisch/Persisch"</string>
     <string name="desktop_script_cjk">"CJK"</string>
@@ -422,6 +500,16 @@
     <string name="desktop_share_verse_kind">"Verskarte"</string>
     <string name="desktop_share_verse_preview_a11y">"Vorschau der Verskarte für %1$s"</string>
     <string name="desktop_share_verse_title">"Verskarte"</string>
+    <string name="desktop_speech_engine_description_linux">"Nutzt Speech Dispatcher (spd-say), wenn installiert, sonst espeak-ng oder espeak. Bei espeak-ng entsprechen die Standardwerte 0,75× etwa 125 Wörtern pro Minute; 1,0× entspricht dem früheren Tempo."</string>
+    <string name="desktop_speech_engine_description_windows">"Vorlesen nutzt unter Linux Speech Dispatcher (spd-say) oder espeak-ng; in der Windows-Vorschau ist es noch nicht verfügbar. Die Lesegeschwindigkeit wird gespeichert, sobald es hinzugefügt wird."</string>
+    <string name="desktop_speech_exit_detail">"%1$s %2$s: %3$s"</string>
+    <string name="desktop_speech_exit_failed">"fehlgeschlagen (Exit %1$d)"</string>
+    <string name="desktop_speech_exit_hint">"%1$s %2$s. Prüfe, ob die Sprachausgabe installiert ist und funktioniert, und versuche es erneut."</string>
+    <string name="desktop_speech_interrupted">"wurde unterbrochen"</string>
+    <string name="desktop_speech_launch_failed">"%1$s (%2$s) konnte nicht gestartet werden: %3$s. Prüfe, ob die Sprachausgabe installiert ist und funktioniert, und wähle Erneut versuchen."</string>
+    <string name="desktop_speech_no_engine_message">"Keine Sprachausgabe gefunden. Installiere Speech Dispatcher (sudo apt install speech-dispatcher) oder espeak-ng (sudo apt install espeak-ng) und wähle Erneut versuchen."</string>
+    <string name="desktop_speech_no_engine_summary">"Keine Sprachausgabe gefunden"</string>
+    <string name="desktop_speech_passage_fallback">"Abschnitt"</string>
     <string name="desktop_speech_preset_a11y">"Lesegeschwindigkeit auf %1$s, %2$s setzen"</string>
     <string name="desktop_speech_preset_item">"%1$s · %2$s"</string>
     <string name="desktop_speech_retry_a11y">"Sprachausgabe-Erkennung erneut versuchen"</string>
@@ -431,6 +519,9 @@
     <string name="desktop_speech_speed_subtitle">"Vorlesegeschwindigkeit · 1,0× ist das frühere Tempo"</string>
     <string name="desktop_speech_stop">"Stopp"</string>
     <string name="desktop_speech_stop_a11y">"Vorlesen stoppen"</string>
+    <string name="desktop_speech_windows_message">"Vorlesen nutzt unter Linux Speech Dispatcher oder espeak-ng; in der Windows-Vorschau ist es noch nicht verfügbar."</string>
+    <string name="desktop_speech_windows_settings_subtitle">"In der Windows-Vorschau noch nicht verfügbar. Die Lesegeschwindigkeit wird gespeichert, sobald es hinzugefügt wird."</string>
+    <string name="desktop_speech_windows_summary">"In der Windows-Vorschau noch nicht verfügbar"</string>
     <string name="desktop_speed_default">"Standard"</string>
     <string name="desktop_speed_original">"Originaltempo"</string>
     <string name="desktop_support_no_donation_page">"Eine Spenden-Seite ist noch nicht geöffnet. Bis dahin hilft es schon, einen Stern zu geben, zu teilen oder die Unterstützungswege zu lesen."</string>

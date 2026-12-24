@@ -7,11 +7,11 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`, 1231 keys) |
-| Spanish | `localization/es.json` | AI-drafted full table (1231/1231 keys), **pending native review** |
-| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1231/1231 keys), **pending native review** |
-| French | `localization/fr.json` | AI-drafted full table (1231/1231 keys), **pending native review** |
-| German | `localization/de.json` | AI-drafted full table (1231/1231 keys), **pending native review** |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 1292 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (1292/1292 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1292/1292 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (1292/1292 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (1292/1292 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
 Translations are AI-drafted from `en.json` against the biblical-term glossary
@@ -251,21 +251,26 @@ translation codes, licence names or attribution URLs.
   (`DesktopVerseActions.kt` — note/highlight/bookmark/memorise/copy/share/read-
   aloud chips with states/a11y, highlight palette names, note dialog, tags and
   mentions) — pass 4.
-- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1231).
+- **Reading log** (`DesktopReadingLogScreen.kt`/`DesktopReadingLog.kt` — summary
+  card, rhythm/book progress, day-by-day entries, manual add-reading dialog and
+  notices, day/source labels; reuses the `reading_log_*` keys), **speech engine
+  status/errors** (`DesktopSpeech.kt` — no-engine/Windows summaries, engine
+  descriptions, launch/exit errors, passage fallback), **export validation and
+  filenames** (`DesktopExports.kt` — notebook/handout/backup names and path
+  errors) and **backup summary/validation** (`DesktopBackup.kt` — localized
+  summary plurals, parse errors, backup filename) — pass 5.
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1292).
 - **Still hardcoded English (next slices):** desktop Reader
   (`DesktopApp.kt`/`DesktopReading.kt` and reader helpers),
   Reading plans (`DesktopPlans.kt`/`DesktopPlansScreen.kt`,
   `TodayReadingCard`), Sermons (`DesktopSermons.kt`/`DesktopSermonsScreen.kt`;
   the shared `SermonTemplate` titles/summaries/prompts are still English data),
-  Memory (`DesktopMemory.kt`/`DesktopMemoryScreen.kt`), reading log screen
-  (`DesktopReadingLogScreen.kt`),
-  notebook/backup Markdown export headings and errors (`DesktopExports.kt`,
-  `DesktopBackup.kt`), speech engine status messages
-  (`DesktopSpeech.kt`), library/pack store download errors (`DesktopLibrary.kt`,
-  `DesktopPackStore.kt`), share card render errors/filenames
-  (`DesktopShareCards.kt`), and the remaining reader/help menus and widgets in
-  `DesktopApp.kt`/`DesktopDailyVerse.kt` (`DesktopKeybindings.kt` holds key
-  names/symbols, not prose).
+  Memory (`DesktopMemory.kt`/`DesktopMemoryScreen.kt`), shared Markdown export
+  headings/body layout (`NoteExport`/`Handout` data models), library/pack store
+  download errors (`DesktopLibrary.kt`/`DesktopPackStore.kt`), share-card
+  render errors/filenames (`DesktopShareCards.kt`), and the remaining
+  reader/help menus and widgets in `DesktopApp.kt`/`DesktopDailyVerse.kt`
+  (`DesktopKeybindings.kt` holds key names/symbols, not prose).
 - On macOS/iOS only the generated `L10nGenerated.swift` table and `L10n.swift`
   runtime exist; SwiftUI views are not migrated yet, there is no in-app
   language picker or `CFBundleLocalizations` entry, and `ios/project.yml` needs
