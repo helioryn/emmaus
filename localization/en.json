@@ -330,6 +330,9 @@
     "common_back_home": {
       "text": "← Home"
     },
+    "common_back_library": {
+      "text": "← Library"
+    },
     "common_chapters": {
       "text": "Chapters"
     },
@@ -528,6 +531,42 @@
     },
     "desktop_close_milestone_a11y": {
       "text": "Close milestone details"
+    },
+    "desktop_dictionary_close_entry_a11y": {
+      "text": "Close dictionary entry"
+    },
+    "desktop_dictionary_dialog_title": {
+      "text": "Dictionary: {headword}",
+      "args": [
+        {
+          "name": "headword",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_dictionary_open_entry_a11y": {
+      "text": "Open dictionary entry {headword}",
+      "args": [
+        {
+          "name": "headword",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_dictionary_search_a11y": {
+      "text": "Dictionary search"
+    },
+    "desktop_dictionary_subtitle": {
+      "text": "Easton, Smith and Hitchcock"
+    },
+    "desktop_filter_a11y": {
+      "text": "{label} filter",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
     },
     "desktop_first_run_choose_dialog": {
       "text": "Choose bible.db"
@@ -747,6 +786,89 @@
     "desktop_follow_thread_name": {
       "text": "Thread name"
     },
+    "desktop_handout_pdf_page": {
+      "text": "Page {page} of {total}",
+      "args": [
+        {
+          "name": "page",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_handout_pdf_prepared": {
+      "text": "Prepared with Emmaus on {date}.",
+      "args": [
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_handout_pdf_scripture_credit": {
+      "text": "Scripture: {credit}",
+      "args": [
+        {
+          "name": "credit",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_handout_pdf_unsupported_missing": {
+      "plural": {
+        "one": "Note: {count} distinct code point could not be rendered because the bundled Unicode font was not found; they were replaced with \"?\" (e.g. {sample}).",
+        "other": "Note: {count} distinct code points could not be rendered because the bundled Unicode font was not found; they were replaced with \"?\" (e.g. {sample})."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "sample",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_handout_pdf_unsupported_plain": {
+      "plural": {
+        "one": "Note: {count} distinct code point could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample}).",
+        "other": "Note: {count} distinct code points could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample})."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "sample",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_handout_pdf_unsupported_scripts": {
+      "plural": {
+        "one": "Note: {count} distinct code point from unsupported scripts ({scripts}) could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample}).",
+        "other": "Note: {count} distinct code points from unsupported scripts ({scripts}) could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample})."
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "scripts",
+          "type": "string"
+        },
+        {
+          "name": "sample",
+          "type": "string"
+        }
+      ]
+    },
     "desktop_home_continue_a11y": {
       "text": "Continue reading {book} {chapter}",
       "args": [
@@ -944,11 +1066,358 @@
     "desktop_nav_study": {
       "text": "Study desk"
     },
+    "desktop_notebook_action_edit": {
+      "text": "Edit"
+    },
+    "desktop_notebook_book_fallback": {
+      "text": "Book {id}",
+      "args": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_notebook_clear_filter_a11y": {
+      "text": "Clear notebook search and tag filter"
+    },
+    "desktop_notebook_delete_note_a11y": {
+      "text": "Delete note on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_edit_note_a11y": {
+      "text": "Edit note on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_export_note_a11y": {
+      "text": "Export note on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_export_note_dialog": {
+      "text": "Export note as Markdown"
+    },
+    "desktop_notebook_exported": {
+      "text": "Exported Markdown to {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_local_only": {
+      "text": "Stored on this device only — no account, no cloud, no telemetry."
+    },
+    "desktop_notebook_mentions": {
+      "plural": {
+        "one": "Mentioned in {count} note",
+        "other": "Mentioned in {count} notes"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_notebook_no_bookmarks_body": {
+      "text": "Select a verse in Read and bookmark it from its action bar."
+    },
+    "desktop_notebook_no_highlights_body": {
+      "text": "Select a verse in Read and choose a highlight colour."
+    },
+    "desktop_notebook_no_matches_notes": {
+      "text": "Try another word, tag or reference."
+    },
+    "desktop_notebook_no_notes_body": {
+      "text": "Select a verse in Read, then add a note from its action bar."
+    },
+    "desktop_notebook_open_bookmark_a11y": {
+      "text": "Open bookmark on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_open_folder_a11y": {
+      "text": "Open the export folder"
+    },
+    "desktop_notebook_open_folder_failed": {
+      "text": "Could not open {folder}. The file is at {file}.",
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_open_highlight_a11y": {
+      "text": "Open highlight on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_open_note_a11y": {
+      "text": "Open note on {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_remove_action": {
+      "text": "Remove"
+    },
+    "desktop_notebook_remove_bookmark_a11y": {
+      "text": "Remove bookmark from {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_remove_highlight_a11y": {
+      "text": "Remove highlight from {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_notebook_search_a11y": {
+      "text": "Search notebook"
+    },
+    "desktop_notebook_tab_a11y": {
+      "text": "{title} tab, {count} items",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_notebook_tab_count": {
+      "text": "{title} ({count})",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_notebook_tag_filter_a11y": {
+      "text": "Tag filter {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
     "desktop_open_milestone_a11y": {
       "text": "Open {title}",
       "args": [
         {
           "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_available": {
+      "text": "Available packs"
+    },
+    "desktop_packs_bundled_note": {
+      "text": "Bundled with this build: KJV, BSB, Hebrew (WLC), Greek NT and the reference library."
+    },
+    "desktop_packs_cancel_a11y": {
+      "text": "Cancel download of {code}",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_could_not_load_catalogue": {
+      "text": "Could not load the catalogue"
+    },
+    "desktop_packs_download_a11y": {
+      "text": "Download {code} pack",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_download_cancelled": {
+      "text": "Download cancelled."
+    },
+    "desktop_packs_download_failed": {
+      "text": "Download failed"
+    },
+    "desktop_packs_downloading_a11y": {
+      "text": "Downloading {code}",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_error_connect": {
+      "text": "{fallback}: could not connect to GitHub. Check that you are online and try again.",
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_error_generic": {
+      "text": "{fallback} ({error}).",
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        },
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_error_timeout": {
+      "text": "{fallback}: the connection timed out. Check that you are online and try again.",
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_error_unreachable": {
+      "text": "{fallback}: could not reach GitHub. Check that you are online and try again.",
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_footer": {
+      "text": "Packs are data files with the same verses and search tables as the library. Downloads are checked against the manifest hash before they are installed."
+    },
+    "desktop_packs_import_dialog": {
+      "text": "Import translation pack"
+    },
+    "desktop_packs_import_file": {
+      "text": "Import file…"
+    },
+    "desktop_packs_import_file_a11y": {
+      "text": "Import a translation pack file"
+    },
+    "desktop_packs_imported": {
+      "text": "Imported {code}.",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_importing": {
+      "text": "Importing {name}…",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_installed_row": {
+      "text": "Installed · {size}",
+      "args": [
+        {
+          "name": "size",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_loading": {
+      "text": "Loading the pack catalogue…"
+    },
+    "desktop_packs_no_extra": {
+      "text": "No extra packs installed yet. Download one below, or import a pack file you already have."
+    },
+    "desktop_packs_refreshing": {
+      "text": "Refreshing…"
+    },
+    "desktop_packs_remove": {
+      "text": "Remove"
+    },
+    "desktop_packs_remove_a11y": {
+      "text": "Remove {code} from installed packs",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_remove_failed": {
+      "text": "Could not remove {code}: {detail}",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_packs_remove_failed_file": {
+      "text": "Could not remove {code}: the pack file could not be deleted.",
+      "args": [
+        {
+          "name": "code",
           "type": "string"
         }
       ]
@@ -977,6 +1446,33 @@
     },
     "desktop_screen_about": {
       "text": "About"
+    },
+    "desktop_script_arabic_persian": {
+      "text": "Arabic/Persian"
+    },
+    "desktop_script_cjk": {
+      "text": "CJK"
+    },
+    "desktop_script_cyrillic": {
+      "text": "Cyrillic"
+    },
+    "desktop_script_emoji": {
+      "text": "emoji"
+    },
+    "desktop_script_hangul": {
+      "text": "Hangul"
+    },
+    "desktop_script_indic": {
+      "text": "Indic"
+    },
+    "desktop_script_japanese_kana": {
+      "text": "Japanese kana"
+    },
+    "desktop_script_myanmar": {
+      "text": "Myanmar"
+    },
+    "desktop_script_thai": {
+      "text": "Thai"
     },
     "desktop_settings_about_licences": {
       "text": "About, licences & support"
@@ -1358,6 +1854,33 @@
     "desktop_support_summary": {
       "text": "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. Sponsoring is entirely optional: it does not unlock features and never buys influence over the text, the notes, or the study material."
     },
+    "desktop_topics_close_a11y": {
+      "text": "Close topic"
+    },
+    "desktop_topics_dialog_title": {
+      "text": "Topic: {subject}",
+      "args": [
+        {
+          "name": "subject",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_topics_open_a11y": {
+      "text": "Open topic {subject}",
+      "args": [
+        {
+          "name": "subject",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_topics_search_a11y": {
+      "text": "Topics search"
+    },
+    "desktop_topics_subtitle": {
+      "text": "Nave's Topical Bible"
+    },
     "desktop_tour_finish": {
       "text": "Finish"
     },
@@ -1462,8 +1985,68 @@
         }
       ]
     },
+    "desktop_update_download_asset": {
+      "text": "Download {name}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_update_download_msi": {
+      "text": "Download Windows MSI"
+    },
+    "desktop_update_err_check": {
+      "text": "Could not check for updates. Check your internet connection and try again."
+    },
+    "desktop_update_err_forbidden": {
+      "text": "GitHub refused the update check (HTTP 403). Try again later."
+    },
+    "desktop_update_err_http": {
+      "text": "Could not check for updates (GitHub answered HTTP {status}).",
+      "args": [
+        {
+          "name": "status",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_update_err_no_release": {
+      "text": "No published release was found on GitHub yet."
+    },
+    "desktop_update_err_rate_limited": {
+      "text": "GitHub is limiting update checks right now. Try again later."
+    },
+    "desktop_update_err_timeout": {
+      "text": "The update check timed out. Check your internet connection and try again."
+    },
+    "desktop_update_err_unreachable": {
+      "text": "Could not reach GitHub. Check your internet connection and try again."
+    },
+    "desktop_update_err_unreadable": {
+      "text": "GitHub returned an update response this app could not read. Try again later."
+    },
     "desktop_update_footer": {
       "text": "When there is no connection the check shows a plain message instead of failing silently. Nothing is downloaded or installed from here."
+    },
+    "desktop_update_install_linux": {
+      "text": "Emmaus does not replace itself. Download the package for your Linux distribution from GitHub Releases and install it normally."
+    },
+    "desktop_update_install_msi_missing": {
+      "text": "This release has no Windows preview MSI attached yet; follow the GitHub Releases page for a newer build."
+    },
+    "desktop_update_install_msi_present": {
+      "text": "The Windows preview MSI is on the GitHub Releases page; download it and install it by hand."
+    },
+    "desktop_update_install_windows": {
+      "text": "Emmaus does not replace itself. {msi} There is no in-app update install on Windows yet.",
+      "args": [
+        {
+          "name": "msi",
+          "type": "string"
+        }
+      ]
     },
     "desktop_update_offline_note": {
       "text": "Emmaus stays fully usable offline. Try again when you have a connection."
@@ -1904,6 +2487,39 @@
     "journey_next_mark": {
       "text": "Next mark"
     },
+    "journey_reading_log_counts": {
+      "text": "{chaptersRead} of {totalChapters} chapters · {booksFinished} of {booksTotal} books finished",
+      "args": [
+        {
+          "name": "chaptersRead",
+          "type": "int"
+        },
+        {
+          "name": "totalChapters",
+          "type": "int"
+        },
+        {
+          "name": "booksFinished",
+          "type": "int"
+        },
+        {
+          "name": "booksTotal",
+          "type": "int"
+        }
+      ]
+    },
+    "journey_reading_log_hint": {
+      "text": "Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did elsewhere too. Based on what is recorded on this device."
+    },
+    "journey_reading_log_progress": {
+      "text": "Bible read so far: {percent} →",
+      "args": [
+        {
+          "name": "percent",
+          "type": "string"
+        }
+      ]
+    },
     "journey_scene_a11y_all": {
       "plural": {
         "one": "Garden path with {count} lantern, all {count} lit for days you opened the Word; small flowers grow beside each lit lantern.",
@@ -1971,6 +2587,12 @@
     "library_journey_title": {
       "text": "Journey"
     },
+    "library_memory_subtitle": {
+      "text": "Verses to memorise, with gentle spaced review and first-letter practice"
+    },
+    "library_memory_title": {
+      "text": "Memory"
+    },
     "library_packs_subtitle": {
       "text": "Install more Bibles, or remove ones you no longer need"
     },
@@ -2010,6 +2632,316 @@
     },
     "mark_card_share": {
       "text": "Share mark"
+    },
+    "memory_a11y_hide": {
+      "text": "Hide {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_a11y_show": {
+      "text": "Show {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_add_verse": {
+      "text": "Add a verse"
+    },
+    "memory_again_notice": {
+      "text": "{reference} stays in today's queue.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_all_clear": {
+      "text": "All clear"
+    },
+    "memory_already_saved": {
+      "text": "{reference} is already saved.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_check": {
+      "text": "Check"
+    },
+    "memory_due_today": {
+      "text": "due today"
+    },
+    "memory_full_verse_note": {
+      "text": "This is the whole verse. Hide it again whenever you are ready to try from memory."
+    },
+    "memory_grade_hint": {
+      "text": "Rate how well you remembered it. Again brings it back later today; there is no penalty."
+    },
+    "memory_hide_verse": {
+      "text": "Hide verse"
+    },
+    "memory_missing_body": {
+      "text": "The reference may be out of range for this translation, or the verse is missing from the library. Remove it so today's queue can continue."
+    },
+    "memory_missing_practice_body": {
+      "text": "Remove it if the reference is wrong or the verse is missing from your library."
+    },
+    "memory_missing_title": {
+      "text": "Verse text isn't available for this reference."
+    },
+    "memory_next_due_notice": {
+      "text": "{reference} next due {date}.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_next_hint": {
+      "text": "Next hint"
+    },
+    "memory_practice": {
+      "text": "Practice"
+    },
+    "memory_practice_empty": {
+      "text": "Save a verse below and it will appear here for first-letter practice."
+    },
+    "memory_practise": {
+      "text": "Practise"
+    },
+    "memory_prompt_a11y_first": {
+      "text": "First-letter prompt for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_prompt_a11y_full": {
+      "text": "Full verse for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_prompt_a11y_peek": {
+      "text": "Word hints for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_queue_empty_done": {
+      "text": "Nothing is due today. Come back tomorrow, or practise any saved verse below."
+    },
+    "memory_queue_empty_new": {
+      "text": "Nothing to review yet. Save a verse below to begin."
+    },
+    "memory_reference": {
+      "text": "Reference"
+    },
+    "memory_reference_a11y": {
+      "text": "Verse reference to save for memory practice"
+    },
+    "memory_reference_hint_empty": {
+      "text": "Enter a verse like John 3:16 or Psalm 23:1."
+    },
+    "memory_reference_hint_save": {
+      "text": "Will save {reference} ({translation}) for memory practice.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_reference_hint_try": {
+      "text": "Try a book, chapter and verse — for example John 3:16, Romans 8:28 or Ps 23:1."
+    },
+    "memory_reference_placeholder": {
+      "text": "John 3:16 or Psalm 23:1"
+    },
+    "memory_remove": {
+      "text": "Remove"
+    },
+    "memory_remove_a11y": {
+      "text": "Remove {reference} from memory practice",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_remove_from_practice": {
+      "text": "Remove from memory practice"
+    },
+    "memory_removed_notice": {
+      "text": "Removed {reference} from memory practice.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_review_streak": {
+      "text": "review streak"
+    },
+    "memory_reviewed_times": {
+      "text": "reviewed {count}×",
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "memory_reviewed_today": {
+      "text": "reviewed today"
+    },
+    "memory_save_a11y": {
+      "text": "Save the verse for memory practice"
+    },
+    "memory_save_verse": {
+      "text": "Save verse"
+    },
+    "memory_saved": {
+      "text": "saved"
+    },
+    "memory_saved_empty": {
+      "text": "No saved verses yet. Add one above, pick a starter, or choose Memorise on any verse in the reader."
+    },
+    "memory_saved_notice": {
+      "text": "Saved {reference} ({translation}) for memory practice.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_saved_verses": {
+      "text": "Saved verses"
+    },
+    "memory_show_verse": {
+      "text": "Show verse"
+    },
+    "memory_stage_first_letters": {
+      "text": "First letters"
+    },
+    "memory_stage_full": {
+      "text": "Full verse"
+    },
+    "memory_stage_peek_words": {
+      "text": "Peek words"
+    },
+    "memory_starter_not_available": {
+      "text": "Not available in {translation}.",
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_starter_saved": {
+      "text": "Saved ✓"
+    },
+    "memory_starter_verses": {
+      "text": "Starter verses"
+    },
+    "memory_starters_body": {
+      "text": "Optional. The verse text comes from your installed library in the translation chosen above."
+    },
+    "memory_subtitle": {
+      "text": "Hide the words a little at a time and let them sink in. Nothing is scored, and everything stays on this device."
+    },
+    "memory_to_review": {
+      "plural": {
+        "one": "{count} to review",
+        "other": "{count} to review"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "memory_translation_a11y": {
+      "text": "Translation for new memory verses: {name}. Change translation",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_translation_fallback": {
+      "text": "{shown} (fallback; {stored} unavailable)",
+      "args": [
+        {
+          "name": "shown",
+          "type": "string"
+        },
+        {
+          "name": "stored",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_translation_picker": {
+      "text": "Translation: {translation}",
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_type_a11y": {
+      "text": "Type from memory for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "memory_type_label": {
+      "text": "Type from memory (optional self-check)"
+    },
+    "memory_type_placeholder": {
+      "text": "Start typing the verse as you remember it"
     },
     "milestone_category_paths": {
       "text": "Paths"
@@ -3106,6 +4038,171 @@
         }
       ]
     },
+    "reading_log_add_reading": {
+      "text": "Add reading…"
+    },
+    "reading_log_added_notice": {
+      "text": "Added {reference} on {date}.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ]
+    },
+    "reading_log_already_notice": {
+      "text": "{reference} is already in your log for {date}.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ]
+    },
+    "reading_log_back": {
+      "text": "← Journey"
+    },
+    "reading_log_best_streak": {
+      "text": "best streak"
+    },
+    "reading_log_bible_so_far": {
+      "text": "Bible read so far"
+    },
+    "reading_log_book_a11y": {
+      "text": "{book}: {read} of {total} chapters read",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "read",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "reading_log_chapters_count": {
+      "plural": {
+        "one": "{count} chapter",
+        "other": "{count} chapters"
+      },
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ]
+    },
+    "reading_log_chapters_this_month": {
+      "text": "chapters this month"
+    },
+    "reading_log_chapters_this_year": {
+      "text": "chapters this year"
+    },
+    "reading_log_current_streak": {
+      "text": "current streak"
+    },
+    "reading_log_date_a11y": {
+      "text": "Reading date as YYYY-MM-DD"
+    },
+    "reading_log_date_error": {
+      "text": "Enter a date as YYYY-MM-DD."
+    },
+    "reading_log_date_future": {
+      "text": "Choose today or an earlier date."
+    },
+    "reading_log_date_label": {
+      "text": "Date (YYYY-MM-DD)"
+    },
+    "reading_log_day_by_day": {
+      "text": "Day by day"
+    },
+    "reading_log_days_this_month": {
+      "text": "days this month"
+    },
+    "reading_log_days_this_year": {
+      "text": "days this year"
+    },
+    "reading_log_dialog_body": {
+      "text": "Record a chapter you read on paper or in another app. It counts toward your log, streak and Bible read so far."
+    },
+    "reading_log_earlier_hint": {
+      "text": "Earlier chapters are dated by when each chapter was last opened in Emmaus."
+    },
+    "reading_log_elsewhere_body": {
+      "text": "Read on paper or in another app? Add the chapter so your log, streak and Bible read so far include it."
+    },
+    "reading_log_elsewhere_title": {
+      "text": "Reading done elsewhere"
+    },
+    "reading_log_empty": {
+      "text": "Nothing logged yet. Open a chapter in Emmaus to start your log, or add reading you did elsewhere."
+    },
+    "reading_log_logs_preview": {
+      "text": "Logs {reference} on {date}.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ]
+    },
+    "reading_log_progress_hint": {
+      "text": "Based on chapters recorded in your reading history and reading log. Filled books are finished; tinted books are started. Select a book to open it."
+    },
+    "reading_log_ref_error": {
+      "text": "Try a book and chapter, like John 3, Ps 23 or 1 Cor 13."
+    },
+    "reading_log_reference_a11y": {
+      "text": "Reference read, like John 3"
+    },
+    "reading_log_reference_hint": {
+      "text": "Enter a book and chapter, like John 3 or Ps 23."
+    },
+    "reading_log_reference_placeholder": {
+      "text": "John 3 or Ps 23"
+    },
+    "reading_log_remove_a11y": {
+      "text": "Remove {reference} from {date}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "date",
+          "type": "string"
+        }
+      ]
+    },
+    "reading_log_rhythm": {
+      "text": "Rhythm"
+    },
+    "reading_log_rhythm_hint": {
+      "text": "Counts come from the chapters in your log and the days you have read in Emmaus (including hand-added reading)."
+    },
+    "reading_log_subtitle": {
+      "text": "What you have read, day by day — chapters opened in Emmaus and readings you add yourself. Kept on this device."
+    },
+    "reading_log_title": {
+      "text": "Reading log"
+    },
     "reminder_channel_description": {
       "text": "A reading-plan reminder and a verse for the day."
     },
@@ -3965,11 +5062,17 @@
     "verse_actions_highlight": {
       "text": "Highlight"
     },
+    "verse_actions_memorise": {
+      "text": "Memorise"
+    },
     "verse_actions_remove_bookmark": {
       "text": "Remove bookmark"
     },
     "verse_actions_remove_highlight": {
       "text": "Remove highlight"
+    },
+    "verse_actions_remove_memorise": {
+      "text": "Remove from memory practice"
     },
     "verse_actions_study": {
       "text": "Study this verse"
@@ -3994,529 +5097,6 @@
     },
     "word_study_title": {
       "text": "Word Study"
-    },
-    "common_back_library": {
-      "text": "← Library"
-    },
-    "journey_reading_log_counts": {
-      "text": "{chaptersRead} of {totalChapters} chapters · {booksFinished} of {booksTotal} books finished",
-      "args": [
-        {
-          "name": "chaptersRead",
-          "type": "int"
-        },
-        {
-          "name": "totalChapters",
-          "type": "int"
-        },
-        {
-          "name": "booksFinished",
-          "type": "int"
-        },
-        {
-          "name": "booksTotal",
-          "type": "int"
-        }
-      ]
-    },
-    "journey_reading_log_hint": {
-      "text": "Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did elsewhere too. Based on what is recorded on this device."
-    },
-    "journey_reading_log_progress": {
-      "text": "Bible read so far: {percent} →",
-      "args": [
-        {
-          "name": "percent",
-          "type": "string"
-        }
-      ]
-    },
-    "library_memory_subtitle": {
-      "text": "Verses to memorise, with gentle spaced review and first-letter practice"
-    },
-    "library_memory_title": {
-      "text": "Memory"
-    },
-    "memory_a11y_hide": {
-      "text": "Hide {reference}",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_a11y_show": {
-      "text": "Show {reference}",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_add_verse": {
-      "text": "Add a verse"
-    },
-    "memory_again_notice": {
-      "text": "{reference} stays in today's queue.",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_all_clear": {
-      "text": "All clear"
-    },
-    "memory_already_saved": {
-      "text": "{reference} is already saved.",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_check": {
-      "text": "Check"
-    },
-    "memory_due_today": {
-      "text": "due today"
-    },
-    "memory_full_verse_note": {
-      "text": "This is the whole verse. Hide it again whenever you are ready to try from memory."
-    },
-    "memory_grade_hint": {
-      "text": "Rate how well you remembered it. Again brings it back later today; there is no penalty."
-    },
-    "memory_hide_verse": {
-      "text": "Hide verse"
-    },
-    "memory_missing_body": {
-      "text": "The reference may be out of range for this translation, or the verse is missing from the library. Remove it so today's queue can continue."
-    },
-    "memory_missing_practice_body": {
-      "text": "Remove it if the reference is wrong or the verse is missing from your library."
-    },
-    "memory_missing_title": {
-      "text": "Verse text isn't available for this reference."
-    },
-    "memory_next_due_notice": {
-      "text": "{reference} next due {date}.",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        },
-        {
-          "name": "date",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_next_hint": {
-      "text": "Next hint"
-    },
-    "memory_practice": {
-      "text": "Practice"
-    },
-    "memory_practice_empty": {
-      "text": "Save a verse below and it will appear here for first-letter practice."
-    },
-    "memory_practise": {
-      "text": "Practise"
-    },
-    "memory_prompt_a11y_first": {
-      "text": "First-letter prompt for {reference}",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_prompt_a11y_full": {
-      "text": "Full verse for {reference}",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_prompt_a11y_peek": {
-      "text": "Word hints for {reference}",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_queue_empty_done": {
-      "text": "Nothing is due today. Come back tomorrow, or practise any saved verse below."
-    },
-    "memory_queue_empty_new": {
-      "text": "Nothing to review yet. Save a verse below to begin."
-    },
-    "memory_reference": {
-      "text": "Reference"
-    },
-    "memory_reference_a11y": {
-      "text": "Verse reference to save for memory practice"
-    },
-    "memory_reference_hint_empty": {
-      "text": "Enter a verse like John 3:16 or Psalm 23:1."
-    },
-    "memory_reference_hint_save": {
-      "text": "Will save {reference} ({translation}) for memory practice.",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        },
-        {
-          "name": "translation",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_reference_hint_try": {
-      "text": "Try a book, chapter and verse — for example John 3:16, Romans 8:28 or Ps 23:1."
-    },
-    "memory_reference_placeholder": {
-      "text": "John 3:16 or Psalm 23:1"
-    },
-    "memory_remove": {
-      "text": "Remove"
-    },
-    "memory_remove_a11y": {
-      "text": "Remove {reference} from memory practice",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_remove_from_practice": {
-      "text": "Remove from memory practice"
-    },
-    "memory_removed_notice": {
-      "text": "Removed {reference} from memory practice.",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_review_streak": {
-      "text": "review streak"
-    },
-    "memory_reviewed_times": {
-      "text": "reviewed {count}×",
-      "args": [
-        {
-          "name": "count",
-          "type": "int"
-        }
-      ]
-    },
-    "memory_reviewed_today": {
-      "text": "reviewed today"
-    },
-    "memory_save_a11y": {
-      "text": "Save the verse for memory practice"
-    },
-    "memory_save_verse": {
-      "text": "Save verse"
-    },
-    "memory_saved": {
-      "text": "saved"
-    },
-    "memory_saved_empty": {
-      "text": "No saved verses yet. Add one above, pick a starter, or choose Memorise on any verse in the reader."
-    },
-    "memory_saved_notice": {
-      "text": "Saved {reference} ({translation}) for memory practice.",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        },
-        {
-          "name": "translation",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_saved_verses": {
-      "text": "Saved verses"
-    },
-    "memory_show_verse": {
-      "text": "Show verse"
-    },
-    "memory_stage_first_letters": {
-      "text": "First letters"
-    },
-    "memory_stage_full": {
-      "text": "Full verse"
-    },
-    "memory_stage_peek_words": {
-      "text": "Peek words"
-    },
-    "memory_starter_not_available": {
-      "text": "Not available in {translation}.",
-      "args": [
-        {
-          "name": "translation",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_starter_saved": {
-      "text": "Saved ✓"
-    },
-    "memory_starter_verses": {
-      "text": "Starter verses"
-    },
-    "memory_starters_body": {
-      "text": "Optional. The verse text comes from your installed library in the translation chosen above."
-    },
-    "memory_subtitle": {
-      "text": "Hide the words a little at a time and let them sink in. Nothing is scored, and everything stays on this device."
-    },
-    "memory_to_review": {
-      "plural": {
-        "one": "{count} to review",
-        "other": "{count} to review"
-      },
-      "args": [
-        {
-          "name": "count",
-          "type": "int"
-        }
-      ]
-    },
-    "memory_translation_a11y": {
-      "text": "Translation for new memory verses: {name}. Change translation",
-      "args": [
-        {
-          "name": "name",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_translation_fallback": {
-      "text": "{shown} (fallback; {stored} unavailable)",
-      "args": [
-        {
-          "name": "shown",
-          "type": "string"
-        },
-        {
-          "name": "stored",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_translation_picker": {
-      "text": "Translation: {translation}",
-      "args": [
-        {
-          "name": "translation",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_type_a11y": {
-      "text": "Type from memory for {reference}",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        }
-      ]
-    },
-    "memory_type_label": {
-      "text": "Type from memory (optional self-check)"
-    },
-    "memory_type_placeholder": {
-      "text": "Start typing the verse as you remember it"
-    },
-    "reading_log_add_reading": {
-      "text": "Add reading…"
-    },
-    "reading_log_added_notice": {
-      "text": "Added {reference} on {date}.",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        },
-        {
-          "name": "date",
-          "type": "string"
-        }
-      ]
-    },
-    "reading_log_already_notice": {
-      "text": "{reference} is already in your log for {date}.",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        },
-        {
-          "name": "date",
-          "type": "string"
-        }
-      ]
-    },
-    "reading_log_back": {
-      "text": "← Journey"
-    },
-    "reading_log_best_streak": {
-      "text": "best streak"
-    },
-    "reading_log_bible_so_far": {
-      "text": "Bible read so far"
-    },
-    "reading_log_book_a11y": {
-      "text": "{book}: {read} of {total} chapters read",
-      "args": [
-        {
-          "name": "book",
-          "type": "string"
-        },
-        {
-          "name": "read",
-          "type": "int"
-        },
-        {
-          "name": "total",
-          "type": "int"
-        }
-      ]
-    },
-    "reading_log_chapters_count": {
-      "plural": {
-        "one": "{count} chapter",
-        "other": "{count} chapters"
-      },
-      "args": [
-        {
-          "name": "count",
-          "type": "int"
-        }
-      ]
-    },
-    "reading_log_chapters_this_month": {
-      "text": "chapters this month"
-    },
-    "reading_log_chapters_this_year": {
-      "text": "chapters this year"
-    },
-    "reading_log_current_streak": {
-      "text": "current streak"
-    },
-    "reading_log_date_a11y": {
-      "text": "Reading date as YYYY-MM-DD"
-    },
-    "reading_log_date_error": {
-      "text": "Enter a date as YYYY-MM-DD."
-    },
-    "reading_log_date_future": {
-      "text": "Choose today or an earlier date."
-    },
-    "reading_log_date_label": {
-      "text": "Date (YYYY-MM-DD)"
-    },
-    "reading_log_day_by_day": {
-      "text": "Day by day"
-    },
-    "reading_log_days_this_month": {
-      "text": "days this month"
-    },
-    "reading_log_days_this_year": {
-      "text": "days this year"
-    },
-    "reading_log_dialog_body": {
-      "text": "Record a chapter you read on paper or in another app. It counts toward your log, streak and Bible read so far."
-    },
-    "reading_log_earlier_hint": {
-      "text": "Earlier chapters are dated by when each chapter was last opened in Emmaus."
-    },
-    "reading_log_elsewhere_body": {
-      "text": "Read on paper or in another app? Add the chapter so your log, streak and Bible read so far include it."
-    },
-    "reading_log_elsewhere_title": {
-      "text": "Reading done elsewhere"
-    },
-    "reading_log_empty": {
-      "text": "Nothing logged yet. Open a chapter in Emmaus to start your log, or add reading you did elsewhere."
-    },
-    "reading_log_logs_preview": {
-      "text": "Logs {reference} on {date}.",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        },
-        {
-          "name": "date",
-          "type": "string"
-        }
-      ]
-    },
-    "reading_log_progress_hint": {
-      "text": "Based on chapters recorded in your reading history and reading log. Filled books are finished; tinted books are started. Select a book to open it."
-    },
-    "reading_log_ref_error": {
-      "text": "Try a book and chapter, like John 3, Ps 23 or 1 Cor 13."
-    },
-    "reading_log_reference_a11y": {
-      "text": "Reference read, like John 3"
-    },
-    "reading_log_reference_hint": {
-      "text": "Enter a book and chapter, like John 3 or Ps 23."
-    },
-    "reading_log_reference_placeholder": {
-      "text": "John 3 or Ps 23"
-    },
-    "reading_log_remove_a11y": {
-      "text": "Remove {reference} from {date}",
-      "args": [
-        {
-          "name": "reference",
-          "type": "string"
-        },
-        {
-          "name": "date",
-          "type": "string"
-        }
-      ]
-    },
-    "reading_log_rhythm": {
-      "text": "Rhythm"
-    },
-    "reading_log_rhythm_hint": {
-      "text": "Counts come from the chapters in your log and the days you have read in Emmaus (including hand-added reading)."
-    },
-    "reading_log_subtitle": {
-      "text": "What you have read, day by day — chapters opened in Emmaus and readings you add yourself. Kept on this device."
-    },
-    "reading_log_title": {
-      "text": "Reading log"
-    },
-    "verse_actions_memorise": {
-      "text": "Memorise"
-    },
-    "verse_actions_remove_memorise": {
-      "text": "Remove from memory practice"
     }
   }
 }

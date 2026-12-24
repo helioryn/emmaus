@@ -2087,13 +2087,17 @@ private fun DictionaryScreen(bible: DesktopBible) {
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
-        Text("Dictionary", color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
-        Text("Easton, Smith and Hitchcock", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
+        Text(DesktopStrings.text(DesktopStringKeys.dictionary_title), color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
+        Text(DesktopStrings.text(DesktopStringKeys.desktop_dictionary_subtitle), color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(
             value = query, onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Dictionary search" },
-            placeholder = { Text("Word or subject…", fontSize = 15.5.sp) }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().semantics {
+                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_dictionary_search_a11y)
+            },
+            placeholder = {
+                Text(DesktopStrings.text(DesktopStringKeys.dictionary_placeholder), fontSize = 15.5.sp)
+            }, singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = c.surface, unfocusedContainerColor = c.surface,
@@ -2105,10 +2109,14 @@ private fun DictionaryScreen(bible: DesktopBible) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Chip("All", source == null) { source = null }
+            Chip(DesktopStrings.text(DesktopStringKeys.common_action_all), source == null) { source = null }
             sources.forEach { name -> Chip(name, source == name) { source = name } }
         }
-        Text("${entries.size} entries", color = c.muted, fontSize = DesktopType.caption)
+        Text(
+            DesktopStrings.plural(DesktopStringKeys.dictionary_entries_count, entries.size),
+            color = c.muted,
+            fontSize = DesktopType.caption
+        )
         Spacer(Modifier.height(8.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(entries, key = { it.id }) { entry ->
@@ -2117,7 +2125,10 @@ private fun DictionaryScreen(bible: DesktopBible) {
                         .controlFocusRing(RoundedCornerShape(12.dp))
                         .semantics { role = Role.Button }
                         .clickable(
-                            onClickLabel = "Open dictionary entry ${entry.headword}",
+                            onClickLabel = DesktopStrings.text(
+                                DesktopStringKeys.desktop_dictionary_open_entry_a11y,
+                                entry.headword
+                            ),
                             role = Role.Button
                         ) { selected = entry }.padding(14.dp)
                 ) {
@@ -2138,7 +2149,14 @@ private fun DictionaryScreen(bible: DesktopBible) {
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .semantics { paneTitle = DesktopA11y.dialogTitle("Dictionary: ${entry.headword}") }
+                    .semantics {
+                        paneTitle = DesktopA11y.dialogTitle(
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_dictionary_dialog_title,
+                                entry.headword
+                            )
+                        )
+                    }
                     .background(c.surface)
                     .padding(24.dp)
             ) {
@@ -2152,14 +2170,16 @@ private fun DictionaryScreen(bible: DesktopBible) {
                         modifier = Modifier.weight(1f).semantics { heading() }
                     )
                     Text(
-                        "Close",
+                        DesktopStrings.text(DesktopStringKeys.common_action_close),
                         color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
                         modifier = Modifier
                             .clip(RoundedCornerShape(99.dp))
                             .controlFocusRing()
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Close dictionary entry"
+                                contentDescription = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_dictionary_close_entry_a11y
+                                )
                             }
                             .clickable(role = Role.Button) { selected = null }
                             .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -2200,13 +2220,17 @@ private fun TopicsScreen(bible: DesktopBible) {
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
-        Text("Topics", color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
-        Text("Nave's Topical Bible", color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
+        Text(DesktopStrings.text(DesktopStringKeys.topics_title), color = c.ink, fontFamily = ReadingFont, fontSize = DesktopType.title, fontWeight = FontWeight.SemiBold)
+        Text(DesktopStrings.text(DesktopStringKeys.desktop_topics_subtitle), color = c.muted, fontSize = 14.5.sp, modifier = Modifier.padding(top = 2.dp))
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(
             value = query, onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Topics search" },
-            placeholder = { Text("Subject or word…", fontSize = 15.5.sp) }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().semantics {
+                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_topics_search_a11y)
+            },
+            placeholder = {
+                Text(DesktopStrings.text(DesktopStringKeys.topics_placeholder), fontSize = 15.5.sp)
+            }, singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = c.surface, unfocusedContainerColor = c.surface,
@@ -2222,7 +2246,11 @@ private fun TopicsScreen(bible: DesktopBible) {
                 sections.forEach { name -> Chip(name, section == name) { section = name } }
             }
         }
-        Text("${entries.size} subjects", color = c.muted, fontSize = DesktopType.caption)
+        Text(
+            DesktopStrings.plural(DesktopStringKeys.topics_subjects_count, entries.size),
+            color = c.muted,
+            fontSize = DesktopType.caption
+        )
         Spacer(Modifier.height(8.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(entries, key = { it.id }) { entry ->
@@ -2231,7 +2259,10 @@ private fun TopicsScreen(bible: DesktopBible) {
                         .controlFocusRing(RoundedCornerShape(12.dp))
                         .semantics { role = Role.Button }
                         .clickable(
-                            onClickLabel = "Open topic ${entry.subject}",
+                            onClickLabel = DesktopStrings.text(
+                                DesktopStringKeys.desktop_topics_open_a11y,
+                                entry.subject
+                            ),
                             role = Role.Button
                         ) { selected = entry }.padding(14.dp)
                 ) {
@@ -2248,7 +2279,14 @@ private fun TopicsScreen(bible: DesktopBible) {
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .semantics { paneTitle = DesktopA11y.dialogTitle("Topic: ${entry.subject}") }
+                    .semantics {
+                        paneTitle = DesktopA11y.dialogTitle(
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_topics_dialog_title,
+                                entry.subject
+                            )
+                        )
+                    }
                     .background(c.surface)
                     .padding(24.dp)
             ) {
@@ -2262,14 +2300,16 @@ private fun TopicsScreen(bible: DesktopBible) {
                         modifier = Modifier.weight(1f).semantics { heading() }
                     )
                     Text(
-                        "Close",
+                        DesktopStrings.text(DesktopStringKeys.common_action_close),
                         color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.Medium,
                         modifier = Modifier
                             .clip(RoundedCornerShape(99.dp))
                             .controlFocusRing()
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Close topic"
+                                contentDescription = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_topics_close_a11y
+                                )
                             }
                             .clickable(role = Role.Button) { selected = null }
                             .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -2304,7 +2344,7 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
             .semantics {
                 role = Role.Tab
                 this.selected = active
-                contentDescription = "$label filter"
+                contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_filter_a11y, label)
             }
             .padding(horizontal = 16.dp, vertical = 9.dp)
     )

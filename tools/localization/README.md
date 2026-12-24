@@ -7,11 +7,11 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`, 1028 keys) |
-| Spanish | `localization/es.json` | AI-drafted full table (1028/1028 keys), **pending native review** |
-| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1028/1028 keys), **pending native review** |
-| French | `localization/fr.json` | AI-drafted full table (1028/1028 keys), **pending native review** |
-| German | `localization/de.json` | AI-drafted full table (1028/1028 keys), **pending native review** |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 1120 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (1120/1120 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1120/1120 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (1120/1120 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (1120/1120 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
 Translations are AI-drafted from `en.json` against the biblical-term glossary
@@ -235,24 +235,31 @@ translation codes, licence names or attribution URLs.
 - **Speech UI/status** (`DesktopSpeechUi.kt`), **Updates card**
   (`DesktopUpdateUi.kt`), **share card preview dialogs + mark card image label**
   (`DesktopShareCardDialogs.kt`, `DesktopShareCards.kt`) — pass 2.
-- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1028).
+- **Notebook** (`DesktopNotebook.kt` — notes/highlights/bookmarks tabs, search,
+  tag filter, export, edit/remove actions, empty states), **Translations & packs**
+  (`DesktopPacks.kt` — catalogue, download/cancel/import/remove messages,
+  offline errors, installed/bundled rows), **Dictionary & Topics**
+  (`DesktopApp.kt` Dictionary/Topics composables and shared filter chips) and
+  the **chapter handout PDF labels** (`DesktopHandoutPdf.kt` — page footer,
+  notes heading, credit/prepared lines, unsupported-glyph notices and script
+  names) and **update helper strings** (`DesktopUpdates.kt` download labels,
+  install hints and error messages) — pass 3.
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1120).
 - **Still hardcoded English (next slices):** desktop Reader
   (`DesktopApp.kt`/`DesktopReading.kt` and reader helpers), Search
   (`DesktopSearch.kt`/`DesktopSearchScreen.kt` + `ReferenceJumpDialog`),
-  Notebook incl. highlights and bookmarks (`DesktopNotebook.kt`,
-  `DesktopExports.kt` export text), Dictionary/Topics, Translations & packs
-  (`DesktopPacks.kt`/`DesktopPackStore.kt`), Reading plans
-  (`DesktopPlans.kt`/`DesktopPlansScreen.kt`, `TodayReadingCard`), Sermons
-  (`DesktopSermons.kt`/`DesktopSermonsScreen.kt`), Memory
-  (`DesktopMemory.kt`/`DesktopMemoryScreen.kt`), reading log screen
+  Reading plans (`DesktopPlans.kt`/`DesktopPlansScreen.kt`,
+  `TodayReadingCard`), Sermons (`DesktopSermons.kt`/`DesktopSermonsScreen.kt`;
+  the shared `SermonTemplate` titles/summaries/prompts are still English data),
+  Memory (`DesktopMemory.kt`/`DesktopMemoryScreen.kt`), reading log screen
   (`DesktopReadingLogScreen.kt`), verse actions (`DesktopVerseActions.kt`),
-  chapter handout PDF (`DesktopHandoutPdf.kt`), update helper strings
-  (`DesktopUpdates.kt` download labels/install hints/error messages),
-  speech engine status messages (`DesktopSpeech.kt`), backup/export errors from
-  `DesktopBackup.kt`/`DesktopExports.kt`, library/pack download errors
-  (`DesktopLibrary.kt`, `DesktopPackStore.kt`), and the remaining helper
-  widgets/menus in `DesktopApp.kt`, `DesktopKeybindings.kt` and
-  `DesktopDailyVerse.kt`.
+  notebook/backup Markdown export headings and errors (`DesktopExports.kt`,
+  `DesktopBackup.kt`), speech engine status messages
+  (`DesktopSpeech.kt`), library/pack store download errors (`DesktopLibrary.kt`,
+  `DesktopPackStore.kt`), share card render errors/filenames
+  (`DesktopShareCards.kt`), and the remaining reader/help menus and widgets in
+  `DesktopApp.kt`/`DesktopDailyVerse.kt` (`DesktopKeybindings.kt` holds key
+  names/symbols, not prose).
 - On macOS/iOS only the generated `L10nGenerated.swift` table and `L10n.swift`
   runtime exist; SwiftUI views are not migrated yet, there is no in-app
   language picker or `CFBundleLocalizations` entry, and `ios/project.yml` needs
