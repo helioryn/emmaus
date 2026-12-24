@@ -1009,7 +1009,7 @@ struct StudyPanel: View {
                     .frame(height: 220)
             } else {
                 commentarySection
-                Text("Matthew Henry, Jamieson–Fausset–Brown, Geneva, Scofield, and Tyndale Open Study Notes are public domain or openly licensed. MacArthur's study notes are copyrighted and are linked, not bundled.")
+                Text("Matthew Henry, Jamieson–Fausset–Brown, Geneva, John Gill, John Lightfoot, and Scofield are public domain; Tyndale Open Study Notes are CC BY-SA 4.0. MacArthur's study notes are copyrighted and are linked, not bundled.")
                     .panelFont(9.5)
                     .foregroundColor(t.secondary.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1158,7 +1158,7 @@ struct StudyPanel: View {
     }
 
     private func preferredWork(_ works: [String]) -> String {
-        for w in ["tyndale", "matthew-henry", "jamieson-fausset-brown", "geneva", "scofield"] {
+        for w in ["tyndale", "matthew-henry", "jamieson-fausset-brown", "geneva", "scofield", "john-gill", "lightfoot"] {
             if works.contains(w) { return w }
         }
         return works.first ?? ""

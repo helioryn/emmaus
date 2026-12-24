@@ -939,6 +939,9 @@
     "desktop_nav_memory": {
       "text": "Auswendiglernen"
     },
+    "desktop_nav_study": {
+      "text": "Studientisch"
+    },
     "desktop_open_milestone_a11y": {
       "args": [
         {
@@ -3702,7 +3705,7 @@
           "type": "string"
         }
       ],
-      "text": "Emmaus {version} · eine Studienbibel für Android.\n\n42 Offline-Bibeln: KJV mit Strong und roten Buchstaben, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, dazu Chinesisch, Spanisch, Französisch, Deutsch, Portugiesisch, Russisch, Koreanisch, Japanisch, Türkisch, Vietnamesisch, Thailändisch und mehr. Hebräische WLC, griechisches Neues Testament, Vulgata und arabische Van Dyck. Gemeinfreie Texte mit freundlicher Genehmigung von eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible-Lexika und Interlinear (CC BY 4.0). Querverweise von openbible.info (CC BY). Gemeinfreie Kommentare und Wörterbücher."
+      "text": "Emmaus {version} · eine Studienbibel für Android.\n\n42 Offline-Bibeln: KJV mit Strong und roten Buchstaben, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, dazu Chinesisch, Spanisch, Französisch, Deutsch, Portugiesisch, Russisch, Koreanisch, Japanisch, Türkisch, Vietnamesisch, Thailändisch und mehr. Hebräische WLC, griechisches Neues Testament, Vulgata und arabische Van Dyck. Gemeinfreie Texte mit freundlicher Genehmigung von eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible-Lexika und Interlinear (CC BY 4.0). Querverweise von openbible.info (CC BY). Kommentare: Matthew Henry, Jamieson–Fausset–Brown, Genfer Notizen, John Gill und John Lightfoot (gemeinfrei); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (gemeinfrei). Gemeinfreie Wörterbücher."
     },
     "settings_about_licence": {
       "text": "Quellcode verfügbar unter der PolyForm Noncommercial License 1.0.0. Kostenlos für persönliche, kirchliche, schulische, gemeinnützige und behördliche Nutzung; gewerbliche Nutzung erfordert eine kostenpflichtige Lizenz."

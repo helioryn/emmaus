@@ -37,6 +37,7 @@ data class DesktopKeyChord(
 enum class DesktopMenuAction(val labelKey: String) {
     NAV_HOME(DesktopStringKeys.app_tab_home),
     NAV_READ(DesktopStringKeys.app_tab_read),
+    NAV_STUDY(DesktopStringKeys.desktop_nav_study),
     NAV_SEARCH(DesktopStringKeys.app_tab_search),
     NAV_NOTES(DesktopStringKeys.notebook_title),
     NAV_DICTIONARY(DesktopStringKeys.dictionary_title),
@@ -257,6 +258,7 @@ object DesktopMenuModel {
             entries = listOf(
                 DesktopMenuItem(DesktopMenuAction.NAV_HOME),
                 DesktopMenuItem(DesktopMenuAction.NAV_READ),
+                DesktopMenuItem(DesktopMenuAction.NAV_STUDY),
                 DesktopMenuItem(DesktopMenuAction.NAV_SEARCH),
                 DesktopMenuItem(DesktopMenuAction.NAV_NOTES),
                 DesktopMenuSeparator,
