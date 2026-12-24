@@ -52,8 +52,25 @@ jobs:
 
       - name: Verify the bundle
         run: |
+          set -euo pipefail
           test -x "dist/Emmaus-nodb.app/Contents/MacOS/Emmaus"
           plutil -lint "dist/Emmaus-nodb.app/Contents/Info.plist"
+          # The DMG must run on both Apple Silicon and Intel Macs.
+          check_universal() {
+            local bin="$1" label="$2" archs
+            archs="$(lipo -archs "$bin")"
+            echo "$label: $archs"
+            case " $archs " in *" arm64 "*) ;; *)
+              echo "error: $label is missing the arm64 slice (lipo -archs: $archs)" >&2; return 1 ;;
+            esac
+            case " $archs " in *" x86_64 "*) ;; *)
+              echo "error: $label is missing the x86_64 slice (lipo -archs: $archs)" >&2; return 1 ;;
+            esac
+          }
+          check_universal "dist/Emmaus-nodb.app/Contents/MacOS/Emmaus" "Emmaus"
+          SPARKLE_BIN="dist/Emmaus-nodb.app/Contents/Frameworks/Sparkle.framework/Sparkle"
+          [ -e "$SPARKLE_BIN" ] || SPARKLE_BIN="dist/Emmaus-nodb.app/Contents/Frameworks/Sparkle.framework/Versions/Current/Sparkle"
+          if [ -e "$SPARKLE_BIN" ]; then check_universal "$SPARKLE_BIN" "Sparkle"; fi
 
   android:
     name: Android build

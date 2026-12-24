@@ -81,7 +81,10 @@ open dist/Emmaus.app
 
 Swift 5.9+, macOS 14+. The build uses `swift build` against the locally installed
 SDK; if your Xcode/Command Line Tools version differs from `SDK` in
-`build_app.sh`, point it at yours.
+`build_app.sh`, point it at yours. `build_app.sh` builds a universal binary
+(`arm64` + `x86_64`) and checks with `lipo -archs` that both slices are present
+in the app executable and Sparkle framework; the released app must run on both
+Apple Silicon and Intel Macs.
 
 ### Android
 
