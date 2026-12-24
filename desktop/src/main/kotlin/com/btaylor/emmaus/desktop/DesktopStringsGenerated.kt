@@ -113,6 +113,8 @@ internal object DesktopStringKeys {
     const val desktop_about_version_subtitle = "desktop_about_version_subtitle"
     const val desktop_about_welcome_body = "desktop_about_welcome_body"
     const val desktop_about_ytc_link = "desktop_about_ytc_link"
+    const val desktop_back_home_a11y = "desktop_back_home_a11y"
+    const val desktop_close_milestone_a11y = "desktop_close_milestone_a11y"
     const val desktop_first_run_choose_dialog = "desktop_first_run_choose_dialog"
     const val desktop_first_run_choose_file = "desktop_first_run_choose_file"
     const val desktop_first_run_download_failed = "desktop_first_run_download_failed"
@@ -126,6 +128,44 @@ internal object DesktopStringKeys {
     const val desktop_first_run_progress_downloaded = "desktop_first_run_progress_downloaded"
     const val desktop_first_run_saved_note = "desktop_first_run_saved_note"
     const val desktop_first_run_welcome = "desktop_first_run_welcome"
+    const val desktop_follow_activate_thread_a11y = "desktop_follow_activate_thread_a11y"
+    const val desktop_follow_add_current = "desktop_follow_add_current"
+    const val desktop_follow_add_current_a11y = "desktop_follow_add_current_a11y"
+    const val desktop_follow_back_paths_a11y = "desktop_follow_back_paths_a11y"
+    const val desktop_follow_cancel_rename_a11y = "desktop_follow_cancel_rename_a11y"
+    const val desktop_follow_delete_thread_a11y = "desktop_follow_delete_thread_a11y"
+    const val desktop_follow_empty_text = "desktop_follow_empty_text"
+    const val desktop_follow_following_thread_a11y = "desktop_follow_following_thread_a11y"
+    const val desktop_follow_new_thread_a11y = "desktop_follow_new_thread_a11y"
+    const val desktop_follow_open_path_a11y = "desktop_follow_open_path_a11y"
+    const val desktop_follow_open_ref_a11y = "desktop_follow_open_ref_a11y"
+    const val desktop_follow_open_thread_a11y = "desktop_follow_open_thread_a11y"
+    const val desktop_follow_path_count = "desktop_follow_path_count"
+    const val desktop_follow_rename_thread_a11y = "desktop_follow_rename_thread_a11y"
+    const val desktop_follow_save_name_a11y = "desktop_follow_save_name_a11y"
+    const val desktop_follow_stop_a11y = "desktop_follow_stop_a11y"
+    const val desktop_follow_thread_name = "desktop_follow_thread_name"
+    const val desktop_home_continue_a11y = "desktop_home_continue_a11y"
+    const val desktop_home_follow_hint = "desktop_home_follow_hint"
+    const val desktop_home_go_to_a11y = "desktop_home_go_to_a11y"
+    const val desktop_home_go_to_bible_reference_a11y = "desktop_home_go_to_bible_reference_a11y"
+    const val desktop_home_go_to_button = "desktop_home_go_to_button"
+    const val desktop_home_go_to_reference = "desktop_home_go_to_reference"
+    const val desktop_home_open_book_a11y = "desktop_home_open_book_a11y"
+    const val desktop_home_open_follow_a11y = "desktop_home_open_follow_a11y"
+    const val desktop_home_open_journey_a11y = "desktop_home_open_journey_a11y"
+    const val desktop_home_open_where_left = "desktop_home_open_where_left"
+    const val desktop_home_quick_actions = "desktop_home_quick_actions"
+    const val desktop_home_quick_packs = "desktop_home_quick_packs"
+    const val desktop_home_quick_plans = "desktop_home_quick_plans"
+    const val desktop_home_reference_hint = "desktop_home_reference_hint"
+    const val desktop_home_reference_placeholder = "desktop_home_reference_placeholder"
+    const val desktop_home_verse_today_a11y = "desktop_home_verse_today_a11y"
+    const val desktop_home_verse_today_body = "desktop_home_verse_today_body"
+    const val desktop_home_welcome_body = "desktop_home_welcome_body"
+    const val desktop_journey_mark_counter = "desktop_journey_mark_counter"
+    const val desktop_journey_marks_progress = "desktop_journey_marks_progress"
+    const val desktop_journey_next_mark_line = "desktop_journey_next_mark_line"
     const val desktop_link_open_failed = "desktop_link_open_failed"
     const val desktop_menu_check_updates = "desktop_menu_check_updates"
     const val desktop_menu_file = "desktop_menu_file"
@@ -141,7 +181,12 @@ internal object DesktopStringKeys {
     const val desktop_menu_source_repository = "desktop_menu_source_repository"
     const val desktop_menu_stop_reading = "desktop_menu_stop_reading"
     const val desktop_menu_welcome_tour = "desktop_menu_welcome_tour"
+    const val desktop_milestone_a11y = "desktop_milestone_a11y"
+    const val desktop_milestone_dismiss_a11y = "desktop_milestone_dismiss_a11y"
+    const val desktop_milestone_tap_continue = "desktop_milestone_tap_continue"
     const val desktop_nav_memory = "desktop_nav_memory"
+    const val desktop_open_milestone_a11y = "desktop_open_milestone_a11y"
+    const val desktop_path_progress = "desktop_path_progress"
     const val desktop_platform_preview = "desktop_platform_preview"
     const val desktop_screen_about = "desktop_screen_about"
     const val desktop_settings_about_licences = "desktop_settings_about_licences"
@@ -194,6 +239,32 @@ internal object DesktopStringKeys {
     const val desktop_settings_theme = "desktop_settings_theme"
     const val desktop_settings_theme_a11y = "desktop_settings_theme_a11y"
     const val desktop_settings_translation_packs = "desktop_settings_translation_packs"
+    const val desktop_share_background = "desktop_share_background"
+    const val desktop_share_background_a11y = "desktop_share_background_a11y"
+    const val desktop_share_card = "desktop_share_card"
+    const val desktop_share_close_preview_a11y = "desktop_share_close_preview_a11y"
+    const val desktop_share_local_only = "desktop_share_local_only"
+    const val desktop_share_mark_kind = "desktop_share_mark_kind"
+    const val desktop_share_mark_preview_a11y = "desktop_share_mark_preview_a11y"
+    const val desktop_share_mark_title = "desktop_share_mark_title"
+    const val desktop_share_save_card = "desktop_share_save_card"
+    const val desktop_share_save_mark_dialog = "desktop_share_save_mark_dialog"
+    const val desktop_share_save_verse_dialog = "desktop_share_save_verse_dialog"
+    const val desktop_share_saved = "desktop_share_saved"
+    const val desktop_share_verse_kind = "desktop_share_verse_kind"
+    const val desktop_share_verse_preview_a11y = "desktop_share_verse_preview_a11y"
+    const val desktop_share_verse_title = "desktop_share_verse_title"
+    const val desktop_speech_preset_a11y = "desktop_speech_preset_a11y"
+    const val desktop_speech_preset_item = "desktop_speech_preset_item"
+    const val desktop_speech_retry_a11y = "desktop_speech_retry_a11y"
+    const val desktop_speech_speaking = "desktop_speech_speaking"
+    const val desktop_speech_speed_a11y = "desktop_speech_speed_a11y"
+    const val desktop_speech_speed_note = "desktop_speech_speed_note"
+    const val desktop_speech_speed_subtitle = "desktop_speech_speed_subtitle"
+    const val desktop_speech_stop = "desktop_speech_stop"
+    const val desktop_speech_stop_a11y = "desktop_speech_stop_a11y"
+    const val desktop_speed_default = "desktop_speed_default"
+    const val desktop_speed_original = "desktop_speed_original"
     const val desktop_support_no_donation_page = "desktop_support_no_donation_page"
     const val desktop_support_summary = "desktop_support_summary"
     const val desktop_tour_finish = "desktop_tour_finish"
@@ -220,6 +291,17 @@ internal object DesktopStringKeys {
     const val desktop_tour_skip_a11y = "desktop_tour_skip_a11y"
     const val desktop_tour_step_a11y = "desktop_tour_step_a11y"
     const val desktop_tour_welcome_body = "desktop_tour_welcome_body"
+    const val desktop_update_auto_a11y = "desktop_update_auto_a11y"
+    const val desktop_update_auto_body = "desktop_update_auto_body"
+    const val desktop_update_auto_title = "desktop_update_auto_title"
+    const val desktop_update_available = "desktop_update_available"
+    const val desktop_update_footer = "desktop_update_footer"
+    const val desktop_update_offline_note = "desktop_update_offline_note"
+    const val desktop_update_open_release = "desktop_update_open_release"
+    const val desktop_update_privacy = "desktop_update_privacy"
+    const val desktop_update_subtitle = "desktop_update_subtitle"
+    const val desktop_update_title = "desktop_update_title"
+    const val desktop_update_up_to_date = "desktop_update_up_to_date"
     const val desktop_version_line = "desktop_version_line"
     const val desktop_window_library_error = "desktop_window_library_error"
     const val desktop_window_opening = "desktop_window_opening"
@@ -855,7 +937,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(844)
+        val map = LinkedHashMap<String, DesktopString>(926)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -964,6 +1046,8 @@ internal object DesktopStringsGenerated {
         map["desktop_about_version_subtitle"] = DesktopString(args = listOf(DesktopArg("version", "string"), DesktopArg("platform", "string")), text = "{version} · a personal study Bible for {platform}. Free, offline, no account.")
         map["desktop_about_welcome_body"] = DesktopString(text = "See a short tour of what Emmaus does, or replay it any time.")
         map["desktop_about_ytc_link"] = DesktopString(text = "YTC on eBible.org")
+        map["desktop_back_home_a11y"] = DesktopString(text = "Back to Home")
+        map["desktop_close_milestone_a11y"] = DesktopString(text = "Close milestone details")
         map["desktop_first_run_choose_dialog"] = DesktopString(text = "Choose bible.db")
         map["desktop_first_run_choose_file"] = DesktopString(text = "Choose file…")
         map["desktop_first_run_download_failed"] = DesktopString(args = listOf(DesktopArg("error", "string")), text = "Download failed ({error}).")
@@ -977,6 +1061,44 @@ internal object DesktopStringsGenerated {
         map["desktop_first_run_progress_downloaded"] = DesktopString(args = listOf(DesktopArg("downloaded", "string")), text = "{downloaded} downloaded")
         map["desktop_first_run_saved_note"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "Downloads are saved to {path}. You can also launch Emmaus with --db=/path/to/bible.db or set EMMAUS_DB.")
         map["desktop_first_run_welcome"] = DesktopString(text = "Welcome to Emmaus")
+        map["desktop_follow_activate_thread_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Activate thread {title}")
+        map["desktop_follow_add_current"] = DesktopString(text = "Add current passage to thread")
+        map["desktop_follow_add_current_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Add current passage {reference} to thread")
+        map["desktop_follow_back_paths_a11y"] = DesktopString(text = "Back to all guided paths")
+        map["desktop_follow_cancel_rename_a11y"] = DesktopString(text = "Cancel renaming thread")
+        map["desktop_follow_delete_thread_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Delete thread {title}")
+        map["desktop_follow_empty_text"] = DesktopString(text = "Select a verse in Read, open the study panel and click a cross-reference (or Add current passage to thread above) to begin a thread. Threads save as you go.")
+        map["desktop_follow_following_thread_a11y"] = DesktopString(text = "Following thread")
+        map["desktop_follow_new_thread_a11y"] = DesktopString(text = "Start a new thread")
+        map["desktop_follow_open_path_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Open guided path {title}")
+        map["desktop_follow_open_ref_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Open {reference}")
+        map["desktop_follow_open_thread_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string"), DesktopArg("reference", "string")), text = "Open thread {title} at {reference}")
+        map["desktop_follow_path_count"] = DesktopString(args = listOf(DesktopArg("done", "int"), DesktopArg("total", "int")), text = "{done} / {total}")
+        map["desktop_follow_rename_thread_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Rename thread {title}")
+        map["desktop_follow_save_name_a11y"] = DesktopString(text = "Save thread name")
+        map["desktop_follow_stop_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int"), DesktopArg("reference", "string")), text = "Stop {number}, {reference}")
+        map["desktop_follow_thread_name"] = DesktopString(text = "Thread name")
+        map["desktop_home_continue_a11y"] = DesktopString(args = listOf(DesktopArg("book", "string"), DesktopArg("chapter", "int")), text = "Continue reading {book} {chapter}")
+        map["desktop_home_follow_hint"] = DesktopString(text = "Click a cross-reference in Study and it is saved as you go.")
+        map["desktop_home_go_to_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Go to {reference}")
+        map["desktop_home_go_to_bible_reference_a11y"] = DesktopString(text = "Go to Bible reference")
+        map["desktop_home_go_to_button"] = DesktopString(text = "Go")
+        map["desktop_home_go_to_reference"] = DesktopString(text = "Go to reference")
+        map["desktop_home_open_book_a11y"] = DesktopString(args = listOf(DesktopArg("book", "string"), DesktopArg("chapter", "int")), text = "Open {book} {chapter}")
+        map["desktop_home_open_follow_a11y"] = DesktopString(text = "Open Follow: threads and guided paths")
+        map["desktop_home_open_journey_a11y"] = DesktopString(text = "Open Journey: reading rhythm")
+        map["desktop_home_open_where_left"] = DesktopString(text = "Open where you left off →")
+        map["desktop_home_quick_actions"] = DesktopString(text = "Quick actions")
+        map["desktop_home_quick_packs"] = DesktopString(text = "Packs")
+        map["desktop_home_quick_plans"] = DesktopString(text = "Plans")
+        map["desktop_home_reference_hint"] = DesktopString(text = "Try a book name and chapter, like John 3:16 or Ps 23.")
+        map["desktop_home_reference_placeholder"] = DesktopString(text = "John 3:16, Ps 23…")
+        map["desktop_home_verse_today_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Open verse for today: {reference}")
+        map["desktop_home_verse_today_body"] = DesktopString(text = "Open the passage to read today's verse.")
+        map["desktop_home_welcome_body"] = DesktopString(text = "Welcome back. Your reading, rhythm and threads stay on this device.")
+        map["desktop_journey_mark_counter"] = DesktopString(args = listOf(DesktopArg("current", "int"), DesktopArg("target", "int")), text = "{current} / {target}")
+        map["desktop_journey_marks_progress"] = DesktopString(args = listOf(DesktopArg("earned", "int"), DesktopArg("total", "int")), text = "{earned} of {total}")
+        map["desktop_journey_next_mark_line"] = DesktopString(args = listOf(DesktopArg("title", "string"), DesktopArg("remaining", "int")), text = "Next mark: {title} · {remaining} to go")
         map["desktop_link_open_failed"] = DesktopString(args = listOf(DesktopArg("url", "string")), text = "Could not open {url}. Copy the address into your browser.")
         map["desktop_menu_check_updates"] = DesktopString(text = "Check for updates…")
         map["desktop_menu_file"] = DesktopString(text = "File")
@@ -992,7 +1114,12 @@ internal object DesktopStringsGenerated {
         map["desktop_menu_source_repository"] = DesktopString(text = "Source repository")
         map["desktop_menu_stop_reading"] = DesktopString(text = "Stop reading")
         map["desktop_menu_welcome_tour"] = DesktopString(text = "Welcome tour")
+        map["desktop_milestone_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Milestone: {title}")
+        map["desktop_milestone_dismiss_a11y"] = DesktopString(text = "Dismiss milestone celebration")
+        map["desktop_milestone_tap_continue"] = DesktopString(text = "Click anywhere to continue")
         map["desktop_nav_memory"] = DesktopString(text = "Memory")
+        map["desktop_open_milestone_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Open {title}")
+        map["desktop_path_progress"] = DesktopString(args = listOf(DesktopArg("done", "int"), DesktopArg("total", "int")), text = "{done} of {total}")
         map["desktop_platform_preview"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "{platform} preview")
         map["desktop_screen_about"] = DesktopString(text = "About")
         map["desktop_settings_about_licences"] = DesktopString(text = "About, licences & support")
@@ -1045,6 +1172,32 @@ internal object DesktopStringsGenerated {
         map["desktop_settings_theme"] = DesktopString(text = "Theme")
         map["desktop_settings_theme_a11y"] = DesktopString(args = listOf(DesktopArg("theme", "string")), text = "{theme} theme")
         map["desktop_settings_translation_packs"] = DesktopString(text = "Translation packs")
+        map["desktop_share_background"] = DesktopString(args = listOf(DesktopArg("current", "int"), DesktopArg("total", "int")), text = "Background {current}/{total}")
+        map["desktop_share_background_a11y"] = DesktopString(args = listOf(DesktopArg("current", "int"), DesktopArg("total", "int")), text = "Change verse card background ({current} of {total})")
+        map["desktop_share_card"] = DesktopString(text = "Share card")
+        map["desktop_share_close_preview_a11y"] = DesktopString(args = listOf(DesktopArg("kind", "string")), text = "Close {kind} preview")
+        map["desktop_share_local_only"] = DesktopString(text = "Saved on this computer only. Nothing is uploaded.")
+        map["desktop_share_mark_kind"] = DesktopString(text = "mark card")
+        map["desktop_share_mark_preview_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Mark card preview for {title}")
+        map["desktop_share_mark_title"] = DesktopString(text = "Mark card")
+        map["desktop_share_save_card"] = DesktopString(text = "Save card…")
+        map["desktop_share_save_mark_dialog"] = DesktopString(text = "Save mark card")
+        map["desktop_share_save_verse_dialog"] = DesktopString(text = "Save verse card")
+        map["desktop_share_saved"] = DesktopString(args = listOf(DesktopArg("kind", "string"), DesktopArg("path", "string")), text = "Saved {kind} to {path}")
+        map["desktop_share_verse_kind"] = DesktopString(text = "verse card")
+        map["desktop_share_verse_preview_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Verse card preview for {reference}")
+        map["desktop_share_verse_title"] = DesktopString(text = "Verse card")
+        map["desktop_speech_preset_a11y"] = DesktopString(args = listOf(DesktopArg("name", "string"), DesktopArg("label", "string")), text = "Set reading speed to {name}, {label}")
+        map["desktop_speech_preset_item"] = DesktopString(args = listOf(DesktopArg("name", "string"), DesktopArg("label", "string")), text = "{name} · {label}")
+        map["desktop_speech_retry_a11y"] = DesktopString(text = "Retry speech engine detection")
+        map["desktop_speech_speaking"] = DesktopString(args = listOf(DesktopArg("label", "string"), DesktopArg("speed", "string")), text = "Reading aloud: {label} · {speed}")
+        map["desktop_speech_speed_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Reading speed: {label}. Change reading speed")
+        map["desktop_speech_speed_note"] = DesktopString(text = "Applies to read-aloud on this computer. Slower is on the left; 1.0× is the earlier pace, and the default is slower.")
+        map["desktop_speech_speed_subtitle"] = DesktopString(text = "Read-aloud speed · 1.0× is the earlier pace")
+        map["desktop_speech_stop"] = DesktopString(text = "Stop")
+        map["desktop_speech_stop_a11y"] = DesktopString(text = "Stop reading aloud")
+        map["desktop_speed_default"] = DesktopString(text = "Default")
+        map["desktop_speed_original"] = DesktopString(text = "Original speed")
         map["desktop_support_no_donation_page"] = DesktopString(text = "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps.")
         map["desktop_support_summary"] = DesktopString(text = "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. Sponsoring is entirely optional: it does not unlock features and never buys influence over the text, the notes, or the study material.")
         map["desktop_tour_finish"] = DesktopString(text = "Finish")
@@ -1071,6 +1224,17 @@ internal object DesktopStringsGenerated {
         map["desktop_tour_skip_a11y"] = DesktopString(text = "Skip the welcome tour")
         map["desktop_tour_step_a11y"] = DesktopString(args = listOf(DesktopArg("step", "int"), DesktopArg("total", "int")), text = "Step {step} of {total}")
         map["desktop_tour_welcome_body"] = DesktopString(text = "A study Bible that lives on this computer: four bundled translations (KJV, BSB, Hebrew and Greek), commentary, cross-references and notes. No account, no ads, no telemetry.")
+        map["desktop_update_auto_a11y"] = DesktopString(text = "Check for updates automatically once a day")
+        map["desktop_update_auto_body"] = DesktopString(text = "Off by default. When on, checks GitHub at most once every 24 hours at launch; nothing else is sent.")
+        map["desktop_update_auto_title"] = DesktopString(text = "Check once a day automatically")
+        map["desktop_update_available"] = DesktopString(args = listOf(DesktopArg("version", "string"), DesktopArg("current", "string")), text = "Update available: {version} (you have {current}).")
+        map["desktop_update_footer"] = DesktopString(text = "When there is no connection the check shows a plain message instead of failing silently. Nothing is downloaded or installed from here.")
+        map["desktop_update_offline_note"] = DesktopString(text = "Emmaus stays fully usable offline. Try again when you have a connection.")
+        map["desktop_update_open_release"] = DesktopString(text = "Open release page")
+        map["desktop_update_privacy"] = DesktopString(text = "One read-only request to GitHub Releases. No account, no telemetry.")
+        map["desktop_update_subtitle"] = DesktopString(args = listOf(DesktopArg("version", "string")), text = "Emmaus {version} · checks GitHub Releases; never installs updates automatically.")
+        map["desktop_update_title"] = DesktopString(text = "Updates")
+        map["desktop_update_up_to_date"] = DesktopString(args = listOf(DesktopArg("version", "string")), text = "Emmaus {version} is up to date.")
         map["desktop_version_line"] = DesktopString(args = listOf(DesktopArg("app", "string"), DesktopArg("version", "string"), DesktopArg("platform", "string")), text = "{app} {version} · {platform}")
         map["desktop_window_library_error"] = DesktopString(text = "Library error")
         map["desktop_window_opening"] = DesktopString(text = "Opening library")

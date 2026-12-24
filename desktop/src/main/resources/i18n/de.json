@@ -521,6 +521,12 @@
     "desktop_about_ytc_link": {
       "text": "YTC auf eBible.org"
     },
+    "desktop_back_home_a11y": {
+      "text": "Zurück zum Start"
+    },
+    "desktop_close_milestone_a11y": {
+      "text": "Details der Marke schließen"
+    },
     "desktop_first_run_choose_dialog": {
       "text": "bible.db auswählen"
     },
@@ -622,6 +628,248 @@
     "desktop_first_run_welcome": {
       "text": "Willkommen bei Emmaus"
     },
+    "desktop_follow_activate_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Faden {title} aktivieren"
+    },
+    "desktop_follow_add_current": {
+      "text": "Aktuellen Abschnitt zum Faden hinzufügen"
+    },
+    "desktop_follow_add_current_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Aktuellen Abschnitt {reference} zum Faden hinzufügen"
+    },
+    "desktop_follow_back_paths_a11y": {
+      "text": "Zurück zu allen geführten Wegen"
+    },
+    "desktop_follow_cancel_rename_a11y": {
+      "text": "Umbenennen des Fadens abbrechen"
+    },
+    "desktop_follow_delete_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Faden {title} löschen"
+    },
+    "desktop_follow_empty_text": {
+      "text": "Wähle einen Vers in Lesen, öffne den Studienbereich und klicke auf einen Querverweis (oder oben auf Aktuellen Abschnitt zum Faden hinzufügen), um einen Faden zu beginnen. Fäden werden unterwegs gespeichert."
+    },
+    "desktop_follow_following_thread_a11y": {
+      "text": "Faden wird gefolgt"
+    },
+    "desktop_follow_new_thread_a11y": {
+      "text": "Neuen Faden beginnen"
+    },
+    "desktop_follow_open_path_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Geführten Weg {title} öffnen"
+    },
+    "desktop_follow_open_ref_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} öffnen"
+    },
+    "desktop_follow_open_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Faden {title} bei {reference} öffnen"
+    },
+    "desktop_follow_path_count": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{done} / {total}"
+    },
+    "desktop_follow_rename_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Faden {title} umbenennen"
+    },
+    "desktop_follow_save_name_a11y": {
+      "text": "Fadenname speichern"
+    },
+    "desktop_follow_stop_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Station {number}, {reference}"
+    },
+    "desktop_follow_thread_name": {
+      "text": "Fadenname"
+    },
+    "desktop_home_continue_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Weiterlesen: {book} {chapter}"
+    },
+    "desktop_home_follow_hint": {
+      "text": "Klicke in Studium auf einen Querverweis, und er wird unterwegs gespeichert."
+    },
+    "desktop_home_go_to_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Gehe zu {reference}"
+    },
+    "desktop_home_go_to_bible_reference_a11y": {
+      "text": "Gehe zu einer Bibelstelle"
+    },
+    "desktop_home_go_to_button": {
+      "text": "Los"
+    },
+    "desktop_home_go_to_reference": {
+      "text": "Gehe zu Stelle"
+    },
+    "desktop_home_open_book_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "{book} {chapter} öffnen"
+    },
+    "desktop_home_open_follow_a11y": {
+      "text": "Folgen öffnen: Fäden und geführte Wege"
+    },
+    "desktop_home_open_journey_a11y": {
+      "text": "Weg öffnen: Leserhythmus"
+    },
+    "desktop_home_open_where_left": {
+      "text": "Weiter, wo du aufgehört hast →"
+    },
+    "desktop_home_quick_actions": {
+      "text": "Schnellaktionen"
+    },
+    "desktop_home_quick_packs": {
+      "text": "Pakete"
+    },
+    "desktop_home_quick_plans": {
+      "text": "Pläne"
+    },
+    "desktop_home_reference_hint": {
+      "text": "Probiere ein Buch und ein Kapitel, wie John 3:16 oder Ps 23."
+    },
+    "desktop_home_reference_placeholder": {
+      "text": "John 3:16, Ps 23…"
+    },
+    "desktop_home_verse_today_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Vers für heute öffnen: {reference}"
+    },
+    "desktop_home_verse_today_body": {
+      "text": "Öffne den Abschnitt, um den heutigen Vers zu lesen."
+    },
+    "desktop_home_welcome_body": {
+      "text": "Willkommen zurück. Dein Lesen, dein Rhythmus und deine Fäden bleiben auf diesem Gerät."
+    },
+    "desktop_journey_mark_counter": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ],
+      "text": "{current} / {target}"
+    },
+    "desktop_journey_marks_progress": {
+      "args": [
+        {
+          "name": "earned",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{earned} von {total}"
+    },
+    "desktop_journey_next_mark_line": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "remaining",
+          "type": "int"
+        }
+      ],
+      "text": "Nächste Marke: {title} · noch {remaining}"
+    },
     "desktop_link_open_failed": {
       "args": [
         {
@@ -673,8 +921,45 @@
     "desktop_menu_welcome_tour": {
       "text": "Willkommenstour"
     },
+    "desktop_milestone_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Marke: {title}"
+    },
+    "desktop_milestone_dismiss_a11y": {
+      "text": "Feier der Marke schließen"
+    },
+    "desktop_milestone_tap_continue": {
+      "text": "Klicke irgendwo, um fortzufahren"
+    },
     "desktop_nav_memory": {
       "text": "Auswendiglernen"
+    },
+    "desktop_open_milestone_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "{title} öffnen"
+    },
+    "desktop_path_progress": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{done} von {total}"
     },
     "desktop_platform_preview": {
       "args": [
@@ -900,6 +1185,168 @@
     "desktop_settings_translation_packs": {
       "text": "Übersetzungspakete"
     },
+    "desktop_share_background": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Hintergrund {current}/{total}"
+    },
+    "desktop_share_background_a11y": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Hintergrund der Verskarte ändern ({current} von {total})"
+    },
+    "desktop_share_card": {
+      "text": "Karte teilen"
+    },
+    "desktop_share_close_preview_a11y": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "text": "Vorschau von {kind} schließen"
+    },
+    "desktop_share_local_only": {
+      "text": "Nur auf diesem Computer gespeichert. Nichts wird hochgeladen."
+    },
+    "desktop_share_mark_kind": {
+      "text": "Markenkarte"
+    },
+    "desktop_share_mark_preview_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Vorschau der Markenkarte für {title}"
+    },
+    "desktop_share_mark_title": {
+      "text": "Markenkarte"
+    },
+    "desktop_share_save_card": {
+      "text": "Karte speichern…"
+    },
+    "desktop_share_save_mark_dialog": {
+      "text": "Markenkarte speichern"
+    },
+    "desktop_share_save_verse_dialog": {
+      "text": "Verskarte speichern"
+    },
+    "desktop_share_saved": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "{kind} gespeichert unter {path}"
+    },
+    "desktop_share_verse_kind": {
+      "text": "Verskarte"
+    },
+    "desktop_share_verse_preview_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Vorschau der Verskarte für {reference}"
+    },
+    "desktop_share_verse_title": {
+      "text": "Verskarte"
+    },
+    "desktop_speech_preset_a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Lesegeschwindigkeit auf {name}, {label} setzen"
+    },
+    "desktop_speech_preset_item": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{name} · {label}"
+    },
+    "desktop_speech_retry_a11y": {
+      "text": "Sprachausgabe-Erkennung erneut versuchen"
+    },
+    "desktop_speech_speaking": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "speed",
+          "type": "string"
+        }
+      ],
+      "text": "Wird vorgelesen: {label} · {speed}"
+    },
+    "desktop_speech_speed_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Lesegeschwindigkeit: {label}. Lesegeschwindigkeit ändern"
+    },
+    "desktop_speech_speed_note": {
+      "text": "Gilt für das Vorlesen auf diesem Computer. Langsamer ist links; 1,0× ist das frühere Tempo und die Standardeinstellung ist langsamer."
+    },
+    "desktop_speech_speed_subtitle": {
+      "text": "Vorlesegeschwindigkeit · 1,0× ist das frühere Tempo"
+    },
+    "desktop_speech_stop": {
+      "text": "Stopp"
+    },
+    "desktop_speech_stop_a11y": {
+      "text": "Vorlesen stoppen"
+    },
+    "desktop_speed_default": {
+      "text": "Standard"
+    },
+    "desktop_speed_original": {
+      "text": "Originaltempo"
+    },
     "desktop_support_no_donation_page": {
       "text": "Eine Spenden-Seite ist noch nicht geöffnet. Bis dahin hilft es schon, einen Stern zu geben, zu teilen oder die Unterstützungswege zu lesen."
     },
@@ -987,6 +1434,61 @@
     },
     "desktop_tour_welcome_body": {
       "text": "Eine Studienbibel, die auf diesem Computer lebt: vier mitgelieferte Übersetzungen (KJV, BSB, Hebräisch und Griechisch), Kommentare, Querverweise und Notizen. Kein Konto, keine Werbung, keine Telemetrie."
+    },
+    "desktop_update_auto_a11y": {
+      "text": "Updates einmal täglich automatisch prüfen"
+    },
+    "desktop_update_auto_body": {
+      "text": "Standardmäßig aus. Wenn an, prüft GitHub beim Start höchstens einmal alle 24 Stunden; nichts anderes wird gesendet."
+    },
+    "desktop_update_auto_title": {
+      "text": "Einmal täglich automatisch prüfen"
+    },
+    "desktop_update_available": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "current",
+          "type": "string"
+        }
+      ],
+      "text": "Update verfügbar: {version} (du hast {current})."
+    },
+    "desktop_update_footer": {
+      "text": "Ohne Verbindung zeigt die Prüfung eine schlichte Meldung, statt still zu scheitern. Von hier wird nichts heruntergeladen oder installiert."
+    },
+    "desktop_update_offline_note": {
+      "text": "Emmaus bleibt offline vollständig nutzbar. Versuche es erneut, wenn du eine Verbindung hast."
+    },
+    "desktop_update_open_release": {
+      "text": "Release-Seite öffnen"
+    },
+    "desktop_update_privacy": {
+      "text": "Eine einzelne Leseanfrage an GitHub-Releases. Kein Konto, keine Telemetrie."
+    },
+    "desktop_update_subtitle": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus {version} · prüft GitHub-Releases; installiert Updates nie automatisch."
+    },
+    "desktop_update_title": {
+      "text": "Updates"
+    },
+    "desktop_update_up_to_date": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus {version} ist auf dem neuesten Stand."
     },
     "desktop_version_line": {
       "args": [

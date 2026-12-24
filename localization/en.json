@@ -523,6 +523,12 @@
     "desktop_about_ytc_link": {
       "text": "YTC on eBible.org"
     },
+    "desktop_back_home_a11y": {
+      "text": "Back to Home"
+    },
+    "desktop_close_milestone_a11y": {
+      "text": "Close milestone details"
+    },
     "desktop_first_run_choose_dialog": {
       "text": "Choose bible.db"
     },
@@ -624,6 +630,248 @@
     "desktop_first_run_welcome": {
       "text": "Welcome to Emmaus"
     },
+    "desktop_follow_activate_thread_a11y": {
+      "text": "Activate thread {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_add_current": {
+      "text": "Add current passage to thread"
+    },
+    "desktop_follow_add_current_a11y": {
+      "text": "Add current passage {reference} to thread",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_back_paths_a11y": {
+      "text": "Back to all guided paths"
+    },
+    "desktop_follow_cancel_rename_a11y": {
+      "text": "Cancel renaming thread"
+    },
+    "desktop_follow_delete_thread_a11y": {
+      "text": "Delete thread {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_empty_text": {
+      "text": "Select a verse in Read, open the study panel and click a cross-reference (or Add current passage to thread above) to begin a thread. Threads save as you go."
+    },
+    "desktop_follow_following_thread_a11y": {
+      "text": "Following thread"
+    },
+    "desktop_follow_new_thread_a11y": {
+      "text": "Start a new thread"
+    },
+    "desktop_follow_open_path_a11y": {
+      "text": "Open guided path {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_open_ref_a11y": {
+      "text": "Open {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_open_thread_a11y": {
+      "text": "Open thread {title} at {reference}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_path_count": {
+      "text": "{done} / {total}",
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_follow_rename_thread_a11y": {
+      "text": "Rename thread {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_save_name_a11y": {
+      "text": "Save thread name"
+    },
+    "desktop_follow_stop_a11y": {
+      "text": "Stop {number}, {reference}",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_follow_thread_name": {
+      "text": "Thread name"
+    },
+    "desktop_home_continue_a11y": {
+      "text": "Continue reading {book} {chapter}",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_home_follow_hint": {
+      "text": "Click a cross-reference in Study and it is saved as you go."
+    },
+    "desktop_home_go_to_a11y": {
+      "text": "Go to {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_home_go_to_bible_reference_a11y": {
+      "text": "Go to Bible reference"
+    },
+    "desktop_home_go_to_button": {
+      "text": "Go"
+    },
+    "desktop_home_go_to_reference": {
+      "text": "Go to reference"
+    },
+    "desktop_home_open_book_a11y": {
+      "text": "Open {book} {chapter}",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_home_open_follow_a11y": {
+      "text": "Open Follow: threads and guided paths"
+    },
+    "desktop_home_open_journey_a11y": {
+      "text": "Open Journey: reading rhythm"
+    },
+    "desktop_home_open_where_left": {
+      "text": "Open where you left off →"
+    },
+    "desktop_home_quick_actions": {
+      "text": "Quick actions"
+    },
+    "desktop_home_quick_packs": {
+      "text": "Packs"
+    },
+    "desktop_home_quick_plans": {
+      "text": "Plans"
+    },
+    "desktop_home_reference_hint": {
+      "text": "Try a book name and chapter, like John 3:16 or Ps 23."
+    },
+    "desktop_home_reference_placeholder": {
+      "text": "John 3:16, Ps 23…"
+    },
+    "desktop_home_verse_today_a11y": {
+      "text": "Open verse for today: {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_home_verse_today_body": {
+      "text": "Open the passage to read today's verse."
+    },
+    "desktop_home_welcome_body": {
+      "text": "Welcome back. Your reading, rhythm and threads stay on this device."
+    },
+    "desktop_journey_mark_counter": {
+      "text": "{current} / {target}",
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_journey_marks_progress": {
+      "text": "{earned} of {total}",
+      "args": [
+        {
+          "name": "earned",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_journey_next_mark_line": {
+      "text": "Next mark: {title} · {remaining} to go",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "remaining",
+          "type": "int"
+        }
+      ]
+    },
     "desktop_link_open_failed": {
       "text": "Could not open {url}. Copy the address into your browser.",
       "args": [
@@ -675,8 +923,45 @@
     "desktop_menu_welcome_tour": {
       "text": "Welcome tour"
     },
+    "desktop_milestone_a11y": {
+      "text": "Milestone: {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_milestone_dismiss_a11y": {
+      "text": "Dismiss milestone celebration"
+    },
+    "desktop_milestone_tap_continue": {
+      "text": "Click anywhere to continue"
+    },
     "desktop_nav_memory": {
       "text": "Memory"
+    },
+    "desktop_open_milestone_a11y": {
+      "text": "Open {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_path_progress": {
+      "text": "{done} of {total}",
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
     },
     "desktop_platform_preview": {
       "text": "{platform} preview",
@@ -902,6 +1187,168 @@
     "desktop_settings_translation_packs": {
       "text": "Translation packs"
     },
+    "desktop_share_background": {
+      "text": "Background {current}/{total}",
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_share_background_a11y": {
+      "text": "Change verse card background ({current} of {total})",
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_share_card": {
+      "text": "Share card"
+    },
+    "desktop_share_close_preview_a11y": {
+      "text": "Close {kind} preview",
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_local_only": {
+      "text": "Saved on this computer only. Nothing is uploaded."
+    },
+    "desktop_share_mark_kind": {
+      "text": "mark card"
+    },
+    "desktop_share_mark_preview_a11y": {
+      "text": "Mark card preview for {title}",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_mark_title": {
+      "text": "Mark card"
+    },
+    "desktop_share_save_card": {
+      "text": "Save card…"
+    },
+    "desktop_share_save_mark_dialog": {
+      "text": "Save mark card"
+    },
+    "desktop_share_save_verse_dialog": {
+      "text": "Save verse card"
+    },
+    "desktop_share_saved": {
+      "text": "Saved {kind} to {path}",
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_verse_kind": {
+      "text": "verse card"
+    },
+    "desktop_share_verse_preview_a11y": {
+      "text": "Verse card preview for {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_share_verse_title": {
+      "text": "Verse card"
+    },
+    "desktop_speech_preset_a11y": {
+      "text": "Set reading speed to {name}, {label}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_preset_item": {
+      "text": "{name} · {label}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_retry_a11y": {
+      "text": "Retry speech engine detection"
+    },
+    "desktop_speech_speaking": {
+      "text": "Reading aloud: {label} · {speed}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "speed",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_speed_a11y": {
+      "text": "Reading speed: {label}. Change reading speed",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_speech_speed_note": {
+      "text": "Applies to read-aloud on this computer. Slower is on the left; 1.0× is the earlier pace, and the default is slower."
+    },
+    "desktop_speech_speed_subtitle": {
+      "text": "Read-aloud speed · 1.0× is the earlier pace"
+    },
+    "desktop_speech_stop": {
+      "text": "Stop"
+    },
+    "desktop_speech_stop_a11y": {
+      "text": "Stop reading aloud"
+    },
+    "desktop_speed_default": {
+      "text": "Default"
+    },
+    "desktop_speed_original": {
+      "text": "Original speed"
+    },
     "desktop_support_no_donation_page": {
       "text": "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps."
     },
@@ -989,6 +1436,61 @@
     },
     "desktop_tour_welcome_body": {
       "text": "A study Bible that lives on this computer: four bundled translations (KJV, BSB, Hebrew and Greek), commentary, cross-references and notes. No account, no ads, no telemetry."
+    },
+    "desktop_update_auto_a11y": {
+      "text": "Check for updates automatically once a day"
+    },
+    "desktop_update_auto_body": {
+      "text": "Off by default. When on, checks GitHub at most once every 24 hours at launch; nothing else is sent."
+    },
+    "desktop_update_auto_title": {
+      "text": "Check once a day automatically"
+    },
+    "desktop_update_available": {
+      "text": "Update available: {version} (you have {current}).",
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "current",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_update_footer": {
+      "text": "When there is no connection the check shows a plain message instead of failing silently. Nothing is downloaded or installed from here."
+    },
+    "desktop_update_offline_note": {
+      "text": "Emmaus stays fully usable offline. Try again when you have a connection."
+    },
+    "desktop_update_open_release": {
+      "text": "Open release page"
+    },
+    "desktop_update_privacy": {
+      "text": "One read-only request to GitHub Releases. No account, no telemetry."
+    },
+    "desktop_update_subtitle": {
+      "text": "Emmaus {version} · checks GitHub Releases; never installs updates automatically.",
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_update_title": {
+      "text": "Updates"
+    },
+    "desktop_update_up_to_date": {
+      "text": "Emmaus {version} is up to date.",
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ]
     },
     "desktop_version_line": {
       "text": "{app} {version} · {platform}",

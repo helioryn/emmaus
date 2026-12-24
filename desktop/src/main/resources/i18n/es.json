@@ -521,6 +521,12 @@
     "desktop_about_ytc_link": {
       "text": "YTC en eBible.org"
     },
+    "desktop_back_home_a11y": {
+      "text": "Volver a Inicio"
+    },
+    "desktop_close_milestone_a11y": {
+      "text": "Cerrar los detalles del hito"
+    },
     "desktop_first_run_choose_dialog": {
       "text": "Elegir bible.db"
     },
@@ -622,6 +628,248 @@
     "desktop_first_run_welcome": {
       "text": "Bienvenido a Emmaus"
     },
+    "desktop_follow_activate_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Activar el hilo {title}"
+    },
+    "desktop_follow_add_current": {
+      "text": "Añadir el pasaje actual al hilo"
+    },
+    "desktop_follow_add_current_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Añadir el pasaje actual {reference} al hilo"
+    },
+    "desktop_follow_back_paths_a11y": {
+      "text": "Volver a todos los caminos guiados"
+    },
+    "desktop_follow_cancel_rename_a11y": {
+      "text": "Cancelar el cambio de nombre del hilo"
+    },
+    "desktop_follow_delete_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Eliminar el hilo {title}"
+    },
+    "desktop_follow_empty_text": {
+      "text": "Selecciona un versículo en Leer, abre el panel de estudio y haz clic en una referencia cruzada (o en Añadir el pasaje actual al hilo, arriba) para empezar un hilo. Los hilos se guardan a medida que avanzas."
+    },
+    "desktop_follow_following_thread_a11y": {
+      "text": "Siguiendo este hilo"
+    },
+    "desktop_follow_new_thread_a11y": {
+      "text": "Empezar un hilo nuevo"
+    },
+    "desktop_follow_open_path_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir el camino guiado {title}"
+    },
+    "desktop_follow_open_ref_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {reference}"
+    },
+    "desktop_follow_open_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir el hilo {title} en {reference}"
+    },
+    "desktop_follow_path_count": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{done} / {total}"
+    },
+    "desktop_follow_rename_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Renombrar el hilo {title}"
+    },
+    "desktop_follow_save_name_a11y": {
+      "text": "Guardar el nombre del hilo"
+    },
+    "desktop_follow_stop_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Parada {number}, {reference}"
+    },
+    "desktop_follow_thread_name": {
+      "text": "Nombre del hilo"
+    },
+    "desktop_home_continue_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Continuar leyendo {book} {chapter}"
+    },
+    "desktop_home_follow_hint": {
+      "text": "Haz clic en una referencia cruzada en Estudio y se guarda a medida que avanzas."
+    },
+    "desktop_home_go_to_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ir a {reference}"
+    },
+    "desktop_home_go_to_bible_reference_a11y": {
+      "text": "Ir a una referencia bíblica"
+    },
+    "desktop_home_go_to_button": {
+      "text": "Ir"
+    },
+    "desktop_home_go_to_reference": {
+      "text": "Ir a referencia"
+    },
+    "desktop_home_open_book_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Abrir {book} {chapter}"
+    },
+    "desktop_home_open_follow_a11y": {
+      "text": "Abrir Seguir: hilos y caminos guiados"
+    },
+    "desktop_home_open_journey_a11y": {
+      "text": "Abrir Camino: ritmo de lectura"
+    },
+    "desktop_home_open_where_left": {
+      "text": "Abre donde lo dejaste →"
+    },
+    "desktop_home_quick_actions": {
+      "text": "Acciones rápidas"
+    },
+    "desktop_home_quick_packs": {
+      "text": "Paquetes"
+    },
+    "desktop_home_quick_plans": {
+      "text": "Planes"
+    },
+    "desktop_home_reference_hint": {
+      "text": "Prueba con un libro y un capítulo, como John 3:16 o Ps 23."
+    },
+    "desktop_home_reference_placeholder": {
+      "text": "John 3:16, Ps 23…"
+    },
+    "desktop_home_verse_today_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir el versículo de hoy: {reference}"
+    },
+    "desktop_home_verse_today_body": {
+      "text": "Abre el pasaje para leer el versículo de hoy."
+    },
+    "desktop_home_welcome_body": {
+      "text": "Bienvenido de nuevo. Tus lecturas, tu ritmo y tus hilos se quedan en este dispositivo."
+    },
+    "desktop_journey_mark_counter": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ],
+      "text": "{current} / {target}"
+    },
+    "desktop_journey_marks_progress": {
+      "args": [
+        {
+          "name": "earned",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{earned} de {total}"
+    },
+    "desktop_journey_next_mark_line": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "remaining",
+          "type": "int"
+        }
+      ],
+      "text": "Próxima marca: {title} · faltan {remaining}"
+    },
     "desktop_link_open_failed": {
       "args": [
         {
@@ -673,8 +921,45 @@
     "desktop_menu_welcome_tour": {
       "text": "Recorrido de bienvenida"
     },
+    "desktop_milestone_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Hito: {title}"
+    },
+    "desktop_milestone_dismiss_a11y": {
+      "text": "Cerrar la celebración del hito"
+    },
+    "desktop_milestone_tap_continue": {
+      "text": "Haz clic en cualquier lugar para continuar"
+    },
     "desktop_nav_memory": {
       "text": "Memorizar"
+    },
+    "desktop_open_milestone_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {title}"
+    },
+    "desktop_path_progress": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{done} de {total}"
     },
     "desktop_platform_preview": {
       "args": [
@@ -900,6 +1185,168 @@
     "desktop_settings_translation_packs": {
       "text": "Paquetes de traducción"
     },
+    "desktop_share_background": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Fondo {current}/{total}"
+    },
+    "desktop_share_background_a11y": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Cambiar el fondo de la tarjeta de versículo ({current} de {total})"
+    },
+    "desktop_share_card": {
+      "text": "Compartir tarjeta"
+    },
+    "desktop_share_close_preview_a11y": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "text": "Cerrar la vista previa de {kind}"
+    },
+    "desktop_share_local_only": {
+      "text": "Guardado solo en este equipo. No se sube nada."
+    },
+    "desktop_share_mark_kind": {
+      "text": "tarjeta de marca"
+    },
+    "desktop_share_mark_preview_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Vista previa de la tarjeta de marca para {title}"
+    },
+    "desktop_share_mark_title": {
+      "text": "Tarjeta de marca"
+    },
+    "desktop_share_save_card": {
+      "text": "Guardar tarjeta…"
+    },
+    "desktop_share_save_mark_dialog": {
+      "text": "Guardar tarjeta de marca"
+    },
+    "desktop_share_save_verse_dialog": {
+      "text": "Guardar tarjeta de versículo"
+    },
+    "desktop_share_saved": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Se guardó {kind} en {path}"
+    },
+    "desktop_share_verse_kind": {
+      "text": "tarjeta de versículo"
+    },
+    "desktop_share_verse_preview_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Vista previa de la tarjeta de versículo para {reference}"
+    },
+    "desktop_share_verse_title": {
+      "text": "Tarjeta de versículo"
+    },
+    "desktop_speech_preset_a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Establecer velocidad de lectura en {name}, {label}"
+    },
+    "desktop_speech_preset_item": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{name} · {label}"
+    },
+    "desktop_speech_retry_a11y": {
+      "text": "Reintentar la detección del motor de voz"
+    },
+    "desktop_speech_speaking": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "speed",
+          "type": "string"
+        }
+      ],
+      "text": "Leyendo en voz alta: {label} · {speed}"
+    },
+    "desktop_speech_speed_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Velocidad de lectura: {label}. Cambiar velocidad de lectura"
+    },
+    "desktop_speech_speed_note": {
+      "text": "Se aplica a la lectura en voz alta en este equipo. Más lento está a la izquierda; 1,0× es el ritmo anterior y el predeterminado es más lento."
+    },
+    "desktop_speech_speed_subtitle": {
+      "text": "Velocidad de lectura en voz alta · 1,0× es el ritmo anterior"
+    },
+    "desktop_speech_stop": {
+      "text": "Detener"
+    },
+    "desktop_speech_stop_a11y": {
+      "text": "Detener la lectura en voz alta"
+    },
+    "desktop_speed_default": {
+      "text": "Predeterminada"
+    },
+    "desktop_speed_original": {
+      "text": "Velocidad original"
+    },
     "desktop_support_no_donation_page": {
       "text": "Todavía no hay una página de donaciones. Hasta entonces, ayudar con una estrella, compartir o leer las formas de apoyar ya es de gran ayuda."
     },
@@ -987,6 +1434,61 @@
     },
     "desktop_tour_welcome_body": {
       "text": "Una Biblia de estudio que vive en este equipo: cuatro traducciones incluidas (KJV, BSB, hebrea y griega), comentarios, referencias cruzadas y notas. Sin cuenta, sin anuncios, sin telemetría."
+    },
+    "desktop_update_auto_a11y": {
+      "text": "Buscar actualizaciones automáticamente una vez al día"
+    },
+    "desktop_update_auto_body": {
+      "text": "Desactivado de forma predeterminada. Si se activa, consulta GitHub como máximo una vez cada 24 horas al iniciar; no se envía nada más."
+    },
+    "desktop_update_auto_title": {
+      "text": "Buscar una vez al día automáticamente"
+    },
+    "desktop_update_available": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "current",
+          "type": "string"
+        }
+      ],
+      "text": "Actualización disponible: {version} (tienes {current})."
+    },
+    "desktop_update_footer": {
+      "text": "Cuando no hay conexión, la comprobación muestra un mensaje claro en lugar de fallar en silencio. Desde aquí no se descarga ni se instala nada."
+    },
+    "desktop_update_offline_note": {
+      "text": "Emmaus sigue siendo totalmente usable sin conexión. Inténtalo de nuevo cuando tengas conexión."
+    },
+    "desktop_update_open_release": {
+      "text": "Abrir página de la versión"
+    },
+    "desktop_update_privacy": {
+      "text": "Una sola solicitud de lectura a las versiones de GitHub. Sin cuenta, sin telemetría."
+    },
+    "desktop_update_subtitle": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus {version} · consulta las versiones de GitHub; nunca instala actualizaciones automáticamente."
+    },
+    "desktop_update_title": {
+      "text": "Actualizaciones"
+    },
+    "desktop_update_up_to_date": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus {version} está actualizado."
     },
     "desktop_version_line": {
       "args": [

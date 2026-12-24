@@ -1,6 +1,10 @@
 package com.btaylor.emmaus.desktop
 
 import androidx.compose.ui.unit.LayoutDirection
+import com.btaylor.emmaus.audio.ReadingSpeed
+import com.btaylor.emmaus.data.GuidedPaths
+import com.btaylor.emmaus.data.MilestoneCategory
+import com.btaylor.emmaus.data.Milestones
 import java.io.File
 import java.nio.file.Files
 import java.time.Instant
@@ -298,6 +302,44 @@ class DesktopLocalizationTest {
             """{"schema":1,"locale":"fr","strings":{"settings_title":{"text":"Réglages"}}}"""
         )
         assertEquals("Settings", wrongLocale.text(DesktopStringKeys.settings_title))
+    }
+
+    @Test
+    fun homeJourneyFollowDataLabelsAndSpeechFollowSelectedLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals(
+                "Bienvenido de nuevo. Tus lecturas, tu ritmo y tus hilos se quedan en este dispositivo.",
+                DesktopStrings.text(DesktopStringKeys.desktop_home_welcome_body)
+            )
+            assertEquals(
+                "Continuar leyendo X 3",
+                DesktopStrings.text(DesktopStringKeys.desktop_home_continue_a11y, "X", 3)
+            )
+            val milestone = Milestones.all.first { it.id == "first_light" }
+            assertEquals("Primera luz", milestoneTitle(milestone))
+            assertEquals("Abriste la Palabra. Un comienzo que merece una marca.", milestoneDetail(milestone))
+            assertEquals("Ritmo", milestoneCategoryLabel(MilestoneCategory.RHYTHM))
+            val path = GuidedPaths.all.first { it.id == "emmaus-road" }
+            assertEquals("El camino de Emaús", pathTitle(path))
+            assertEquals("El camino y el desconocido", pathStopPrompt(path, 0))
+            assertEquals("Caminante del camino", pathCompletionTitle(path))
+            assertTrue(DesktopJourneyScene.hintText().startsWith("14 días"))
+            assertTrue(DesktopJourneyScene.accessibilitySummary(3, 2).contains("3 faroles"))
+            val defaultPreset = ReadingSpeed.presets.first { it.multiplier == ReadingSpeed.DEFAULT }
+            assertEquals("Predeterminada", readingSpeedPresetName(defaultPreset))
+            assertEquals(
+                "Guardado solo en este equipo. No se sube nada.",
+                DesktopStrings.text(DesktopStringKeys.desktop_share_local_only)
+            )
+            assertEquals("Actualizaciones", DesktopStrings.text(DesktopStringKeys.desktop_update_title))
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals("Der Weg nach Emmaus", pathTitle(path))
+            assertEquals("Erste Notiz", milestoneTitle(Milestones.all.first { it.id == "first_note" }))
+        } finally {
+            DesktopStrings.reset()
+        }
     }
 
     @Test

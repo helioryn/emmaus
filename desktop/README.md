@@ -78,8 +78,9 @@ EMMAUS_LOCALE=en-XA ./gradlew run
 
 See `../tools/localization/README.md` for the schema, placeholder/plural
 rules, how to add a locale, RTL readiness and the list of screens still
-hardcoded in English (Home, Reader, Search, Notebook, plans, sermons, memory,
-journey, etc.) — the welcome tour and first-run screen are migrated.
+hardcoded in English (Reader, Search, Notebook, plans, sermons, memory, packs,
+etc.) — the welcome tour, first-run screen, Home, Journey/Follow, speech,
+update and share-card UI are migrated.
 
 ## Build Linux packages
 
