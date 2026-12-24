@@ -51,17 +51,24 @@ class StringTableSchemaTests(unittest.TestCase):
         # Mirrors check_references(english): no dead keys in en.json.
         exporter.check_references(self.english)
 
-    def test_first_wave_sample_locales_cover_proof_surface_and_stay_partial(self):
+    def test_first_wave_locales_cover_every_english_key(self):
         self.assertEqual(["de", "es", "fr", "pt-BR"], sorted(self.tables))
+        english_keys = set(self.english["strings"])
         for name, table in self.tables.items():
             self.assertEqual(name, table["locale"])
             keys = table["strings"]
             self.assertIn("settings_title", keys, name)
-            # Proof translations exist, but this is a draft sample, not full coverage yet.
-            self.assertLess(len(keys), len(self.english["strings"]), name)
-            self.assertGreaterEqual(len(keys), 90, name)
-            # The long shortcuts accessibility note is deliberately left to fallback.
-            self.assertNotIn("desktop_settings_shortcuts_note", keys)
+            # First-wave drafts are full tables: every key is translated, so no
+            # runtime fallback is expected for these locales.
+            self.assertEqual(english_keys, set(keys), name)
+            exporter.compare_tables(table, self.english, allow_missing=False)
+            # Pseudo-schema entries are not translated; the product name stays Emmaus.
+            self.assertEqual("Emmaus", keys["app_name"]["text"], name)
+            self.assertNotEqual(
+                self.english["strings"]["desktop_settings_shortcuts_note"]["text"],
+                keys["desktop_settings_shortcuts_note"]["text"],
+                name,
+            )
 
     def test_compare_tables_rejects_mismatched_args_and_unknown_keys(self):
         bad = {
@@ -172,20 +179,27 @@ class EmitterDeterminismTests(unittest.TestCase):
         self.assertEqual(0, ok.returncode, (ok.stdout, ok.stderr))
         self.assertNotIn("drift", ok.stderr)
 
-    def test_android_locale_check_allow_missing_tolerates_unexported_resource(self):
-        # A partial locale has no committed values-xx/strings.xml yet; --check
-        # --allow-missing must not fail on the missing resource in a clean checkout.
-        out = exporter.output_path("es")
-        if out.exists():
-            self.skipTest("values-es/strings.xml exists locally")
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--platform", "android", "--check", "--locale", "es", "--allow-missing"],
-            cwd=str(ROOT),
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(0, result.returncode, (result.stdout, result.stderr))
-        self.assertIn("skipping drift check for partial locale", result.stdout)
+    def test_android_locale_resources_are_committed_and_pass_strict_check(self):
+        # Full first-wave locales ship translated Android resources; strict
+        # --check --locale must pass for each exported qualifier.
+        expected = {
+            "es": "values-es",
+            "pt-BR": "values-pt-rBR",
+            "fr": "values-fr",
+            "de": "values-de",
+        }
+        for locale, qualifier in expected.items():
+            out = exporter.output_path(locale)
+            self.assertEqual(qualifier, out.parent.name, locale)
+            self.assertTrue(out.exists(), f"{locale}: {out} is not committed")
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "--platform", "android", "--check", "--locale", locale],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(0, result.returncode, (locale, result.stdout, result.stderr))
+            self.assertIn(f"ok: {out.relative_to(ROOT)}", result.stdout)
 
     def test_write_if_changed_is_idempotent(self):
         build_dir = ROOT / "desktop" / "build"

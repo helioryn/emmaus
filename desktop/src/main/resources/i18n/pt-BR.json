@@ -2,8 +2,123 @@
   "schema": 1,
   "locale": "pt-BR",
   "strings": {
+    "app_bookmark_removed": {
+      "text": "Marcador removido"
+    },
+    "app_bookmarked": {
+      "text": "Marcador adicionado"
+    },
+    "app_chapter_unavailable_named": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Este capítulo não está disponível em {translation}."
+    },
+    "app_could_not_install": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        },
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível instalar {code}: {detail}"
+    },
+    "app_could_not_open_library": {
+      "text": "Não foi possível abrir a biblioteca bíblica."
+    },
+    "app_download_failed": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "Falha no download: {detail}"
+    },
+    "app_import_failed": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível importar: {detail}"
+    },
+    "app_imported_packs": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} tradução importada.",
+        "other": "{count} traduções importadas."
+      }
+    },
+    "app_installed_pack": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "{code} instalado."
+    },
+    "app_name": {
+      "text": "Emmaus"
+    },
+    "app_network_error": {
+      "text": "erro de rede"
+    },
+    "app_notifications_off": {
+      "text": "As notificações do Emmaus estão desativadas nas configurações do sistema."
+    },
+    "app_preparing": {
+      "text": "Preparando a biblioteca…"
+    },
+    "app_preparing_detail": {
+      "text": "Somente no primeiro início: descompactando as Bíblias incluídas. Precisa de cerca de 350 MB livres e pode levar um instante."
+    },
+    "app_preparing_progress": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ],
+      "text": "Descompactando a biblioteca — {percent}%"
+    },
+    "app_removed_pack": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "O pacote {code} foi removido."
+    },
+    "app_search_failed": {
+      "text": "Não foi possível pesquisar na biblioteca."
+    },
+    "app_study_notes_failed": {
+      "text": "Não foi possível carregar as notas de estudo."
+    },
     "app_tab_home": {
       "text": "Início"
+    },
+    "app_tab_library": {
+      "text": "Biblioteca"
+    },
+    "app_tab_notes": {
+      "text": "Notas"
     },
     "app_tab_read": {
       "text": "Ler"
@@ -14,11 +129,184 @@
     "app_tagline": {
       "text": "Escritura, aberta."
     },
+    "app_thread_saved_note": {
+      "text": "Fio salvo na nota deste versículo"
+    },
+    "app_unknown_error": {
+      "text": "erro desconhecido"
+    },
+    "app_update_check_failed": {
+      "args": [
+        {
+          "name": "detail",
+          "type": "string"
+        }
+      ],
+      "text": "Falha ao verificar atualizações: {detail}"
+    },
+    "app_update_download_failed": {
+      "text": "O download falhou."
+    },
+    "app_update_play": {
+      "text": "O Google Play cuida das atualizações desta instalação."
+    },
+    "app_update_untrusted": {
+      "text": "O arquivo baixado não corresponde à assinatura ou à versão deste aplicativo."
+    },
+    "app_update_up_to_date": {
+      "text": "O Emmaus está atualizado."
+    },
+    "app_word_study_failed": {
+      "text": "Não foi possível carregar o estudo de palavras."
+    },
+    "book_chapters_read": {
+      "args": [
+        {
+          "name": "read",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{read} de {total} capítulos lidos"
+    },
+    "book_overview_all_books": {
+      "text": "Todos os livros"
+    },
+    "book_overview_back_to_reading": {
+      "text": "Voltar à leitura"
+    },
+    "book_overview_chapter_desc_notes": {
+      "text": ", tem notas"
+    },
+    "book_overview_chapter_desc_read": {
+      "text": ", lido"
+    },
+    "book_overview_chapter_description": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Capítulo {number}"
+    },
+    "book_overview_chapter_first": {
+      "text": "Capítulo 1"
+    },
+    "book_overview_choose_book": {
+      "text": "Escolha um livro"
+    },
+    "book_overview_continue_chapter": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Continuar o capítulo {number}"
+    },
+    "book_overview_legend_last": {
+      "text": "Último"
+    },
+    "book_overview_legend_read": {
+      "text": "Lido"
+    },
+    "book_overview_notes_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} nota",
+        "other": "{count} notas"
+      }
+    },
+    "book_overview_recent_in": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "text": "Recente em {book}"
+    },
+    "book_overview_start_reading": {
+      "text": "Começar a ler"
+    },
+    "book_overview_title": {
+      "text": "Visão geral do livro"
+    },
+    "book_overview_unavailable": {
+      "text": "Livro indisponível"
+    },
+    "book_picker_back_to_books": {
+      "text": "Voltar aos livros"
+    },
+    "book_picker_chapters_translation": {
+      "args": [
+        {
+          "name": "chapters",
+          "type": "int"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{chapters} capítulos · {translation}"
+    },
+    "book_picker_go_to": {
+      "text": "Ir para"
+    },
+    "book_picker_overview": {
+      "text": "Visão geral"
+    },
+    "book_picker_prompt": {
+      "text": "Escolha um livro e depois um capítulo."
+    },
+    "common_action_add": {
+      "text": "Adicionar"
+    },
+    "common_action_all": {
+      "text": "Tudo"
+    },
     "common_action_back": {
       "text": "Voltar"
     },
+    "common_action_bookmark": {
+      "text": "Marcar"
+    },
     "common_action_cancel": {
       "text": "Cancelar"
+    },
+    "common_action_clear": {
+      "text": "Limpar"
+    },
+    "common_action_close": {
+      "text": "Fechar"
+    },
+    "common_action_delete": {
+      "text": "Excluir"
+    },
+    "common_action_download": {
+      "text": "Baixar"
+    },
+    "common_action_downloading": {
+      "text": "Baixando…"
+    },
+    "common_action_export": {
+      "text": "Exportar"
+    },
+    "common_action_later": {
+      "text": "Mais tarde"
+    },
+    "common_action_not_now": {
+      "text": "Agora não"
     },
     "common_action_ok": {
       "text": "OK"
@@ -28,6 +316,95 @@
     },
     "common_action_retry": {
       "text": "Tentar novamente"
+    },
+    "common_action_save": {
+      "text": "Salvar"
+    },
+    "common_action_share_verse": {
+      "text": "Compartilhar versículo"
+    },
+    "common_action_try_again": {
+      "text": "Tentar de novo"
+    },
+    "common_back_home": {
+      "text": "← Início"
+    },
+    "common_chapters": {
+      "text": "Capítulos"
+    },
+    "common_notes": {
+      "text": "Notas"
+    },
+    "common_percent": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ],
+      "text": "{percent}%"
+    },
+    "common_share_reference_text": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} · {translation}\n{text}"
+    },
+    "common_time_am": {
+      "text": "AM"
+    },
+    "common_time_pm": {
+      "text": "PM"
+    },
+    "components_concordance": {
+      "text": "Concordância"
+    },
+    "components_extended_lexicon": {
+      "text": "Léxico ampliado"
+    },
+    "components_in_this_verse": {
+      "text": "Neste versículo"
+    },
+    "components_kjv_usage": {
+      "text": "Uso na KJV"
+    },
+    "components_morphology": {
+      "text": "Morfologia"
+    },
+    "components_occurrences_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} ocorrência",
+        "other": "{count} ocorrências"
+      }
+    },
+    "components_related_senses": {
+      "text": "Sentidos relacionados"
+    },
+    "components_show_all_occurrences": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Mostrar todas as {count} ocorrências"
     },
     "desktop_a11y_not_selected": {
       "text": "Não selecionado"
@@ -144,6 +521,355 @@
     "desktop_about_ytc_link": {
       "text": "YTC no eBible.org"
     },
+    "desktop_back_home_a11y": {
+      "text": "Voltar ao Início"
+    },
+    "desktop_close_milestone_a11y": {
+      "text": "Fechar os detalhes da marca"
+    },
+    "desktop_first_run_choose_dialog": {
+      "text": "Escolher bible.db"
+    },
+    "desktop_first_run_choose_file": {
+      "text": "Escolher arquivo…"
+    },
+    "desktop_first_run_download_failed": {
+      "args": [
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ],
+      "text": "Falha no download ({error})."
+    },
+    "desktop_first_run_download_help": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Se o download continuar falhando, abra este link em um navegador, salve o arquivo como {path}, reinicie o Emmaus ou use Escolher arquivo… para selecioná-lo:"
+    },
+    "desktop_first_run_download_library": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Baixar biblioteca ({label})"
+    },
+    "desktop_first_run_downloading_a11y": {
+      "text": "Baixando a biblioteca bíblica"
+    },
+    "desktop_first_run_intro": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "O Emmaus precisa da sua biblioteca bíblica para mostrar a Escritura. A biblioteca é um único arquivo, bible.db (cerca de {label}), baixado uma vez e guardado neste computador. Nada é enviado a lugar nenhum; o aplicativo lê o arquivo off-line."
+    },
+    "desktop_first_run_missing": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "A biblioteca em {path} não foi encontrada, então o Emmaus não conseguiu abri-la."
+    },
+    "desktop_first_run_not_sqlite": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "{path} não é uma biblioteca bíblica (bible.db). Escolha um bible.db existente ou baixe um."
+    },
+    "desktop_first_run_progress": {
+      "args": [
+        {
+          "name": "downloaded",
+          "type": "string"
+        },
+        {
+          "name": "total",
+          "type": "string"
+        },
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ],
+      "text": "{downloaded} de {total} ({percent}%)"
+    },
+    "desktop_first_run_progress_downloaded": {
+      "args": [
+        {
+          "name": "downloaded",
+          "type": "string"
+        }
+      ],
+      "text": "{downloaded} baixados"
+    },
+    "desktop_first_run_saved_note": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Os downloads são salvos em {path}. Você também pode iniciar o Emmaus com --db=/path/to/bible.db ou definir EMMAUS_DB."
+    },
+    "desktop_first_run_welcome": {
+      "text": "Bem-vindo ao Emmaus"
+    },
+    "desktop_follow_activate_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Ativar o fio {title}"
+    },
+    "desktop_follow_add_current": {
+      "text": "Adicionar o trecho atual ao fio"
+    },
+    "desktop_follow_add_current_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Adicionar o trecho atual {reference} ao fio"
+    },
+    "desktop_follow_back_paths_a11y": {
+      "text": "Voltar a todos os caminhos guiados"
+    },
+    "desktop_follow_cancel_rename_a11y": {
+      "text": "Cancelar a renomeação do fio"
+    },
+    "desktop_follow_delete_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Excluir o fio {title}"
+    },
+    "desktop_follow_empty_text": {
+      "text": "Selecione um versículo em Ler, abra o painel de estudo e clique em uma referência cruzada (ou em Adicionar o trecho atual ao fio, acima) para começar um fio. Os fios são salvos conforme você avança."
+    },
+    "desktop_follow_following_thread_a11y": {
+      "text": "Seguindo este fio"
+    },
+    "desktop_follow_new_thread_a11y": {
+      "text": "Começar um novo fio"
+    },
+    "desktop_follow_open_path_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir o caminho guiado {title}"
+    },
+    "desktop_follow_open_ref_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {reference}"
+    },
+    "desktop_follow_open_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir o fio {title} em {reference}"
+    },
+    "desktop_follow_path_count": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{done} / {total}"
+    },
+    "desktop_follow_rename_thread_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Renomear o fio {title}"
+    },
+    "desktop_follow_save_name_a11y": {
+      "text": "Salvar o nome do fio"
+    },
+    "desktop_follow_stop_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Parada {number}, {reference}"
+    },
+    "desktop_follow_thread_name": {
+      "text": "Nome do fio"
+    },
+    "desktop_home_continue_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Continuar lendo {book} {chapter}"
+    },
+    "desktop_home_follow_hint": {
+      "text": "Clique em uma referência cruzada em Estudo e ela é salva conforme você avança."
+    },
+    "desktop_home_go_to_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ir para {reference}"
+    },
+    "desktop_home_go_to_bible_reference_a11y": {
+      "text": "Ir para uma referência bíblica"
+    },
+    "desktop_home_go_to_button": {
+      "text": "Ir"
+    },
+    "desktop_home_go_to_reference": {
+      "text": "Ir para referência"
+    },
+    "desktop_home_open_book_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        },
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Abrir {book} {chapter}"
+    },
+    "desktop_home_open_follow_a11y": {
+      "text": "Abrir Seguir: fios e caminhos guiados"
+    },
+    "desktop_home_open_journey_a11y": {
+      "text": "Abrir Jornada: ritmo de leitura"
+    },
+    "desktop_home_open_where_left": {
+      "text": "Continue de onde parou →"
+    },
+    "desktop_home_quick_actions": {
+      "text": "Ações rápidas"
+    },
+    "desktop_home_quick_packs": {
+      "text": "Pacotes"
+    },
+    "desktop_home_quick_plans": {
+      "text": "Planos"
+    },
+    "desktop_home_reference_hint": {
+      "text": "Tente um livro e um capítulo, como John 3:16 ou Ps 23."
+    },
+    "desktop_home_reference_placeholder": {
+      "text": "John 3:16, Ps 23…"
+    },
+    "desktop_home_verse_today_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir o versículo de hoje: {reference}"
+    },
+    "desktop_home_verse_today_body": {
+      "text": "Abra o trecho para ler o versículo de hoje."
+    },
+    "desktop_home_welcome_body": {
+      "text": "Bem-vindo de volta. Suas leituras, seu ritmo e seus fios ficam neste dispositivo."
+    },
+    "desktop_journey_mark_counter": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        }
+      ],
+      "text": "{current} / {target}"
+    },
+    "desktop_journey_marks_progress": {
+      "args": [
+        {
+          "name": "earned",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{earned} de {total}"
+    },
+    "desktop_journey_next_mark_line": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "remaining",
+          "type": "int"
+        }
+      ],
+      "text": "Próxima marca: {title} · faltam {remaining}"
+    },
     "desktop_link_open_failed": {
       "args": [
         {
@@ -195,8 +921,45 @@
     "desktop_menu_welcome_tour": {
       "text": "Tour de boas-vindas"
     },
+    "desktop_milestone_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Marca: {title}"
+    },
+    "desktop_milestone_dismiss_a11y": {
+      "text": "Fechar a celebração da marca"
+    },
+    "desktop_milestone_tap_continue": {
+      "text": "Clique em qualquer lugar para continuar"
+    },
     "desktop_nav_memory": {
       "text": "Memorização"
+    },
+    "desktop_open_milestone_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {title}"
+    },
+    "desktop_path_progress": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{done} de {total}"
     },
     "desktop_platform_preview": {
       "args": [
@@ -216,8 +979,51 @@
     "desktop_settings_backup_note": {
       "text": "Um backup é um arquivo JSON com notas, marcações, favoritos, planos de leitura, sermões, versículos para memorizar, registro de leitura, configurações e histórico. Importar substitui os dados deste computador após uma confirmação e mantém uma cópia de segurança do arquivo atual."
     },
+    "desktop_settings_backup_prepare_failed": {
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível preparar o backup: {reason}"
+    },
+    "desktop_settings_backup_read_failed": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível ler {name}: {reason}"
+    },
+    "desktop_settings_backup_saved": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Backup salvo em {path}"
+    },
     "desktop_settings_bible_library": {
       "text": "Biblioteca bíblica"
+    },
+    "desktop_settings_could_not_open_data_folder": {
+      "text": "Não foi possível abrir a pasta de dados."
+    },
+    "desktop_settings_could_not_open_path": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Não foi possível abrir {path}."
     },
     "desktop_settings_data_subtitle": {
       "text": "Tudo fica neste computador. Nada é enviado."
@@ -237,6 +1043,9 @@
     "desktop_settings_export_backup": {
       "text": "Exportar backup…"
     },
+    "desktop_settings_export_dialog": {
+      "text": "Exportar backup do Emmaus"
+    },
     "desktop_settings_import_backup": {
       "text": "Importar backup…"
     },
@@ -252,6 +1061,9 @@
         }
       ],
       "text": "Isso substitui todas as notas, marcações, favoritos, planos de leitura, sermões, versículos para memorizar, registro de leitura, configurações e histórico deste computador pelo conteúdo de {file} ({summary}). Uma cópia de segurança dos seus dados atuais será mantida. Isso não pode ser desfeito."
+    },
+    "desktop_settings_import_dialog": {
+      "text": "Importar backup do Emmaus"
     },
     "desktop_settings_import_title": {
       "text": "Importar backup?"
@@ -301,6 +1113,15 @@
     "desktop_settings_panel_increase": {
       "text": "Aumentar o tamanho do texto do painel de estudo"
     },
+    "desktop_settings_panel_size_a11y": {
+      "args": [
+        {
+          "name": "percent",
+          "type": "int"
+        }
+      ],
+      "text": "Tamanho do texto do painel de estudo: {percent}%"
+    },
     "desktop_settings_panel_text_size": {
       "text": "Tamanho do texto do painel de estudo"
     },
@@ -324,6 +1145,9 @@
     },
     "desktop_settings_section_reading": {
       "text": "Leitura"
+    },
+    "desktop_settings_shortcuts_note": {
+      "text": "Os atalhos usam Ctrl, Alt ou F1, para que digitar em notas, busca e sermões continue funcionando; Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A e Ctrl+Z nunca são interceptados. Tab e Shift+Tab movem o foco, Enter ou Espaço ativam o controle em foco e Escape fecha diálogos. O Compose Desktop 1.13 expõe texto/rótulos, papéis, estado selecionado e alternável, e progresso; as dicas stateDescription, paneTitle, heading e liveRegion estão no código, mas ainda não são mapeadas pela ponte de acessibilidade do desktop. Ainda falta uma verificação manual com leitor de tela (Orca) e de navegação completa por teclado."
     },
     "desktop_settings_show_welcome_tour": {
       "text": "Mostrar tour de boas-vindas"
@@ -361,11 +1185,310 @@
     "desktop_settings_translation_packs": {
       "text": "Pacotes de tradução"
     },
+    "desktop_share_background": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Fundo {current}/{total}"
+    },
+    "desktop_share_background_a11y": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Alterar o fundo do cartão de versículo ({current} de {total})"
+    },
+    "desktop_share_card": {
+      "text": "Compartilhar cartão"
+    },
+    "desktop_share_close_preview_a11y": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        }
+      ],
+      "text": "Fechar a prévia de {kind}"
+    },
+    "desktop_share_local_only": {
+      "text": "Salvo somente neste computador. Nada é enviado."
+    },
+    "desktop_share_mark_kind": {
+      "text": "cartão de marca"
+    },
+    "desktop_share_mark_preview_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Prévia do cartão de marca para {title}"
+    },
+    "desktop_share_mark_title": {
+      "text": "Cartão de marca"
+    },
+    "desktop_share_save_card": {
+      "text": "Salvar cartão…"
+    },
+    "desktop_share_save_mark_dialog": {
+      "text": "Salvar cartão de marca"
+    },
+    "desktop_share_save_verse_dialog": {
+      "text": "Salvar cartão de versículo"
+    },
+    "desktop_share_saved": {
+      "args": [
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Salvo {kind} em {path}"
+    },
+    "desktop_share_verse_kind": {
+      "text": "cartão de versículo"
+    },
+    "desktop_share_verse_preview_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Prévia do cartão de versículo para {reference}"
+    },
+    "desktop_share_verse_title": {
+      "text": "Cartão de versículo"
+    },
+    "desktop_speech_preset_a11y": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Definir velocidade de leitura como {name}, {label}"
+    },
+    "desktop_speech_preset_item": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{name} · {label}"
+    },
+    "desktop_speech_retry_a11y": {
+      "text": "Tentar novamente a detecção do mecanismo de fala"
+    },
+    "desktop_speech_speaking": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "speed",
+          "type": "string"
+        }
+      ],
+      "text": "Lendo em voz alta: {label} · {speed}"
+    },
+    "desktop_speech_speed_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Velocidade de leitura: {label}. Alterar velocidade de leitura"
+    },
+    "desktop_speech_speed_note": {
+      "text": "Aplica-se à leitura em voz alta neste computador. Mais lento fica à esquerda; 1,0× é o ritmo anterior e o padrão é mais lento."
+    },
+    "desktop_speech_speed_subtitle": {
+      "text": "Velocidade da leitura em voz alta · 1,0× é o ritmo anterior"
+    },
+    "desktop_speech_stop": {
+      "text": "Parar"
+    },
+    "desktop_speech_stop_a11y": {
+      "text": "Parar a leitura em voz alta"
+    },
+    "desktop_speed_default": {
+      "text": "Padrão"
+    },
+    "desktop_speed_original": {
+      "text": "Velocidade original"
+    },
     "desktop_support_no_donation_page": {
       "text": "Ainda não há uma página de doações. Até então, dar uma estrela, compartilhar ou ler as formas de apoiar já ajuda."
     },
     "desktop_support_summary": {
       "text": "O Emmaus é grátis: sem anúncios, sem conta, sem rastreamento, e todas as ferramentas de estudo estão desbloqueadas para todos. Patrocinar é totalmente opcional: não desbloqueia recursos nem compra influência sobre o texto, as notas ou o material de estudo."
+    },
+    "desktop_tour_finish": {
+      "text": "Concluir"
+    },
+    "desktop_tour_make_body": {
+      "text": "Configurações reúne temas, aparência de leitura, velocidade da leitura em voz alta, backup/importação e locais de dados. Sobre traz licenças e atribuição. As verificações de atualização são manuais (ou uma verificação diária opcional) e abrem as versões do GitHub; nada é instalado automaticamente."
+    },
+    "desktop_tour_make_point_replay": {
+      "text": "Mostrar tour de boas-vindas em Configurações ou Sobre repete este tour"
+    },
+    "desktop_tour_make_point_updates": {
+      "text": "Configurações → Atualizações verifica se há uma versão mais recente"
+    },
+    "desktop_tour_more_body": {
+      "text": "Mais 38 traduções são instaladas como pacotes gratuitos com verificação de soma de verificação. Os planos de leitura guardam seu lugar com a Leitura de hoje, e a mesa de sermões rascunha, estrutura e exporta Markdown."
+    },
+    "desktop_tour_more_point_export": {
+      "text": "Exportar e importar notas, sermão e backup JSON em Configurações"
+    },
+    "desktop_tour_more_point_packs": {
+      "text": "Traduções e pacotes na barra lateral"
+    },
+    "desktop_tour_more_point_plans": {
+      "text": "Seis planos de leitura integrados e um criador personalizado"
+    },
+    "desktop_tour_more_point_sermons": {
+      "text": "Modelos de sermão, esboço e exportação em Markdown"
+    },
+    "desktop_tour_more_title": {
+      "text": "Traduções, planos e sermões."
+    },
+    "desktop_tour_notes_body": {
+      "text": "Selecione um versículo para escrever uma nota com etiquetas, destacá-lo em uma de cinco cores ou marcá-lo. O caderno reúne tudo com busca e links de volta; toque em um versículo para voltar a ele."
+    },
+    "desktop_tour_notes_point_export": {
+      "text": "Exporte o roteiro de um capítulo em Markdown ou PDF"
+    },
+    "desktop_tour_notes_point_stay": {
+      "text": "Notas, destaques e marcadores ficam neste computador"
+    },
+    "desktop_tour_notes_title": {
+      "text": "Suas notas e marcas."
+    },
+    "desktop_tour_read_body_linux": {
+      "text": "Abra qualquer livro ou vá para uma referência como João 3:16. Selecione um versículo para ver referências cruzadas, comentário e interlinear, pesquise nas suas traduções instaladas ou leia em voz alta off-line com um mecanismo de fala local."
+    },
+    "desktop_tour_read_body_windows": {
+      "text": "Abra qualquer livro ou vá para uma referência como João 3:16. Selecione um versículo para ver referências cruzadas, comentário e interlinear, ou pesquise nas suas traduções instaladas."
+    },
+    "desktop_tour_read_point_history": {
+      "text": "Histórico de trechos para frente e para trás"
+    },
+    "desktop_tour_read_point_read_aloud_linux": {
+      "text": "Leia em voz alta com Speech Dispatcher ou espeak-ng quando instalados"
+    },
+    "desktop_tour_read_point_read_aloud_windows": {
+      "text": "A leitura em voz alta ainda não está disponível na prévia do Windows"
+    },
+    "desktop_tour_read_point_search": {
+      "text": "Escopos de busca, comentário, dicionário e tópicos"
+    },
+    "desktop_tour_read_title": {
+      "text": "Leia e estude."
+    },
+    "desktop_tour_skip_a11y": {
+      "text": "Pular o tour de boas-vindas"
+    },
+    "desktop_tour_step_a11y": {
+      "args": [
+        {
+          "name": "step",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "Passo {step} de {total}"
+    },
+    "desktop_tour_welcome_body": {
+      "text": "Uma Bíblia de estudo que vive neste computador: quatro traduções incluídas (KJV, BSB, hebraica e grega), comentários, referências cruzadas e notas. Sem conta, sem anúncios, sem telemetria."
+    },
+    "desktop_update_auto_a11y": {
+      "text": "Verificar atualizações automaticamente uma vez por dia"
+    },
+    "desktop_update_auto_body": {
+      "text": "Desativado por padrão. Quando ativado, verifica o GitHub no máximo uma vez a cada 24 horas ao iniciar; nada mais é enviado."
+    },
+    "desktop_update_auto_title": {
+      "text": "Verificar uma vez por dia automaticamente"
+    },
+    "desktop_update_available": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "current",
+          "type": "string"
+        }
+      ],
+      "text": "Atualização disponível: {version} (você tem {current})."
+    },
+    "desktop_update_footer": {
+      "text": "Quando não há conexão, a verificação mostra uma mensagem simples em vez de falhar em silêncio. Nada é baixado ou instalado daqui."
+    },
+    "desktop_update_offline_note": {
+      "text": "O Emmaus continua totalmente utilizável off-line. Tente novamente quando tiver conexão."
+    },
+    "desktop_update_open_release": {
+      "text": "Abrir página da versão"
+    },
+    "desktop_update_privacy": {
+      "text": "Uma única solicitação de leitura às versões do GitHub. Sem conta, sem telemetria."
+    },
+    "desktop_update_subtitle": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus {version} · verifica as versões do GitHub; nunca instala atualizações automaticamente."
+    },
+    "desktop_update_title": {
+      "text": "Atualizações"
+    },
+    "desktop_update_up_to_date": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ],
+      "text": "O Emmaus {version} está atualizado."
     },
     "desktop_version_line": {
       "args": [
@@ -409,41 +1532,2040 @@
     "desktop_window_welcome_tour": {
       "text": "Tour de boas-vindas"
     },
+    "dictionary_entries_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} verbete",
+        "other": "{count} verbetes"
+      }
+    },
+    "dictionary_placeholder": {
+      "text": "Palavra ou assunto…"
+    },
+    "dictionary_subtitle": {
+      "text": "Easton, Smith, Hitchcock e Nave."
+    },
     "dictionary_title": {
       "text": "Dicionário"
+    },
+    "export_book_fallback": {
+      "args": [
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ],
+      "text": "Livro {id}"
+    },
+    "export_handout_detail": {
+      "text": "O capítulo na tela, suas notas sobre ele e o crédito da tradução, em Markdown."
+    },
+    "export_handout_pdf_detail": {
+      "text": "O mesmo roteiro em PDF pronto para páginas, para imprimir ou compartilhar."
+    },
+    "export_handout_pdf_title": {
+      "text": "Roteiro do capítulo (PDF)"
+    },
+    "export_handout_title": {
+      "text": "Roteiro do capítulo"
+    },
+    "export_json_detail": {
+      "text": "Notas, destaques, marcadores, histórico e dias do plano. Importe em outro dispositivo."
+    },
+    "export_json_title": {
+      "text": "Backup JSON"
+    },
+    "export_markdown_detail": {
+      "text": "Notas e marcadores legíveis, para Obsidian, Bear ou um editor de texto."
+    },
+    "export_markdown_title": {
+      "text": "Markdown"
+    },
+    "export_share_handout": {
+      "text": "Exportar roteiro"
+    },
+    "export_share_json": {
+      "text": "Exportar dados do Emmaus"
+    },
+    "export_share_notes": {
+      "text": "Exportar notas como Markdown"
+    },
+    "export_title": {
+      "text": "Exportar"
+    },
+    "follow_all_paths": {
+      "text": "← Todos os caminhos"
+    },
+    "follow_empty_thread": {
+      "text": "Abra um versículo, toque em uma referência cruzada ou escolha «Seguir a partir deste versículo» em Estudo para começar um fio. Os fios são salvos conforme você avança."
+    },
+    "follow_following": {
+      "text": "Seguindo"
+    },
+    "follow_guided_paths": {
+      "text": "Caminhos guiados"
+    },
+    "follow_new_thread": {
+      "text": "Novo fio"
+    },
+    "follow_no_stops": {
+      "text": "Nenhuma parada ainda"
+    },
+    "follow_open": {
+      "text": "Abrir →"
+    },
+    "follow_rename": {
+      "text": "Renomear"
+    },
+    "follow_rename_thread": {
+      "text": "Renomear fio"
+    },
+    "follow_stops_progress": {
+      "args": [
+        {
+          "name": "done",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{done} de {total} paradas"
+    },
+    "follow_subtitle": {
+      "text": "Siga um fio pelas Escrituras ou caminhe por um caminho guiado."
+    },
+    "follow_threads": {
+      "text": "Fios"
+    },
+    "follow_threads_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} fio",
+        "other": "{count} fios"
+      }
+    },
+    "home_all_notes": {
+      "text": "Todas as notas"
+    },
+    "home_book_fallback": {
+      "text": "Livro"
+    },
+    "home_browse_books": {
+      "text": "Navegar pelos livros"
+    },
+    "home_chapters_in_book": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} capítulo neste livro",
+        "other": "{count} capítulos neste livro"
+      }
+    },
+    "home_continue": {
+      "text": "Continuar →"
+    },
+    "home_continue_reading": {
+      "text": "CONTINUAR LENDO"
+    },
+    "home_days_of_elapsed": {
+      "args": [
+        {
+          "name": "days",
+          "type": "int"
+        },
+        {
+          "name": "elapsed",
+          "type": "int"
+        }
+      ],
+      "text": "{days} de {elapsed} dias"
+    },
+    "home_follow_hint": {
+      "text": "Toque em uma referência cruzada em Estudo e ela é salva conforme você avança."
+    },
+    "home_follow_placeholder": {
+      "text": "Siga um fio pelas Escrituras"
+    },
+    "home_greeting_afternoon": {
+      "text": "Boa tarde"
+    },
+    "home_greeting_evening": {
+      "text": "Boa noite"
+    },
+    "home_greeting_morning": {
+      "text": "Bom dia"
+    },
+    "home_guided_path": {
+      "text": "CAMINHO GUIADO"
+    },
+    "home_jump_back_in": {
+      "text": "Volte de onde parou"
+    },
+    "home_next_mark": {
+      "text": "PRÓXIMA MARCA"
+    },
+    "home_open_passage": {
+      "text": "Abrir trecho →"
+    },
+    "home_path_complete": {
+      "text": "Concluído ✓"
+    },
+    "home_plan_complete": {
+      "text": "Plano concluído"
+    },
+    "home_plan_next_day": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Dia {day} · {label}"
+    },
+    "home_plan_progress": {
+      "args": [
+        {
+          "name": "completed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{completed} / {total} dias"
+    },
+    "home_prepare_sermon": {
+      "text": "Preparar um sermão"
+    },
+    "home_reading_plan": {
+      "text": "Plano de leitura"
+    },
+    "home_reading_rhythm": {
+      "text": "Ritmo de leitura"
+    },
+    "home_recent_notes": {
+      "text": "Notas recentes"
+    },
+    "home_scripture_fallback": {
+      "text": "Escritura"
+    },
+    "home_sermon_summary": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} · {status}"
+    },
+    "home_sermons_hint": {
+      "text": "Comece com um modelo; o texto e as ferramentas de estudo estão aqui."
+    },
+    "home_start_here": {
+      "text": "COMECE AQUI"
+    },
+    "home_streak_days": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} dia",
+        "other": "{count} dias"
+      }
+    },
+    "home_tip_read_plans": {
+      "text": "Escolha um plano de leitura na Biblioteca quando quiser uma trilha pelas Escrituras."
+    },
+    "home_tip_read_search": {
+      "text": "A busca encontra qualquer palavra na tradução que você está lendo."
+    },
+    "home_tip_read_verse": {
+      "text": "Toque no número de um versículo para ver as referências cruzadas e o comentário."
+    },
+    "home_tip_study_strongs": {
+      "text": "Toque em uma palavra do texto para ver o número de Strong, a forma original e todas as ocorrências."
+    },
+    "home_tip_study_verse": {
+      "text": "Toque no número de um versículo para abrir as referências cruzadas e o comentário."
+    },
+    "home_tip_study_word": {
+      "text": "Abra a Biblioteca e depois Estudo de palavras para explorar diretamente uma palavra em hebraico ou grego."
+    },
+    "home_verse_for_today": {
+      "text": "Versículo de hoje"
+    },
+    "journey_backfill_added": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Adicionado em silêncio: {count} marca que você já tinha conquistado nas leituras anteriores.",
+        "other": "Adicionadas em silêncio: {count} marcas que você já tinha conquistado nas leituras anteriores."
+      }
+    },
+    "journey_best_streak": {
+      "text": "melhor sequência"
+    },
+    "journey_day_streak": {
+      "text": "dias seguidos"
+    },
+    "journey_days_of_year": {
+      "args": [
+        {
+          "name": "days",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{days} de {total} dias neste ano"
+    },
+    "journey_days_read": {
+      "text": "dias lidos"
+    },
+    "journey_days_this_year_label": {
+      "text": "dias neste ano"
+    },
+    "journey_earned": {
+      "text": "Conquistada"
+    },
+    "journey_mark_progress": {
+      "args": [
+        {
+          "name": "current",
+          "type": "int"
+        },
+        {
+          "name": "target",
+          "type": "int"
+        },
+        {
+          "name": "remaining",
+          "type": "int"
+        }
+      ],
+      "text": "{current} de {target} · faltam {remaining}"
+    },
+    "journey_milestone_remaining": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "remaining",
+          "type": "int"
+        }
+      ],
+      "text": "{title} · faltam {remaining}"
+    },
+    "journey_next_mark": {
+      "text": "Próxima marca"
+    },
+    "journey_scene_a11y_all": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Caminho do jardim com {count} lanterna, acesa por {count} dia em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa.",
+        "other": "Caminho do jardim com {count} lanternas, todas {count} acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."
+      }
+    },
+    "journey_scene_a11y_none": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Caminho do jardim com {count} lanterna, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado.",
+        "other": "Caminho do jardim com {count} lanternas, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado."
+      }
+    },
+    "journey_scene_a11y_some": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "lit",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Caminho do jardim com {count} lanterna, {lit} acesa pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa.",
+        "other": "Caminho do jardim com {count} lanternas, {lit} acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."
+      }
+    },
+    "journey_scene_hint": {
+      "text": "14 dias · cada lanterna é um dia em que você abriu a Palavra. As lanternas acesas fazem crescer uma flor ao lado; os dias lidos neste ano acrescentam pequenas flores pelo caminho."
+    },
+    "journey_share_card": {
+      "text": "Compartilhar como cartão"
+    },
+    "journey_subtitle": {
+      "text": "Seu ritmo, seu jardim e as marcas pelo caminho."
+    },
+    "journey_the_garden_path": {
+      "text": "O caminho do jardim"
+    },
+    "library_dictionary_subtitle": {
+      "text": "Easton, Smith, Hitchcock e Nave, com busca"
+    },
+    "library_follow_subtitle": {
+      "text": "Fios pelas Escrituras e trilhas de leitura guiada"
     },
     "library_follow_title": {
       "text": "Seguir"
     },
+    "library_journey_subtitle": {
+      "text": "Seu ritmo, seu jardim e as marcas pelo caminho"
+    },
     "library_journey_title": {
       "text": "Jornada"
+    },
+    "library_packs_subtitle": {
+      "text": "Instale mais Bíblias ou remova as que não precisa mais"
     },
     "library_packs_title": {
       "text": "Traduções e pacotes"
     },
+    "library_plans_subtitle": {
+      "text": "Leituras estruturadas com lembretes e sequências"
+    },
     "library_plans_title": {
       "text": "Planos de leitura"
+    },
+    "library_sermons_subtitle": {
+      "text": "Prepare um sermão a partir do texto, das referências cruzadas e do comentário"
     },
     "library_sermons_title": {
       "text": "Sermões"
     },
+    "library_subtitle": {
+      "text": "Ferramentas para estudar o texto e as Bíblias que você guarda neste dispositivo."
+    },
+    "library_title": {
+      "text": "Biblioteca"
+    },
+    "library_topics_subtitle": {
+      "text": "A Bíblia temática de Nave, por assunto"
+    },
+    "library_word_study_subtitle": {
+      "text": "Números de Strong, palavras originais e todas as ocorrências"
+    },
+    "library_word_study_title": {
+      "text": "Estudo de palavras"
+    },
+    "mark_card_label": {
+      "text": "UMA MARCA NO CAMINHO"
+    },
+    "mark_card_share": {
+      "text": "Compartilhar marca"
+    },
+    "milestone_category_paths": {
+      "text": "Caminhos"
+    },
+    "milestone_category_rhythm": {
+      "text": "Ritmo"
+    },
+    "milestone_category_scripture": {
+      "text": "Escritura"
+    },
+    "milestone_category_study": {
+      "text": "Estudo"
+    },
+    "milestone_celebration_new_mark": {
+      "text": "UMA NOVA MARCA"
+    },
+    "milestone_celebration_tap_continue": {
+      "text": "Toque em qualquer lugar para continuar"
+    },
+    "milestone_detail_bookmark_10": {
+      "text": "Dez lugares que você guarda."
+    },
+    "milestone_detail_both_testaments": {
+      "text": "Você leu do Antigo e do Novo Testamento."
+    },
+    "milestone_detail_comeback": {
+      "text": "Você voltou à Palavra — isso merece ser celebrado."
+    },
+    "milestone_detail_first_book": {
+      "text": "Você leu um livro inteiro."
+    },
+    "milestone_detail_first_bookmark": {
+      "text": "Um lugar para voltar."
+    },
+    "milestone_detail_first_highlight": {
+      "text": "Um versículo marcado para lembrar."
+    },
+    "milestone_detail_first_light": {
+      "text": "Você abriu a Palavra. Um começo que merece uma marca."
+    },
+    "milestone_detail_first_note": {
+      "text": "Um pensamento que vale a pena guardar."
+    },
+    "milestone_detail_first_parsing": {
+      "text": "Você experimentou uma busca de análise morfológica."
+    },
+    "milestone_detail_first_path": {
+      "text": "Você concluiu um caminho guiado."
+    },
+    "milestone_detail_first_plan": {
+      "text": "Você começou um plano de leitura."
+    },
+    "milestone_detail_first_sermon": {
+      "text": "Você começou um sermão."
+    },
+    "milestone_detail_first_thread": {
+      "text": "Você salvou seu primeiro fio."
+    },
+    "milestone_detail_first_word_study": {
+      "text": "Você olhou uma palavra no idioma original."
+    },
+    "milestone_detail_five_books": {
+      "text": "Cinco livros lidos por completo."
+    },
+    "milestone_detail_five_threads": {
+      "text": "Cinco fios salvos."
+    },
+    "milestone_detail_four_witnesses": {
+      "text": "Mateus, Marcos, Lucas e João — os quatro Evangelhos lidos."
+    },
+    "milestone_detail_full_week": {
+      "text": "Você leu todos os dias desta semana."
+    },
+    "milestone_detail_highlight_25": {
+      "text": "25 versículos destacados."
+    },
+    "milestone_detail_hundred_days": {
+      "text": "Cem dias de presença."
+    },
+    "milestone_detail_library_grows": {
+      "text": "Você adicionou um novo pacote de tradução."
+    },
+    "milestone_detail_many_voices": {
+      "text": "Você leu de três traduções."
+    },
+    "milestone_detail_month_manna": {
+      "text": "Trinta dias na Palavra."
+    },
+    "milestone_detail_new_testament": {
+      "text": "Todos os capítulos do Novo Testamento lidos."
+    },
+    "milestone_detail_old_testament": {
+      "text": "Todos os capítulos do Antigo Testamento lidos."
+    },
+    "milestone_detail_scribe_10": {
+      "text": "Dez notas no seu caderno."
+    },
+    "milestone_detail_scribe_50": {
+      "text": "Cinquenta notas no seu caderno."
+    },
+    "milestone_detail_seven_in_row": {
+      "text": "Sete dias seguidos de leitura."
+    },
+    "milestone_detail_songs_wisdom": {
+      "text": "Você passou tempo nos Salmos e Provérbios."
+    },
+    "milestone_detail_steady_pace": {
+      "text": "Doze semanas com três ou mais dias de leitura."
+    },
+    "milestone_detail_ten_books": {
+      "text": "Dez livros lidos por completo."
+    },
+    "milestone_detail_thirty_in_row": {
+      "text": "Trinta dias seguidos de leitura."
+    },
+    "milestone_detail_three_paths": {
+      "text": "Três caminhos guiados concluídos."
+    },
+    "milestone_detail_three_plans": {
+      "text": "Três planos de leitura começados."
+    },
+    "milestone_detail_three_sermons": {
+      "text": "Três sermões preparados."
+    },
+    "milestone_detail_week_road": {
+      "text": "Sete dias de leitura — um ritmo está se formando."
+    },
+    "milestone_detail_year_word": {
+      "text": "365 dias de leitura."
+    },
+    "milestone_title_bookmark_10": {
+      "text": "Dez marcadores"
+    },
+    "milestone_title_both_testaments": {
+      "text": "Ambos os Testamentos"
+    },
+    "milestone_title_comeback": {
+      "text": "Bem-vindo de volta"
+    },
+    "milestone_title_first_book": {
+      "text": "Um livro terminado"
+    },
+    "milestone_title_first_bookmark": {
+      "text": "Primeiro marcador"
+    },
+    "milestone_title_first_highlight": {
+      "text": "Primeiro destaque"
+    },
+    "milestone_title_first_light": {
+      "text": "Primeira luz"
+    },
+    "milestone_title_first_note": {
+      "text": "Primeira nota"
+    },
+    "milestone_title_first_parsing": {
+      "text": "Palavras em detalhe"
+    },
+    "milestone_title_first_path": {
+      "text": "Caminhante"
+    },
+    "milestone_title_first_plan": {
+      "text": "Um plano iniciado"
+    },
+    "milestone_title_first_sermon": {
+      "text": "A mesa do pregador"
+    },
+    "milestone_title_first_thread": {
+      "text": "Seguindo o fio"
+    },
+    "milestone_title_first_word_study": {
+      "text": "Cavando mais fundo"
+    },
+    "milestone_title_five_books": {
+      "text": "Cinco livros"
+    },
+    "milestone_title_five_threads": {
+      "text": "Seguidor de fios"
+    },
+    "milestone_title_four_witnesses": {
+      "text": "Quatro testemunhas"
+    },
+    "milestone_title_full_week": {
+      "text": "Uma semana completa"
+    },
+    "milestone_title_highlight_25": {
+      "text": "Uma Bíblia marcada"
+    },
+    "milestone_title_hundred_days": {
+      "text": "Cem dias"
+    },
+    "milestone_title_library_grows": {
+      "text": "A biblioteca cresce"
+    },
+    "milestone_title_many_voices": {
+      "text": "Muitas vozes"
+    },
+    "milestone_title_month_manna": {
+      "text": "Um mês de maná"
+    },
+    "milestone_title_new_testament": {
+      "text": "O Novo Testamento"
+    },
+    "milestone_title_old_testament": {
+      "text": "O Antigo Testamento"
+    },
+    "milestone_title_scribe_10": {
+      "text": "Escriba"
+    },
+    "milestone_title_scribe_50": {
+      "text": "Escriba fiel"
+    },
+    "milestone_title_seven_in_row": {
+      "text": "Sete seguidos"
+    },
+    "milestone_title_songs_wisdom": {
+      "text": "Cânticos e sabedoria"
+    },
+    "milestone_title_steady_pace": {
+      "text": "Um ritmo constante"
+    },
+    "milestone_title_ten_books": {
+      "text": "Dez livros"
+    },
+    "milestone_title_thirty_in_row": {
+      "text": "Trinta seguidos"
+    },
+    "milestone_title_three_paths": {
+      "text": "Três caminhos"
+    },
+    "milestone_title_three_plans": {
+      "text": "Três planos"
+    },
+    "milestone_title_three_sermons": {
+      "text": "Esboços de sobra"
+    },
+    "milestone_title_week_road": {
+      "text": "Uma semana no caminho"
+    },
+    "milestone_title_year_word": {
+      "text": "Um ano na Palavra"
+    },
+    "morph_empty_body": {
+      "text": "Tente ampliar o tempo ou a voz, ou pesquise na Bíblia inteira."
+    },
+    "morph_empty_title": {
+      "text": "Nada encontrado"
+    },
+    "morph_filter_mood": {
+      "text": "Modo"
+    },
+    "morph_filter_tense": {
+      "text": "Tempo"
+    },
+    "morph_filter_voice": {
+      "text": "Voz"
+    },
+    "morph_first_matches": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "Primeira {count} correspondência",
+        "other": "Primeiras {count} correspondências"
+      }
+    },
+    "morph_matches_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} correspondência",
+        "other": "{count} correspondências"
+      }
+    },
+    "morph_only_book": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "text": "Somente {book}"
+    },
+    "morph_subtitle": {
+      "text": "Encontre cada palavra com um tempo, voz ou modo grego específico."
+    },
+    "morph_this_book": {
+      "text": "este livro"
+    },
+    "morph_title": {
+      "text": "Busca de análise"
+    },
+    "notebook_match_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} correspondência",
+        "other": "{count} correspondências"
+      }
+    },
+    "notebook_no_bookmarks": {
+      "text": "Nenhum marcador"
+    },
+    "notebook_no_bookmarks_body": {
+      "text": "Marque um versículo na folha de estudo e ele aparecerá aqui."
+    },
+    "notebook_no_highlights": {
+      "text": "Nenhum destaque"
+    },
+    "notebook_no_highlights_body": {
+      "text": "Selecione um versículo, abra Notas e escolha uma cor de destaque."
+    },
+    "notebook_no_matches": {
+      "text": "Nenhuma correspondência"
+    },
+    "notebook_no_matches_notes": {
+      "text": "Tente outra palavra ou referência."
+    },
+    "notebook_no_matches_ref": {
+      "text": "Tente outra referência ou limpe a busca."
+    },
+    "notebook_no_notes": {
+      "text": "Nenhuma nota ainda"
+    },
+    "notebook_no_notes_body": {
+      "text": "Abra um versículo, toque no número e use a aba Notas."
+    },
+    "notebook_open_reader": {
+      "text": "Abrir o leitor"
+    },
+    "notebook_search_hint": {
+      "text": "Texto da nota ou uma referência como João 1:1"
+    },
+    "notebook_search_placeholder": {
+      "text": "Buscar notas ou uma referência…"
+    },
+    "notebook_summary": {
+      "args": [
+        {
+          "name": "notes",
+          "type": "int"
+        },
+        {
+          "name": "highlights",
+          "type": "int"
+        },
+        {
+          "name": "bookmarks",
+          "type": "int"
+        }
+      ],
+      "text": "{notes} notas · {highlights} destaques · {bookmarks} marcadores"
+    },
+    "notebook_tab_bookmarks": {
+      "text": "Marcadores"
+    },
+    "notebook_tab_highlights": {
+      "text": "Destaques"
+    },
     "notebook_title": {
       "text": "Caderno"
+    },
+    "onboarding_appearance_body": {
+      "text": "Escolha um tema de leitura e um tamanho de texto. Os dois podem ser mudados depois em Configurações."
+    },
+    "onboarding_appearance_title": {
+      "text": "Deixe do seu jeito."
+    },
+    "onboarding_continue": {
+      "text": "Continuar"
+    },
+    "onboarding_done_body": {
+      "text": "O Início guarda seu lugar, a aba Pacotes adiciona traduções e a Jornada guarda seu ritmo e seus fios. Tudo fica neste dispositivo."
+    },
+    "onboarding_done_read": {
+      "text": "Ler: toque em uma palavra para ver o idioma original."
+    },
+    "onboarding_done_reminders": {
+      "text": "Os lembretes estão ativados; ajuste o horário em Configurações."
+    },
+    "onboarding_done_search": {
+      "text": "Buscar: frases, E/OU, números de Strong."
+    },
+    "onboarding_done_settings": {
+      "text": "Configurações: temas, lembretes, traduções."
+    },
+    "onboarding_done_title": {
+      "text": "Você está pronto."
+    },
+    "onboarding_feature_notes_body": {
+      "text": "Destaques, notas e histórico nunca saem do dispositivo."
+    },
+    "onboarding_feature_notes_title": {
+      "text": "Suas notas continuam sendo suas"
+    },
+    "onboarding_feature_offline_body": {
+      "text": "Os textos incluídos não precisam de conexão; os pacotes são baixados uma vez e ficam off-line."
+    },
+    "onboarding_feature_offline_title": {
+      "text": "Funciona off-line, sempre"
+    },
+    "onboarding_feature_study_body": {
+      "text": "Toque em uma palavra para ver Strong, morfologia e todas as ocorrências."
+    },
+    "onboarding_feature_study_title": {
+      "text": "A mesa de estudo a um toque"
+    },
+    "onboarding_library_body": {
+      "text": "A biblioteca principal acompanha o aplicativo: KJV com Strong, a Bíblia hebraica, o Novo Testamento grego, referências cruzadas, comentários e os léxicos. Adicione outras traduções como pacotes quando quiser, na aba Pacotes."
+    },
+    "onboarding_library_bsb": {
+      "text": "Berean Standard Bible (padrão)"
+    },
+    "onboarding_library_grk": {
+      "text": "Novo Testamento grego"
+    },
+    "onboarding_library_heb": {
+      "text": "Códice de Leningrado Westminster"
+    },
+    "onboarding_library_kjv": {
+      "text": "Números de Strong, letras vermelhas"
+    },
+    "onboarding_library_note": {
+      "text": "Todas as traduções incluídas são de domínio público ou têm licença livre. Instale mais em Biblioteca → Traduções e pacotes."
+    },
+    "onboarding_library_reference_code": {
+      "text": "Referência"
+    },
+    "onboarding_library_reference_label": {
+      "text": "Léxicos, comentário, referências cruzadas"
+    },
+    "onboarding_library_title": {
+      "text": "42 traduções, prontas."
+    },
+    "onboarding_plan_body": {
+      "text": "Você pode mudar ou ignorar isso depois; a aba Planos guarda o progresso."
+    },
+    "onboarding_plan_days": {
+      "args": [
+        {
+          "name": "days",
+          "type": "int"
+        },
+        {
+          "name": "subtitle",
+          "type": "string"
+        }
+      ],
+      "text": "{days} dias · {subtitle}"
+    },
+    "onboarding_plan_title": {
+      "text": "Escolha um ritmo."
+    },
+    "onboarding_reminder_daily_body": {
+      "text": "Seu próximo dia do plano."
+    },
+    "onboarding_reminders_body": {
+      "text": "Escolha um lembrete para o seu plano de leitura, um versículo para o dia ou os dois. Tudo é agendado neste dispositivo; você pode desativar quando quiser."
+    },
+    "onboarding_reminders_note": {
+      "text": "O Android vai pedir permissão de notificações em seguida. Nada é enviado a nenhum servidor."
+    },
+    "onboarding_reminders_title": {
+      "text": "Um lembrete diário, se você quiser."
+    },
+    "onboarding_role_body": {
+      "text": "Isso define padrões sensatos. Você pode mudar qualquer coisa depois em Configurações."
+    },
+    "onboarding_role_reading_body": {
+      "text": "Texto simples. Toque em um versículo quando quiser consultar algo."
+    },
+    "onboarding_role_reading_title": {
+      "text": "Leitura"
+    },
+    "onboarding_role_study_body": {
+      "text": "Marcas de estudo de palavras no texto e o painel de estudo a um toque."
+    },
+    "onboarding_role_study_title": {
+      "text": "Estudo"
+    },
+    "onboarding_role_teach_body": {
+      "text": "Tudo de Estudo, com ferramentas de ensino conforme chegarem."
+    },
+    "onboarding_role_teach_title": {
+      "text": "Ensino"
+    },
+    "onboarding_role_title": {
+      "text": "Para que você vai usar o Emmaus?"
+    },
+    "onboarding_skip": {
+      "text": "Pular"
+    },
+    "onboarding_text_size": {
+      "args": [
+        {
+          "name": "size",
+          "type": "int"
+        }
+      ],
+      "text": "Tamanho do texto — {size} pt"
+    },
+    "onboarding_verse_body": {
+      "text": "Um versículo toda manhã."
+    },
+    "onboarding_welcome_body": {
+      "text": "Uma Bíblia de estudo que vive no seu dispositivo: 42 traduções (quatro incluídas, o resto a um toque), os idiomas originais, 344.000 referências cruzadas, notas e planos de leitura. Sem conta, sem anúncios, sem telemetria."
+    },
+    "packs_bundled_note": {
+      "text": "Incluídas: KJV (Strong), BSB, WLC hebraico, NT grego e a biblioteca de referência."
+    },
+    "packs_bundled_with_build": {
+      "text": "Incluída nesta versão"
+    },
+    "packs_catalog_error_title": {
+      "text": "Não foi possível carregar o catálogo"
+    },
+    "packs_refresh_catalog": {
+      "text": "Atualizar catálogo"
+    },
+    "packs_remove": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "Remover {name}"
+    },
+    "packs_status_bundled": {
+      "text": "Incluída"
+    },
+    "packs_status_installed": {
+      "text": "Instalada"
+    },
+    "packs_subtitle": {
+      "text": "42 Bíblias off-line. O núcleo já vem incluído; adicione o restante como pacotes."
+    },
+    "packs_title": {
+      "text": "Traduções"
+    },
+    "path_anxious_days_completion_line": {
+      "text": "Você abriu espaço para a paz."
+    },
+    "path_anxious_days_completion_title": {
+      "text": "Coração sereno"
+    },
+    "path_anxious_days_intro": {
+      "text": "Um passeio tranquilo pelos Salmos para os dias em que o coração pesa ou a mente não aquieta."
+    },
+    "path_anxious_days_stop_1": {
+      "text": "O Senhor é o meu pastor"
+    },
+    "path_anxious_days_stop_2": {
+      "text": "Deitar em paz"
+    },
+    "path_anxious_days_stop_3": {
+      "text": "O Senhor é a minha luz"
+    },
+    "path_anxious_days_stop_4": {
+      "text": "Ele me ouviu"
+    },
+    "path_anxious_days_stop_5": {
+      "text": "Esperança em Deus"
+    },
+    "path_anxious_days_stop_6": {
+      "text": "Um socorro presente na angústia"
+    },
+    "path_anxious_days_stop_7": {
+      "text": "Entregue o seu fardo"
+    },
+    "path_anxious_days_stop_8": {
+      "text": "Quando a ansiedade é grande em mim"
+    },
+    "path_anxious_days_stop_9": {
+      "text": "Ergo os meus olhos"
+    },
+    "path_anxious_days_subtitle": {
+      "text": "Oito lugares tranquilos para respirar"
+    },
+    "path_anxious_days_title": {
+      "text": "Salmos para dias ansiosos"
+    },
+    "path_emmaus_road_completion_line": {
+      "text": "Você caminhou pelo caminho de Emaús."
+    },
+    "path_emmaus_road_completion_title": {
+      "text": "Caminhante do caminho"
+    },
+    "path_emmaus_road_intro": {
+      "text": "Dois viajantes encontram um desconhecido pelo caminho e sentem o coração arder enquanto ele abre as Escrituras."
+    },
+    "path_emmaus_road_stop_1": {
+      "text": "O caminho e o desconhecido"
+    },
+    "path_emmaus_road_stop_2": {
+      "text": "Ele abre as Escrituras"
+    },
+    "path_emmaus_road_stop_3": {
+      "text": "Lento de coração para crer"
+    },
+    "path_emmaus_road_stop_4": {
+      "text": "Moisés e todos os profetas"
+    },
+    "path_emmaus_road_stop_5": {
+      "text": "Ele parte o pão"
+    },
+    "path_emmaus_road_stop_6": {
+      "text": "Os olhos deles se abriram"
+    },
+    "path_emmaus_road_stop_7": {
+      "text": "De volta a Jerusalém"
+    },
+    "path_emmaus_road_subtitle": {
+      "text": "Lucas 24 · Caminhando com o Cristo ressuscitado"
+    },
+    "path_emmaus_road_title": {
+      "text": "O caminho de Emaús"
+    },
+    "path_heroes_of_faith_completion_line": {
+      "text": "Você caminhou com os heróis da fé."
+    },
+    "path_heroes_of_faith_completion_title": {
+      "text": "Caminhante da fé"
+    },
+    "path_heroes_of_faith_intro": {
+      "text": "Uma lista de pessoas que confiaram em Deus antes de ver o fim da história."
+    },
+    "path_heroes_of_faith_stop_1": {
+      "text": "O que é a fé"
+    },
+    "path_heroes_of_faith_stop_2": {
+      "text": "Abel ofereceu"
+    },
+    "path_heroes_of_faith_stop_3": {
+      "text": "Abraão saiu"
+    },
+    "path_heroes_of_faith_stop_4": {
+      "text": "Abraão ofereceu Isaque"
+    },
+    "path_heroes_of_faith_stop_5": {
+      "text": "Moisés escolheu"
+    },
+    "path_heroes_of_faith_stop_6": {
+      "text": "As muralhas caíram"
+    },
+    "path_heroes_of_faith_stop_7": {
+      "text": "Aprovados pela fé"
+    },
+    "path_heroes_of_faith_subtitle": {
+      "text": "Hebreus 11 · Fé que agiu"
+    },
+    "path_heroes_of_faith_title": {
+      "text": "Heróis da fé"
+    },
+    "path_i_am_completion_line": {
+      "text": "Você olhou pelas sete janelas do EU SOU."
+    },
+    "path_i_am_completion_title": {
+      "text": "Sete janelas"
+    },
+    "path_i_am_intro": {
+      "text": "Sete vezes no Evangelho de João Jesus diz «Eu sou» e mostra o que dá."
+    },
+    "path_i_am_stop_1": {
+      "text": "O pão da vida"
+    },
+    "path_i_am_stop_2": {
+      "text": "A luz do mundo"
+    },
+    "path_i_am_stop_3": {
+      "text": "A porta"
+    },
+    "path_i_am_stop_4": {
+      "text": "O bom pastor"
+    },
+    "path_i_am_stop_5": {
+      "text": "A ressurreição e a vida"
+    },
+    "path_i_am_stop_6": {
+      "text": "O caminho, a verdade e a vida"
+    },
+    "path_i_am_stop_7": {
+      "text": "A videira verdadeira"
+    },
+    "path_i_am_subtitle": {
+      "text": "João · Sete janelas para Jesus"
+    },
+    "path_i_am_title": {
+      "text": "As declarações «EU SOU»"
+    },
+    "path_romans_road_completion_line": {
+      "text": "Você caminhou por Romanos."
+    },
+    "path_romans_road_completion_title": {
+      "text": "Viajante do Evangelho"
+    },
+    "path_romans_road_intro": {
+      "text": "Paulo apresenta o problema, o dom e a forma de uma vida vivida em resposta."
+    },
+    "path_romans_road_stop_1": {
+      "text": "Não me envergonho"
+    },
+    "path_romans_road_stop_2": {
+      "text": "Todos pecaram"
+    },
+    "path_romans_road_stop_3": {
+      "text": "Deus mostra o seu amor"
+    },
+    "path_romans_road_stop_4": {
+      "text": "O dom gratuito"
+    },
+    "path_romans_road_stop_5": {
+      "text": "Nenhuma condenação"
+    },
+    "path_romans_road_stop_6": {
+      "text": "Todas as coisas cooperam"
+    },
+    "path_romans_road_stop_7": {
+      "text": "Confessar e crer"
+    },
+    "path_romans_road_stop_8": {
+      "text": "Sacrifício vivo"
+    },
+    "path_romans_road_subtitle": {
+      "text": "Romanos 1–12 · Da necessidade à vida nova"
+    },
+    "path_romans_road_title": {
+      "text": "Romanos: o coração do Evangelho"
+    },
+    "path_sermon_mount_completion_line": {
+      "text": "Você se sentou com o Sermão do Monte."
+    },
+    "path_sermon_mount_completion_title": {
+      "text": "Ouvinte do monte"
+    },
+    "path_sermon_mount_intro": {
+      "text": "Jesus se senta no monte e descreve uma vida voltada para Deus e para o próximo."
+    },
+    "path_sermon_mount_stop_1": {
+      "text": "Bem-aventurados os pobres de espírito"
+    },
+    "path_sermon_mount_stop_2": {
+      "text": "Sal e luz"
+    },
+    "path_sermon_mount_stop_3": {
+      "text": "Ame os seus inimigos"
+    },
+    "path_sermon_mount_stop_4": {
+      "text": "Como orar"
+    },
+    "path_sermon_mount_stop_5": {
+      "text": "Não fique ansioso"
+    },
+    "path_sermon_mount_stop_6": {
+      "text": "Peça, busque, bata"
+    },
+    "path_sermon_mount_stop_7": {
+      "text": "A casa sobre a rocha"
+    },
+    "path_sermon_mount_subtitle": {
+      "text": "Mateus 5–7 · O caminho do reino"
+    },
+    "path_sermon_mount_title": {
+      "text": "O Sermão do Monte"
+    },
+    "plans_active": {
+      "text": "Ativo"
+    },
+    "plans_back_to_plans": {
+      "text": "Voltar aos planos"
+    },
+    "plans_bible_year_name": {
+      "text": "A Bíblia em um ano"
+    },
+    "plans_bible_year_subtitle": {
+      "text": "Todos os capítulos, Antigo e Novo Testamento"
+    },
+    "plans_build": {
+      "text": "Montar um plano"
+    },
+    "plans_build_subtitle": {
+      "text": "Escolha o que ler e quantos dias você quer."
+    },
+    "plans_create": {
+      "text": "Criar"
+    },
+    "plans_current_day": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Dia {day} — {label}"
+    },
+    "plans_custom_name": {
+      "text": "Seu plano"
+    },
+    "plans_day": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "text": "Dia {day}"
+    },
+    "plans_days_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} dia",
+        "other": "{count} dias"
+      }
+    },
+    "plans_days_label": {
+      "text": "Dias"
+    },
+    "plans_edit": {
+      "text": "Editar seu plano"
+    },
+    "plans_finished": {
+      "text": "Concluído"
+    },
+    "plans_gospels_60_name": {
+      "text": "Os Evangelhos em 60 dias"
+    },
+    "plans_gospels_60_subtitle": {
+      "text": "Caminhe com Jesus pelos quatro relatos"
+    },
+    "plans_mark_day_done": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "text": "Marcar o dia {day} como feito"
+    },
+    "plans_mark_day_undone": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        }
+      ],
+      "text": "Marcar o dia {day} como não feito"
+    },
+    "plans_next": {
+      "text": "Próximo"
+    },
+    "plans_next_day": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "A seguir: dia {day} · {label}"
+    },
+    "plans_nt_90_name": {
+      "text": "Novo Testamento em 90 dias"
+    },
+    "plans_nt_90_subtitle": {
+      "text": "De Mateus a Apocalipse"
+    },
+    "plans_paul_30_name": {
+      "text": "Paulo em 30 dias"
+    },
+    "plans_paul_30_subtitle": {
+      "text": "De Romanos a Filemom"
+    },
+    "plans_progress_days": {
+      "args": [
+        {
+          "name": "completed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{completed} de {total} dias"
+    },
+    "plans_psalms_proverbs_31_name": {
+      "text": "Salmos e Provérbios em 31 dias"
+    },
+    "plans_psalms_proverbs_31_subtitle": {
+      "text": "Um mês de sabedoria e oração"
+    },
+    "plans_scope_books": {
+      "args": [
+        {
+          "name": "first",
+          "type": "int"
+        },
+        {
+          "name": "last",
+          "type": "int"
+        }
+      ],
+      "text": "Livros {first}–{last}"
+    },
+    "plans_scope_gospels": {
+      "text": "Evangelhos"
+    },
+    "plans_scope_new_testament": {
+      "text": "Novo Testamento"
+    },
+    "plans_scope_old_testament": {
+      "text": "Antigo Testamento"
+    },
+    "plans_scope_paul": {
+      "text": "Paulo"
+    },
+    "plans_scope_psalms_proverbs": {
+      "text": "Salmos e Provérbios"
+    },
+    "plans_scope_whole_bible": {
+      "text": "Bíblia inteira"
+    },
+    "plans_scope_wisdom": {
+      "text": "Sabedoria"
+    },
+    "plans_selected": {
+      "text": "Selecionado"
+    },
+    "plans_subtitle": {
+      "text": "Escolha um ritmo e mantenha a sequência. O progresso é guardado neste dispositivo."
+    },
+    "plans_title": {
+      "text": "Planos de leitura"
+    },
+    "plans_wisdom_30_name": {
+      "text": "Literatura sapiencial em 30 dias"
+    },
+    "plans_wisdom_30_subtitle": {
+      "text": "Jó, Salmos, Provérbios, Eclesiastes, Cânticos"
+    },
+    "reader_chapter_summary": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Capítulo {chapter} · {translation}  ›"
+    },
+    "reader_chapter_unavailable": {
+      "text": "Capítulo indisponível"
+    },
+    "reader_chapter_unavailable_body": {
+      "text": "Este capítulo não está na tradução selecionada."
     },
     "reader_forward": {
       "text": "Avançar"
     },
+    "reader_go_to_book": {
+      "text": "Ir para livro ou capítulo"
+    },
+    "reader_next": {
+      "text": "Próximo"
+    },
+    "reader_next_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "{chapter} →"
+    },
+    "reader_not_installed": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{translation} não está instalada"
+    },
+    "reader_not_installed_body": {
+      "text": "Esta tradução é um download gratuito, para o aplicativo continuar leve. Instale em Biblioteca → Traduções e pacotes."
+    },
+    "reader_open_kjv": {
+      "text": "Abrir a KJV"
+    },
+    "reader_previous": {
+      "text": "Anterior"
+    },
+    "reader_previous_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "← {chapter}"
+    },
+    "reader_select_verse": {
+      "text": "Selecionar versículo"
+    },
+    "reader_tap_hint": {
+      "text": "Toque em um versículo para ver ações"
+    },
+    "reader_tap_hint_strongs": {
+      "text": "Toque em uma palavra para ver Strong  ·  toque em um versículo para ver ações"
+    },
+    "reader_translation_entry": {
+      "args": [
+        {
+          "name": "short",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "{short} — {name}"
+    },
+    "reader_translation_entry_not_installed": {
+      "args": [
+        {
+          "name": "short",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "{short} — {name}  ·  não instalada"
+    },
+    "reader_verse_desc": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "text": "Versículo {number}, {text}"
+    },
+    "reader_verse_desc_parallel": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "code",
+          "type": "string"
+        },
+        {
+          "name": "parallel",
+          "type": "string"
+        }
+      ],
+      "text": "Versículo {number}, {text}. {code}: {parallel}"
+    },
+    "reminder_channel_description": {
+      "text": "Um lembrete do plano de leitura e um versículo para o dia."
+    },
+    "reminder_channel_name": {
+      "text": "Leitura diária"
+    },
+    "reminder_plan_complete": {
+      "text": "Plano concluído. Escolha o próximo em Planos quando quiser."
+    },
+    "reminder_plan_day_title": {
+      "args": [
+        {
+          "name": "day",
+          "type": "int"
+        },
+        {
+          "name": "plan",
+          "type": "string"
+        }
+      ],
+      "text": "Dia {day} de {plan}"
+    },
+    "reminder_plan_progress": {
+      "args": [
+        {
+          "name": "completed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        }
+      ],
+      "text": "{completed} de {total} dias feitos. Continue de onde parou."
+    },
+    "reminder_verse_text": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} — {text}"
+    },
+    "search_empty_body": {
+      "text": "Tente menos palavras ou outra tradução."
+    },
+    "search_empty_title": {
+      "text": "Nada encontrado"
+    },
+    "search_error_title": {
+      "text": "A busca não pôde terminar"
+    },
+    "search_placeholder": {
+      "text": "Palavra, frase ou referência…"
+    },
+    "search_results_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} resultado",
+        "other": "{count} resultados"
+      }
+    },
+    "search_scope_translation": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Pesquisando em {translation}"
+    },
+    "search_section_commentary": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Comentário · {count}"
+    },
+    "search_section_dictionary": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Dicionário · {count}"
+    },
+    "search_section_notes": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Suas notas · {count}"
+    },
+    "search_section_verses": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Versículos · {count}"
+    },
+    "search_subtitle": {
+      "text": "Cada palavra da biblioteca off-line"
+    },
+    "search_tips_body": {
+      "text": "Aspas pesquisam uma frase exata. Um número de Strong leva ao léxico. Uma referência como João 3:16 leva direto ao versículo. Os sinais do hebraico e os acentos do grego são opcionais."
+    },
+    "search_tips_title": {
+      "text": "Tente"
+    },
+    "sermons_add_commentary": {
+      "text": "Adicionar comentário"
+    },
+    "sermons_add_cross_refs": {
+      "text": "Adicionar referências cruzadas"
+    },
+    "sermons_add_point": {
+      "text": "Adicionar ponto"
+    },
+    "sermons_default_filename": {
+      "text": "Sermão"
+    },
+    "sermons_delete_body": {
+      "text": "Isso não pode ser desfeito."
+    },
+    "sermons_delete_title": {
+      "text": "Excluir este sermão?"
+    },
+    "sermons_empty_body": {
+      "text": "Comece com um modelo; o texto e as ferramentas de estudo já estão aqui."
+    },
+    "sermons_empty_title": {
+      "text": "Nenhum sermão ainda"
+    },
+    "sermons_export_markdown": {
+      "text": "Exportar Markdown"
+    },
+    "sermons_field_application": {
+      "text": "Aplicação"
+    },
+    "sermons_field_audience": {
+      "text": "Para este ouvinte"
+    },
+    "sermons_field_big_idea": {
+      "text": "Ideia central"
+    },
+    "sermons_field_christ_connection": {
+      "text": "Conexão com Cristo"
+    },
+    "sermons_field_conclusion": {
+      "text": "Conclusão"
+    },
+    "sermons_field_context": {
+      "text": "Contexto (eles/então)"
+    },
+    "sermons_field_fallen_condition": {
+      "text": "Condição caída"
+    },
+    "sermons_field_illustration": {
+      "text": "Ilustração"
+    },
+    "sermons_field_interpret": {
+      "text": "Interpretar"
+    },
+    "sermons_field_introduction": {
+      "text": "Introdução"
+    },
+    "sermons_field_notes": {
+      "text": "Notas de estudo"
+    },
+    "sermons_field_observe": {
+      "text": "Observar"
+    },
+    "sermons_field_prayer": {
+      "text": "Oração"
+    },
+    "sermons_field_response": {
+      "text": "Resposta"
+    },
+    "sermons_list_summary": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} · {status}"
+    },
+    "sermons_load": {
+      "text": "Carregar"
+    },
+    "sermons_load_hint": {
+      "text": "Carregue o trecho para usá-lo aqui."
+    },
+    "sermons_new": {
+      "text": "Novo sermão"
+    },
+    "sermons_no_text": {
+      "text": "Sem texto"
+    },
+    "sermons_outline": {
+      "text": "Esboço"
+    },
+    "sermons_point_heading": {
+      "text": "Título do ponto"
+    },
+    "sermons_point_reference": {
+      "text": "Referência (opcional)"
+    },
+    "sermons_point_transition": {
+      "text": "Transição para o próximo ponto"
+    },
+    "sermons_preview": {
+      "text": "Prévia"
+    },
+    "sermons_prompt_application": {
+      "text": "O que isso nos pede nesta semana?"
+    },
+    "sermons_prompt_audience": {
+      "text": "Para quem, especificamente? Escreva pensando em uma pessoa."
+    },
+    "sermons_prompt_conclusion": {
+      "text": "Onde chegamos?"
+    },
+    "sermons_prompt_context": {
+      "text": "Quem escreveu isto, para quem e por quê? O que os primeiros ouvintes teriam entendido?"
+    },
+    "sermons_prompt_illustration": {
+      "text": "Uma imagem, história ou exemplo que carregue o ponto."
+    },
+    "sermons_prompt_interpret": {
+      "text": "O que o autor quis dizer? Como o restante da Escritura concorda?"
+    },
+    "sermons_prompt_introduction": {
+      "text": "Por onde começamos? Gancho, necessidade ou pergunta."
+    },
+    "sermons_prompt_notes": {
+      "text": "Referências cruzadas, comentário, estudo de palavras, citações."
+    },
+    "sermons_prompt_observe": {
+      "text": "O que o texto diz? Palavras repetidas, ordens, contrastes, o fluxo."
+    },
+    "sermons_prompt_prayer": {
+      "text": "Como respondemos a Deus juntos?"
+    },
+    "sermons_prompt_response": {
+      "text": "O que pedimos que eles façam, creiam ou recebam?"
+    },
+    "sermons_remove_point": {
+      "text": "Remover ponto"
+    },
+    "sermons_section_proclamation_subtitle": {
+      "text": "O que a congregação ouve."
+    },
+    "sermons_section_proclamation_title": {
+      "text": "Proclamação"
+    },
+    "sermons_section_shape_subtitle": {
+      "text": "O ponto único e o caminho até ele."
+    },
+    "sermons_section_shape_title": {
+      "text": "Estrutura"
+    },
+    "sermons_section_study_subtitle": {
+      "text": "O texto no seu mundo, e depois no nosso."
+    },
+    "sermons_section_study_title": {
+      "text": "Estudo"
+    },
+    "sermons_series_placeholder": {
+      "text": "Série (opcional)"
+    },
+    "sermons_status_draft": {
+      "text": "Rascunho"
+    },
+    "sermons_status_preached": {
+      "text": "Pregado"
+    },
+    "sermons_status_ready": {
+      "text": "Pronto"
+    },
+    "sermons_subtitle": {
+      "text": "Uma mesa local para preparar e pregar."
+    },
+    "sermons_template_hint": {
+      "text": "Escolha uma estrutura; as perguntas ficam como placeholders."
+    },
+    "sermons_text_label": {
+      "text": "Texto"
+    },
+    "sermons_title_placeholder": {
+      "text": "Título do sermão"
+    },
+    "sermons_untitled": {
+      "text": "Sermão sem título"
+    },
+    "sermons_verses_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "plural": {
+        "one": "{count} versículo · {translation}",
+        "other": "{count} versículos · {translation}"
+      }
+    },
+    "sermons_word_stats": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "minutes",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} palavra · cerca de {minutes} min",
+        "other": "{count} palavras · cerca de {minutes} min"
+      }
+    },
+    "settings_about_body": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ],
+      "text": "Emmaus {version} · uma Bíblia de estudo para Android.\n\n42 Bíblias off-line: KJV com Strong e letras vermelhas, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, além de chinês, espanhol, francês, alemão, português, russo, coreano, japonês, turco, vietnamita, tailandês e mais. WLC hebraico, Novo Testamento grego, Vulgata e árabe Van Dyck. Textos de domínio público cortesia de eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). Léxicos e interlinear de STEPBible (CC BY 4.0). Referências cruzadas de openbible.info (CC BY). Comentários e dicionários de domínio público."
+    },
+    "settings_about_licence": {
+      "text": "Disponível em código sob a PolyForm Noncommercial License 1.0.0. Gratuito para uso pessoal, de igreja, escolar, de caridade e governamental; o uso comercial exige uma licença paga."
+    },
+    "settings_all_bundled": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "As {count} traduções estão incluídas nesta versão."
+    },
+    "settings_all_installed": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "packs",
+          "type": "int"
+        }
+      ],
+      "text": "As {count} traduções estão instaladas, incluindo {packs} pacotes importados."
+    },
+    "settings_check_updates": {
+      "text": "Verificar atualizações"
+    },
+    "settings_checking_updates": {
+      "text": "Verificando atualizações…"
+    },
     "settings_commercial_licensing": {
       "text": "Licença comercial"
+    },
+    "settings_data_note": {
+      "text": "Tudo é guardado localmente neste dispositivo. Exportar cria um arquivo JSON que você pode levar para o seu Mac."
+    },
+    "settings_export_data": {
+      "text": "Exportar notas, destaques e marcadores"
+    },
+    "settings_faster": {
+      "text": "Mais rápido"
+    },
+    "settings_glosses": {
+      "text": "Glosas interlineares"
+    },
+    "settings_glosses_hint": {
+      "text": "Uma glosa palavra por palavra sob cada versículo"
+    },
+    "settings_import_packs": {
+      "text": "Importar pacotes"
+    },
+    "settings_lang_arabic": {
+      "text": "Árabe"
+    },
+    "settings_lang_greek": {
+      "text": "Grego"
+    },
+    "settings_lang_hebrew": {
+      "text": "Hebraico"
+    },
+    "settings_lang_latin": {
+      "text": "Latim"
+    },
+    "settings_larger": {
+      "text": "Maior"
+    },
+    "settings_larger_panels": {
+      "text": "Painéis maiores"
     },
     "settings_line_spacing": {
       "text": "Espaçamento entre linhas"
     },
+    "settings_looser": {
+      "text": "Mais solto"
+    },
+    "settings_off": {
+      "text": "Desativado"
+    },
+    "settings_open_packs": {
+      "text": "Abrir pacotes"
+    },
+    "settings_packs_note": {
+      "text": "Pacotes são arquivos de dados: os mesmos versículos e tabelas de busca da biblioteca, sem código. Importe as traduções que você lê; remover um apaga somente aquele arquivo."
+    },
+    "settings_parallel_translation": {
+      "text": "Tradução paralela"
+    },
+    "settings_play": {
+      "text": "Reproduzir"
+    },
     "settings_reading_size": {
       "text": "Tamanho da leitura"
     },
+    "settings_reading_speed": {
+      "text": "Velocidade de leitura"
+    },
+    "settings_reading_speed_hint": {
+      "text": "Leitura em voz alta do capítulo e palavras faladas · 1,0× é o ritmo anterior"
+    },
+    "settings_reading_voice": {
+      "text": "Voz de leitura"
+    },
     "settings_red_letters": {
       "text": "Letras vermelhas"
+    },
+    "settings_reminder_daily": {
+      "text": "Lembrete diário de leitura"
+    },
+    "settings_reminder_daily_hint": {
+      "text": "Um lembrete com o seu próximo dia do plano."
+    },
+    "settings_reminders_note": {
+      "text": "Os lembretes são agendados somente neste dispositivo. Nada é enviado a um servidor."
     },
     "settings_section_about": {
       "text": "Sobre o Emmaus"
@@ -451,8 +3573,50 @@
     "settings_section_appearance": {
       "text": "Aparência"
     },
+    "settings_section_data": {
+      "text": "Dados"
+    },
+    "settings_section_pronunciation": {
+      "text": "Pronúncia"
+    },
+    "settings_section_reminders": {
+      "text": "Lembretes"
+    },
+    "settings_section_translations": {
+      "text": "Traduções off-line"
+    },
+    "settings_send_test": {
+      "text": "Enviar um teste"
+    },
     "settings_serif_type": {
       "text": "Fonte serifada"
+    },
+    "settings_show_tour": {
+      "text": "Mostrar novamente o tour de boas-vindas"
+    },
+    "settings_slower": {
+      "text": "Mais lento"
+    },
+    "settings_smaller": {
+      "text": "Menor"
+    },
+    "settings_smaller_panels": {
+      "text": "Painéis menores"
+    },
+    "settings_strongs_underlines": {
+      "text": "Sublinhados de Strong"
+    },
+    "settings_study_text_size": {
+      "text": "Tamanho do texto de estudo"
+    },
+    "settings_study_text_size_hint": {
+      "text": "Painéis, comentário e notas"
+    },
+    "settings_support_note": {
+      "text": "O Emmaus é grátis, off-line e não tem anúncios nem contas. Se ele ajuda você, pode apoiar o seu trabalho — nada fica bloqueado por trás disso."
+    },
+    "settings_support_project": {
+      "text": "Apoiar o projeto"
     },
     "settings_theme_daylight": {
       "text": "Luz do dia"
@@ -466,11 +3630,227 @@
     "settings_theme_sepia": {
       "text": "Sépia"
     },
+    "settings_tighter": {
+      "text": "Mais apertado"
+    },
+    "settings_time": {
+      "text": "Hora"
+    },
     "settings_title": {
       "text": "Configurações"
     },
+    "settings_translations_installed": {
+      "args": [
+        {
+          "name": "installed",
+          "type": "int"
+        },
+        {
+          "name": "total",
+          "type": "int"
+        },
+        {
+          "name": "missing",
+          "type": "string"
+        }
+      ],
+      "text": "{installed} de {total} instaladas. Não instaladas: {missing}"
+    },
+    "settings_tts_note": {
+      "text": "O grego e o hebraico usam as vozes TTS do sistema. Se faltar um idioma, instale-o em Configurações do Android → Sistema → Idiomas e entrada → Texto para fala."
+    },
+    "settings_verse_numbers": {
+      "text": "Números de versículo"
+    },
+    "settings_verse_of_day": {
+      "text": "Versículo do dia"
+    },
+    "settings_verse_of_day_hint": {
+      "text": "Um versículo por dia, sem conta."
+    },
+    "settings_voice_automatic": {
+      "text": "Automática"
+    },
+    "settings_voice_none": {
+      "text": "Nenhuma voz off-line instalada para este idioma."
+    },
+    "settings_voice_on_device_only": {
+      "text": "Somente vozes do dispositivo são listadas."
+    },
+    "sheet_tab_compare": {
+      "text": "Comparar"
+    },
+    "sheet_tab_notes": {
+      "text": "Notas"
+    },
+    "sheet_tab_original": {
+      "text": "Original"
+    },
+    "sheet_tab_study": {
+      "text": "Estudo"
+    },
+    "sheet_tab_word": {
+      "text": "Palavra"
+    },
+    "study_add_bookmark": {
+      "text": "Adicionar marcador"
+    },
+    "study_add_tag_placeholder": {
+      "text": "Adicionar uma etiqueta"
+    },
+    "study_bookmarked": {
+      "text": "Marcador adicionado"
+    },
+    "study_color_amber": {
+      "text": "âmbar"
+    },
+    "study_color_fallback": {
+      "text": "cor"
+    },
+    "study_color_lilac": {
+      "text": "lilás"
+    },
+    "study_color_rose": {
+      "text": "rosa"
+    },
+    "study_color_sage": {
+      "text": "sálvia"
+    },
+    "study_color_sky": {
+      "text": "céu"
+    },
+    "study_commentary": {
+      "text": "Comentário"
+    },
+    "study_compare_note": {
+      "text": "Instale mais traduções em Biblioteca → Traduções e pacotes."
+    },
+    "study_compare_translations": {
+      "text": "Comparar traduções"
+    },
+    "study_cross_references": {
+      "text": "Referências cruzadas"
+    },
+    "study_follow_from_verse": {
+      "text": "Seguir a partir deste versículo"
+    },
+    "study_greek_interlinear": {
+      "text": "Interlinear grego"
+    },
+    "study_hebrew_interlinear": {
+      "text": "Interlinear hebraico"
+    },
+    "study_highlight": {
+      "text": "Destacar"
+    },
+    "study_highlight_color": {
+      "args": [
+        {
+          "name": "color",
+          "type": "string"
+        }
+      ],
+      "text": "Destaque {color}"
+    },
+    "study_lookup_query": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "text": "Consultar «{query}»"
+    },
+    "study_macarthur_note": {
+      "text": "As notas de estudo de MacArthur têm direitos autorais e estão vinculadas, não incluídas."
+    },
+    "study_mentioned_in_notes": {
+      "text": "Mencionado nas suas notas"
+    },
+    "study_no_interlinear": {
+      "text": "Não há dados interlineares para este versículo."
+    },
+    "study_not_tagged": {
+      "text": "Esta tradução não está marcada com números de Strong. Abra a KJV para estudar as palavras originais."
+    },
+    "study_note_placeholder": {
+      "text": "O que você vê?"
+    },
+    "study_occurrences": {
+      "text": "Ocorrências"
+    },
+    "study_read": {
+      "text": "Ler"
+    },
+    "study_read_full_entry": {
+      "text": "Ler o verbete completo"
+    },
+    "study_read_word": {
+      "text": "Ler palavra"
+    },
+    "study_save_to_note": {
+      "text": "Salvar na nota"
+    },
+    "study_saved_automatically": {
+      "text": "Salvo automaticamente neste dispositivo."
+    },
+    "study_strongs_kjv_only": {
+      "text": "Os números de Strong estão disponíveis na KJV."
+    },
+    "study_tags": {
+      "text": "Etiquetas"
+    },
+    "study_tap_a_word": {
+      "text": "Toque em uma palavra"
+    },
+    "study_tap_a_word_body": {
+      "text": "Selecione qualquer palavra do texto para consultá-la no dicionário e ver onde mais ela aparece."
+    },
+    "study_theologian_bible_hub": {
+      "text": "Comentários e léxicos em paralelo"
+    },
+    "study_theologian_desiring_god": {
+      "text": "Sermões e artigos de John Piper"
+    },
+    "study_theologian_ligonier": {
+      "text": "Ensino de R.C. Sproul"
+    },
+    "study_theologians": {
+      "text": "Teólogos"
+    },
+    "study_thread": {
+      "text": "Fio"
+    },
+    "study_verses_in_translation": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "plural": {
+        "one": "{count} versículo em {translation}",
+        "other": "{count} versículos em {translation}"
+      }
+    },
+    "study_words_in_verse": {
+      "text": "Palavras neste versículo"
+    },
+    "study_your_note": {
+      "text": "Sua nota"
+    },
+    "support_body": {
+      "text": "O Emmaus é grátis: sem anúncios, sem conta, sem rastreamento, e todas as ferramentas de estudo estão desbloqueadas para todos. Se ele foi uma ajuda para você, pode apoiar o seu trabalho."
+    },
     "support_donate": {
       "text": "Doar"
+    },
+    "support_no_page": {
+      "text": "Ainda não há uma página de doações aberta. Até então, ajudar com uma estrela, compartilhando ou lendo as formas de apoiar já ajuda."
     },
     "support_open_project": {
       "text": "Abrir o projeto"
@@ -481,8 +3861,126 @@
     "support_ways": {
       "text": "Formas de apoiar"
     },
+    "testament_new": {
+      "text": "Novo Testamento"
+    },
+    "testament_old": {
+      "text": "Antigo Testamento"
+    },
+    "topics_placeholder": {
+      "text": "Assunto ou palavra…"
+    },
+    "topics_subjects_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "plural": {
+        "one": "{count} assunto",
+        "other": "{count} assuntos"
+      }
+    },
+    "topics_subtitle": {
+      "text": "A Bíblia temática de Nave, por assunto."
+    },
     "topics_title": {
       "text": "Tópicos"
+    },
+    "tts_available": {
+      "args": [
+        {
+          "name": "locale",
+          "type": "string"
+        }
+      ],
+      "text": "Disponível ({locale})"
+    },
+    "tts_not_installed": {
+      "args": [
+        {
+          "name": "locale",
+          "type": "string"
+        }
+      ],
+      "text": "Voz não instalada ({locale})"
+    },
+    "tts_starting": {
+      "text": "Iniciando TTS…"
+    },
+    "tts_voice_female": {
+      "text": "Voz feminina"
+    },
+    "tts_voice_male": {
+      "text": "Voz masculina"
+    },
+    "tts_voice_numbered": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "{label} {number}"
+    },
+    "update_available_title": {
+      "args": [
+        {
+          "name": "version",
+          "type": "string"
+        }
+      ],
+      "text": "Atualização disponível · v{version}"
+    },
+    "update_cert_note": {
+      "text": "O download é verificado com o certificado de assinatura deste aplicativo antes de o Android instalá-lo."
+    },
+    "update_download_install": {
+      "text": "Baixar e instalar"
+    },
+    "verse_actions_add_note": {
+      "text": "Adicionar uma nota"
+    },
+    "verse_actions_copy_verse": {
+      "text": "Copiar versículo"
+    },
+    "verse_actions_highlight": {
+      "text": "Destacar"
+    },
+    "verse_actions_remove_bookmark": {
+      "text": "Remover marcador"
+    },
+    "verse_actions_remove_highlight": {
+      "text": "Remover destaque"
+    },
+    "verse_actions_study": {
+      "text": "Estudar este versículo"
+    },
+    "verse_actions_verse_copied": {
+      "text": "Versículo copiado"
+    },
+    "word_study_empty_body": {
+      "text": "Digite um número de Strong, uma palavra em hebraico ou grego, ou uma glosa em inglês."
+    },
+    "word_study_empty_title": {
+      "text": "Estude qualquer palavra"
+    },
+    "word_study_parsing": {
+      "text": "Analisando…"
+    },
+    "word_study_placeholder": {
+      "text": "G26, H430, amor, aliança…"
+    },
+    "word_study_subtitle": {
+      "text": "Strong, morfologia e todas as ocorrências"
+    },
+    "word_study_title": {
+      "text": "Estudo de palavras"
     }
   }
 }

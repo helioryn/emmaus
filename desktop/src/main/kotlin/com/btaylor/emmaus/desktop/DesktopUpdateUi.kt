@@ -47,13 +47,13 @@ internal fun DesktopUpdateCard(
         if (DesktopLinks.openUrl(url)) {
             linkError = null
         } else {
-            linkError = "Could not open $url. Copy the address into your browser."
+            linkError = DesktopStrings.text(DesktopStringKeys.desktop_link_open_failed, url)
         }
     }
 
     SettingsCard(
-        "Updates",
-        subtitle = "Emmaus ${AppVersion.VERSION} · checks GitHub Releases; never installs updates automatically."
+        DesktopStrings.text(DesktopStringKeys.desktop_update_title),
+        subtitle = DesktopStrings.text(DesktopStringKeys.desktop_update_subtitle, AppVersion.VERSION)
     ) {
         Row(
             Modifier.fillMaxWidth(),
@@ -61,7 +61,11 @@ internal fun DesktopUpdateCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             DesktopActionPill(
-                if (checking) "Checking for updates…" else "Check for updates",
+                if (checking) {
+                    DesktopStrings.text(DesktopStringKeys.settings_checking_updates)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.settings_check_updates)
+                },
                 primary = true,
                 enabled = !checking
             ) {
@@ -69,7 +73,7 @@ internal fun DesktopUpdateCard(
                 onCheckForUpdates()
             }
             Text(
-                "One read-only request to GitHub Releases. No account, no telemetry.",
+                DesktopStrings.text(DesktopStringKeys.desktop_update_privacy),
                 color = c.muted,
                 fontSize = DesktopType.caption,
                 lineHeight = 19.sp,
@@ -79,13 +83,13 @@ internal fun DesktopUpdateCard(
 
         when {
             checking -> Text(
-                "Checking for updates…",
+                DesktopStrings.text(DesktopStringKeys.settings_checking_updates),
                 color = c.muted,
                 fontSize = DesktopType.label,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
             result is UpdateCheckResult.UpToDate -> Text(
-                "Emmaus ${result.currentVersion} is up to date.",
+                DesktopStrings.text(DesktopStringKeys.desktop_update_up_to_date, result.currentVersion),
                 color = c.accent,
                 fontSize = DesktopType.label,
                 fontWeight = FontWeight.Medium,
@@ -98,7 +102,11 @@ internal fun DesktopUpdateCard(
                 val isWindows = DesktopPlatform.isWindows()
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Update available: ${update.version} (you have ${result.currentVersion}).",
+                        DesktopStrings.text(
+                            DesktopStringKeys.desktop_update_available,
+                            update.version,
+                            result.currentVersion
+                        ),
                         color = c.accent,
                         fontSize = DesktopType.body,
                         fontWeight = FontWeight.SemiBold,
@@ -119,7 +127,7 @@ internal fun DesktopUpdateCard(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         DesktopActionPill(
-                            "Open release page",
+                            DesktopStrings.text(DesktopStringKeys.desktop_update_open_release),
                             primary = update.download == null
                         ) {
                             open(update.releasePageUrl)
@@ -152,7 +160,7 @@ internal fun DesktopUpdateCard(
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
                 Text(
-                    "Emmaus stays fully usable offline. Try again when you have a connection.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_update_offline_note),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 19.sp
@@ -162,10 +170,9 @@ internal fun DesktopUpdateCard(
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Check once a day automatically", color = c.ink, fontSize = DesktopType.label)
+                Text(DesktopStrings.text(DesktopStringKeys.desktop_update_auto_title), color = c.ink, fontSize = DesktopType.label)
                 Text(
-                    "Off by default. When on, checks GitHub at most once every 24 hours at launch; " +
-                        "nothing else is sent.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_update_auto_body),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     lineHeight = 19.sp
@@ -187,7 +194,7 @@ internal fun DesktopUpdateCard(
                     )
                     .semantics {
                         role = Role.Switch
-                        contentDescription = "Check for updates automatically once a day"
+                        contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_update_auto_a11y)
                     }
                     .padding(horizontal = 16.dp, vertical = 9.dp)
             )
@@ -197,8 +204,7 @@ internal fun DesktopUpdateCard(
             Text(message, color = c.red, fontSize = DesktopType.caption, lineHeight = 18.sp)
         }
         Text(
-            "When there is no connection the check shows a plain message instead of failing " +
-                "silently. Nothing is downloaded or installed from here.",
+            DesktopStrings.text(DesktopStringKeys.desktop_update_footer),
             color = c.muted,
             fontSize = DesktopType.caption,
             lineHeight = 19.sp
