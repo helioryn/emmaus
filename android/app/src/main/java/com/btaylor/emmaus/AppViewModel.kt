@@ -16,6 +16,8 @@ import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.BookNote
 import com.btaylor.emmaus.data.ChapterData
 import com.btaylor.emmaus.data.CommentaryCatalog
+import com.btaylor.emmaus.data.GuidesRequest
+import com.btaylor.emmaus.data.StudyRequest
 import com.btaylor.emmaus.data.CommentaryEntry
 import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DailyVerse
@@ -65,7 +67,7 @@ import java.time.LocalDate
 
 enum class Screen {
     HOME, JOURNEY, FOLLOW, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS, SERMON_NOTES,
-    DICTIONARY, TOPICS, MEMORY, READING_LOG
+    DICTIONARY, TOPICS, MEMORY, READING_LOG, STUDY, GUIDES
 }
 enum class SheetTab {
     STUDY, WORD, ORIGINAL, COMPARE, NOTES
@@ -126,6 +128,40 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var interlinear by mutableStateOf<List<InterlinearWord>>(emptyList())
     var studyWords by mutableStateOf<List<StrongsEntry>>(emptyList())
     var selectedWork by mutableStateOf("tyndale")
+
+    /** Where the Study desk opens next; the reader's Study panel passes its verse and work. */
+    var studyRequest by mutableStateOf(StudyRequest(bookId, chapter, 1, null))
+
+    /** Where the Chapter guides screen opens next. */
+    var guidesRequest by mutableStateOf(GuidesRequest(bookId, chapter))
+
+    fun openStudyDesk(
+        book: Int = bookId,
+        chapter: Int = this.chapter,
+        verse: Int? = selectedVerse,
+        work: String? = null
+    ) {
+        studyRequest = StudyRequest(
+            book = book.coerceIn(1, 66),
+            chapter = chapter.coerceAtLeast(1),
+            verse = (verse ?: 1).coerceAtLeast(1),
+            work = work
+        )
+        sheetOpen = false
+        screen = Screen.STUDY
+    }
+
+    fun openChapterGuides(
+        book: Int = bookId,
+        chapter: Int = this.chapter
+    ) {
+        guidesRequest = GuidesRequest(
+            book = book.coerceIn(1, 66),
+            chapter = chapter.coerceAtLeast(1)
+        )
+        sheetOpen = false
+        screen = Screen.GUIDES
+    }
 
     // Reading plans
 

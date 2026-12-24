@@ -81,6 +81,18 @@ private val libraryEntries = listOf(
         Icons.AutoMirrored.Outlined.EventNote
     ),
     LibraryEntry(
+        Screen.STUDY,
+        R.string.desktop_nav_study,
+        R.string.library_study_desk_subtitle,
+        Icons.Outlined.MenuBook
+    ),
+    LibraryEntry(
+        Screen.GUIDES,
+        R.string.desktop_nav_chapter_guides,
+        R.string.library_chapter_guides_subtitle,
+        Icons.Outlined.Explore
+    ),
+    LibraryEntry(
         Screen.WORD,
         R.string.library_word_study_title,
         R.string.library_word_study_subtitle,
@@ -130,7 +142,13 @@ fun LibraryScreen(vm: AppViewModel) {
             verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
             items(libraryEntries, key = { it.screen.name }) { entry ->
-                LibraryRow(entry) { vm.screen = entry.screen }
+                LibraryRow(entry) {
+                    when (entry.screen) {
+                        Screen.STUDY -> vm.openStudyDesk()
+                        Screen.GUIDES -> vm.openChapterGuides()
+                        else -> vm.screen = entry.screen
+                    }
+                }
             }
         }
     }

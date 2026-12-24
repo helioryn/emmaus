@@ -358,37 +358,38 @@ class BibleDb(private val context: Context) {
         return out
     }
 
-    fun commentary(book: Int, chapter: Int, verse: Int): List<CommentaryEntry> {
-        val out = mutableListOf<CommentaryEntry>()
-        db.rawQuery(
-            """
-            SELECT work,verse_start,verse_end,body FROM commentaries
-            WHERE book=? AND chapter=? AND verse_start<=? AND verse_end>=?
-            ORDER BY work, verse_start
-            """.trimIndent(),
-            arrayOf(book.toString(), chapter.toString(), verse.toString(), verse.toString())
-        ).use { c ->
-            while (c.moveToNext()) {
-                out += CommentaryEntry(
-                    work = c.getString(0),
-                    book = book,
-                    chapter = chapter,
-                    verseStart = c.getInt(1),
-                    verseEnd = c.getInt(2),
-                    body = c.getString(3) ?: ""
-                )
+    fun commentary(book: Int, chapter: Int, verse: Int): List<CommentaryEntry> =
+        queryOrFallback(emptyList()) {
+            val out = mutableListOf<CommentaryEntry>()
+            db.rawQuery(
+                """
+                SELECT work,verse_start,verse_end,body FROM commentaries
+                WHERE book=? AND chapter=? AND verse_start<=? AND verse_end>=?
+                ORDER BY work, verse_start
+                """.trimIndent(),
+                arrayOf(book.toString(), chapter.toString(), verse.toString(), verse.toString())
+            ).use { c ->
+                while (c.moveToNext()) {
+                    out += CommentaryEntry(
+                        work = c.getString(0),
+                        book = book,
+                        chapter = chapter,
+                        verseStart = c.getInt(1),
+                        verseEnd = c.getInt(2),
+                        body = c.getString(3) ?: ""
+                    )
+                }
             }
+            out
         }
-        return out
-    }
 
     /**
      * Commentary entries whose body mentions every term in [query], for the
-     * one search box. Uses tokenizing AND semantics with LIKE wildcards
-     * escaped.
+     * one search box and the Study desk. Uses tokenizing AND semantics with
+     * LIKE wildcards escaped. Pass [work] to search only one commentary work.
      */
-    fun searchCommentary(query: String, limit: Int = 12): List<CommentaryEntry> {
-        val request = BibleSearchSql.commentaryQuery(query, limit) ?: return emptyList()
+    fun searchCommentary(query: String, limit: Int = 12, work: String? = null): List<CommentaryEntry> {
+        val request = BibleSearchSql.commentaryQuery(query, limit, work) ?: return emptyList()
         val out = mutableListOf<CommentaryEntry>()
         db.rawQuery(request.sql, request.args).use { c ->
             while (c.moveToNext()) {
@@ -403,6 +404,195 @@ class BibleDb(private val context: Context) {
             }
         }
         return out
+    }
+
+    /** Commentary works that have at least one row in the library. */
+    fun commentaryWorks(): List<String> = queryOrFallback(emptyList()) {
+        val out = mutableListOf<String>()
+        val request = StudyDesk.worksQuery()
+        db.rawQuery(request.sql, request.args).use { c ->
+            while (c.moveToNext()) {
+                c.getString(0)?.takeIf { it.isNotBlank() }?.let { out += it }
+            }
+        }
+        out
+    }
+
+    /** Entry count per commentary work, for the library rows. */
+    fun commentaryWorkCounts(): Map<String, Int> = queryOrFallback(emptyMap()) {
+        val out = linkedMapOf<String, Int>()
+        val request = StudyDesk.workCountsQuery()
+        db.rawQuery(request.sql, request.args).use { c ->
+            while (c.moveToNext()) {
+                val work = c.getString(0) ?: continue
+                out[work] = c.getInt(1)
+            }
+        }
+        out
+    }
+
+    /** One work's entries covering [verse]. */
+    fun commentaryForWork(work: String, book: Int, chapter: Int, verse: Int): List<CommentaryEntry> =
+        queryOrFallback(emptyList()) {
+            val out = mutableListOf<CommentaryEntry>()
+            val request = StudyDesk.forWorkQuery(work, book, chapter, verse)
+            db.rawQuery(request.sql, request.args).use { c ->
+                while (c.moveToNext()) {
+                    out += CommentaryEntry(
+                        work = c.getString(0) ?: work,
+                        book = book,
+                        chapter = chapter,
+                        verseStart = c.getInt(1),
+                        verseEnd = c.getInt(2),
+                        body = c.getString(3) ?: ""
+                    )
+                }
+            }
+            out
+        }
+
+    /** All entries of one work in a chapter, for the chapter overview. */
+    fun commentaryChapterForWork(work: String, book: Int, chapter: Int): List<CommentaryEntry> =
+        queryOrFallback(emptyList()) {
+            val out = mutableListOf<CommentaryEntry>()
+            val request = StudyDesk.chapterForWorkQuery(work, book, chapter)
+            db.rawQuery(request.sql, request.args).use { c ->
+                while (c.moveToNext()) {
+                    out += CommentaryEntry(
+                        work = c.getString(0) ?: work,
+                        book = book,
+                        chapter = chapter,
+                        verseStart = c.getInt(1),
+                        verseEnd = c.getInt(2),
+                        body = c.getString(3) ?: ""
+                    )
+                }
+            }
+            out
+        }
+
+    /**
+     * Previous and next commentary entries of [work] around [verse]. When an
+     * entry's range covers [verse], navigation moves to the entry before/after
+     * that one; otherwise to the nearest entry before/after the verse. This is
+     * the "previous/next verse with commentary" step across chapters and books.
+     */
+    fun commentaryNeighbors(work: String, book: Int, chapter: Int, verse: Int): CommentaryNeighbors =
+        queryOrFallback(CommentaryNeighbors(null, null)) {
+            val anchorRequest = StudyDesk.anchorQuery(work, book, chapter, verse)
+            val anchor = db.rawQuery(anchorRequest.sql, anchorRequest.args).use { c ->
+                if (c.moveToFirst()) c.getInt(0) else null
+            } ?: verse
+
+            fun pick(direction: NeighborDirection): CommentaryRangeRef? {
+                val request = StudyDesk.neighborQuery(work, book, chapter, anchor, direction)
+                return db.rawQuery(request.sql, request.args).use { c ->
+                    if (c.moveToFirst()) {
+                        CommentaryRangeRef(
+                            book = c.getInt(0),
+                            chapter = c.getInt(1),
+                            verseStart = c.getInt(2),
+                            verseEnd = c.getInt(3)
+                        )
+                    } else {
+                        null
+                    }
+                }
+            }
+
+            CommentaryNeighbors(
+                previous = pick(NeighborDirection.PREVIOUS),
+                next = pick(NeighborDirection.NEXT)
+            )
+        }
+
+    /**
+     * Chapter-level guide rows (What happens, Outline, Questions) for one
+     * chapter. Missing tables on an older library return an empty list so the
+     * screen can show its honest empty state.
+     */
+    fun chapterGuides(book: Int, chapter: Int): List<GuideRow> = queryOrFallback(emptyList()) {
+        val out = mutableListOf<GuideRow>()
+        val request = ChapterGuides.chapterRowsQuery(book, chapter)
+        db.rawQuery(request.sql, request.args).use { c ->
+            while (c.moveToNext()) {
+                out += GuideRow(
+                    book = c.getInt(0),
+                    chapter = c.getInt(1),
+                    section = c.getString(2) ?: "",
+                    position = c.getInt(3),
+                    body = c.getString(4) ?: "",
+                    detail = c.getString(5),
+                    source = c.getString(6) ?: ""
+                )
+            }
+        }
+        out
+    }
+
+    /** Book-level guide rows (Christ in this book, Timeline). */
+    fun bookGuides(book: Int): List<BookGuideRow> = queryOrFallback(emptyList()) {
+        val out = mutableListOf<BookGuideRow>()
+        val request = ChapterGuides.bookRowsQuery(book)
+        db.rawQuery(request.sql, request.args).use { c ->
+            while (c.moveToNext()) {
+                out += BookGuideRow(
+                    book = c.getInt(0),
+                    section = c.getString(1) ?: "",
+                    position = c.getInt(2),
+                    body = c.getString(3) ?: "",
+                    detail = c.getString(4),
+                    source = c.getString(5) ?: ""
+                )
+            }
+        }
+        out
+    }
+
+    /** Attribution rows for the chapter-guide sources. */
+    fun guideSources(): Map<String, GuideSource> = queryOrFallback(emptyMap()) {
+        val out = linkedMapOf<String, GuideSource>()
+        val request = ChapterGuides.sourceRowsQuery()
+        db.rawQuery(request.sql, request.args).use { c ->
+            while (c.moveToNext()) {
+                val id = c.getString(0) ?: continue
+                out[id] = GuideSource(
+                    id = id,
+                    title = c.getString(1) ?: "",
+                    author = c.getString(2) ?: "",
+                    edition = c.getString(3) ?: "",
+                    licence = c.getString(4) ?: "",
+                    attribution = c.getString(5) ?: "",
+                    url = c.getString(6) ?: ""
+                )
+            }
+        }
+        out
+    }
+
+    /**
+     * Top cross-reference targets for a chapter (Connections), excluding targets
+     * inside the chapter itself. Ordered by summed votes, then reference.
+     */
+    fun chapterConnections(
+        book: Int,
+        chapter: Int,
+        limit: Int = ChapterGuides.MAX_CONNECTIONS
+    ): List<GuideConnection> = queryOrFallback(emptyList()) {
+        val out = mutableListOf<GuideConnection>()
+        val request = ChapterGuides.connectionsQuery(book, chapter, limit)
+        db.rawQuery(request.sql, request.args).use { c ->
+            while (c.moveToNext()) {
+                out += GuideConnection(
+                    book = c.getInt(0),
+                    chapter = c.getInt(1),
+                    verseStart = c.getInt(2),
+                    verseEnd = c.getInt(3),
+                    score = c.getInt(4)
+                )
+            }
+        }
+        out
     }
 
     fun interlinear(book: Int, chapter: Int, verse: Int): List<InterlinearWord> {

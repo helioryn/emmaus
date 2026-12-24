@@ -912,6 +912,7 @@ internal object DesktopStringKeys {
     const val journey_share_card = "journey_share_card"
     const val journey_subtitle = "journey_subtitle"
     const val journey_the_garden_path = "journey_the_garden_path"
+    const val library_chapter_guides_subtitle = "library_chapter_guides_subtitle"
     const val library_dictionary_subtitle = "library_dictionary_subtitle"
     const val library_follow_subtitle = "library_follow_subtitle"
     const val library_follow_title = "library_follow_title"
@@ -925,6 +926,7 @@ internal object DesktopStringKeys {
     const val library_plans_title = "library_plans_title"
     const val library_sermons_subtitle = "library_sermons_subtitle"
     const val library_sermons_title = "library_sermons_title"
+    const val library_study_desk_subtitle = "library_study_desk_subtitle"
     const val library_subtitle = "library_subtitle"
     const val library_title = "library_title"
     const val library_topics_subtitle = "library_topics_subtitle"
@@ -1544,6 +1546,65 @@ internal object DesktopStringKeys {
     const val study_compare_note = "study_compare_note"
     const val study_compare_translations = "study_compare_translations"
     const val study_cross_references = "study_cross_references"
+    const val study_desk_also_here = "study_desk_also_here"
+    const val study_desk_back_to_reading = "study_desk_back_to_reading"
+    const val study_desk_back_to_reading_a11y = "study_desk_back_to_reading_a11y"
+    const val study_desk_chapter_overview = "study_desk_chapter_overview"
+    const val study_desk_empty_body = "study_desk_empty_body"
+    const val study_desk_empty_title = "study_desk_empty_title"
+    const val study_desk_era_18_19 = "study_desk_era_18_19"
+    const val study_desk_era_early_church = "study_desk_era_early_church"
+    const val study_desk_era_modern = "study_desk_era_modern"
+    const val study_desk_era_other = "study_desk_era_other"
+    const val study_desk_era_puritans = "study_desk_era_puritans"
+    const val study_desk_era_reformation = "study_desk_era_reformation"
+    const val study_desk_go_next_note_a11y = "study_desk_go_next_note_a11y"
+    const val study_desk_go_previous_note_a11y = "study_desk_go_previous_note_a11y"
+    const val study_desk_hide_overview = "study_desk_hide_overview"
+    const val study_desk_hide_overview_a11y = "study_desk_hide_overview_a11y"
+    const val study_desk_jump_a11y = "study_desk_jump_a11y"
+    const val study_desk_jump_placeholder = "study_desk_jump_placeholder"
+    const val study_desk_library_label = "study_desk_library_label"
+    const val study_desk_loading_library = "study_desk_loading_library"
+    const val study_desk_loading_note = "study_desk_loading_note"
+    const val study_desk_matches = "study_desk_matches"
+    const val study_desk_next = "study_desk_next"
+    const val study_desk_next_a11y = "study_desk_next_a11y"
+    const val study_desk_next_note = "study_desk_next_note"
+    const val study_desk_no_matches = "study_desk_no_matches"
+    const val study_desk_no_matches_body = "study_desk_no_matches_body"
+    const val study_desk_no_next_a11y = "study_desk_no_next_a11y"
+    const val study_desk_no_note_here = "study_desk_no_note_here"
+    const val study_desk_no_note_neighbors = "study_desk_no_note_neighbors"
+    const val study_desk_no_note_work = "study_desk_no_note_work"
+    const val study_desk_no_note_work_body = "study_desk_no_note_work_body"
+    const val study_desk_no_previous_a11y = "study_desk_no_previous_a11y"
+    const val study_desk_notes_count = "study_desk_notes_count"
+    const val study_desk_open_entry_a11y = "study_desk_open_entry_a11y"
+    const val study_desk_open_in_reader = "study_desk_open_in_reader"
+    const val study_desk_open_in_reader_a11y = "study_desk_open_in_reader_a11y"
+    const val study_desk_open_recent_a11y = "study_desk_open_recent_a11y"
+    const val study_desk_other_work_a11y = "study_desk_other_work_a11y"
+    const val study_desk_overview_empty = "study_desk_overview_empty"
+    const val study_desk_previous = "study_desk_previous"
+    const val study_desk_previous_a11y = "study_desk_previous_a11y"
+    const val study_desk_previous_note = "study_desk_previous_note"
+    const val study_desk_recently_read = "study_desk_recently_read"
+    const val study_desk_scope_in_all = "study_desk_scope_in_all"
+    const val study_desk_scope_in_work = "study_desk_scope_in_work"
+    const val study_desk_search_a11y = "study_desk_search_a11y"
+    const val study_desk_search_action_a11y = "study_desk_search_action_a11y"
+    const val study_desk_search_all_works = "study_desk_search_all_works"
+    const val study_desk_search_all_works_a11y = "study_desk_search_all_works_a11y"
+    const val study_desk_search_button = "study_desk_search_button"
+    const val study_desk_search_placeholder = "study_desk_search_placeholder"
+    const val study_desk_search_results = "study_desk_search_results"
+    const val study_desk_search_this_work = "study_desk_search_this_work"
+    const val study_desk_search_this_work_a11y = "study_desk_search_this_work_a11y"
+    const val study_desk_searching = "study_desk_searching"
+    const val study_desk_show_overview = "study_desk_show_overview"
+    const val study_desk_show_overview_a11y = "study_desk_show_overview_a11y"
+    const val study_desk_subtitle = "study_desk_subtitle"
     const val study_follow_from_verse = "study_follow_from_verse"
     const val study_greek_interlinear = "study_greek_interlinear"
     const val study_hebrew_interlinear = "study_hebrew_interlinear"
@@ -1615,7 +1676,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1604)
+        val map = LinkedHashMap<String, DesktopString>(1665)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -2523,6 +2584,7 @@ internal object DesktopStringsGenerated {
         map["journey_share_card"] = DesktopString(text = "Share as card")
         map["journey_subtitle"] = DesktopString(text = "Your rhythm, your garden, and the marks along the way.")
         map["journey_the_garden_path"] = DesktopString(text = "The garden path")
+        map["library_chapter_guides_subtitle"] = DesktopString(text = "Understand this chapter: what happens, questions, connections and more")
         map["library_dictionary_subtitle"] = DesktopString(text = "Easton, Smith, Hitchcock and Nave's, searchable")
         map["library_follow_subtitle"] = DesktopString(text = "Threads through Scripture and guided reading paths")
         map["library_follow_title"] = DesktopString(text = "Follow")
@@ -2536,6 +2598,7 @@ internal object DesktopStringsGenerated {
         map["library_plans_title"] = DesktopString(text = "Reading plans")
         map["library_sermons_subtitle"] = DesktopString(text = "Prepare a sermon from the text, the cross-references and the commentary")
         map["library_sermons_title"] = DesktopString(text = "Sermons")
+        map["library_study_desk_subtitle"] = DesktopString(text = "Commentaries by era, beside the text, with search and recently read")
         map["library_subtitle"] = DesktopString(text = "Tools for studying the text, and the Bibles you keep on this device.")
         map["library_title"] = DesktopString(text = "Library")
         map["library_topics_subtitle"] = DesktopString(text = "Nave's Topical Bible, by subject")
@@ -3155,6 +3218,65 @@ internal object DesktopStringsGenerated {
         map["study_compare_note"] = DesktopString(text = "Install more translations from Library → Translations & packs.")
         map["study_compare_translations"] = DesktopString(text = "Compare translations")
         map["study_cross_references"] = DesktopString(text = "Cross references")
+        map["study_desk_also_here"] = DesktopString(text = "Also at this verse")
+        map["study_desk_back_to_reading"] = DesktopString(text = "Back to reading")
+        map["study_desk_back_to_reading_a11y"] = DesktopString(text = "Back to the reading pane")
+        map["study_desk_chapter_overview"] = DesktopString(text = "Chapter overview")
+        map["study_desk_empty_body"] = DesktopString(text = "This Bible library does not include any commentary text. Open another library or rebuild it with the commentary data.")
+        map["study_desk_empty_title"] = DesktopString(text = "No commentaries in this library")
+        map["study_desk_era_18_19"] = DesktopString(text = "18th–19th century")
+        map["study_desk_era_early_church"] = DesktopString(text = "Early Church")
+        map["study_desk_era_modern"] = DesktopString(text = "Modern")
+        map["study_desk_era_other"] = DesktopString(text = "Other")
+        map["study_desk_era_puritans"] = DesktopString(text = "Puritans")
+        map["study_desk_era_reformation"] = DesktopString(text = "Reformation")
+        map["study_desk_go_next_note_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Go to the next note at {reference}")
+        map["study_desk_go_previous_note_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Go to the previous note at {reference}")
+        map["study_desk_hide_overview"] = DesktopString(text = "Hide overview")
+        map["study_desk_hide_overview_a11y"] = DesktopString(args = listOf(DesktopArg("chapter", "string")), text = "Hide the chapter overview for {chapter}")
+        map["study_desk_jump_a11y"] = DesktopString(text = "Jump to a Bible reference")
+        map["study_desk_jump_placeholder"] = DesktopString(text = "Jump to John 3:16")
+        map["study_desk_library_label"] = DesktopString(text = "Commentary library")
+        map["study_desk_loading_library"] = DesktopString(text = "Opening the commentary library…")
+        map["study_desk_loading_note"] = DesktopString(text = "Loading the note…")
+        map["study_desk_matches"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} match", "other" to "{count} matches"))
+        map["study_desk_next"] = DesktopString(text = "Next →")
+        map["study_desk_next_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Next note at {reference}")
+        map["study_desk_next_note"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Next note · {reference}")
+        map["study_desk_no_matches"] = DesktopString(text = "No matches")
+        map["study_desk_no_matches_body"] = DesktopString(args = listOf(DesktopArg("query", "string")), text = "None of the bundled commentaries mention “{query}”. Try fewer words, or search all works instead of just this one.")
+        map["study_desk_no_next_a11y"] = DesktopString(text = "No next note in this work")
+        map["study_desk_no_note_here"] = DesktopString(text = "No note here")
+        map["study_desk_no_note_neighbors"] = DesktopString(text = "Use Previous or Next to reach the nearest note, or choose another work at this verse.")
+        map["study_desk_no_note_work"] = DesktopString(args = listOf(DesktopArg("work", "string"), DesktopArg("reference", "string")), text = "{work} has no note on {reference}.")
+        map["study_desk_no_note_work_body"] = DesktopString(text = "This work has no notes in this part of the Bible. Choose another work from the library.")
+        map["study_desk_no_previous_a11y"] = DesktopString(text = "No previous note in this work")
+        map["study_desk_notes_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} note", "other" to "{count} notes"))
+        map["study_desk_open_entry_a11y"] = DesktopString(args = listOf(DesktopArg("work", "string"), DesktopArg("reference", "string")), text = "Open {work} at {reference}")
+        map["study_desk_open_in_reader"] = DesktopString(text = "Open in reader")
+        map["study_desk_open_in_reader_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Open {reference} in the reader")
+        map["study_desk_open_recent_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Open {label} in the Study desk")
+        map["study_desk_other_work_a11y"] = DesktopString(args = listOf(DesktopArg("work", "string"), DesktopArg("reference", "string")), text = "Show {work} at {reference}")
+        map["study_desk_overview_empty"] = DesktopString(args = listOf(DesktopArg("work", "string"), DesktopArg("chapter", "string")), text = "{work} has no notes in {chapter}.")
+        map["study_desk_previous"] = DesktopString(text = "← Previous")
+        map["study_desk_previous_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Previous note at {reference}")
+        map["study_desk_previous_note"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Previous note · {reference}")
+        map["study_desk_recently_read"] = DesktopString(text = "Recently read")
+        map["study_desk_scope_in_all"] = DesktopString(text = "in all works")
+        map["study_desk_scope_in_work"] = DesktopString(args = listOf(DesktopArg("work", "string")), text = "in {work}")
+        map["study_desk_search_a11y"] = DesktopString(text = "Search inside commentaries")
+        map["study_desk_search_action_a11y"] = DesktopString(text = "Search commentaries")
+        map["study_desk_search_all_works"] = DesktopString(text = "All works")
+        map["study_desk_search_all_works_a11y"] = DesktopString(text = "Search in every commentary work")
+        map["study_desk_search_button"] = DesktopString(text = "Search")
+        map["study_desk_search_placeholder"] = DesktopString(text = "Find in commentaries")
+        map["study_desk_search_results"] = DesktopString(text = "Search results")
+        map["study_desk_search_this_work"] = DesktopString(text = "This work")
+        map["study_desk_search_this_work_a11y"] = DesktopString(text = "Search only in the selected commentary work")
+        map["study_desk_searching"] = DesktopString(text = "Searching…")
+        map["study_desk_show_overview"] = DesktopString(text = "Show overview")
+        map["study_desk_show_overview_a11y"] = DesktopString(args = listOf(DesktopArg("chapter", "string")), text = "Show the chapter overview for {chapter}")
+        map["study_desk_subtitle"] = DesktopString(text = "Commentaries beside the text. Choose a work, follow the notes, or search inside the library.")
         map["study_follow_from_verse"] = DesktopString(text = "Follow from this verse")
         map["study_greek_interlinear"] = DesktopString(text = "Greek interlinear")
         map["study_hebrew_interlinear"] = DesktopString(text = "Hebrew interlinear")
