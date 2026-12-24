@@ -18,8 +18,8 @@ build of Emmaus, or a fork, you must preserve the attributions listed here.
 | WEB | World English Bible | eBible.org / Michael Johnson |
 | ASV | American Standard Version (1901) | eBible.org / public domain |
 | YLT | Young's Literal Translation (1898) | eBible.org / public domain |
-| TR | Textus Receptus (Scrivener 1894 family) | public domain text; scrollmapper file README labels **CC BY-NC-SA 4.0** — see [docs/kjv-tr-byz-provenance.md](docs/kjv-tr-byz-provenance.md) |
-| BYZ | Byzantine Textform 2013 | Robinson–Pierpont; public domain text; scrollmapper file README labels **CC BY-NC-SA 4.0** — see [docs/kjv-tr-byz-provenance.md](docs/kjv-tr-byz-provenance.md) |
+| TR | Textus Receptus (Stephanus 1550 / Elzevir 1624 / Scrivener 1881 collation, ed. Robert Adam Boyd) | eBible.org `grctr`, **Public Domain**, https://ebible.org/grctr/ — re-sourced from eBible PD USFM in T-20261224-189; scrollmapper's NC-SA-labelled `TR.json` is no longer used |
+| BYZ | Byzantine Textform, Robinson–Pierpont 2018 edition | eBible.org `grcmt`, **Public Domain**, https://ebible.org/grcmt/ — re-sourced from eBible PD USFM in T-20261224-189; scrollmapper's NC-SA-labelled `Byz.json` is no longer used |
 | VUL | Clementine Vulgate (1598) | public domain |
 | ARB | Arabic Van Dyck | public domain |
 | BBE | Bible in Basic English (1949) | eBible.org (`engBBE`) |
@@ -54,7 +54,11 @@ build of Emmaus, or a fork, you must preserve the attributions listed here.
 
 eBible.org distributes these texts with a per-translation license statement in
 `translations.csv`; each one above is marked there as public domain. The importer
-at `tools/import_free_bibles.py` reads from `https://ebible.org/Scriptures/`.
+at `tools/import_free_bibles.py` reads from `https://ebible.org/Scriptures/`,
+and the core importer (`tools/import_bible.py`) fetches the Greek TR/BYZ USFM
+files (`grctr_usfm.zip`, `grcmt_usfm.zip`) from the same host. TR/BYZ licence
+evidence and source versions are recorded in
+[docs/kjv-tr-byz-provenance.md](docs/kjv-tr-byz-provenance.md).
 
 ### Packs — openly licensed
 
@@ -137,7 +141,7 @@ in their own section above.
 | `dictionary` — Easton, Smith | NEUU — [Bible Dictionary Dataset](https://github.com/neuu-org/bible-dictionary-dataset) (`data/01_parsed/*.json`) | Dataset and scripts **CC BY 4.0**, Copyright © 2026 NEUU, https://creativecommons.org/licenses/by/4.0/; source dictionaries public domain (Easton 1897, Smith 1863) | "Bible Dictionary Dataset: Biblical Dictionaries from CCEL, © 2026 NEUU, CC BY 4.0. https://github.com/neuu-org/bible-dictionary-dataset. Easton's Bible Dictionary (1897) and Smith's Bible Dictionary (1863), public domain." |
 | `dictionary` — Hitchcock, `topics` — Nave's | Brady Stephenson — [BibleData](https://github.com/bradystephenson/bible-data) (`HitchcocksBibleNamesDictionary.csv`, `NavesTopicalDictionary.csv`) | **CC BY 4.0**, Copyright © 2021–2026 Brady Stephenson, https://creativecommons.org/licenses/by/4.0/ | "Hitchcock's Bible Names Dictionary and Nave's Topical Dictionary from BibleData by Brady Stephenson, © 2021–2026 Brady Stephenson, CC BY 4.0, https://github.com/bradystephenson/bible-data. Cite: Brady Stephenson (2026), BibleData: Structured Datasets from the Holy Bible, https://doi.org/10.5281/zenodo.19539956." |
 | `verses` — ARB (Arabic Van Dyck) | MaatheusGois — [bible](https://github.com/maatheusgois/bible) (`versions/ar/svd.json`) | Repository **MIT**, Copyright © 2024 MaatheusGois, https://github.com/maatheusgois/bible/blob/main/LICENSE; text public domain (Arabic Van Dyck; eBible.org `arb_vdv` metadata in the older file copy marks it public domain, attribution not required) | "Arabic Van Dyck Bible, public domain. Downloaded via MaatheusGois/bible (MIT, Copyright © 2024 MaatheusGois)." |
-| Download host — `scrollmapper/bible_databases` | [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases): `sources/en/KJV/KJV.json`, `KJV-osis.json`, `formats/json/` ASV, BSB, YLT, VulgClementine, WLC, TR, Byz; `sources/extras/cross_references.txt` | Repository **MIT**, Copyright © 2024 Scrollmapper, https://github.com/scrollmapper/bible_databases/blob/master/LICENSE. Texts keep their own terms — see the translation tables above and the note below. | "Scripture texts and cross-references downloaded from scrollmapper/bible_databases, MIT License, Copyright © 2024 Scrollmapper." |
+| Download host — `scrollmapper/bible_databases` | [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases): `sources/en/KJV/KJV.json`, `KJV-osis.json`, `formats/json/` ASV, BSB, YLT, VulgClementine, WLC; `sources/extras/cross_references.txt` | Repository **MIT**, Copyright © 2024 Scrollmapper, https://github.com/scrollmapper/bible_databases/blob/master/LICENSE. Texts keep their own terms — see the translation tables above and the note below. | "Scripture texts and cross-references downloaded from scrollmapper/bible_databases, MIT License, Copyright © 2024 Scrollmapper." |
 
 Notes:
 
@@ -153,12 +157,14 @@ Notes:
   YLT, VulgClementine and WLC as Public Domain, BSB as CC0, KJV as **GPL**,
   and TR and Byz as **CC BY-NC-SA 4.0**. The KJV label matches the CrossWire
   KJV module's `DistributionLicense=GPL` metadata, though the module's About
-  text grants general public use; TR and Byz are public-domain Greek texts
-  distributed by scrollmapper under an NC-SA label. What Emmaus actually
-  imports from each file, the upstream checks, and the safe re-sourcing options
-  are recorded in [docs/kjv-tr-byz-provenance.md](docs/kjv-tr-byz-provenance.md).
-  This is an open pre-release item for the maintainer; the table above records
-  the source labels as found rather than claiming a settled licence.
+  text grants general public use; that KJV item remains open pending written
+  clarification. TR and Byz were public-domain Greek texts distributed by
+  scrollmapper under an NC-SA label, so in T-20261224-189 they were re-sourced
+  from eBible.org's public-domain USFM files (`grctr`, `grcmt`) and the
+  scrollmapper `TR.json` / `Byz.json` downloads were dropped; no scrollmapper
+  TR/Byz text is imported. The full audit, licence evidence, text comparison
+  and re-source details are in
+  [docs/kjv-tr-byz-provenance.md](docs/kjv-tr-byz-provenance.md).
 - **Open Scriptures Strong's licence version.** The JS dictionary headers state
   `CC-BY-SA` without a version and the repository has no `LICENSE` file.
   Attribution is shown; confirm the licence version with Open Scriptures.
