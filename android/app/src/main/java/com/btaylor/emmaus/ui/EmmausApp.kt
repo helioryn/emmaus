@@ -92,7 +92,7 @@ fun EmmausApp(vm: AppViewModel) {
         BackHandler(enabled = vm.screen != Screen.HOME && !vm.sheetOpen && !vm.bookPickerOpen && !vm.settingsOpen) {
             // Study tools live under Library, so back returns there rather than Home.
             vm.screen = if (vm.screen in listOf(
-                    Screen.WORD, Screen.PLANS, Screen.PACKS, Screen.SERMONS,
+                    Screen.WORD, Screen.PLANS, Screen.PACKS, Screen.SERMONS, Screen.SERMON_NOTES,
                     Screen.DICTIONARY, Screen.TOPICS
                 )) Screen.LIBRARY else Screen.HOME
         }
@@ -159,6 +159,7 @@ fun EmmausApp(vm: AppViewModel) {
                         Screen.LIBRARY -> LibraryScreen(vm)
                         Screen.WORD -> WordStudyScreen(vm)
                         Screen.SERMONS -> SermonsScreen(vm)
+                        Screen.SERMON_NOTES -> SermonNotesScreen(vm)
                         Screen.DICTIONARY -> DictionaryScreen(vm)
                         Screen.TOPICS -> TopicsScreen(vm)
                         Screen.NOTEBOOK -> NotebookScreen(vm)

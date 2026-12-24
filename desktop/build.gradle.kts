@@ -39,6 +39,8 @@ val syncSharedData = tasks.register<Sync>("syncSharedData") {
             "com/btaylor/emmaus/data/SearchQuery.kt",
             "com/btaylor/emmaus/data/Support.kt",
             "com/btaylor/emmaus/data/Sermons.kt",
+            "com/btaylor/emmaus/data/SermonNotes.kt",
+            "com/btaylor/emmaus/data/ReferenceParser.kt",
             "com/btaylor/emmaus/data/StrongsSearch.kt",
             "com/btaylor/emmaus/data/Trail.kt",
             "com/btaylor/emmaus/data/NoteSearch.kt",

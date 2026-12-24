@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
 import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
+import com.btaylor.emmaus.data.SermonNotes
 import com.btaylor.emmaus.data.refLabel
 
 @Composable
@@ -228,6 +229,7 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
         }
         return
     }
+    val sermonBacklinks = SermonNotes.backlinks(vm.user.sermonNotes, vm.bible.books)
     LazyColumn(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -235,6 +237,7 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
         items(keys) { key ->
             val (b, ch, v) = vm.user.parseKey(key) ?: return@items
             val body = vm.user.notes[key] ?: return@items
+            val sermonTitles = sermonBacklinks[key].orEmpty()
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -252,6 +255,14 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
                     Text(refLabel(vm.bible.book(b), ch, v), color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text(body, color = c.ink.copy(alpha = 0.9f), fontSize = 12.sp, fontFamily = ReadingFont, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    if (sermonTitles.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.sermon_notes_in_notebook, sermonTitles.joinToString(", ")),
+                            color = c.accent,
+                            fontSize = 9.5.sp,
+                            modifier = Modifier.padding(top = 3.dp)
+                        )
+                    }
                 }
                 IconButton(onClick = { vm.user.saveNote(b, ch, v, "") }) {
                     Icon(

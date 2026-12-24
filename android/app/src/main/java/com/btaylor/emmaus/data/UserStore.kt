@@ -45,6 +45,8 @@ class UserStore(private val file: File) {
     val noteTags = mutableStateMapOf<String, List<String>>()
     /** Sermons, newest edit first. */
     val sermons = mutableStateListOf<Sermon>()
+    /** During-service sermon notes, newest edit first. */
+    val sermonNotes = mutableStateListOf<SermonNote>()
     /** Saved threads the reader is following. */
     val threads = mutableStateListOf<SavedThread>()
     var activeThreadId by mutableStateOf<String?>(null)
@@ -58,6 +60,13 @@ class UserStore(private val file: File) {
     val translationsUsed = mutableStateMapOf<String, Boolean>()
     /** Local event counters for study actions that are not stored elsewhere. */
     val events = mutableStateMapOf<String, Int>()
+
+    /**
+     * Top-level keys written by other apps/versions (for example the desktop or
+     * macOS apps) that this build does not use yet. Kept verbatim so saving
+     * Android data never drops them from a shared backup.
+     */
+    private val preservedKeys = linkedMapOf<String, Any>()
 
     init {
         load()
@@ -86,6 +95,9 @@ class UserStore(private val file: File) {
             readError = unreadableMessage(keepUnreadableCopy())
             return
         }
+        for (key in root.keys()) {
+            if (key !in KNOWN_KEYS) root.opt(key)?.let { preservedKeys[key] = it }
+        }
         root.optJSONObject("notes")?.let { o ->
             o.keys().forEach { k -> notes[k] = o.optString(k) }
         }
@@ -112,6 +124,7 @@ class UserStore(private val file: File) {
         }
         readNoteTags(root.optJSONObject("noteTags"))
         root.optJSONArray("sermons")?.let { readSermons(it) }
+        readSermonNotes(root.optJSONArray("sermonNotes"))
         threads.clear()
         threads.addAll(Threads.fromJsonArray(root.optJSONArray("threads")))
         activeThreadId = root.optString("activeThreadId").takeIf { it.isNotBlank() }
@@ -193,6 +206,7 @@ class UserStore(private val file: File) {
 
     private fun snapshot(): String {
         val root = JSONObject()
+        preservedKeys.forEach { (key, value) -> root.put(key, value) }
         root.put("notes", JSONObject(notes.toMap() as Map<*, *>))
         root.put("noteTimes", JSONObject(noteTimes.toMap() as Map<*, *>))
         root.put("highlights", JSONObject(highlights.toMap() as Map<*, *>))
@@ -203,6 +217,7 @@ class UserStore(private val file: File) {
         root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
         root.put("noteTags", noteTagsJson())
         root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
+        root.put("sermonNotes", SermonNotes.toJsonArray(sermonNotes))
         root.put("threads", Threads.toJsonArray(threads))
         activeThreadId?.let { root.put("activeThreadId", it) }
         root.put("milestones", JSONObject(milestones.toMap() as Map<*, *>))
@@ -471,6 +486,7 @@ class UserStore(private val file: File) {
 
     fun exportJson(): String {
         val root = JSONObject()
+        preservedKeys.forEach { (key, value) -> root.put(key, value) }
         root.put("notes", JSONObject(notes.toMap() as Map<*, *>))
         root.put("noteTimes", JSONObject(noteTimes.toMap() as Map<*, *>))
         root.put("highlights", JSONObject(highlights.toMap() as Map<*, *>))
@@ -482,6 +498,7 @@ class UserStore(private val file: File) {
         root.put("planDays", JSONObject(planDays.toMap() as Map<*, *>))
         root.put("noteTags", noteTagsJson())
         root.put("sermons", JSONArray(sermons.map { SermonBuilder.toJson(it) }))
+        root.put("sermonNotes", SermonNotes.toJsonArray(sermonNotes))
         root.put("threads", Threads.toJsonArray(threads))
         activeThreadId?.let { root.put("activeThreadId", it) }
         root.put("milestones", JSONObject(milestones.toMap() as Map<*, *>))
@@ -498,6 +515,10 @@ class UserStore(private val file: File) {
             JSONObject(text)
         } catch (_: JSONException) {
             return false
+        }
+        // Keep unknown top-level keys from both the backup and the current file.
+        for (key in root.keys()) {
+            if (key !in KNOWN_KEYS) root.opt(key)?.let { preservedKeys[key] = it }
         }
         root.optJSONObject("notes")?.let { o ->
             o.keys().forEach { k -> notes[k] = o.optString(k) }
@@ -522,6 +543,10 @@ class UserStore(private val file: File) {
         }
         readNoteTags(root.optJSONObject("noteTags"))
         root.optJSONArray("sermons")?.let { readSermons(it) }
+        root.optJSONArray("sermonNotes")?.let { array ->
+            sermonNotes.clear()
+            sermonNotes.addAll(SermonNotes.parseArray(array))
+        }
         root.optJSONArray("threads")?.let { array ->
             threads.clear()
             threads.addAll(Threads.fromJsonArray(array))
@@ -736,6 +761,36 @@ class UserStore(private val file: File) {
 
     fun sermon(id: String): Sermon? = sermons.firstOrNull { it.id == id }
 
+    // Sermon notes (during-service notes)
+
+    private fun readSermonNotes(array: JSONArray?) {
+        val byId = sermonNotes.associateBy { it.id }.toMutableMap()
+        for (note in SermonNotes.parseArray(array)) byId[note.id] = note
+        sermonNotes.clear()
+        sermonNotes.addAll(byId.values.sortedByDescending { it.updated })
+    }
+
+    /** Saves a sermon note, stamping its edit time. Returns the stored copy. */
+    fun saveSermonNote(note: SermonNote): SermonNote {
+        val saved = note.copy(updated = System.currentTimeMillis() / 1000.0)
+        val next = (sermonNotes.filter { it.id != saved.id } + saved)
+            .sortedByDescending { it.updated }
+        sermonNotes.clear()
+        sermonNotes.addAll(next)
+        save()
+        changed()
+        return saved
+    }
+
+    fun deleteSermonNote(id: String) {
+        if (sermonNotes.removeAll { it.id == id }) {
+            save()
+            changed()
+        }
+    }
+
+    fun sermonNote(id: String): SermonNote? = sermonNotes.firstOrNull { it.id == id }
+
     // Reading plans
 
     private fun planDayKey(plan: String, day: Int) = "$plan:$day"
@@ -761,6 +816,14 @@ class UserStore(private val file: File) {
     }
 
     companion object {
+        /** Top-level `user.json` keys this build reads and writes. */
+        private val KNOWN_KEYS = setOf(
+            "notes", "noteTimes", "highlights", "bookmarks", "settings", "history",
+            "activityDays", "planDays", "noteTags", "sermons", "sermonNotes", "threads",
+            "activeThreadId", "milestones", "milestoneSeen", "pathProgress",
+            "translationsUsed", "events"
+        )
+
         /** Settings that are safe to export: everything except credentials. */
         fun exportableSettings(settings: Map<String, String>): Map<String, String> =
             settings.filterKeys { key ->

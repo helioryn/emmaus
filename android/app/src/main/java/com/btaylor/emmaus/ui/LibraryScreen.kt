@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Timeline
@@ -65,6 +66,12 @@ private val libraryEntries = listOf(
         R.string.library_sermons_title,
         R.string.library_sermons_subtitle,
         Icons.Outlined.MenuBook
+    ),
+    LibraryEntry(
+        Screen.SERMON_NOTES,
+        R.string.sermon_notes_title,
+        R.string.sermon_notes_subtitle,
+        Icons.Outlined.EventNote
     ),
     LibraryEntry(
         Screen.WORD,

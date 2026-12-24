@@ -102,6 +102,7 @@ fun DesktopHomeScreen(
     onOpenSettings: () -> Unit,
     onOpenPlans: () -> Unit,
     onOpenSermons: () -> Unit,
+    onOpenSermonNotes: () -> Unit,
     onOpenMemory: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -479,6 +480,10 @@ fun DesktopHomeScreen(
                 DesktopActionPill("Search", onClick = onOpenSearch)
                 DesktopActionPill("Plans", onClick = onOpenPlans)
                 DesktopActionPill("Sermons", onClick = onOpenSermons)
+                DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.sermon_notes_title),
+                    onClick = onOpenSermonNotes
+                )
                 DesktopActionPill("Memory", onClick = onOpenMemory)
                 DesktopActionPill("Notes", onClick = onOpenNotes)
                 DesktopActionPill("Packs", onClick = onOpenPacks)

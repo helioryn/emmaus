@@ -16,7 +16,8 @@ data class BackupSummary(
     val settings: Int,
     val history: Int,
     val memoryVerses: Int = 0,
-    val readingLog: Int = 0
+    val readingLog: Int = 0,
+    val sermonNotes: Int = 0
 ) {
     fun line(): String = buildString {
         append("$notes ${plural(notes, "note")}, ")
@@ -28,7 +29,8 @@ data class BackupSummary(
         append("$history ${plural(history, "chapter")} read, ")
         append("$memoryVerses memory ${plural(memoryVerses, "verse")}, ")
         append("$readingLog reading ${plural(readingLog, "entry")}, ")
-        append("$settings ${plural(settings, "setting")}")
+        append("$settings ${plural(settings, "setting")}, ")
+        append("$sermonNotes sermon ${plural(sermonNotes, "note")}")
     }
 
     private fun plural(count: Int, word: String): String = when {
@@ -64,7 +66,7 @@ object DesktopBackup {
         "milestones", "milestoneSeen", "pathProgress", "settings",
         "memoryVerses", "memoryReviewDays"
     )
-    private val ARRAY_KEYS = setOf("threads", "searchHistory", "sermons", "readingLog")
+    private val ARRAY_KEYS = setOf("threads", "searchHistory", "sermons", "sermonNotes", "readingLog")
     private const val STRING_KEY = "activeThreadId"
     private val KNOWN_KEYS = OBJECT_KEYS + ARRAY_KEYS + STRING_KEY
     private val SECRET_PARTS = listOf("apikey", "secret", "token", "password")
@@ -113,7 +115,8 @@ object DesktopBackup {
         settings = root.optJSONObject("settings")?.length() ?: 0,
         history = root.optJSONObject("history")?.length() ?: 0,
         memoryVerses = root.optJSONObject("memoryVerses")?.length() ?: 0,
-        readingLog = root.optJSONArray("readingLog")?.length() ?: 0
+        readingLog = root.optJSONArray("readingLog")?.length() ?: 0,
+        sermonNotes = root.optJSONArray("sermonNotes")?.length() ?: 0
     )
 
     /** Matches Android's export rule: never write secret-shaped settings to a backup. */

@@ -42,6 +42,8 @@ import com.btaylor.emmaus.data.SearchHit
 import com.btaylor.emmaus.data.SearchScope
 import com.btaylor.emmaus.data.Sermon
 import com.btaylor.emmaus.data.SermonBuilder
+import com.btaylor.emmaus.data.SermonNote
+import com.btaylor.emmaus.data.SermonNotes
 import com.btaylor.emmaus.data.StrongsEntry
 import com.btaylor.emmaus.data.Translation
 import com.btaylor.emmaus.data.Token
@@ -61,7 +63,8 @@ import java.io.File
 import java.time.LocalDate
 
 enum class Screen {
-    HOME, JOURNEY, FOLLOW, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS, DICTIONARY, TOPICS
+    HOME, JOURNEY, FOLLOW, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS,
+    SERMON_NOTES, DICTIONARY, TOPICS
 }
 enum class SheetTab {
     STUDY, WORD, ORIGINAL, COMPARE, NOTES
@@ -1206,6 +1209,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun sermonMarkdown(sermon: Sermon): String =
         SermonBuilder.markdown(sermon, activeTranslation.short)
+
+    // Sermon notes (during-service notes)
+
+    fun saveSermonNote(note: SermonNote): SermonNote = user.saveSermonNote(note)
+
+    fun deleteSermonNote(id: String) = user.deleteSermonNote(id)
+
+    fun sermonNoteMarkdown(note: SermonNote): String = SermonNotes.markdown(note, bible.books)
+
+    fun sermonNoteJson(note: SermonNote): String = SermonNotes.exportJson(note)
+
+    private val sermonVerseCache = mutableMapOf<Triple<Int, Int, Int>, Boolean>()
+
+    /** Whether a verse exists in the active translation, cached for chip validation. */
+    fun sermonVerseExists(book: Int, chapter: Int, verse: Int): Boolean =
+        sermonVerseCache.getOrPut(Triple(book, chapter, verse)) {
+            bible.hasVerse(translationCode, book, chapter, verse)
+        }
 
     data class SermonRange(val book: Int, val chapter: Int, val start: Int?, val end: Int?)
 
