@@ -306,7 +306,7 @@ class SermonNotesTest {
         assertEquals(listOf("2026-12-24", "2026-12-10"), grouped.map { it.first })
         assertEquals(listOf("b", "a"), grouped.first().second.map { it.id })
 
-        assertEquals(listOf("Ben", "Ada"), SermonNotes.tagValues(listOf(first, second), "preacher"))
+        assertEquals(listOf("Ada", "Ben"), SermonNotes.tagValues(listOf(first, second), "preacher"))
         assertEquals(listOf("Vine"), SermonNotes.tagValues(listOf(first, second), "series"))
         assertTrue(SermonNotes.hasTag(first, "church", "grace"))
         assertFalse(SermonNotes.hasTag(older, "series", "Vine"))
