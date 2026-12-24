@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
   <!-- Hardened runtime only. The app is not sandboxed: it reads its bundled
-       SQLite library and, when the user adds a key, talks to rest.api.bible. -->
+       SQLite library and the user's local database, and makes no network
+       requests other than update checks (Sparkle) and pack downloads. -->
 </dict>
 </plist>

@@ -24,13 +24,28 @@ if [ -z "$VERSION" ]; then
 fi
 
 SPARKLE_VERSION="2.10.1"
+# SHA-256 of Sparkle-$SPARKLE_VERSION.tar.xz, the upstream GitHub release asset:
+# https://github.com/sparkle-project/Sparkle/releases/download/2.10.1/Sparkle-2.10.1.tar.xz
+# Checked before the tools are extracted or reused (mirrors ensure_sparkle.sh),
+# so a tampered download never runs on the signing Mac.
+SPARKLE_TOOLS_SHA256="1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27"
 TOOLS_DIR="${EMMAUS_SPARKLE_TOOLS:-$HOME/Library/Caches/Emmaus/sparkle-tools/$SPARKLE_VERSION}"
 FEED_URL="https://helioryn.com/appcast.xml"
 WEB_REPO="helioryn/helioryn-web"
 DMG_NAME="Emmaus-$VERSION.dmg"
 
+sha256() {
+    if command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$1" | cut -d' ' -f1
+    else
+        sha256sum "$1" | cut -d' ' -f1
+    fi
+}
+
 ensure_tools() {
-    if [ -x "$TOOLS_DIR/bin/generate_appcast" ]; then
+    local stamp="$TOOLS_DIR/.sha256"
+    if [ -x "$TOOLS_DIR/bin/generate_appcast" ] && [ -f "$stamp" ] \
+        && [ "$(cat "$stamp")" = "$SPARKLE_TOOLS_SHA256" ]; then
         return
     fi
     mkdir -p "$TOOLS_DIR"
@@ -41,11 +56,19 @@ ensure_tools() {
             -o "$tarball" \
             "https://github.com/sparkle-project/Sparkle/releases/download/$SPARKLE_VERSION/Sparkle-$SPARKLE_VERSION.tar.xz"
     fi
+    local actual
+    actual="$(sha256 "$tarball")"
+    if [ "$actual" != "$SPARKLE_TOOLS_SHA256" ]; then
+        echo "Sparkle $SPARKLE_VERSION tools checksum mismatch: expected $SPARKLE_TOOLS_SHA256, got $actual ($tarball)" >&2
+        echo "Remove the cached file and retry." >&2
+        exit 1
+    fi
     tar -xf "$tarball" -C "$TOOLS_DIR"
     [ -x "$TOOLS_DIR/bin/generate_appcast" ] || {
         echo "generate_appcast missing after extracting Sparkle tools" >&2
         exit 1
     }
+    printf '%s\n' "$SPARKLE_TOOLS_SHA256" > "$stamp"
 }
 
 ensure_tools
@@ -59,6 +82,23 @@ else
     echo "dist/$DMG_NAME is missing; downloading it from the v$VERSION release..." >&2
     gh release download "v$VERSION" --repo helioryn/emmaus \
         --pattern "$DMG_NAME" --dir "$WORK"
+    gh release download "v$VERSION" --repo helioryn/emmaus \
+        --pattern "SHA256SUMS-$VERSION.txt" --dir "$WORK"
+    SUMS="$WORK/SHA256SUMS-$VERSION.txt"
+    [ -f "$SUMS" ] || {
+        echo "release v$VERSION has no SHA256SUMS-$VERSION.txt; refusing an unverified DMG" >&2
+        exit 1
+    }
+    EXPECTED="$(awk -v name="$DMG_NAME" '$2 == name || $2 == "*" name { print $1; exit }' "$SUMS")"
+    [ -n "$EXPECTED" ] || {
+        echo "SHA256SUMS-$VERSION.txt does not list $DMG_NAME" >&2
+        exit 1
+    }
+    ACTUAL="$(sha256 "$WORK/$DMG_NAME")"
+    if [ "$ACTUAL" != "$EXPECTED" ]; then
+        echo "DMG checksum mismatch: expected $EXPECTED, got $ACTUAL" >&2
+        exit 1
+    fi
 fi
 
 echo "Generating appcast for $VERSION..."

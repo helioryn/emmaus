@@ -36,9 +36,10 @@ on:
         type: boolean
         default: true
 
+# Least privilege: every job reads the repo; only `publish` may write.
+# `actions: read` on `publish` lets it download the build artifacts.
 permissions:
-  contents: write
-  actions: read
+  contents: read
 
 concurrency:
   group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
@@ -56,9 +57,10 @@ jobs:
       dry_run: ${{ steps.check.outputs.dry_run }}
       skip: ${{ steps.check.outputs.skip }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
       - name: Check tag and versions
@@ -198,9 +200,10 @@ jobs:
     if: needs.preflight.outputs.skip != 'true'
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.preflight.outputs.tag }}
 
       - name: Fetch the Bible library
@@ -232,7 +235,7 @@ jobs:
           hdiutil verify "dist/Emmaus-${EMMAUS_VERSION}.dmg"
           ls -lh "dist/Emmaus-${EMMAUS_VERSION}.dmg"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dmg
           path: dist/Emmaus-${{ needs.preflight.outputs.version }}.dmg
@@ -247,13 +250,14 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.preflight.outputs.tag }}
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "17"
@@ -272,7 +276,7 @@ jobs:
           "$SDKM" --install "platforms;android-37.1" "build-tools;37.0.0" "platform-tools"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Fetch the Bible library
         working-directory: .
@@ -345,7 +349,7 @@ jobs:
           cp "$APK" "../dist/Emmaus-${VERSION}.apk"
           ls -lh "../dist/Emmaus-${VERSION}.apk"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: apk
           path: dist/Emmaus-${{ needs.preflight.outputs.version }}.apk
@@ -360,19 +364,20 @@ jobs:
       run:
         working-directory: desktop
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.preflight.outputs.tag }}
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Install Linux packaging tools
         run: |
@@ -388,7 +393,7 @@ jobs:
           chmod +x gradlew package_linux.sh
           ./package_linux.sh "$VERSION"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: linux
           path: |
@@ -407,28 +412,36 @@ jobs:
       run:
         working-directory: desktop
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
           ref: ${{ needs.preflight.outputs.tag }}
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Install WiX Toolset 3.14.1
         shell: pwsh
         run: |
           $wixUrl = "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip"
+          # SHA-256 of wix314-binaries.zip, pinned so a tampered download fails
+          # before anything is extracted. Computed from the upstream asset.
+          $wixSha = "6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31"
           $wixDir = Join-Path $env:RUNNER_TEMP "wix314"
           $wixZip = Join-Path $env:RUNNER_TEMP "wix314.zip"
           New-Item -ItemType Directory -Force -Path $wixDir | Out-Null
           Invoke-WebRequest -Uri $wixUrl -OutFile $wixZip
+          $actual = (Get-FileHash -LiteralPath $wixZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $wixSha) {
+            throw "WiX Toolset 3.14.1 zip checksum mismatch: expected $wixSha, got $actual"
+          }
           Expand-Archive -Path $wixZip -DestinationPath $wixDir -Force
           if (-not (Test-Path (Join-Path $wixDir "candle.exe")) -or -not (Test-Path (Join-Path $wixDir "light.exe"))) {
             throw "WiX Toolset 3.14.1 binaries were not extracted to $wixDir"
@@ -456,7 +469,7 @@ jobs:
           $hash = Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256
           Write-Host "SHA-256: $($hash.Hash.ToLowerInvariant())"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: msi
           path: dist/Emmaus-${{ needs.preflight.outputs.version }}.msi
@@ -467,8 +480,11 @@ jobs:
     needs: [preflight, macos, android, linux, windows]
     if: needs.preflight.outputs.dry_run != 'true' && needs.preflight.outputs.skip != 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: dist
           merge-multiple: true
