@@ -199,6 +199,16 @@ the same app with the Windows paths and the TTS difference noted above.
   across gaps, chapter overview and other works at the verse; jump by
   reference, search inside one work or all works, and recently read works
   (44dp controls, focus rings and accessible names)
+- Chapter guides: **Chapter guides** in the sidebar (and Navigate menu) picks a
+  book and chapter and shows What happens and Outline (Matthew Henry's chapter
+  introduction and own points), Questions from Kidder's 1850 question book
+  with a 44dp **Show passage** reveal of the printed verse range, Connections
+  from the bundled cross-references, Timeline (Scofield's 1917 date lines) and
+  Christ in this book (Hodgkin's 1909 survey), plus verbatim source
+  attributions. All rows are public-domain text in `bible.db`
+  (`chapter_guides`, `book_guides`, `guide_sources`); see
+  `docs/chapter-guides-sources.md`. Sections without a verified source
+  (Trip-ups, Thought) are omitted rather than invented.
 - One-box search across all installed translations or one chosen translation,
   with All / Old Testament / New Testament / current-book scopes, relevance
   ranking within the fetched window (400 rows or the requested page size,
@@ -520,6 +530,15 @@ the same app with the Windows paths and the TTS difference noted above.
   traversal, so a manual Orca/screen-reader and keyboard walkthrough on a real
   Linux desktop is still pending. Focus trapping/restoration in dialogs has
   not been manually verified beyond Compose Desktop's dialog behaviour.
+
+- Chapter guides (T-20261221-121 Slice C): the pure `DesktopChapterGuides.kt`
+  model parses the stored verse ranges, clamps them to the chapter, labels
+  passages and orders the attribution footer; `DesktopBible` reads
+  `chapter_guides`, `book_guides`, `guide_sources` and the live top-six
+  cross-references (excluding the same chapter), returning empty lists on an
+  older library without the tables so the screen shows its honest empty state.
+  The screen is localized in the five locales and shows attribution notices
+  verbatim in English. Android/macOS ports follow separately.
 
 ## Third-party libraries
 

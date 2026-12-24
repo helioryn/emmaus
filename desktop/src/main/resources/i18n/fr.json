@@ -1072,6 +1072,161 @@
     "desktop_follow_thread_name": {
       "text": "Nom du fil"
     },
+    "desktop_guides_a11y_section": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Section : {title}"
+    },
+    "desktop_guides_book_a11y": {
+      "text": "Choisir un livre de la Bible"
+    },
+    "desktop_guides_book_label": {
+      "text": "Livre"
+    },
+    "desktop_guides_chapter_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "text": "Choisir un chapitre de {book}"
+    },
+    "desktop_guides_chapter_label": {
+      "text": "Chapitre"
+    },
+    "desktop_guides_connection_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir {reference} dans le lecteur"
+    },
+    "desktop_guides_hide_passage": {
+      "text": "Masquer le passage"
+    },
+    "desktop_guides_hide_passage_a11y": {
+      "args": [
+        {
+          "name": "question",
+          "type": "string"
+        }
+      ],
+      "text": "Masquer le passage pour : {question}"
+    },
+    "desktop_guides_loading": {
+      "text": "Ouverture du guide du chapitre…"
+    },
+    "desktop_guides_no_guide_body": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Les sources du domaine public de cette bibliothèque ne couvrent pas encore {reference}. Essayez un autre chapitre ou lisez-le dans le lecteur."
+    },
+    "desktop_guides_no_guide_title": {
+      "text": "Pas encore de guide pour ce chapitre"
+    },
+    "desktop_guides_outline_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "point",
+          "type": "string"
+        }
+      ],
+      "text": "Point du plan {label} : {point}"
+    },
+    "desktop_guides_passage_loading": {
+      "text": "Chargement du passage…"
+    },
+    "desktop_guides_passage_reference": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Passage à lire : {reference}"
+    },
+    "desktop_guides_passage_unavailable": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Le texte du passage n’est pas disponible dans {translation}."
+    },
+    "desktop_guides_question_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "question",
+          "type": "string"
+        }
+      ],
+      "text": "Question {number} : {question}"
+    },
+    "desktop_guides_question_label": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Question {number}"
+    },
+    "desktop_guides_section_christ": {
+      "text": "Le Christ dans ce livre"
+    },
+    "desktop_guides_section_connections": {
+      "text": "Liens"
+    },
+    "desktop_guides_section_outline": {
+      "text": "Plan"
+    },
+    "desktop_guides_section_questions": {
+      "text": "Questions"
+    },
+    "desktop_guides_section_timeline": {
+      "text": "Chronologie"
+    },
+    "desktop_guides_section_what_happens": {
+      "text": "Ce qui se passe"
+    },
+    "desktop_guides_show_passage": {
+      "text": "Afficher le passage"
+    },
+    "desktop_guides_show_passage_a11y": {
+      "args": [
+        {
+          "name": "question",
+          "type": "string"
+        }
+      ],
+      "text": "Afficher le passage pour : {question}"
+    },
+    "desktop_guides_sources_heading": {
+      "text": "Sources et licences"
+    },
+    "desktop_guides_subtitle": {
+      "text": "Comprendre ce chapitre : ce qui s’y passe, des questions d’étude, des liens, une chronologie et le Christ dans ce livre — le tout par des auteurs du domaine public."
+    },
     "desktop_handout_pdf_page": {
       "args": [
         {
@@ -1686,6 +1841,9 @@
     },
     "desktop_milestone_tap_continue": {
       "text": "Cliquez n’importe où pour continuer"
+    },
+    "desktop_nav_chapter_guides": {
+      "text": "Guides de chapitres"
     },
     "desktop_nav_memory": {
       "text": "Mémorisation"

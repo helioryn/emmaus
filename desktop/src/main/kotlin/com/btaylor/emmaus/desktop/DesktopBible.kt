@@ -571,6 +571,127 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
             out
         }
 
+    /**
+     * Chapter-level guide rows (What happens, Outline, Questions) for one
+     * chapter. Missing tables on an older library return an empty list so the
+     * screen can show its honest empty state.
+     */
+    fun chapterGuides(book: Int, chapter: Int): List<GuideRow> = catchSql(emptyList()) {
+        val out = mutableListOf<GuideRow>()
+        withCore { store ->
+            store.prepareStatement(
+                "SELECT book,chapter,section,position,body,detail,source FROM chapter_guides " +
+                    "WHERE book=? AND chapter=? ORDER BY section,position"
+            ).use { statement ->
+                statement.setInt(1, book)
+                statement.setInt(2, chapter)
+                statement.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        out += GuideRow(
+                            book = rs.getInt(1),
+                            chapter = rs.getInt(2),
+                            section = rs.getString(3) ?: "",
+                            position = rs.getInt(4),
+                            body = rs.getString(5) ?: "",
+                            detail = rs.getString(6),
+                            source = rs.getString(7) ?: ""
+                        )
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /** Book-level guide rows (Christ in this book, Timeline). */
+    fun bookGuides(book: Int): List<BookGuideRow> = catchSql(emptyList()) {
+        val out = mutableListOf<BookGuideRow>()
+        withCore { store ->
+            store.prepareStatement(
+                "SELECT book,section,position,body,detail,source FROM book_guides " +
+                    "WHERE book=? ORDER BY section,position"
+            ).use { statement ->
+                statement.setInt(1, book)
+                statement.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        out += BookGuideRow(
+                            book = rs.getInt(1),
+                            section = rs.getString(2) ?: "",
+                            position = rs.getInt(3),
+                            body = rs.getString(4) ?: "",
+                            detail = rs.getString(5),
+                            source = rs.getString(6) ?: ""
+                        )
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /** Attribution rows for the chapter-guide sources. */
+    fun guideSources(): Map<String, GuideSource> = catchSql(emptyMap()) {
+        val out = linkedMapOf<String, GuideSource>()
+        withCore { store ->
+            store.prepareStatement(
+                "SELECT id,title,author,edition,licence,attribution,url FROM guide_sources ORDER BY id"
+            ).use { statement ->
+                statement.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        val id = rs.getString(1) ?: continue
+                        out[id] = GuideSource(
+                            id = id,
+                            title = rs.getString(2) ?: "",
+                            author = rs.getString(3) ?: "",
+                            edition = rs.getString(4) ?: "",
+                            licence = rs.getString(5) ?: "",
+                            attribution = rs.getString(6) ?: "",
+                            url = rs.getString(7) ?: ""
+                        )
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /**
+     * Top cross-reference targets for a chapter (Connections), excluding targets
+     * inside the chapter itself. Ordered by summed votes, then reference.
+     */
+    fun chapterConnections(book: Int, chapter: Int, limit: Int = DesktopChapterGuides.MAX_CONNECTIONS): List<GuideConnection> =
+        catchSql(emptyList()) {
+            val capped = limit.coerceIn(1, 20)
+            val out = mutableListOf<GuideConnection>()
+            withCore { store ->
+                store.prepareStatement(
+                    "SELECT to_book,to_chapter,to_verse_start,to_verse_end,SUM(votes) AS score " +
+                        "FROM cross_refs WHERE from_book=? AND from_chapter=? " +
+                        "AND NOT (to_book=? AND to_chapter=?) " +
+                        "GROUP BY to_book,to_chapter,to_verse_start,to_verse_end " +
+                        "ORDER BY score DESC, to_book, to_chapter, to_verse_start LIMIT ?"
+                ).use { statement ->
+                    statement.setInt(1, book)
+                    statement.setInt(2, chapter)
+                    statement.setInt(3, book)
+                    statement.setInt(4, chapter)
+                    statement.setInt(5, capped)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            out += GuideConnection(
+                                book = rs.getInt(1),
+                                chapter = rs.getInt(2),
+                                verseStart = rs.getInt(3),
+                                verseEnd = rs.getInt(4),
+                                score = rs.getInt(5)
+                            )
+                        }
+                    }
+                }
+            }
+            out
+        }
+
     /** Commentary works that have at least one row in the library. */
     fun commentaryWorks(): List<String> = catchSql(emptyList()) {
         val out = mutableListOf<String>()

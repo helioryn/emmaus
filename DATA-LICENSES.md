@@ -124,6 +124,42 @@ goes to `rest.api.bible`, and the app ships only public-domain or openly license
 texts. Translation packs keep the licence and attribution of the text they carry;
 install only packs whose terms you accept.
 
+## Chapter guides
+
+Bundled in the `chapter_guides`, `book_guides` and `guide_sources` tables of
+`bible.db` (T-20261221-121 Slice C). Every row is verbatim public-domain text
+extracted deterministically by `tools/import_chapter_guides.py`; the audit,
+extraction rules and candidate rejections are in
+`docs/chapter-guides-sources.md`.
+
+| Source id | Work | Author (dates) | Edition / date | Licence and basis | Source / evidence | Attribution to display |
+|---|---|---|---|---|---|---|
+| `matthew-henry` | *Exposition of the Old and New Testaments* — chapter introductions | Matthew Henry (1662–1714) | 1706–1710 | Public domain (CC Public Domain Mark 1.0 on API metadata) | `https://creativecommons.org/publicdomain/mark/1.0/`; Free Use Bible API `matthew-henry` (already bundled in `commentaries`) | Matthew Henry, Exposition of the Old and New Testaments (1706–1710), public domain. |
+| `kidder-questions` | *Questions on the New Testament* | Daniel P. Kidder, ed. (1815–1891) | New York: Lane & Scott, 1850 | Public domain (published 1850; Library of Congress digitised copy, "unaware of any copyright restrictions") | Internet Archive item `questionsonnewte00kidd`, `questionsonnewte00kidd_djvu.txt` (OCR text; questions only — the 1850 book prints no answers) | Daniel P. Kidder (ed.), Questions on the New Testament (New York: Lane & Scott, 1850), public domain. |
+| `hodgkin-christ-scriptures` | *Christ in All the Scriptures* | A. M. Hodgkin | 3rd ed. (eleventh thousand), London: Alfred Holness, 1909 | Public domain (published 1909, pre-1929; University of Toronto scan marked NOT_IN_COPYRIGHT) | Internet Archive item `christinallscrip00hodguoft`, `christinallscrip00hodguoft_djvu.txt` (OCR text) | A. M. Hodgkin, Christ in All the Scriptures, 3rd ed. (London: Alfred Holness, 1909), public domain. |
+| `scofield` | *Scofield Reference Notes* — book introductions (`DATE:` lines) | C. I. Scofield (1843–1921) | 1917 edition | Public domain (CrossWire module licence: Public Domain) | `https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Scofield`; Free Use Bible API `scofield` (already bundled in `commentaries`) | C. I. Scofield, Scofield Reference Notes (1917 edition), public domain. |
+| `openbible-crossrefs` | Bible Cross References (used for the guide's Connections list, queried live from `cross_refs`) | openbible.info | `cross_references.txt`, 2024-11-04 | **CC BY 4.0**, `https://creativecommons.org/licenses/by/4.0/` | `https://www.openbible.info/labs/cross-references/` (already bundled as `cross_refs`) | Cross references from www.openbible.info (CC BY 4.0). |
+
+Notes:
+
+- The Kidder and Hodgkin texts are Internet Archive OCR scans of the named
+  public-domain editions; the importer strips running page headers and page
+  numbers, joins line-wrapped words and splits the sources along the authors'
+  own headings. No text is paraphrased, generated or spell-corrected; some OCR
+  noise therefore ships verbatim (documented in `docs/chapter-guides-sources.md`).
+  `tools/fetch_chapter_guides.py` pins both files' SHA-256.
+- Questions: Daniel P. Kidder's 1850 question book contains questions only.
+  The app's "Show passage" reveal shows the verses of the question's printed
+  verse-range heading (clamped to the chapter's last verse in the KJV where
+  the scan's range is damaged) in the reader's installed translation — it does
+  not invent an answer. Questions printed after the last heading inherit that
+  heading's range.
+- Not bundled: J. M. Freeman, R. A. Torrey, James B. Crane, G. W. Bush,
+  James M. Gray, "Questions on the Old Testament with Notes" (1859), Eliza R.
+  Snow (see `docs/chapter-guides-sources.md` for why each was rejected or
+  deferred). SermonCite's datasets and prose are not copied or used.
+- Offline: all guide rows live in `bible.db`; nothing is fetched at runtime.
+
 ## Reference data
 
 Besides Scripture, `bible.db` ships the study reference library: the `strongs`

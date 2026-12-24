@@ -82,3 +82,42 @@ Licence evidence, per-work attribution, candidate audit and the rebuild order
 [`docs/commentary-expansion.md`](../docs/commentary-expansion.md) and
 [`DATA-LICENSES.md`](../DATA-LICENSES.md). Do not add a work without recording
 its source, edition, licence evidence and attribution there first.
+
+## Chapter guides
+
+The chapter guides (T-20261221-121 Slice C) are built from public-domain works
+only:
+
+- `tools/fetch_chapter_guides.py` downloads the two scanned books whose text
+  is not already in `data/raw/`: A. M. Hodgkin, *Christ in All the Scriptures*
+  (3rd ed., 1909) and Daniel P. Kidder, *Questions on the New Testament*
+  (1850), both from Internet Archive, into
+  `data/raw/chapter-guides/`. Both downloads are verified against a pinned
+  SHA-256 and skipped when the file already matches.
+- `tools/import_chapter_guides.py` builds the `chapter_guides`, `book_guides`
+  and `guide_sources` tables in `Resources/bible.db` from:
+  - Matthew Henry's chapter introductions (`data/raw/commentaries/matthew-henry`),
+  - Scofield's book-introduction `DATE:` lines (`data/raw/commentaries/scofield`),
+  - the two fetched texts above.
+  It only cleans whitespace/page furniture and splits the authors' own text;
+  it never paraphrases. OCR-damaged Kidder chapter headings and verse ranges
+  are normalised monotonically, ranges are bounded by each chapter's KJV verse
+  count (repaired from the next heading or clamped to the last verse), inline
+  printed cross-references are not treated as headings, and stray out-of-range
+  commentary files (the API's `matthew-henry/ISA-68.json`) are skipped, not
+  renumbered. Re-running on the same raw tree prints the same rows digest and
+  rewrites the same rows. `--dry-run` parses and validates without touching the
+  database; `--raw`/`--db` override the paths.
+
+```bash
+python3 tools/fetch_commentaries.py matthew-henry scofield   # prerequisite raw text
+python3 tools/fetch_chapter_guides.py
+python3 tools/import_chapter_guides.py
+python3 tools/test_chapter_guides.py                         # extractor + licence tests
+```
+
+`tools/build_packs.py` copies the three new tables into the core library
+(`REFERENCE_TABLES`). Sources, editions, licence evidence, coverage, rejected
+candidates and rebuild order are in
+[`docs/chapter-guides-sources.md`](../docs/chapter-guides-sources.md) and
+[`DATA-LICENSES.md`](../DATA-LICENSES.md).

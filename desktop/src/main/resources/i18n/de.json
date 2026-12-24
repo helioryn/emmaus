@@ -1072,6 +1072,161 @@
     "desktop_follow_thread_name": {
       "text": "Fadenname"
     },
+    "desktop_guides_a11y_section": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "Abschnitt: {title}"
+    },
+    "desktop_guides_book_a11y": {
+      "text": "Wähle ein Bibelbuch"
+    },
+    "desktop_guides_book_label": {
+      "text": "Buch"
+    },
+    "desktop_guides_chapter_a11y": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "text": "Wähle ein Kapitel aus {book}"
+    },
+    "desktop_guides_chapter_label": {
+      "text": "Kapitel"
+    },
+    "desktop_guides_connection_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} im Leser öffnen"
+    },
+    "desktop_guides_hide_passage": {
+      "text": "Textstelle ausblenden"
+    },
+    "desktop_guides_hide_passage_a11y": {
+      "args": [
+        {
+          "name": "question",
+          "type": "string"
+        }
+      ],
+      "text": "Textstelle ausblenden für: {question}"
+    },
+    "desktop_guides_loading": {
+      "text": "Kapitel-Guide wird geöffnet…"
+    },
+    "desktop_guides_no_guide_body": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Die gemeinfreien Quellen dieser Bibliothek decken {reference} noch nicht ab. Versuche ein anderes Kapitel oder lies es im Leser."
+    },
+    "desktop_guides_no_guide_title": {
+      "text": "Noch kein Guide für dieses Kapitel"
+    },
+    "desktop_guides_outline_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "point",
+          "type": "string"
+        }
+      ],
+      "text": "Gliederungspunkt {label}: {point}"
+    },
+    "desktop_guides_passage_loading": {
+      "text": "Textstelle wird geladen…"
+    },
+    "desktop_guides_passage_reference": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Textstelle zum Lesen: {reference}"
+    },
+    "desktop_guides_passage_unavailable": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Die Textstelle ist in {translation} nicht verfügbar."
+    },
+    "desktop_guides_question_a11y": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "question",
+          "type": "string"
+        }
+      ],
+      "text": "Frage {number}: {question}"
+    },
+    "desktop_guides_question_label": {
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ],
+      "text": "Frage {number}"
+    },
+    "desktop_guides_section_christ": {
+      "text": "Christus in diesem Buch"
+    },
+    "desktop_guides_section_connections": {
+      "text": "Verbindungen"
+    },
+    "desktop_guides_section_outline": {
+      "text": "Gliederung"
+    },
+    "desktop_guides_section_questions": {
+      "text": "Fragen"
+    },
+    "desktop_guides_section_timeline": {
+      "text": "Zeitleiste"
+    },
+    "desktop_guides_section_what_happens": {
+      "text": "Was geschieht"
+    },
+    "desktop_guides_show_passage": {
+      "text": "Textstelle anzeigen"
+    },
+    "desktop_guides_show_passage_a11y": {
+      "args": [
+        {
+          "name": "question",
+          "type": "string"
+        }
+      ],
+      "text": "Textstelle anzeigen für: {question}"
+    },
+    "desktop_guides_sources_heading": {
+      "text": "Quellen und Lizenzen"
+    },
+    "desktop_guides_subtitle": {
+      "text": "Dieses Kapitel verstehen: Was geschieht, Studienfragen, Verbindungen, eine Zeitleiste und Christus in diesem Buch – alles von gemeinfreien Autoren."
+    },
     "desktop_handout_pdf_page": {
       "args": [
         {
@@ -1686,6 +1841,9 @@
     },
     "desktop_milestone_tap_continue": {
       "text": "Klicke irgendwo, um fortzufahren"
+    },
+    "desktop_nav_chapter_guides": {
+      "text": "Kapitelübersicht"
     },
     "desktop_nav_memory": {
       "text": "Auswendiglernen"

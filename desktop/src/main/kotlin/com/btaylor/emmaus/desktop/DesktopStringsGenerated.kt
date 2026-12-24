@@ -187,6 +187,33 @@ internal object DesktopStringKeys {
     const val desktop_follow_save_name_a11y = "desktop_follow_save_name_a11y"
     const val desktop_follow_stop_a11y = "desktop_follow_stop_a11y"
     const val desktop_follow_thread_name = "desktop_follow_thread_name"
+    const val desktop_guides_a11y_section = "desktop_guides_a11y_section"
+    const val desktop_guides_book_a11y = "desktop_guides_book_a11y"
+    const val desktop_guides_book_label = "desktop_guides_book_label"
+    const val desktop_guides_chapter_a11y = "desktop_guides_chapter_a11y"
+    const val desktop_guides_chapter_label = "desktop_guides_chapter_label"
+    const val desktop_guides_connection_a11y = "desktop_guides_connection_a11y"
+    const val desktop_guides_hide_passage = "desktop_guides_hide_passage"
+    const val desktop_guides_hide_passage_a11y = "desktop_guides_hide_passage_a11y"
+    const val desktop_guides_loading = "desktop_guides_loading"
+    const val desktop_guides_no_guide_body = "desktop_guides_no_guide_body"
+    const val desktop_guides_no_guide_title = "desktop_guides_no_guide_title"
+    const val desktop_guides_outline_a11y = "desktop_guides_outline_a11y"
+    const val desktop_guides_passage_loading = "desktop_guides_passage_loading"
+    const val desktop_guides_passage_reference = "desktop_guides_passage_reference"
+    const val desktop_guides_passage_unavailable = "desktop_guides_passage_unavailable"
+    const val desktop_guides_question_a11y = "desktop_guides_question_a11y"
+    const val desktop_guides_question_label = "desktop_guides_question_label"
+    const val desktop_guides_section_christ = "desktop_guides_section_christ"
+    const val desktop_guides_section_connections = "desktop_guides_section_connections"
+    const val desktop_guides_section_outline = "desktop_guides_section_outline"
+    const val desktop_guides_section_questions = "desktop_guides_section_questions"
+    const val desktop_guides_section_timeline = "desktop_guides_section_timeline"
+    const val desktop_guides_section_what_happens = "desktop_guides_section_what_happens"
+    const val desktop_guides_show_passage = "desktop_guides_show_passage"
+    const val desktop_guides_show_passage_a11y = "desktop_guides_show_passage_a11y"
+    const val desktop_guides_sources_heading = "desktop_guides_sources_heading"
+    const val desktop_guides_subtitle = "desktop_guides_subtitle"
     const val desktop_handout_pdf_page = "desktop_handout_pdf_page"
     const val desktop_handout_pdf_prepared = "desktop_handout_pdf_prepared"
     const val desktop_handout_pdf_scripture_credit = "desktop_handout_pdf_scripture_credit"
@@ -284,6 +311,7 @@ internal object DesktopStringKeys {
     const val desktop_milestone_a11y = "desktop_milestone_a11y"
     const val desktop_milestone_dismiss_a11y = "desktop_milestone_dismiss_a11y"
     const val desktop_milestone_tap_continue = "desktop_milestone_tap_continue"
+    const val desktop_nav_chapter_guides = "desktop_nav_chapter_guides"
     const val desktop_nav_memory = "desktop_nav_memory"
     const val desktop_nav_study = "desktop_nav_study"
     const val desktop_note_add_tag = "desktop_note_add_tag"
@@ -1587,7 +1615,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1576)
+        val map = LinkedHashMap<String, DesktopString>(1604)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1770,6 +1798,33 @@ internal object DesktopStringsGenerated {
         map["desktop_follow_save_name_a11y"] = DesktopString(text = "Save thread name")
         map["desktop_follow_stop_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int"), DesktopArg("reference", "string")), text = "Stop {number}, {reference}")
         map["desktop_follow_thread_name"] = DesktopString(text = "Thread name")
+        map["desktop_guides_a11y_section"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "{title} section")
+        map["desktop_guides_book_a11y"] = DesktopString(text = "Choose a Bible book")
+        map["desktop_guides_book_label"] = DesktopString(text = "Book")
+        map["desktop_guides_chapter_a11y"] = DesktopString(args = listOf(DesktopArg("book", "string")), text = "Choose a chapter of {book}")
+        map["desktop_guides_chapter_label"] = DesktopString(text = "Chapter")
+        map["desktop_guides_connection_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Open {reference} in the reader")
+        map["desktop_guides_hide_passage"] = DesktopString(text = "Hide passage")
+        map["desktop_guides_hide_passage_a11y"] = DesktopString(args = listOf(DesktopArg("question", "string")), text = "Hide the passage for: {question}")
+        map["desktop_guides_loading"] = DesktopString(text = "Opening the chapter guide…")
+        map["desktop_guides_no_guide_body"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "The public-domain sources in this library do not cover {reference} yet. Try another chapter, or read it in the reader.")
+        map["desktop_guides_no_guide_title"] = DesktopString(text = "No guide yet for this chapter")
+        map["desktop_guides_outline_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string"), DesktopArg("point", "string")), text = "Outline point {label}: {point}")
+        map["desktop_guides_passage_loading"] = DesktopString(text = "Loading the passage…")
+        map["desktop_guides_passage_reference"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Passage to read: {reference}")
+        map["desktop_guides_passage_unavailable"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "The passage text isn't available in {translation}.")
+        map["desktop_guides_question_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int"), DesktopArg("question", "string")), text = "Question {number}: {question}")
+        map["desktop_guides_question_label"] = DesktopString(args = listOf(DesktopArg("number", "int")), text = "Question {number}")
+        map["desktop_guides_section_christ"] = DesktopString(text = "Christ in this book")
+        map["desktop_guides_section_connections"] = DesktopString(text = "Connections")
+        map["desktop_guides_section_outline"] = DesktopString(text = "Outline")
+        map["desktop_guides_section_questions"] = DesktopString(text = "Questions")
+        map["desktop_guides_section_timeline"] = DesktopString(text = "Timeline")
+        map["desktop_guides_section_what_happens"] = DesktopString(text = "What happens")
+        map["desktop_guides_show_passage"] = DesktopString(text = "Show passage")
+        map["desktop_guides_show_passage_a11y"] = DesktopString(args = listOf(DesktopArg("question", "string")), text = "Show the passage for: {question}")
+        map["desktop_guides_sources_heading"] = DesktopString(text = "Sources and licences")
+        map["desktop_guides_subtitle"] = DesktopString(text = "Understand this chapter: what happens, study questions, connections, a timeline and Christ in this book — all from public-domain writers.")
         map["desktop_handout_pdf_page"] = DesktopString(args = listOf(DesktopArg("page", "int"), DesktopArg("total", "int")), text = "Page {page} of {total}")
         map["desktop_handout_pdf_prepared"] = DesktopString(args = listOf(DesktopArg("date", "string")), text = "Prepared with Emmaus on {date}.")
         map["desktop_handout_pdf_scripture_credit"] = DesktopString(args = listOf(DesktopArg("credit", "string")), text = "Scripture: {credit}")
@@ -1867,6 +1922,7 @@ internal object DesktopStringsGenerated {
         map["desktop_milestone_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Milestone: {title}")
         map["desktop_milestone_dismiss_a11y"] = DesktopString(text = "Dismiss milestone celebration")
         map["desktop_milestone_tap_continue"] = DesktopString(text = "Click anywhere to continue")
+        map["desktop_nav_chapter_guides"] = DesktopString(text = "Chapter guides")
         map["desktop_nav_memory"] = DesktopString(text = "Memory")
         map["desktop_nav_study"] = DesktopString(text = "Study desk")
         map["desktop_note_add_tag"] = DesktopString(text = "Add a tag")

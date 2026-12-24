@@ -91,6 +91,9 @@ jobs:
       - name: Localization strings in sync
         run: python3 ../tools/localization/export_strings.py --check
 
+      - name: Chapter guide extractor tests
+        run: python3 ../tools/test_chapter_guides.py
+
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
 
