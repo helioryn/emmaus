@@ -19,12 +19,19 @@ concurrency:
 jobs:
   macos:
     name: macOS build
+    # Fork PRs never run on the self-hosted Mac: it is the signing machine and
+    # holds the Sparkle EdDSA key in its keychain, so only branches in this
+    # repository (including dependabot) and non-PR events (push, dispatch) may
+    # execute here. See SECURITY.md.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     # Self-hosted Apple-silicon Mac: GitHub's macos-latest pool was cancelling
     # arm64 jobs for capacity. Labels match the runner registered by the owner.
     runs-on: [self-hosted, macOS, ARM64, emmaus-mac]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Show toolchain
         run: |
