@@ -101,6 +101,7 @@ import java.io.File
 internal enum class DesktopScreen(val titleKey: String, val inSidebar: Boolean = true) {
     HOME(DesktopStringKeys.app_tab_home), READ(DesktopStringKeys.app_tab_read),
     STUDY(DesktopStringKeys.desktop_nav_study),
+    GUIDES(DesktopStringKeys.desktop_nav_chapter_guides),
     SEARCH(DesktopStringKeys.app_tab_search), JOURNEY(DesktopStringKeys.library_journey_title),
     FOLLOW(DesktopStringKeys.library_follow_title), NOTES(DesktopStringKeys.notebook_title),
     DICTIONARY(DesktopStringKeys.dictionary_title), TOPICS(DesktopStringKeys.topics_title),
@@ -435,6 +436,7 @@ private fun DesktopMainContent(
                 studyRequest = StudyRequest(bookId, chapter, selectedVerse ?: 1, null)
                 screen = DesktopScreen.STUDY
             }
+            DesktopMenuAction.NAV_GUIDES -> { closeTour(); screen = DesktopScreen.GUIDES }
             DesktopMenuAction.NAV_SEARCH -> { closeTour(); screen = DesktopScreen.SEARCH }
             DesktopMenuAction.NAV_NOTES -> { closeTour(); screen = DesktopScreen.NOTES }
             DesktopMenuAction.NAV_DICTIONARY -> { closeTour(); screen = DesktopScreen.DICTIONARY }
@@ -654,6 +656,13 @@ private fun DesktopMainContent(
                                 onOpenReader = { b, ch, v -> openWithPackPrompt(b, ch, v) }
                             )
                         }
+                        DesktopScreen.GUIDES -> DesktopChapterGuidesScreen(
+                            bible = bible,
+                            translationCode = translationCode,
+                            initialBook = bookId,
+                            initialChapter = chapter,
+                            onOpenReader = { b, ch, v -> openWithPackPrompt(b, ch, v) }
+                        )
                         DesktopScreen.SEARCH -> DesktopSearchScreen(
                             bible = bible,
                             store = store,

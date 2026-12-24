@@ -30,6 +30,7 @@ BUNDLED_TRANSLATIONS = ("KJV", "BSB", "HEB", "GRK")
 REFERENCE_TABLES = (
     "books", "translations", "meta", "strongs", "occurrences", "cross_refs",
     "commentaries", "dictionary", "topics", "interlinear", "morph", "plan_days",
+    "chapter_guides", "book_guides", "guide_sources",
 )
 TRANSLATION_COLUMNS = (
     "code", "name", "short", "language", "lang_code", "year", "license",

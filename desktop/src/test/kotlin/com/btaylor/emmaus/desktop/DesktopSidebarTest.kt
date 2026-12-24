@@ -14,7 +14,7 @@ class DesktopSidebarTest {
         val items = DesktopSidebar.scrollableItems(entries)
         assertEquals(
             listOf(
-                "Home", "Read", "Study desk", "Search", "Journey", "Follow", "Notebook",
+                "Home", "Read", "Study desk", "Chapter guides", "Search", "Journey", "Follow", "Notebook",
                 "Dictionary", "Topics", "Translations & packs", "Reading plans", "Sermons",
                 "Sermon notes", "Memory"
             ),

@@ -6709,6 +6709,164 @@
     },
     "sermon_notes_untitled": {
       "text": "Untitled sermon note"
+    },
+    "desktop_nav_chapter_guides": {
+      "text": "Chapter guides"
+    },
+    "desktop_guides_subtitle": {
+      "text": "Understand this chapter: what happens, study questions, connections, a timeline and Christ in this book — all from public-domain writers."
+    },
+    "desktop_guides_book_label": {
+      "text": "Book"
+    },
+    "desktop_guides_chapter_label": {
+      "text": "Chapter"
+    },
+    "desktop_guides_book_a11y": {
+      "text": "Choose a Bible book"
+    },
+    "desktop_guides_chapter_a11y": {
+      "text": "Choose a chapter of {book}",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_guides_section_what_happens": {
+      "text": "What happens"
+    },
+    "desktop_guides_section_outline": {
+      "text": "Outline"
+    },
+    "desktop_guides_section_connections": {
+      "text": "Connections"
+    },
+    "desktop_guides_section_questions": {
+      "text": "Questions"
+    },
+    "desktop_guides_section_timeline": {
+      "text": "Timeline"
+    },
+    "desktop_guides_section_christ": {
+      "text": "Christ in this book"
+    },
+    "desktop_guides_show_passage": {
+      "text": "Show passage"
+    },
+    "desktop_guides_hide_passage": {
+      "text": "Hide passage"
+    },
+    "desktop_guides_show_passage_a11y": {
+      "text": "Show the passage for: {question}",
+      "args": [
+        {
+          "name": "question",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_guides_hide_passage_a11y": {
+      "text": "Hide the passage for: {question}",
+      "args": [
+        {
+          "name": "question",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_guides_passage_reference": {
+      "text": "Passage to read: {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_guides_question_label": {
+      "text": "Question {number}",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_guides_question_a11y": {
+      "text": "Question {number}: {question}",
+      "args": [
+        {
+          "name": "number",
+          "type": "int"
+        },
+        {
+          "name": "question",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_guides_passage_unavailable": {
+      "text": "The passage text isn't available in {translation}.",
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_guides_passage_loading": {
+      "text": "Loading the passage…"
+    },
+    "desktop_guides_no_guide_title": {
+      "text": "No guide yet for this chapter"
+    },
+    "desktop_guides_no_guide_body": {
+      "text": "The public-domain sources in this library do not cover {reference} yet. Try another chapter, or read it in the reader.",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_guides_loading": {
+      "text": "Opening the chapter guide…"
+    },
+    "desktop_guides_sources_heading": {
+      "text": "Sources and licences"
+    },
+    "desktop_guides_connection_a11y": {
+      "text": "Open {reference} in the reader",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_guides_outline_a11y": {
+      "text": "Outline point {label}: {point}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "point",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_guides_a11y_section": {
+      "text": "{title} section",
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ]
     }
   }
 }
