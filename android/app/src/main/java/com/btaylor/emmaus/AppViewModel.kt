@@ -15,6 +15,7 @@ import com.btaylor.emmaus.data.DictionaryEntry
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.BookNote
 import com.btaylor.emmaus.data.ChapterData
+import com.btaylor.emmaus.data.CommentaryCatalog
 import com.btaylor.emmaus.data.CommentaryEntry
 import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DailyVerse
@@ -974,7 +975,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         commentary.filter { it.work == selectedWork }
 
     private fun preferredWork(works: List<String>): String {
-        for (w in listOf("tyndale", "matthew-henry", "jamieson-fausset-brown", "geneva", "scofield")) {
+        for (w in CommentaryCatalog.preferenceOrder()) {
             if (w in works) return w
         }
         return works.firstOrNull() ?: "tyndale"

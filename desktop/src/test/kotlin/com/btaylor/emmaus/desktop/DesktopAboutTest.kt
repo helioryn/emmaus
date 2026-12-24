@@ -42,7 +42,9 @@ class DesktopAboutTest {
         assertTrue(DesktopAbout.DATA_ATTRIBUTION.contains("https://creativecommons.org/licenses/by-nd/4.0/"))
         for (source in listOf(
             "eBible.org", "STEPBible", "Open Scriptures", "openbible.info",
-            "Tyndale Open Study Notes", "Nave's", "Easton", "Smith", "Hitchcock"
+            "Tyndale Open Study Notes", "Copyright © 2022 by Tyndale House Publishers",
+            "https://creativecommons.org/licenses/by-sa/4.0/", "https://tyndaleopenresources.com/",
+            "John Gill", "John Lightfoot", "Nave's", "Easton", "Smith", "Hitchcock"
         )) {
             assertTrue(DesktopAbout.DATA_ATTRIBUTION.contains(source), "missing attribution for $source")
         }

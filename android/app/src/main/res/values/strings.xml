@@ -191,6 +191,7 @@
     <string name="desktop_milestone_dismiss_a11y">"Dismiss milestone celebration"</string>
     <string name="desktop_milestone_tap_continue">"Click anywhere to continue"</string>
     <string name="desktop_nav_memory">"Memory"</string>
+    <string name="desktop_nav_study">"Study desk"</string>
     <string name="desktop_open_milestone_a11y">"Open %1$s"</string>
     <string name="desktop_path_progress">"%1$d of %2$d"</string>
     <string name="desktop_platform_preview">"%1$s preview"</string>
@@ -939,7 +940,7 @@
         <item quantity="one">"%1$d word · about %2$d min"</item>
         <item quantity="other">"%1$d words · about %2$d min"</item>
     </plurals>
-    <string name="settings_about_body">"Emmaus %1$s · a study Bible for Android.\n\n42 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY). Public-domain commentaries and dictionaries."</string>
+    <string name="settings_about_body">"Emmaus %1$s · a study Bible for Android.\n\n42 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY). Commentaries: Matthew Henry, Jamieson–Fausset–Brown, Geneva notes, John Gill and John Lightfoot (public domain); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (public domain). Public-domain dictionaries."</string>
     <string name="settings_about_licence">"Source-available under the PolyForm Noncommercial License 1.0.0. Free for personal, church, school, charity and government use; commercial use requires a paid licence."</string>
     <string name="settings_all_bundled">"All %1$d translations are bundled in this build."</string>
     <string name="settings_all_installed">"All %1$d translations installed, including %2$d imported packs."</string>

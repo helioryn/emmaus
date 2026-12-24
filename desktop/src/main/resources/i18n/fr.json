@@ -942,6 +942,9 @@
     "desktop_nav_memory": {
       "text": "Mémorisation"
     },
+    "desktop_nav_study": {
+      "text": "Bureau d’étude"
+    },
     "desktop_open_milestone_a11y": {
       "args": [
         {
@@ -3967,7 +3970,7 @@
           "type": "string"
         }
       ],
-      "text": "Emmaus {version} · une Bible d’étude pour Android.\n\n42 Bibles hors ligne : KJV avec Strong et lettres rouges, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, ainsi que le chinois, l’espagnol, le français, l’allemand, le portugais, le russe, le coréen, le japonais, le turc, le vietnamien, le thaï et d’autres. WLC hébreu, Nouveau Testament grec, Vulgate et arabe Van Dyck. Textes du domaine public avec l’aimable autorisation d’eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). Lexiques et interlinéaire STEPBible (CC BY 4.0). Références croisées de openbible.info (CC BY). Commentaires et dictionnaires du domaine public."
+      "text": "Emmaus {version} · une Bible d’étude pour Android.\n\n42 Bibles hors ligne : KJV avec Strong et lettres rouges, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, ainsi que le chinois, l’espagnol, le français, l’allemand, le portugais, le russe, le coréen, le japonais, le turc, le vietnamien, le thaï et d’autres. WLC hébreu, Nouveau Testament grec, Vulgate et arabe Van Dyck. Textes du domaine public avec l’aimable autorisation d’eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). Lexiques et interlinéaire STEPBible (CC BY 4.0). Références croisées de openbible.info (CC BY). Commentaires : Matthew Henry, Jamieson–Fausset–Brown, notes de Genève, John Gill et John Lightfoot (domaine public) ; Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/) ; Scofield Reference Notes (domaine public). Dictionnaires du domaine public."
     },
     "settings_about_licence": {
       "text": "Code disponible sous la PolyForm Noncommercial License 1.0.0. Gratuit pour un usage personnel, d’église, scolaire, caritatif et gouvernemental ; l’usage commercial exige une licence payante."

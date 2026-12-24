@@ -191,6 +191,7 @@
     <string name="desktop_milestone_dismiss_a11y">"Cerrar la celebración del hito"</string>
     <string name="desktop_milestone_tap_continue">"Haz clic en cualquier lugar para continuar"</string>
     <string name="desktop_nav_memory">"Memorizar"</string>
+    <string name="desktop_nav_study">"Escritorio de estudio"</string>
     <string name="desktop_open_milestone_a11y">"Abrir %1$s"</string>
     <string name="desktop_path_progress">"%1$d de %2$d"</string>
     <string name="desktop_platform_preview">"Vista previa para %1$s"</string>
@@ -939,7 +940,7 @@
         <item quantity="one">"%1$d palabra · unos %2$d min"</item>
         <item quantity="other">"%1$d palabras · unos %2$d min"</item>
     </plurals>
-    <string name="settings_about_body">"Emmaus %1$s · una Biblia de estudio para Android.\n\n42 Biblias sin conexión: KJV con Strong y letras rojas, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, además de chino, español, francés, alemán, portugués, ruso, coreano, japonés, turco, vietnamita, tailandés y más. WLC hebreo, Nuevo Testamento griego, Vulgata y árabe Van Dyck. Textos de dominio público por cortesía de eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). Lexicones e interlineal de STEPBible (CC BY 4.0). Referencias cruzadas de openbible.info (CC BY). Comentarios y diccionarios de dominio público."</string>
+    <string name="settings_about_body">"Emmaus %1$s · una Biblia de estudio para Android.\n\n42 Biblias sin conexión: KJV con Strong y letras rojas, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, además de chino, español, francés, alemán, portugués, ruso, coreano, japonés, turco, vietnamita, tailandés y más. WLC hebreo, Nuevo Testamento griego, Vulgata y árabe Van Dyck. Textos de dominio público por cortesía de eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). Lexicones e interlineal de STEPBible (CC BY 4.0). Referencias cruzadas de openbible.info (CC BY). Comentarios: Matthew Henry, Jamieson–Fausset–Brown, notas de Ginebra, John Gill y John Lightfoot (dominio público); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (dominio público). Diccionarios de dominio público."</string>
     <string name="settings_about_licence">"Código disponible bajo la PolyForm Noncommercial License 1.0.0. Gratis para uso personal, de iglesia, escolar, benéfico y gubernamental; el uso comercial requiere una licencia de pago."</string>
     <string name="settings_all_bundled">"Las %1$d traducciones están incluidas en esta versión."</string>
     <string name="settings_all_installed">"Las %1$d traducciones están instaladas, incluidos %2$d paquetes importados."</string>
