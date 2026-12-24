@@ -34,6 +34,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -236,9 +241,23 @@ fun DesktopStudyScreen(
                     value = refInput,
                     onValueChange = { refInput = it },
                     singleLine = true,
-                    modifier = Modifier.width(230.dp).semantics {
-                        contentDescription = "Jump to a Bible reference"
-                    },
+                    modifier = Modifier
+                        .width(230.dp)
+                        .semantics {
+                            contentDescription = "Jump to a Bible reference"
+                        }
+                        .onPreviewKeyEvent { event ->
+                            if (DesktopCommentary.shouldSubmitOnEnter(
+                                    event.type == KeyEventType.KeyDown,
+                                    event.key == Key.Enter
+                                )
+                            ) {
+                                if (parsedRef != null) jumpToReference()
+                                true
+                            } else {
+                                false
+                            }
+                        },
                     placeholder = { Text("Jump to John 3:16", fontSize = DesktopType.body) },
                     textStyle = TextStyle(fontSize = DesktopType.body, color = c.ink),
                     colors = studyFieldColors()
@@ -262,9 +281,23 @@ fun DesktopStudyScreen(
                     value = searchInput,
                     onValueChange = { searchInput = it },
                     singleLine = true,
-                    modifier = Modifier.width(250.dp).semantics {
-                        contentDescription = "Search inside commentaries"
-                    },
+                    modifier = Modifier
+                        .width(250.dp)
+                        .semantics {
+                            contentDescription = "Search inside commentaries"
+                        }
+                        .onPreviewKeyEvent { event ->
+                            if (DesktopCommentary.shouldSubmitOnEnter(
+                                    event.type == KeyEventType.KeyDown,
+                                    event.key == Key.Enter
+                                )
+                            ) {
+                                if (!searchBusy && searchInput.isNotBlank()) runSearch()
+                                true
+                            } else {
+                                false
+                            }
+                        },
                     placeholder = { Text("Find in commentaries", fontSize = DesktopType.body) },
                     textStyle = TextStyle(fontSize = DesktopType.body, color = c.ink),
                     colors = studyFieldColors()

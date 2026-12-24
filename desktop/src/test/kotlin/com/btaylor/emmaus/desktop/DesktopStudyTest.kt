@@ -218,6 +218,14 @@ class DesktopStudyTest {
     }
 
     @Test
+    fun enterSubmitHelperOnlyFiresOnEnterKeyDown() {
+        assertTrue(DesktopCommentary.shouldSubmitOnEnter(isKeyDown = true, isEnter = true))
+        assertFalse(DesktopCommentary.shouldSubmitOnEnter(isKeyDown = false, isEnter = true))
+        assertFalse(DesktopCommentary.shouldSubmitOnEnter(isKeyDown = true, isEnter = false))
+        assertFalse(DesktopCommentary.shouldSubmitOnEnter(isKeyDown = false, isEnter = false))
+    }
+
+    @Test
     fun studyControlsMeetThe44dpTargetAndNavigationIsWired() {
         assertTrue(DesktopCommentary.MIN_TARGET_DP >= 44)
         assertEquals("Study desk", DesktopScreen.STUDY.title)

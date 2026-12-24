@@ -97,6 +97,9 @@ object DesktopCommentary {
         )
     }
 
+    /** Enter key-down submits the Jump and Find fields on the Study desk. */
+    fun shouldSubmitOnEnter(isKeyDown: Boolean, isEnter: Boolean): Boolean = isKeyDown && isEnter
+
     /** Range inside one chapter, e.g. `3:16` or `3:16–18`. */
     fun rangeLabel(chapter: Int, verseStart: Int, verseEnd: Int): String =
         if (verseEnd > verseStart) "$chapter:$verseStart–$verseEnd" else "$chapter:$verseStart"
