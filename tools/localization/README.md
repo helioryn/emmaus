@@ -7,17 +7,21 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`) |
-| Spanish | `localization/es.json` | Draft sample for the desktop proof surface (partial; falls back per key) |
-| Portuguese (Brazil) | `localization/pt-BR.json` | Draft sample (partial) |
-| French | `localization/fr.json` | Draft sample (partial) |
-| German | `localization/de.json` | Draft sample (partial) |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 844 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (844/844 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (844/844 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (844/844 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (844/844 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
-Translations are AI-drafted from `en.json` against a biblical-term glossary and
-tone guide, then reviewed by a native speaker before shipping. Slice 1 ships
-only draft samples for the migrated desktop proof surface; remaining keys fall
-back to English at runtime.
+Translations are AI-drafted from `en.json` against the biblical-term glossary
+and tone guide in `GLOSSARY.md`, then reviewed by a native speaker before
+shipping. The first-wave tables are complete drafts (every `en.json` key,
+including plurals and `{args}` placeholders) and are marked `pending native
+review` in each file's `note` and in the locale table above; runtime English
+fallback still exists per key for future partial locales. Android translated
+resources (`values-es`, `values-pt-rBR`, `values-fr`, `values-de`), desktop
+`i18n/<locale>.json` and the Swift table are generated from these drafts.
 
 **Scripture text is not translated through this system.** Bible translations
 are separate licensed packs/library data; these tables cover only app chrome
@@ -61,9 +65,10 @@ Rules (enforced by the exporter):
   `{name}` in the text must be declared and every declared arg must be used.
 - Plural entries must declare `count` as the first, `int` arg. `count` is
   passed to the plural helper and the remaining args follow in order.
-- Locale files may be partial. Missing keys fall back to English **per key** at
-  runtime; unknown keys, kind/args mismatches and invalid plural quantities are
-  rejected against `en.json`.
+- Locale files may be partial while in progress: missing keys fall back to
+  English **per key** at runtime. Shipping first-wave locales must carry every
+  key (checked strictly with `--check --locale <x>`); unknown keys, kind/args
+  mismatches and invalid plural quantities are rejected against `en.json`.
 - Every key in `en.json` must be referenced by Android (`R.string.*` /
   `R.plurals.*`) or desktop (`DesktopStringKeys.<key>`) so dead strings fail
   `--check`.
@@ -76,10 +81,10 @@ Rules (enforced by the exporter):
 python3 tools/localization/export_strings.py
 
 # Verify every committed output matches localization/*.json and keys resolve.
-# Plain --check validates partial locale tables against en.json (schema, args,
-# placeholders) but allows missing keys; there is no full-coverage gate for
-# shipping locales yet. Strict per-locale coverage is checked with
-# --check --locale <x> (without --allow-missing), once Android resources exist:
+# Plain --check validates locale tables against en.json (schema, args,
+# placeholders) and all exports; first-wave shipping tables are full, and
+# strict per-locale coverage (no missing keys) is checked with
+# --check --locale <x> (without --allow-missing):
 python3 tools/localization/export_strings.py --check
 
 # Per platform:
@@ -87,14 +92,19 @@ python3 tools/localization/export_strings.py --platform desktop
 python3 tools/localization/export_strings.py --platform swift
 python3 tools/localization/export_strings.py --platform android
 
-# Android resources for a translated locale (later slice; full locale).
+# Android resources for a translated locale. First-wave locales are exported
+# and committed (`values-es`, `values-pt-rBR`, `values-fr`, `values-de`).
 # --locale <x> is Android-only: use --platform android with any non-English
 # --locale (desktop/Swift locale outputs come from the default export; other
 # platform combinations are rejected).
 python3 tools/localization/export_strings.py --platform android --locale es
 python3 tools/localization/export_strings.py --platform android --check --locale es
-# Partial locale check (falls back to English at runtime). If values-es/strings.xml
-# has not been exported yet, drift checking is skipped for the partial locale:
+python3 tools/localization/export_strings.py --platform android --check --locale pt-BR
+python3 tools/localization/export_strings.py --platform android --check --locale fr
+python3 tools/localization/export_strings.py --platform android --check --locale de
+# Partial locale check (for future work-in-progress locales; falls back to
+# English at runtime). If values-<qual>/strings.xml has not been exported yet,
+# drift checking is skipped for the partial locale:
 python3 tools/localization/export_strings.py --platform android --check --locale es --allow-missing
 
 # Android QA pseudo-locale (writes values-en-rXA/strings.xml; delete before commit):
@@ -108,7 +118,7 @@ Generated outputs:
 
 | Platform | Output | Consumed by |
 |---|---|---|
-| Android | `android/app/src/main/res/values/strings.xml` (+ `values-<qual>/strings.xml` per locale when exported) | Android `stringResource`/`pluralStringResource` |
+| Android | `android/app/src/main/res/values/strings.xml` + first-wave `values-es/strings.xml`, `values-pt-rBR/strings.xml`, `values-fr/strings.xml`, `values-de/strings.xml` (other locales via `--platform android --locale <x>`) | Android `stringResource`/`pluralStringResource` |
 | Desktop (Kotlin/Compose) | `desktop/src/main/kotlin/com/btaylor/emmaus/desktop/DesktopStringsGenerated.kt` (English table + `DesktopStringKeys` constants) and `desktop/src/main/resources/i18n/<locale>.json` | `DesktopStrings.kt` runtime |
 | macOS/iOS (Swift) | `Sources/Emmaus/Generated/L10nGenerated.swift` (English + locale tables) | `Sources/Emmaus/L10n.swift` runtime |
 
@@ -125,9 +135,13 @@ run the exporter once and commit both outputs.
    `DesktopStrings.plural(DesktopStringKeys.my_key, count, ...)`.
 3. Run `python3 tools/localization/export_strings.py` (regenerates the Kotlin
    table, i18n resources, Swift table and Android XML).
-4. Add the translation to `localization/<locale>.json` for each locale; partial
-   files are fine.
-5. Run `python3 tools/localization/export_strings.py --check` and
+4. Add the translation to `localization/<locale>.json` for each first-wave
+   locale (keep every table at full `en.json` coverage; see `GLOSSARY.md` for
+   terms and tone).
+5. Run `python3 tools/localization/export_strings.py` (regenerates desktop,
+   Swift and Android English tables), then for changed non-English Android
+   resources `--platform android --locale <x>`, then `--check` and each strict
+   `--platform android --check --locale <x>`; run
    `cd desktop && ./gradlew test --no-daemon --console=plain`.
 
 To migrate a screen, replace hardcoded `Text("…")`/labels with
@@ -192,21 +206,48 @@ RTL readiness: the desktop root provides Compose
 RTL; no RTL locale ships yet), and `L10n.isRightToLeft(locale:)` exists for
 macOS/iOS. No Arabic/Hebrew UI is included in the first wave.
 
-## What is migrated (Slice 1 proof surface)
+## Translation glossary and tone
+
+`GLOSSARY.md` records the biblical-term glossary and the warm, plain tone guide
+used for the first-wave AI drafts (Lord, Scripture, Gospel, repentance,
+Strong's, commentary, cross-reference, reading plan, mark/milestone, thread,
+and the rest). Native reviewers should correct terms consistently across the
+term table rather than per string; see the review checklist there. Never
+translate Scripture text or alter placeholders, plural shapes, product name,
+translation codes, licence names or attribution URLs.
+
+## What is migrated (desktop)
 
 - Desktop sidebar destinations + brand tagline, menu bar titles/actions, window
   titles, accessibility labels in `DesktopA11y`, Settings screen (including the
-  new Language card), About screen + `DesktopAbout` support/version copy, and
+  Language card), About screen + `DesktopAbout` support/version copy, and
   locale-aware MB/percent/date formatting.
-- Sample draft translations in es/pt-BR/fr/de cover that proof surface
-  (~100 keys each); the long shortcut prose note and a few error strings are
-  left untranslated on purpose to exercise per-key English fallback.
-- **Still hardcoded English (next slices):** desktop screens Home, Reader,
-  Search, Notebook (incl. highlights/bookmarks), Dictionary, Topics,
-  Translations & packs, Reading plans, Sermons, Memory, Journey, Follow,
-  Onboarding, First run, reading log screen, verse actions/share dialogs,
-  update card/UI, speech UI/status, backup/export errors from
-  `DesktopBackup`/`DesktopExports`, and the remaining helper widgets. On
-  macOS/iOS only the generated `L10nGenerated.swift` table and `L10n.swift`
-  runtime exist; SwiftUI views are not migrated yet (and `ios/project.yml`
-  needs `xcodegen generate` on macOS to pick up the two new shared files).
+- **Welcome tour** (`DesktopOnboarding.kt` + `DesktopOnboardingScreen.kt`) and
+  **first-run library screen** (`DesktopFirstRun.kt`, including
+  `DesktopLibrary.progressLabel` download progress) — migrated in
+  T-20261221-124.
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (844).
+- **Still hardcoded English (next slices):** desktop screens Home
+  (`DesktopHome.kt`), Reader (in `DesktopApp.kt`/reading code), Search
+  (`DesktopSearch.kt`/`DesktopSearchScreen.kt`), Notebook incl. highlights and
+  bookmarks (`DesktopNotebook.kt`), Dictionary/Topics, Translations & packs
+  (`DesktopPacks.kt`/`DesktopPackStore.kt`), Reading plans
+  (`DesktopPlans.kt`/`DesktopPlansScreen.kt`), Sermons
+  (`DesktopSermons.kt`/`DesktopSermonsScreen.kt`), Memory
+  (`DesktopMemory.kt`/`DesktopMemoryScreen.kt`), Journey
+  (`DesktopJourneyScene.kt`/`DesktopJourneySceneUi.kt`), Follow, reading log
+  screen (`DesktopReadingLogScreen.kt`), verse actions (`DesktopVerseActions.kt`),
+  share card dialogs/images (`DesktopShareCards.kt`/`DesktopShareCardDialogs.kt`),
+  chapter handout PDF (`DesktopHandoutPdf.kt`), update card/UI
+  (`DesktopUpdateUi.kt`/`DesktopUpdates.kt`), speech UI/status
+  (`DesktopSpeech.kt`/`DesktopSpeechUi.kt`), backup/export errors from
+  `DesktopBackup.kt`/`DesktopExports.kt`, data-layer/library error messages
+  (`DesktopLibrary.kt` download errors, `DesktopPackStore.kt`), and the
+  remaining helper widgets/menus in `DesktopApp.kt`, `DesktopKeybindings.kt`
+  and `DesktopDailyVerse.kt`.
+- On macOS/iOS only the generated `L10nGenerated.swift` table and `L10n.swift`
+  runtime exist; SwiftUI views are not migrated yet, there is no in-app
+  language picker or `CFBundleLocalizations` entry, and `ios/project.yml` needs
+  `xcodegen generate` on macOS to pick up the two new shared files. Android has
+  translated resources for the first-wave locales; the per-app language picker
+  (Android 13+) and any remaining hardcoded Android strings still need a slice.

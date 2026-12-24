@@ -91,7 +91,7 @@ class DesktopLocalizationTest {
     }
 
     @Test
-    fun selectingSpanishSwitchesStringsAndMissingKeysFallBackToEnglish() {
+    fun selectingSpanishSwitchesStringsAndPartialTablesFallBackPerKey() {
         val english = DesktopStringsState.english
         val spanish = DesktopStringsState.load("es")
         assertEquals("es", spanish.locale)
@@ -101,18 +101,27 @@ class DesktopLocalizationTest {
         assertEquals("Idioma", spanish.text(DesktopStringKeys.desktop_settings_language_title))
         assertEquals("Emmaus — Inicio — 1.2.3", spanish.text(DesktopStringKeys.desktop_window_title, "Inicio", "1.2.3"))
 
-        // Keys omitted from the partial sample locale fall back per key to English.
-        val fallbackKey = DesktopStringKeys.desktop_settings_shortcuts_note
-        assertEquals(english.text(fallbackKey), spanish.text(fallbackKey))
-        assertTrue(english.text(fallbackKey).startsWith("Shortcuts use Ctrl"))
-        assertTrue(spanish.has(fallbackKey))
+        // The full first-wave draft translates the long shortcuts note too.
+        val noteKey = DesktopStringKeys.desktop_settings_shortcuts_note
+        assertNotEquals(english.text(noteKey), spanish.text(noteKey))
+        assertTrue(spanish.text(noteKey).startsWith("Los atajos"), spanish.text(noteKey))
+        assertTrue(spanish.has(noteKey))
+
+        // Partial tables (still valid while a locale is in progress) fall back per key to English.
+        val partial = DesktopStringsState.loadFromJson(
+            "es",
+            """{"schema":1,"locale":"es","strings":{"settings_title":{"text":"Ajustes"}}}"""
+        )
+        assertEquals("Ajustes", partial.text(DesktopStringKeys.settings_title))
+        assertEquals(english.text(DesktopStringKeys.app_tab_home), partial.text(DesktopStringKeys.app_tab_home))
+        assertTrue(partial.has(DesktopStringKeys.app_tab_home))
 
         // Unknown keys return the key itself so missing strings are visible, not blank.
         assertEquals("missing_key_xyz", spanish.text("missing_key_xyz"))
     }
 
     @Test
-    fun sampleLocaleTablesLoadAndFallBackPerKeyInEveryFirstWaveLocale() {
+    fun firstWaveLocaleTablesAreCompleteAndTranslateEveryKey() {
         val english = DesktopStringsState.english
         val expected = mapOf(
             "es" to "Ajustes",
@@ -124,11 +133,34 @@ class DesktopLocalizationTest {
             val state = DesktopStringsState.load(locale)
             assertEquals(locale, state.locale)
             assertEquals(title, state.text(DesktopStringKeys.settings_title), locale)
-            assertEquals(
-                english.text(DesktopStringKeys.desktop_settings_shortcuts_note),
-                state.text(DesktopStringKeys.desktop_settings_shortcuts_note),
-                "$locale fallback"
+            // Every table carries the full draft set, including long notes and plurals.
+            val noteKey = DesktopStringKeys.desktop_settings_shortcuts_note
+            assertTrue(state.has(noteKey), "$locale shortcuts note present")
+            assertNotEquals(english.text(noteKey), state.text(noteKey), "$locale shortcuts note translated")
+            assertNotEquals(
+                english.plural(DesktopStringKeys.app_imported_packs, 3),
+                state.plural(DesktopStringKeys.app_imported_packs, 3),
+                "$locale plural translated"
             )
+            // A representative sample of every screen family is translated.
+            for (key in listOf(
+                DesktopStringKeys.app_tab_home,
+                DesktopStringKeys.home_greeting_morning,
+                DesktopStringKeys.reader_tap_hint,
+                DesktopStringKeys.search_placeholder,
+                DesktopStringKeys.notebook_title,
+                DesktopStringKeys.dictionary_title,
+                DesktopStringKeys.topics_title,
+                DesktopStringKeys.library_plans_title,
+                DesktopStringKeys.sermons_empty_title,
+                DesktopStringKeys.plans_title,
+                DesktopStringKeys.milestone_title_first_light,
+                DesktopStringKeys.journey_the_garden_path,
+                DesktopStringKeys.onboarding_continue,
+                DesktopStringKeys.support_title
+            )) {
+                assertNotEquals(english.text(key), state.text(key), "$locale $key")
+            }
             // Placeholders survive translation and are filled from declared args.
             val saved = state.text(DesktopStringKeys.desktop_a11y_sidebar_saved, "X", 1234)
             assertTrue(saved.startsWith("X, "), saved)
@@ -214,11 +246,15 @@ class DesktopLocalizationTest {
             "Imported 2 translations.",
             english.plural(DesktopStringKeys.app_imported_packs, 2)
         )
-        // Not in the Spanish sample: fall back to English plural forms.
+        // Full Spanish table uses its own plural forms.
         val spanish = DesktopStringsState.load("es")
         assertEquals(
-            "Imported 3 translations.",
+            "Se importaron 3 traducciones.",
             spanish.plural(DesktopStringKeys.app_imported_packs, 3)
+        )
+        assertEquals(
+            "Se importó 1 traducción.",
+            spanish.plural(DesktopStringKeys.app_imported_packs, 1)
         )
 
         // A locale plural uses that language's rules (French 0 -> singular).

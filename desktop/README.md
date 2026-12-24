@@ -66,10 +66,11 @@ python3 ../tools/localization/export_strings.py --check
 ```
 
 Settings → Language offers System default, English, Español, Português
-(Brasil), Français and Deutsch and applies immediately (missing keys fall back
-to English per key; draft samples are partial). Locale-aware number, MB,
-percent and date formatting follows the selected language. For pseudo-locale
-QA (overflow checks):
+(Brasil), Français and Deutsch and applies immediately. The first-wave tables
+cover every `en.json` key as AI drafts pending native review; missing keys
+still fall back to English per key for future partial locales. Locale-aware
+number, MB, percent and date formatting follows the selected language. For
+pseudo-locale QA (overflow checks):
 
 ```bash
 EMMAUS_LOCALE=en-XA ./gradlew run
@@ -77,7 +78,8 @@ EMMAUS_LOCALE=en-XA ./gradlew run
 
 See `../tools/localization/README.md` for the schema, placeholder/plural
 rules, how to add a locale, RTL readiness and the list of screens still
-hardcoded in English (reader, library, plans, sermons, memory, journey, etc.).
+hardcoded in English (Home, Reader, Search, Notebook, plans, sermons, memory,
+journey, etc.) — the welcome tour and first-run screen are migrated.
 
 ## Build Linux packages
 

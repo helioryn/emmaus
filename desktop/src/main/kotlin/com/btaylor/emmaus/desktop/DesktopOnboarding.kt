@@ -20,74 +20,63 @@ object DesktopOnboarding {
      */
     fun steps(isWindows: Boolean = DesktopPlatform.isWindows()): List<OnboardingStep> = listOf(
         OnboardingStep(
-            title = "Scripture, opened.",
-            body = "A study Bible that lives on this computer: four bundled translations " +
-                "(KJV, BSB, Hebrew and Greek), commentary, cross-references and notes. " +
-                "No account, no ads, no telemetry.",
+            title = s(DesktopStringKeys.app_tagline),
+            body = s(DesktopStringKeys.desktop_tour_welcome_body),
             points = listOf(
-                "Works offline, always",
-                "Your notes stay yours"
+                s(DesktopStringKeys.onboarding_feature_offline_title),
+                s(DesktopStringKeys.onboarding_feature_notes_title)
             )
         ),
         OnboardingStep(
-            title = "Read and study.",
+            title = s(DesktopStringKeys.desktop_tour_read_title),
             body = if (isWindows) {
-                "Open any book or jump to a reference like John 3:16. Select a verse for " +
-                    "cross-references, commentary and the interlinear, or search across your " +
-                    "installed translations."
+                s(DesktopStringKeys.desktop_tour_read_body_windows)
             } else {
-                "Open any book or jump to a reference like John 3:16. Select a verse for " +
-                    "cross-references, commentary and the interlinear, search across your installed " +
-                    "translations, or read aloud offline with a local speech engine."
+                s(DesktopStringKeys.desktop_tour_read_body_linux)
             },
             points = if (isWindows) {
                 listOf(
-                    "Back and forward passage history",
-                    "Search scopes, commentary, dictionary and topics",
-                    "Read aloud is not available in the Windows preview yet"
+                    s(DesktopStringKeys.desktop_tour_read_point_history),
+                    s(DesktopStringKeys.desktop_tour_read_point_search),
+                    s(DesktopStringKeys.desktop_tour_read_point_read_aloud_windows)
                 )
             } else {
                 listOf(
-                    "Back and forward passage history",
-                    "Search scopes, commentary, dictionary and topics",
-                    "Read aloud with Speech Dispatcher or espeak-ng when installed"
+                    s(DesktopStringKeys.desktop_tour_read_point_history),
+                    s(DesktopStringKeys.desktop_tour_read_point_search),
+                    s(DesktopStringKeys.desktop_tour_read_point_read_aloud_linux)
                 )
             }
         ),
         OnboardingStep(
-            title = "Your notes and marks.",
-            body = "Select a verse to write a note with tags, highlight it in one of five colours " +
-                "or bookmark it. Notebook gathers everything with search and backlinks; tap a " +
-                "verse to jump back to it.",
+            title = s(DesktopStringKeys.desktop_tour_notes_title),
+            body = s(DesktopStringKeys.desktop_tour_notes_body),
             points = listOf(
-                "Notes, highlights and bookmarks stay on this computer",
-                "Export a chapter handout as Markdown or PDF"
+                s(DesktopStringKeys.desktop_tour_notes_point_stay),
+                s(DesktopStringKeys.desktop_tour_notes_point_export)
             )
         ),
         OnboardingStep(
-            title = "Translations, plans and sermons.",
-            body = "38 more translations install as free packs with checksum verification. " +
-                "Reading plans keep your place with Today's Reading, and the sermon desk drafts, " +
-                "shapes and exports Markdown.",
+            title = s(DesktopStringKeys.desktop_tour_more_title),
+            body = s(DesktopStringKeys.desktop_tour_more_body),
             points = listOf(
-                "Translations & packs in the sidebar",
-                "Six built-in reading plans plus a custom builder",
-                "Sermon templates, outline and Markdown export",
-                "Notes, sermon and backup JSON export/import in Settings"
+                s(DesktopStringKeys.desktop_tour_more_point_packs),
+                s(DesktopStringKeys.desktop_tour_more_point_plans),
+                s(DesktopStringKeys.desktop_tour_more_point_sermons),
+                s(DesktopStringKeys.desktop_tour_more_point_export)
             )
         ),
         OnboardingStep(
-            title = "Make it yours.",
-            body = "Settings holds themes, reading appearance, read-aloud speed, backup/import " +
-                "and data locations. About has licences and attribution. Update checks are " +
-                "manual (or an optional daily check) and open GitHub Releases; nothing installs " +
-                "automatically.",
+            title = s(DesktopStringKeys.onboarding_appearance_title),
+            body = s(DesktopStringKeys.desktop_tour_make_body),
             points = listOf(
-                "Settings → Updates checks for a newer release",
-                "Show welcome tour in Settings or About replays this tour"
+                s(DesktopStringKeys.desktop_tour_make_point_updates),
+                s(DesktopStringKeys.desktop_tour_make_point_replay)
             )
         )
     )
+
+    private fun s(key: String): String = DesktopStrings.text(key)
 
     fun isDone(store: DesktopUserStore): Boolean = DesktopSettings.loadOnboarded(store)
 

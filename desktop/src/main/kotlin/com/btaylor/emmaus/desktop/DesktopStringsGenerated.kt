@@ -113,6 +113,19 @@ internal object DesktopStringKeys {
     const val desktop_about_version_subtitle = "desktop_about_version_subtitle"
     const val desktop_about_welcome_body = "desktop_about_welcome_body"
     const val desktop_about_ytc_link = "desktop_about_ytc_link"
+    const val desktop_first_run_choose_dialog = "desktop_first_run_choose_dialog"
+    const val desktop_first_run_choose_file = "desktop_first_run_choose_file"
+    const val desktop_first_run_download_failed = "desktop_first_run_download_failed"
+    const val desktop_first_run_download_help = "desktop_first_run_download_help"
+    const val desktop_first_run_download_library = "desktop_first_run_download_library"
+    const val desktop_first_run_downloading_a11y = "desktop_first_run_downloading_a11y"
+    const val desktop_first_run_intro = "desktop_first_run_intro"
+    const val desktop_first_run_missing = "desktop_first_run_missing"
+    const val desktop_first_run_not_sqlite = "desktop_first_run_not_sqlite"
+    const val desktop_first_run_progress = "desktop_first_run_progress"
+    const val desktop_first_run_progress_downloaded = "desktop_first_run_progress_downloaded"
+    const val desktop_first_run_saved_note = "desktop_first_run_saved_note"
+    const val desktop_first_run_welcome = "desktop_first_run_welcome"
     const val desktop_link_open_failed = "desktop_link_open_failed"
     const val desktop_menu_check_updates = "desktop_menu_check_updates"
     const val desktop_menu_file = "desktop_menu_file"
@@ -183,6 +196,30 @@ internal object DesktopStringKeys {
     const val desktop_settings_translation_packs = "desktop_settings_translation_packs"
     const val desktop_support_no_donation_page = "desktop_support_no_donation_page"
     const val desktop_support_summary = "desktop_support_summary"
+    const val desktop_tour_finish = "desktop_tour_finish"
+    const val desktop_tour_make_body = "desktop_tour_make_body"
+    const val desktop_tour_make_point_replay = "desktop_tour_make_point_replay"
+    const val desktop_tour_make_point_updates = "desktop_tour_make_point_updates"
+    const val desktop_tour_more_body = "desktop_tour_more_body"
+    const val desktop_tour_more_point_export = "desktop_tour_more_point_export"
+    const val desktop_tour_more_point_packs = "desktop_tour_more_point_packs"
+    const val desktop_tour_more_point_plans = "desktop_tour_more_point_plans"
+    const val desktop_tour_more_point_sermons = "desktop_tour_more_point_sermons"
+    const val desktop_tour_more_title = "desktop_tour_more_title"
+    const val desktop_tour_notes_body = "desktop_tour_notes_body"
+    const val desktop_tour_notes_point_export = "desktop_tour_notes_point_export"
+    const val desktop_tour_notes_point_stay = "desktop_tour_notes_point_stay"
+    const val desktop_tour_notes_title = "desktop_tour_notes_title"
+    const val desktop_tour_read_body_linux = "desktop_tour_read_body_linux"
+    const val desktop_tour_read_body_windows = "desktop_tour_read_body_windows"
+    const val desktop_tour_read_point_history = "desktop_tour_read_point_history"
+    const val desktop_tour_read_point_read_aloud_linux = "desktop_tour_read_point_read_aloud_linux"
+    const val desktop_tour_read_point_read_aloud_windows = "desktop_tour_read_point_read_aloud_windows"
+    const val desktop_tour_read_point_search = "desktop_tour_read_point_search"
+    const val desktop_tour_read_title = "desktop_tour_read_title"
+    const val desktop_tour_skip_a11y = "desktop_tour_skip_a11y"
+    const val desktop_tour_step_a11y = "desktop_tour_step_a11y"
+    const val desktop_tour_welcome_body = "desktop_tour_welcome_body"
     const val desktop_version_line = "desktop_version_line"
     const val desktop_window_library_error = "desktop_window_library_error"
     const val desktop_window_opening = "desktop_window_opening"
@@ -818,7 +855,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(807)
+        val map = LinkedHashMap<String, DesktopString>(844)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -927,6 +964,19 @@ internal object DesktopStringsGenerated {
         map["desktop_about_version_subtitle"] = DesktopString(args = listOf(DesktopArg("version", "string"), DesktopArg("platform", "string")), text = "{version} · a personal study Bible for {platform}. Free, offline, no account.")
         map["desktop_about_welcome_body"] = DesktopString(text = "See a short tour of what Emmaus does, or replay it any time.")
         map["desktop_about_ytc_link"] = DesktopString(text = "YTC on eBible.org")
+        map["desktop_first_run_choose_dialog"] = DesktopString(text = "Choose bible.db")
+        map["desktop_first_run_choose_file"] = DesktopString(text = "Choose file…")
+        map["desktop_first_run_download_failed"] = DesktopString(args = listOf(DesktopArg("error", "string")), text = "Download failed ({error}).")
+        map["desktop_first_run_download_help"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "If the download keeps failing, open this link in a browser, save the file as {path}, then restart Emmaus or use Choose file… to pick it:")
+        map["desktop_first_run_download_library"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Download library ({label})")
+        map["desktop_first_run_downloading_a11y"] = DesktopString(text = "Downloading the Bible library")
+        map["desktop_first_run_intro"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Emmaus needs its Bible library to show Scripture. The library is one file, bible.db (about {label}), downloaded once and kept on this computer. Nothing is sent anywhere; the app reads the file offline.")
+        map["desktop_first_run_missing"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "The library at {path} was not found, so Emmaus could not open it.")
+        map["desktop_first_run_not_sqlite"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "{path} is not a Bible library (bible.db). Choose an existing bible.db, or download one.")
+        map["desktop_first_run_progress"] = DesktopString(args = listOf(DesktopArg("downloaded", "string"), DesktopArg("total", "string"), DesktopArg("percent", "int")), text = "{downloaded} of {total} ({percent}%)")
+        map["desktop_first_run_progress_downloaded"] = DesktopString(args = listOf(DesktopArg("downloaded", "string")), text = "{downloaded} downloaded")
+        map["desktop_first_run_saved_note"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "Downloads are saved to {path}. You can also launch Emmaus with --db=/path/to/bible.db or set EMMAUS_DB.")
+        map["desktop_first_run_welcome"] = DesktopString(text = "Welcome to Emmaus")
         map["desktop_link_open_failed"] = DesktopString(args = listOf(DesktopArg("url", "string")), text = "Could not open {url}. Copy the address into your browser.")
         map["desktop_menu_check_updates"] = DesktopString(text = "Check for updates…")
         map["desktop_menu_file"] = DesktopString(text = "File")
@@ -997,6 +1047,30 @@ internal object DesktopStringsGenerated {
         map["desktop_settings_translation_packs"] = DesktopString(text = "Translation packs")
         map["desktop_support_no_donation_page"] = DesktopString(text = "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps.")
         map["desktop_support_summary"] = DesktopString(text = "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. Sponsoring is entirely optional: it does not unlock features and never buys influence over the text, the notes, or the study material.")
+        map["desktop_tour_finish"] = DesktopString(text = "Finish")
+        map["desktop_tour_make_body"] = DesktopString(text = "Settings holds themes, reading appearance, read-aloud speed, backup/import and data locations. About has licences and attribution. Update checks are manual (or an optional daily check) and open GitHub Releases; nothing installs automatically.")
+        map["desktop_tour_make_point_replay"] = DesktopString(text = "Show welcome tour in Settings or About replays this tour")
+        map["desktop_tour_make_point_updates"] = DesktopString(text = "Settings → Updates checks for a newer release")
+        map["desktop_tour_more_body"] = DesktopString(text = "38 more translations install as free packs with checksum verification. Reading plans keep your place with Today's Reading, and the sermon desk drafts, shapes and exports Markdown.")
+        map["desktop_tour_more_point_export"] = DesktopString(text = "Notes, sermon and backup JSON export/import in Settings")
+        map["desktop_tour_more_point_packs"] = DesktopString(text = "Translations & packs in the sidebar")
+        map["desktop_tour_more_point_plans"] = DesktopString(text = "Six built-in reading plans plus a custom builder")
+        map["desktop_tour_more_point_sermons"] = DesktopString(text = "Sermon templates, outline and Markdown export")
+        map["desktop_tour_more_title"] = DesktopString(text = "Translations, plans and sermons.")
+        map["desktop_tour_notes_body"] = DesktopString(text = "Select a verse to write a note with tags, highlight it in one of five colours or bookmark it. Notebook gathers everything with search and backlinks; tap a verse to jump back to it.")
+        map["desktop_tour_notes_point_export"] = DesktopString(text = "Export a chapter handout as Markdown or PDF")
+        map["desktop_tour_notes_point_stay"] = DesktopString(text = "Notes, highlights and bookmarks stay on this computer")
+        map["desktop_tour_notes_title"] = DesktopString(text = "Your notes and marks.")
+        map["desktop_tour_read_body_linux"] = DesktopString(text = "Open any book or jump to a reference like John 3:16. Select a verse for cross-references, commentary and the interlinear, search across your installed translations, or read aloud offline with a local speech engine.")
+        map["desktop_tour_read_body_windows"] = DesktopString(text = "Open any book or jump to a reference like John 3:16. Select a verse for cross-references, commentary and the interlinear, or search across your installed translations.")
+        map["desktop_tour_read_point_history"] = DesktopString(text = "Back and forward passage history")
+        map["desktop_tour_read_point_read_aloud_linux"] = DesktopString(text = "Read aloud with Speech Dispatcher or espeak-ng when installed")
+        map["desktop_tour_read_point_read_aloud_windows"] = DesktopString(text = "Read aloud is not available in the Windows preview yet")
+        map["desktop_tour_read_point_search"] = DesktopString(text = "Search scopes, commentary, dictionary and topics")
+        map["desktop_tour_read_title"] = DesktopString(text = "Read and study.")
+        map["desktop_tour_skip_a11y"] = DesktopString(text = "Skip the welcome tour")
+        map["desktop_tour_step_a11y"] = DesktopString(args = listOf(DesktopArg("step", "int"), DesktopArg("total", "int")), text = "Step {step} of {total}")
+        map["desktop_tour_welcome_body"] = DesktopString(text = "A study Bible that lives on this computer: four bundled translations (KJV, BSB, Hebrew and Greek), commentary, cross-references and notes. No account, no ads, no telemetry.")
         map["desktop_version_line"] = DesktopString(args = listOf(DesktopArg("app", "string"), DesktopArg("version", "string"), DesktopArg("platform", "string")), text = "{app} {version} · {platform}")
         map["desktop_window_library_error"] = DesktopString(text = "Library error")
         map["desktop_window_opening"] = DesktopString(text = "Opening library")
