@@ -236,30 +236,43 @@ object DesktopHandoutPdf {
             "U+" + codePoint.toString(16).uppercase().padStart(4, '0')
         }
         val count = unsupported.size
-        val noun = if (count == 1) "code point" else "code points"
         if (!fontAvailable) {
-            return "Note: $count distinct $noun could not be rendered because the bundled Unicode " +
-                "font was not found; they were replaced with \"?\" (e.g. $sample)."
+            return DesktopStrings.plural(
+                DesktopStringKeys.desktop_handout_pdf_unsupported_missing,
+                count,
+                sample
+            )
         }
         val scripts = unsupported.mapNotNull(::scriptLabel).distinct().sorted()
-        val scope = if (scripts.isEmpty()) "" else " from unsupported scripts (${scripts.joinToString(", ")})"
-        return "Note: $count distinct $noun$scope could not be rendered with the bundled font and " +
-            "were replaced with \"?\" (e.g. $sample)."
+        return if (scripts.isEmpty()) {
+            DesktopStrings.plural(
+                DesktopStringKeys.desktop_handout_pdf_unsupported_plain,
+                count,
+                sample
+            )
+        } else {
+            DesktopStrings.plural(
+                DesktopStringKeys.desktop_handout_pdf_unsupported_scripts,
+                count,
+                scripts.joinToString(", "),
+                sample
+            )
+        }
     }
 
     private fun scriptLabel(codePoint: Int): String? = when (codePoint) {
-        in 0x0370..0x03FF, in 0x1F00..0x1FFF -> "Greek"
-        in 0x0400..0x052F -> "Cyrillic"
-        in 0x0590..0x05FF -> "Hebrew"
+        in 0x0370..0x03FF, in 0x1F00..0x1FFF -> DesktopStrings.text(DesktopStringKeys.settings_lang_greek)
+        in 0x0400..0x052F -> DesktopStrings.text(DesktopStringKeys.desktop_script_cyrillic)
+        in 0x0590..0x05FF -> DesktopStrings.text(DesktopStringKeys.settings_lang_hebrew)
         in 0x0600..0x06FF, in 0x0750..0x077F, in 0x08A0..0x08FF,
-        in 0xFB50..0xFDFF, in 0xFE70..0xFEFF -> "Arabic/Persian"
-        in 0x2E80..0x9FFF, in 0xF900..0xFAFF, in 0x20000..0x2FA1F -> "CJK"
-        in 0x1100..0x11FF, in 0xAC00..0xD7AF -> "Hangul"
-        in 0x3040..0x30FF -> "Japanese kana"
-        in 0x0E00..0x0E7F -> "Thai"
-        in 0x1000..0x109F -> "Myanmar"
-        in 0x0900..0x0DFF -> "Indic"
-        in 0x1F000..0x1FAFF -> "emoji"
+        in 0xFB50..0xFDFF, in 0xFE70..0xFEFF -> DesktopStrings.text(DesktopStringKeys.desktop_script_arabic_persian)
+        in 0x2E80..0x9FFF, in 0xF900..0xFAFF, in 0x20000..0x2FA1F -> DesktopStrings.text(DesktopStringKeys.desktop_script_cjk)
+        in 0x1100..0x11FF, in 0xAC00..0xD7AF -> DesktopStrings.text(DesktopStringKeys.desktop_script_hangul)
+        in 0x3040..0x30FF -> DesktopStrings.text(DesktopStringKeys.desktop_script_japanese_kana)
+        in 0x0E00..0x0E7F -> DesktopStrings.text(DesktopStringKeys.desktop_script_thai)
+        in 0x1000..0x109F -> DesktopStrings.text(DesktopStringKeys.desktop_script_myanmar)
+        in 0x0900..0x0DFF -> DesktopStrings.text(DesktopStringKeys.desktop_script_indic)
+        in 0x1F000..0x1FAFF -> DesktopStrings.text(DesktopStringKeys.desktop_script_emoji)
         else -> null
     }
 
@@ -440,7 +453,7 @@ object DesktopHandoutPdf {
         total: Int
     ) {
         val style = FontStyle(size = 9f)
-        val text = "Page $page of $total"
+        val text = DesktopStrings.text(DesktopStringKeys.desktop_handout_pdf_page, page, total)
         val width = encoder.width(style, text)
         var x = (PAGE_WIDTH - width) / 2f
         for (run in encoder.runs(style, text)) {
@@ -474,7 +487,12 @@ object DesktopHandoutPdf {
         }
         if (inputs.notes.isNotEmpty()) {
             out += Paragraph(
-                listOf(Run("Notes", FontStyle(bold = true, size = 15f))),
+                listOf(
+                    Run(
+                        DesktopStrings.text(DesktopStringKeys.app_tab_notes),
+                        FontStyle(bold = true, size = 15f)
+                    )
+                ),
                 spaceBefore = 6f,
                 spaceAfter = 4f
             )
@@ -490,7 +508,12 @@ object DesktopHandoutPdf {
         }
         if (inputs.credit.isNotBlank()) {
             out += Paragraph(
-                listOf(Run("Scripture: ${inputs.credit}", FontStyle(size = 9f))),
+                listOf(
+                    Run(
+                        DesktopStrings.text(DesktopStringKeys.desktop_handout_pdf_scripture_credit, inputs.credit),
+                        FontStyle(size = 9f)
+                    )
+                ),
                 spaceBefore = 12f,
                 spaceAfter = 2f
             )
@@ -498,7 +521,7 @@ object DesktopHandoutPdf {
         out += Paragraph(
             listOf(
                 Run(
-                    "Prepared with Emmaus on ${inputs.exportedOn}.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_handout_pdf_prepared, inputs.exportedOn),
                     FontStyle(size = 9f)
                 )
             ),

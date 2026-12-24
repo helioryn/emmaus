@@ -102,7 +102,10 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
             if (packs != null) {
                 catalog = packs
             } else {
-                catalogError = friendlyPackError(result.exceptionOrNull(), "Could not load the catalogue")
+                catalogError = friendlyPackError(
+                    result.exceptionOrNull(),
+                    DesktopStrings.text(DesktopStringKeys.desktop_packs_could_not_load_catalogue)
+                )
             }
             loading = false
         }
@@ -150,15 +153,20 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
             cancelFlags.remove(pack.code)
             val code = result.getOrNull()
             if (code != null) {
-                message = "Installed $code."
+                message = DesktopStrings.text(DesktopStringKeys.app_installed_pack, code)
                 reloadInstalled()
                 onPacksChanged()
             } else {
                 val error = result.exceptionOrNull()
                 if (error is DesktopPackStore.DownloadCancelled) {
-                    message = "Download cancelled."
+                    message = DesktopStrings.text(DesktopStringKeys.desktop_packs_download_cancelled)
                 } else {
-                    packErrors = packErrors + (pack.code to friendlyPackError(error, "Download failed"))
+                    packErrors = packErrors + (
+                        pack.code to friendlyPackError(
+                            error,
+                            DesktopStrings.text(DesktopStringKeys.desktop_packs_download_failed)
+                        )
+                    )
                 }
             }
         }
@@ -171,34 +179,44 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
             val removed = result.getOrNull()
             val error = result.exceptionOrNull()
             if (removed == true) {
-                message = "Removed the $code pack."
+                message = DesktopStrings.text(DesktopStringKeys.app_removed_pack, code)
                 packErrors = packErrors - code
                 reloadInstalled()
                 onPacksChanged()
             } else if (error != null) {
-                message = "Could not remove $code: ${error.message ?: error.javaClass.simpleName}"
+                message = DesktopStrings.text(
+                    DesktopStringKeys.desktop_packs_remove_failed,
+                    code,
+                    error.message ?: error.javaClass.simpleName
+                )
             } else {
-                message = "Could not remove $code: the pack file could not be deleted."
+                message = DesktopStrings.text(
+                    DesktopStringKeys.desktop_packs_remove_failed_file,
+                    code
+                )
             }
         }
     }
 
     fun importPack() {
         val picked = choosePackFile() ?: return
-        message = "Importing ${picked.name}…"
+        message = DesktopStrings.text(DesktopStringKeys.desktop_packs_importing, picked.name)
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching { bible.packs.install(picked, picked.name) }
             }
             val code = result.getOrNull()
             if (code != null) {
-                message = "Imported $code."
+                message = DesktopStrings.text(DesktopStringKeys.desktop_packs_imported, code)
                 packErrors = packErrors - code
                 reloadInstalled()
                 onPacksChanged()
             } else {
                 val error = result.exceptionOrNull()
-                message = "Could not import: ${error?.message ?: "unknown error"}"
+                message = DesktopStrings.text(
+                    DesktopStringKeys.app_import_failed,
+                    error?.message ?: DesktopStrings.text(DesktopStringKeys.app_unknown_error)
+                )
             }
         }
     }
@@ -207,14 +225,14 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Translations & packs",
+                    DesktopStrings.text(DesktopStringKeys.library_packs_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = DesktopType.title,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "42 offline Bibles. The core is built in; add the rest as packs.",
+                    DesktopStrings.text(DesktopStringKeys.packs_subtitle),
                     color = c.muted,
                     fontSize = 14.5.sp,
                     modifier = Modifier.padding(top = 2.dp)
@@ -223,10 +241,17 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
             Spacer(Modifier.width(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 PackPill(
-                    "Import file…",
-                    description = "Import a translation pack file"
+                    DesktopStrings.text(DesktopStringKeys.desktop_packs_import_file),
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_packs_import_file_a11y)
                 ) { importPack() }
-                PackPill(if (loading) "Refreshing…" else "Refresh catalog", enabled = !loading) { refreshCatalog() }
+                PackPill(
+                    if (loading) {
+                        DesktopStrings.text(DesktopStringKeys.desktop_packs_refreshing)
+                    } else {
+                        DesktopStrings.text(DesktopStringKeys.packs_refresh_catalog)
+                    },
+                    enabled = !loading
+                ) { refreshCatalog() }
             }
         }
         message?.let { text ->
@@ -249,11 +274,11 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(bottom = 28.dp)
         ) {
-            item { SectionLabel("Installed") }
+            item { SectionLabel(DesktopStrings.text(DesktopStringKeys.packs_status_installed)) }
             if (installed.isEmpty()) {
                 item {
                     Text(
-                        "No extra packs installed yet. Download one below, or import a pack file you already have.",
+                        DesktopStrings.text(DesktopStringKeys.desktop_packs_no_extra),
                         color = c.muted,
                         fontSize = DesktopType.body,
                         lineHeight = 21.sp,
@@ -275,7 +300,7 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
             }
             item {
                 Text(
-                    "Bundled with this build: KJV, BSB, Hebrew (WLC), Greek NT and the reference library.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_packs_bundled_note),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp)
@@ -283,7 +308,7 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
             }
             item {
                 Spacer(Modifier.height(8.dp))
-                SectionLabel("Available packs")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.desktop_packs_available))
             }
             if (loading && catalog.isEmpty() && catalogError == null) {
                 item {
@@ -297,7 +322,11 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(22.dp)
                         )
-                        Text("Loading the pack catalogue…", color = c.muted, fontSize = DesktopType.body)
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.desktop_packs_loading),
+                            color = c.muted,
+                            fontSize = DesktopType.body
+                        )
                     }
                 }
             }
@@ -307,7 +336,7 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.surface).padding(16.dp)
                     ) {
                         Text(
-                            "Could not load the catalogue",
+                            DesktopStrings.text(DesktopStringKeys.desktop_packs_could_not_load_catalogue),
                             color = c.ink,
                             fontSize = DesktopType.bodyLarge,
                             fontWeight = FontWeight.SemiBold
@@ -315,7 +344,11 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
                         Spacer(Modifier.height(4.dp))
                         Text(err, color = c.muted, fontSize = DesktopType.body, lineHeight = 21.sp)
                         Spacer(Modifier.height(12.dp))
-                        PackPill("Try again", primary = true, enabled = !loading) { refreshCatalog() }
+                        PackPill(
+                            DesktopStrings.text(DesktopStringKeys.common_action_try_again),
+                            primary = true,
+                            enabled = !loading
+                        ) { refreshCatalog() }
                     }
                 }
             }
@@ -336,8 +369,7 @@ fun DesktopPacksScreen(bible: DesktopBible, onPacksChanged: () -> Unit) {
             if (catalog.isNotEmpty()) {
                 item {
                     Text(
-                        "Packs are data files with the same verses and search tables as the library. " +
-                            "Downloads are checked against the manifest hash before they are installed.",
+                        DesktopStrings.text(DesktopStringKeys.desktop_packs_footer),
                         color = c.muted,
                         fontSize = DesktopType.caption,
                         lineHeight = 19.sp,
@@ -386,9 +418,9 @@ private fun InstalledPackRow(pack: DesktopPackStore.Pack, name: String, onRemove
         }
         Spacer(Modifier.width(12.dp))
         PackPill(
-            "Remove",
+            DesktopStrings.text(DesktopStringKeys.desktop_packs_remove),
             destructive = true,
-            description = "Remove ${pack.code} from installed packs",
+            description = DesktopStrings.text(DesktopStringKeys.desktop_packs_remove_a11y, pack.code),
             onClick = onRemove
         )
     }
@@ -434,16 +466,24 @@ private fun CatalogPackRow(
                 Spacer(Modifier.height(2.dp))
                 when {
                     downloading -> Text(progressLabel(progress), color = c.muted, fontSize = DesktopType.caption)
-                    installed -> Text("Installed · ${pack.sizeLabel}", color = c.muted, fontSize = DesktopType.caption)
-                    bundled -> Text("Bundled with this build", color = c.muted, fontSize = DesktopType.caption)
+                    installed -> Text(
+                        DesktopStrings.text(DesktopStringKeys.desktop_packs_installed_row, pack.sizeLabel),
+                        color = c.muted,
+                        fontSize = DesktopType.caption
+                    )
+                    bundled -> Text(
+                        DesktopStrings.text(DesktopStringKeys.packs_bundled_with_build),
+                        color = c.muted,
+                        fontSize = DesktopType.caption
+                    )
                     else -> Text(pack.sizeLabel, color = c.muted, fontSize = DesktopType.caption)
                 }
             }
             Spacer(Modifier.width(12.dp))
             when {
                 downloading -> PackPill(
-                    "Cancel",
-                    description = "Cancel download of ${pack.code}",
+                    DesktopStrings.text(DesktopStringKeys.common_action_cancel),
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_packs_cancel_a11y, pack.code),
                     onClick = onCancel
                 )
                 installed -> Text(
@@ -455,9 +495,9 @@ private fun CatalogPackRow(
                 )
                 bundled -> Unit
                 else -> PackPill(
-                    "Download",
+                    DesktopStrings.text(DesktopStringKeys.common_action_download),
                     primary = true,
-                    description = "Download ${pack.code} pack",
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_packs_download_a11y, pack.code),
                     onClick = onDownload
                 )
             }
@@ -472,7 +512,10 @@ private fun CatalogPackRow(
                     .height(5.dp)
                     .clip(RoundedCornerShape(3.dp))
                     .semantics {
-                        contentDescription = "Downloading ${pack.code}"
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_packs_downloading_a11y,
+                            pack.code
+                        )
                     },
                 color = c.accent,
                 trackColor = c.border.copy(alpha = 0.6f)
@@ -534,13 +577,17 @@ private fun friendlyPackError(error: Throwable?, fallback: String): String {
     val chain = generateSequence(error) { it.cause }.take(6).toList()
     return when {
         chain.any { it is UnknownHostException } ->
-            "$fallback: could not reach GitHub. Check that you are online and try again."
+            DesktopStrings.text(DesktopStringKeys.desktop_packs_error_unreachable, fallback)
         chain.any { it is ConnectException } ->
-            "$fallback: could not connect to GitHub. Check that you are online and try again."
+            DesktopStrings.text(DesktopStringKeys.desktop_packs_error_connect, fallback)
         chain.any { it is SocketTimeoutException } ->
-            "$fallback: the connection timed out. Check that you are online and try again."
+            DesktopStrings.text(DesktopStringKeys.desktop_packs_error_timeout, fallback)
         else -> error.message?.takeIf { it.isNotBlank() }
-            ?: "$fallback (${error.javaClass.simpleName})."
+            ?: DesktopStrings.text(
+                DesktopStringKeys.desktop_packs_error_generic,
+                fallback,
+                error.javaClass.simpleName
+            )
     }
 }
 
@@ -548,7 +595,11 @@ private fun choosePackFile(): File? {
     val home = File(System.getProperty("user.home"))
     val downloads = File(home, "Downloads")
     val starting = if (downloads.isDirectory) downloads else home
-    val dialog = FileDialog(null as Frame?, "Import translation pack", FileDialog.LOAD)
+    val dialog = FileDialog(
+        null as Frame?,
+        DesktopStrings.text(DesktopStringKeys.desktop_packs_import_dialog),
+        FileDialog.LOAD
+    )
     if (starting.isDirectory) dialog.directory = starting.absolutePath
     dialog.isVisible = true
     val name = dialog.file ?: return null

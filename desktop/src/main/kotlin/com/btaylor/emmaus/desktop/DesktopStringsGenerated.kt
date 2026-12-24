@@ -116,6 +116,12 @@ internal object DesktopStringKeys {
     const val desktop_about_ytc_link = "desktop_about_ytc_link"
     const val desktop_back_home_a11y = "desktop_back_home_a11y"
     const val desktop_close_milestone_a11y = "desktop_close_milestone_a11y"
+    const val desktop_dictionary_close_entry_a11y = "desktop_dictionary_close_entry_a11y"
+    const val desktop_dictionary_dialog_title = "desktop_dictionary_dialog_title"
+    const val desktop_dictionary_open_entry_a11y = "desktop_dictionary_open_entry_a11y"
+    const val desktop_dictionary_search_a11y = "desktop_dictionary_search_a11y"
+    const val desktop_dictionary_subtitle = "desktop_dictionary_subtitle"
+    const val desktop_filter_a11y = "desktop_filter_a11y"
     const val desktop_first_run_choose_dialog = "desktop_first_run_choose_dialog"
     const val desktop_first_run_choose_file = "desktop_first_run_choose_file"
     const val desktop_first_run_download_failed = "desktop_first_run_download_failed"
@@ -146,6 +152,12 @@ internal object DesktopStringKeys {
     const val desktop_follow_save_name_a11y = "desktop_follow_save_name_a11y"
     const val desktop_follow_stop_a11y = "desktop_follow_stop_a11y"
     const val desktop_follow_thread_name = "desktop_follow_thread_name"
+    const val desktop_handout_pdf_page = "desktop_handout_pdf_page"
+    const val desktop_handout_pdf_prepared = "desktop_handout_pdf_prepared"
+    const val desktop_handout_pdf_scripture_credit = "desktop_handout_pdf_scripture_credit"
+    const val desktop_handout_pdf_unsupported_missing = "desktop_handout_pdf_unsupported_missing"
+    const val desktop_handout_pdf_unsupported_plain = "desktop_handout_pdf_unsupported_plain"
+    const val desktop_handout_pdf_unsupported_scripts = "desktop_handout_pdf_unsupported_scripts"
     const val desktop_home_continue_a11y = "desktop_home_continue_a11y"
     const val desktop_home_follow_hint = "desktop_home_follow_hint"
     const val desktop_home_go_to_a11y = "desktop_home_go_to_a11y"
@@ -187,10 +199,71 @@ internal object DesktopStringKeys {
     const val desktop_milestone_tap_continue = "desktop_milestone_tap_continue"
     const val desktop_nav_memory = "desktop_nav_memory"
     const val desktop_nav_study = "desktop_nav_study"
+    const val desktop_notebook_action_edit = "desktop_notebook_action_edit"
+    const val desktop_notebook_book_fallback = "desktop_notebook_book_fallback"
+    const val desktop_notebook_clear_filter_a11y = "desktop_notebook_clear_filter_a11y"
+    const val desktop_notebook_delete_note_a11y = "desktop_notebook_delete_note_a11y"
+    const val desktop_notebook_edit_note_a11y = "desktop_notebook_edit_note_a11y"
+    const val desktop_notebook_export_note_a11y = "desktop_notebook_export_note_a11y"
+    const val desktop_notebook_export_note_dialog = "desktop_notebook_export_note_dialog"
+    const val desktop_notebook_exported = "desktop_notebook_exported"
+    const val desktop_notebook_local_only = "desktop_notebook_local_only"
+    const val desktop_notebook_mentions = "desktop_notebook_mentions"
+    const val desktop_notebook_no_bookmarks_body = "desktop_notebook_no_bookmarks_body"
+    const val desktop_notebook_no_highlights_body = "desktop_notebook_no_highlights_body"
+    const val desktop_notebook_no_matches_notes = "desktop_notebook_no_matches_notes"
+    const val desktop_notebook_no_notes_body = "desktop_notebook_no_notes_body"
+    const val desktop_notebook_open_bookmark_a11y = "desktop_notebook_open_bookmark_a11y"
+    const val desktop_notebook_open_folder_a11y = "desktop_notebook_open_folder_a11y"
+    const val desktop_notebook_open_folder_failed = "desktop_notebook_open_folder_failed"
+    const val desktop_notebook_open_highlight_a11y = "desktop_notebook_open_highlight_a11y"
+    const val desktop_notebook_open_note_a11y = "desktop_notebook_open_note_a11y"
+    const val desktop_notebook_remove_action = "desktop_notebook_remove_action"
+    const val desktop_notebook_remove_bookmark_a11y = "desktop_notebook_remove_bookmark_a11y"
+    const val desktop_notebook_remove_highlight_a11y = "desktop_notebook_remove_highlight_a11y"
+    const val desktop_notebook_search_a11y = "desktop_notebook_search_a11y"
+    const val desktop_notebook_tab_a11y = "desktop_notebook_tab_a11y"
+    const val desktop_notebook_tab_count = "desktop_notebook_tab_count"
+    const val desktop_notebook_tag_filter_a11y = "desktop_notebook_tag_filter_a11y"
     const val desktop_open_milestone_a11y = "desktop_open_milestone_a11y"
+    const val desktop_packs_available = "desktop_packs_available"
+    const val desktop_packs_bundled_note = "desktop_packs_bundled_note"
+    const val desktop_packs_cancel_a11y = "desktop_packs_cancel_a11y"
+    const val desktop_packs_could_not_load_catalogue = "desktop_packs_could_not_load_catalogue"
+    const val desktop_packs_download_a11y = "desktop_packs_download_a11y"
+    const val desktop_packs_download_cancelled = "desktop_packs_download_cancelled"
+    const val desktop_packs_download_failed = "desktop_packs_download_failed"
+    const val desktop_packs_downloading_a11y = "desktop_packs_downloading_a11y"
+    const val desktop_packs_error_connect = "desktop_packs_error_connect"
+    const val desktop_packs_error_generic = "desktop_packs_error_generic"
+    const val desktop_packs_error_timeout = "desktop_packs_error_timeout"
+    const val desktop_packs_error_unreachable = "desktop_packs_error_unreachable"
+    const val desktop_packs_footer = "desktop_packs_footer"
+    const val desktop_packs_import_dialog = "desktop_packs_import_dialog"
+    const val desktop_packs_import_file = "desktop_packs_import_file"
+    const val desktop_packs_import_file_a11y = "desktop_packs_import_file_a11y"
+    const val desktop_packs_imported = "desktop_packs_imported"
+    const val desktop_packs_importing = "desktop_packs_importing"
+    const val desktop_packs_installed_row = "desktop_packs_installed_row"
+    const val desktop_packs_loading = "desktop_packs_loading"
+    const val desktop_packs_no_extra = "desktop_packs_no_extra"
+    const val desktop_packs_refreshing = "desktop_packs_refreshing"
+    const val desktop_packs_remove = "desktop_packs_remove"
+    const val desktop_packs_remove_a11y = "desktop_packs_remove_a11y"
+    const val desktop_packs_remove_failed = "desktop_packs_remove_failed"
+    const val desktop_packs_remove_failed_file = "desktop_packs_remove_failed_file"
     const val desktop_path_progress = "desktop_path_progress"
     const val desktop_platform_preview = "desktop_platform_preview"
     const val desktop_screen_about = "desktop_screen_about"
+    const val desktop_script_arabic_persian = "desktop_script_arabic_persian"
+    const val desktop_script_cjk = "desktop_script_cjk"
+    const val desktop_script_cyrillic = "desktop_script_cyrillic"
+    const val desktop_script_emoji = "desktop_script_emoji"
+    const val desktop_script_hangul = "desktop_script_hangul"
+    const val desktop_script_indic = "desktop_script_indic"
+    const val desktop_script_japanese_kana = "desktop_script_japanese_kana"
+    const val desktop_script_myanmar = "desktop_script_myanmar"
+    const val desktop_script_thai = "desktop_script_thai"
     const val desktop_settings_about_licences = "desktop_settings_about_licences"
     const val desktop_settings_backup_note = "desktop_settings_backup_note"
     const val desktop_settings_backup_prepare_failed = "desktop_settings_backup_prepare_failed"
@@ -269,6 +342,11 @@ internal object DesktopStringKeys {
     const val desktop_speed_original = "desktop_speed_original"
     const val desktop_support_no_donation_page = "desktop_support_no_donation_page"
     const val desktop_support_summary = "desktop_support_summary"
+    const val desktop_topics_close_a11y = "desktop_topics_close_a11y"
+    const val desktop_topics_dialog_title = "desktop_topics_dialog_title"
+    const val desktop_topics_open_a11y = "desktop_topics_open_a11y"
+    const val desktop_topics_search_a11y = "desktop_topics_search_a11y"
+    const val desktop_topics_subtitle = "desktop_topics_subtitle"
     const val desktop_tour_finish = "desktop_tour_finish"
     const val desktop_tour_make_body = "desktop_tour_make_body"
     const val desktop_tour_make_point_replay = "desktop_tour_make_point_replay"
@@ -297,7 +375,21 @@ internal object DesktopStringKeys {
     const val desktop_update_auto_body = "desktop_update_auto_body"
     const val desktop_update_auto_title = "desktop_update_auto_title"
     const val desktop_update_available = "desktop_update_available"
+    const val desktop_update_download_asset = "desktop_update_download_asset"
+    const val desktop_update_download_msi = "desktop_update_download_msi"
+    const val desktop_update_err_check = "desktop_update_err_check"
+    const val desktop_update_err_forbidden = "desktop_update_err_forbidden"
+    const val desktop_update_err_http = "desktop_update_err_http"
+    const val desktop_update_err_no_release = "desktop_update_err_no_release"
+    const val desktop_update_err_rate_limited = "desktop_update_err_rate_limited"
+    const val desktop_update_err_timeout = "desktop_update_err_timeout"
+    const val desktop_update_err_unreachable = "desktop_update_err_unreachable"
+    const val desktop_update_err_unreadable = "desktop_update_err_unreadable"
     const val desktop_update_footer = "desktop_update_footer"
+    const val desktop_update_install_linux = "desktop_update_install_linux"
+    const val desktop_update_install_msi_missing = "desktop_update_install_msi_missing"
+    const val desktop_update_install_msi_present = "desktop_update_install_msi_present"
+    const val desktop_update_install_windows = "desktop_update_install_windows"
     const val desktop_update_offline_note = "desktop_update_offline_note"
     const val desktop_update_open_release = "desktop_update_open_release"
     const val desktop_update_privacy = "desktop_update_privacy"
@@ -1099,7 +1191,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1088)
+        val map = LinkedHashMap<String, DesktopString>(1180)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1211,6 +1303,12 @@ internal object DesktopStringsGenerated {
         map["desktop_about_ytc_link"] = DesktopString(text = "YTC on eBible.org")
         map["desktop_back_home_a11y"] = DesktopString(text = "Back to Home")
         map["desktop_close_milestone_a11y"] = DesktopString(text = "Close milestone details")
+        map["desktop_dictionary_close_entry_a11y"] = DesktopString(text = "Close dictionary entry")
+        map["desktop_dictionary_dialog_title"] = DesktopString(args = listOf(DesktopArg("headword", "string")), text = "Dictionary: {headword}")
+        map["desktop_dictionary_open_entry_a11y"] = DesktopString(args = listOf(DesktopArg("headword", "string")), text = "Open dictionary entry {headword}")
+        map["desktop_dictionary_search_a11y"] = DesktopString(text = "Dictionary search")
+        map["desktop_dictionary_subtitle"] = DesktopString(text = "Easton, Smith and Hitchcock")
+        map["desktop_filter_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "{label} filter")
         map["desktop_first_run_choose_dialog"] = DesktopString(text = "Choose bible.db")
         map["desktop_first_run_choose_file"] = DesktopString(text = "Choose file…")
         map["desktop_first_run_download_failed"] = DesktopString(args = listOf(DesktopArg("error", "string")), text = "Download failed ({error}).")
@@ -1241,6 +1339,12 @@ internal object DesktopStringsGenerated {
         map["desktop_follow_save_name_a11y"] = DesktopString(text = "Save thread name")
         map["desktop_follow_stop_a11y"] = DesktopString(args = listOf(DesktopArg("number", "int"), DesktopArg("reference", "string")), text = "Stop {number}, {reference}")
         map["desktop_follow_thread_name"] = DesktopString(text = "Thread name")
+        map["desktop_handout_pdf_page"] = DesktopString(args = listOf(DesktopArg("page", "int"), DesktopArg("total", "int")), text = "Page {page} of {total}")
+        map["desktop_handout_pdf_prepared"] = DesktopString(args = listOf(DesktopArg("date", "string")), text = "Prepared with Emmaus on {date}.")
+        map["desktop_handout_pdf_scripture_credit"] = DesktopString(args = listOf(DesktopArg("credit", "string")), text = "Scripture: {credit}")
+        map["desktop_handout_pdf_unsupported_missing"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("sample", "string")), plural = mapOf("one" to "Note: {count} distinct code point could not be rendered because the bundled Unicode font was not found; they were replaced with \"?\" (e.g. {sample}).", "other" to "Note: {count} distinct code points could not be rendered because the bundled Unicode font was not found; they were replaced with \"?\" (e.g. {sample})."))
+        map["desktop_handout_pdf_unsupported_plain"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("sample", "string")), plural = mapOf("one" to "Note: {count} distinct code point could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample}).", "other" to "Note: {count} distinct code points could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample})."))
+        map["desktop_handout_pdf_unsupported_scripts"] = DesktopString(args = listOf(DesktopArg("count", "int"), DesktopArg("scripts", "string"), DesktopArg("sample", "string")), plural = mapOf("one" to "Note: {count} distinct code point from unsupported scripts ({scripts}) could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample}).", "other" to "Note: {count} distinct code points from unsupported scripts ({scripts}) could not be rendered with the bundled font and were replaced with \"?\" (e.g. {sample})."))
         map["desktop_home_continue_a11y"] = DesktopString(args = listOf(DesktopArg("book", "string"), DesktopArg("chapter", "int")), text = "Continue reading {book} {chapter}")
         map["desktop_home_follow_hint"] = DesktopString(text = "Click a cross-reference in Study and it is saved as you go.")
         map["desktop_home_go_to_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Go to {reference}")
@@ -1282,10 +1386,71 @@ internal object DesktopStringsGenerated {
         map["desktop_milestone_tap_continue"] = DesktopString(text = "Click anywhere to continue")
         map["desktop_nav_memory"] = DesktopString(text = "Memory")
         map["desktop_nav_study"] = DesktopString(text = "Study desk")
+        map["desktop_notebook_action_edit"] = DesktopString(text = "Edit")
+        map["desktop_notebook_book_fallback"] = DesktopString(args = listOf(DesktopArg("id", "int")), text = "Book {id}")
+        map["desktop_notebook_clear_filter_a11y"] = DesktopString(text = "Clear notebook search and tag filter")
+        map["desktop_notebook_delete_note_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Delete note on {label}")
+        map["desktop_notebook_edit_note_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Edit note on {label}")
+        map["desktop_notebook_export_note_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Export note on {label}")
+        map["desktop_notebook_export_note_dialog"] = DesktopString(text = "Export note as Markdown")
+        map["desktop_notebook_exported"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "Exported Markdown to {path}")
+        map["desktop_notebook_local_only"] = DesktopString(text = "Stored on this device only — no account, no cloud, no telemetry.")
+        map["desktop_notebook_mentions"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "Mentioned in {count} note", "other" to "Mentioned in {count} notes"))
+        map["desktop_notebook_no_bookmarks_body"] = DesktopString(text = "Select a verse in Read and bookmark it from its action bar.")
+        map["desktop_notebook_no_highlights_body"] = DesktopString(text = "Select a verse in Read and choose a highlight colour.")
+        map["desktop_notebook_no_matches_notes"] = DesktopString(text = "Try another word, tag or reference.")
+        map["desktop_notebook_no_notes_body"] = DesktopString(text = "Select a verse in Read, then add a note from its action bar.")
+        map["desktop_notebook_open_bookmark_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Open bookmark on {label}")
+        map["desktop_notebook_open_folder_a11y"] = DesktopString(text = "Open the export folder")
+        map["desktop_notebook_open_folder_failed"] = DesktopString(args = listOf(DesktopArg("folder", "string"), DesktopArg("file", "string")), text = "Could not open {folder}. The file is at {file}.")
+        map["desktop_notebook_open_highlight_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Open highlight on {label}")
+        map["desktop_notebook_open_note_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Open note on {label}")
+        map["desktop_notebook_remove_action"] = DesktopString(text = "Remove")
+        map["desktop_notebook_remove_bookmark_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Remove bookmark from {label}")
+        map["desktop_notebook_remove_highlight_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Remove highlight from {label}")
+        map["desktop_notebook_search_a11y"] = DesktopString(text = "Search notebook")
+        map["desktop_notebook_tab_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string"), DesktopArg("count", "int")), text = "{title} tab, {count} items")
+        map["desktop_notebook_tab_count"] = DesktopString(args = listOf(DesktopArg("title", "string"), DesktopArg("count", "int")), text = "{title} ({count})")
+        map["desktop_notebook_tag_filter_a11y"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Tag filter {label}")
         map["desktop_open_milestone_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Open {title}")
+        map["desktop_packs_available"] = DesktopString(text = "Available packs")
+        map["desktop_packs_bundled_note"] = DesktopString(text = "Bundled with this build: KJV, BSB, Hebrew (WLC), Greek NT and the reference library.")
+        map["desktop_packs_cancel_a11y"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Cancel download of {code}")
+        map["desktop_packs_could_not_load_catalogue"] = DesktopString(text = "Could not load the catalogue")
+        map["desktop_packs_download_a11y"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Download {code} pack")
+        map["desktop_packs_download_cancelled"] = DesktopString(text = "Download cancelled.")
+        map["desktop_packs_download_failed"] = DesktopString(text = "Download failed")
+        map["desktop_packs_downloading_a11y"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Downloading {code}")
+        map["desktop_packs_error_connect"] = DesktopString(args = listOf(DesktopArg("fallback", "string")), text = "{fallback}: could not connect to GitHub. Check that you are online and try again.")
+        map["desktop_packs_error_generic"] = DesktopString(args = listOf(DesktopArg("fallback", "string"), DesktopArg("error", "string")), text = "{fallback} ({error}).")
+        map["desktop_packs_error_timeout"] = DesktopString(args = listOf(DesktopArg("fallback", "string")), text = "{fallback}: the connection timed out. Check that you are online and try again.")
+        map["desktop_packs_error_unreachable"] = DesktopString(args = listOf(DesktopArg("fallback", "string")), text = "{fallback}: could not reach GitHub. Check that you are online and try again.")
+        map["desktop_packs_footer"] = DesktopString(text = "Packs are data files with the same verses and search tables as the library. Downloads are checked against the manifest hash before they are installed.")
+        map["desktop_packs_import_dialog"] = DesktopString(text = "Import translation pack")
+        map["desktop_packs_import_file"] = DesktopString(text = "Import file…")
+        map["desktop_packs_import_file_a11y"] = DesktopString(text = "Import a translation pack file")
+        map["desktop_packs_imported"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Imported {code}.")
+        map["desktop_packs_importing"] = DesktopString(args = listOf(DesktopArg("name", "string")), text = "Importing {name}…")
+        map["desktop_packs_installed_row"] = DesktopString(args = listOf(DesktopArg("size", "string")), text = "Installed · {size}")
+        map["desktop_packs_loading"] = DesktopString(text = "Loading the pack catalogue…")
+        map["desktop_packs_no_extra"] = DesktopString(text = "No extra packs installed yet. Download one below, or import a pack file you already have.")
+        map["desktop_packs_refreshing"] = DesktopString(text = "Refreshing…")
+        map["desktop_packs_remove"] = DesktopString(text = "Remove")
+        map["desktop_packs_remove_a11y"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Remove {code} from installed packs")
+        map["desktop_packs_remove_failed"] = DesktopString(args = listOf(DesktopArg("code", "string"), DesktopArg("detail", "string")), text = "Could not remove {code}: {detail}")
+        map["desktop_packs_remove_failed_file"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Could not remove {code}: the pack file could not be deleted.")
         map["desktop_path_progress"] = DesktopString(args = listOf(DesktopArg("done", "int"), DesktopArg("total", "int")), text = "{done} of {total}")
         map["desktop_platform_preview"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "{platform} preview")
         map["desktop_screen_about"] = DesktopString(text = "About")
+        map["desktop_script_arabic_persian"] = DesktopString(text = "Arabic/Persian")
+        map["desktop_script_cjk"] = DesktopString(text = "CJK")
+        map["desktop_script_cyrillic"] = DesktopString(text = "Cyrillic")
+        map["desktop_script_emoji"] = DesktopString(text = "emoji")
+        map["desktop_script_hangul"] = DesktopString(text = "Hangul")
+        map["desktop_script_indic"] = DesktopString(text = "Indic")
+        map["desktop_script_japanese_kana"] = DesktopString(text = "Japanese kana")
+        map["desktop_script_myanmar"] = DesktopString(text = "Myanmar")
+        map["desktop_script_thai"] = DesktopString(text = "Thai")
         map["desktop_settings_about_licences"] = DesktopString(text = "About, licences & support")
         map["desktop_settings_backup_note"] = DesktopString(text = "A backup is one JSON file with notes, highlights, bookmarks, reading plans, sermons, memory verses, reading log, settings and history. Importing replaces this computer's data after a confirmation and keeps a safety copy of the current file.")
         map["desktop_settings_backup_prepare_failed"] = DesktopString(args = listOf(DesktopArg("reason", "string")), text = "Could not prepare the backup: {reason}")
@@ -1364,6 +1529,11 @@ internal object DesktopStringsGenerated {
         map["desktop_speed_original"] = DesktopString(text = "Original speed")
         map["desktop_support_no_donation_page"] = DesktopString(text = "A donation page is not open yet. Until then, starring, sharing, or reading the ways to support helps.")
         map["desktop_support_summary"] = DesktopString(text = "Emmaus is free: no ads, no account, no tracking, and every study tool is unlocked for everyone. Sponsoring is entirely optional: it does not unlock features and never buys influence over the text, the notes, or the study material.")
+        map["desktop_topics_close_a11y"] = DesktopString(text = "Close topic")
+        map["desktop_topics_dialog_title"] = DesktopString(args = listOf(DesktopArg("subject", "string")), text = "Topic: {subject}")
+        map["desktop_topics_open_a11y"] = DesktopString(args = listOf(DesktopArg("subject", "string")), text = "Open topic {subject}")
+        map["desktop_topics_search_a11y"] = DesktopString(text = "Topics search")
+        map["desktop_topics_subtitle"] = DesktopString(text = "Nave's Topical Bible")
         map["desktop_tour_finish"] = DesktopString(text = "Finish")
         map["desktop_tour_make_body"] = DesktopString(text = "Settings holds themes, reading appearance, read-aloud speed, backup/import and data locations. About has licences and attribution. Update checks are manual (or an optional daily check) and open GitHub Releases; nothing installs automatically.")
         map["desktop_tour_make_point_replay"] = DesktopString(text = "Show welcome tour in Settings or About replays this tour")
@@ -1392,7 +1562,21 @@ internal object DesktopStringsGenerated {
         map["desktop_update_auto_body"] = DesktopString(text = "Off by default. When on, checks GitHub at most once every 24 hours at launch; nothing else is sent.")
         map["desktop_update_auto_title"] = DesktopString(text = "Check once a day automatically")
         map["desktop_update_available"] = DesktopString(args = listOf(DesktopArg("version", "string"), DesktopArg("current", "string")), text = "Update available: {version} (you have {current}).")
+        map["desktop_update_download_asset"] = DesktopString(args = listOf(DesktopArg("name", "string")), text = "Download {name}")
+        map["desktop_update_download_msi"] = DesktopString(text = "Download Windows MSI")
+        map["desktop_update_err_check"] = DesktopString(text = "Could not check for updates. Check your internet connection and try again.")
+        map["desktop_update_err_forbidden"] = DesktopString(text = "GitHub refused the update check (HTTP 403). Try again later.")
+        map["desktop_update_err_http"] = DesktopString(args = listOf(DesktopArg("status", "int")), text = "Could not check for updates (GitHub answered HTTP {status}).")
+        map["desktop_update_err_no_release"] = DesktopString(text = "No published release was found on GitHub yet.")
+        map["desktop_update_err_rate_limited"] = DesktopString(text = "GitHub is limiting update checks right now. Try again later.")
+        map["desktop_update_err_timeout"] = DesktopString(text = "The update check timed out. Check your internet connection and try again.")
+        map["desktop_update_err_unreachable"] = DesktopString(text = "Could not reach GitHub. Check your internet connection and try again.")
+        map["desktop_update_err_unreadable"] = DesktopString(text = "GitHub returned an update response this app could not read. Try again later.")
         map["desktop_update_footer"] = DesktopString(text = "When there is no connection the check shows a plain message instead of failing silently. Nothing is downloaded or installed from here.")
+        map["desktop_update_install_linux"] = DesktopString(text = "Emmaus does not replace itself. Download the package for your Linux distribution from GitHub Releases and install it normally.")
+        map["desktop_update_install_msi_missing"] = DesktopString(text = "This release has no Windows preview MSI attached yet; follow the GitHub Releases page for a newer build.")
+        map["desktop_update_install_msi_present"] = DesktopString(text = "The Windows preview MSI is on the GitHub Releases page; download it and install it by hand.")
+        map["desktop_update_install_windows"] = DesktopString(args = listOf(DesktopArg("msi", "string")), text = "Emmaus does not replace itself. {msi} There is no in-app update install on Windows yet.")
         map["desktop_update_offline_note"] = DesktopString(text = "Emmaus stays fully usable offline. Try again when you have a connection.")
         map["desktop_update_open_release"] = DesktopString(text = "Open release page")
         map["desktop_update_privacy"] = DesktopString(text = "One read-only request to GitHub Releases. No account, no telemetry.")

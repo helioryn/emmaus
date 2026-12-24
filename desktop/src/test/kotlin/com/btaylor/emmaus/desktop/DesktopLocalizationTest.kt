@@ -343,6 +343,61 @@ class DesktopLocalizationTest {
     }
 
     @Test
+    fun notebookPacksDictionaryTopicsAndHandoutKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals(
+                "Buscar en el cuaderno",
+                DesktopStrings.text(DesktopStringKeys.desktop_notebook_search_a11y)
+            )
+            assertEquals(
+                "Mencionado en 2 notas",
+                DesktopStrings.plural(DesktopStringKeys.desktop_notebook_mentions, 2)
+            )
+            assertEquals(
+                "Se importó TRV.",
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_imported, "TRV")
+            )
+            assertEquals(
+                "No se pudo cargar el catálogo",
+                DesktopStrings.text(DesktopStringKeys.desktop_packs_could_not_load_catalogue)
+            )
+            assertEquals(
+                "Buscar en el diccionario",
+                DesktopStrings.text(DesktopStringKeys.desktop_dictionary_search_a11y)
+            )
+            assertEquals(
+                "Buscar en temas",
+                DesktopStrings.text(DesktopStringKeys.desktop_topics_search_a11y)
+            )
+            assertEquals(
+                "Página 2 de 5",
+                DesktopStrings.text(DesktopStringKeys.desktop_handout_pdf_page, 2, 5)
+            )
+            assertEquals(
+                "Escritura: eBible.org",
+                DesktopStrings.text(DesktopStringKeys.desktop_handout_pdf_scripture_credit, "eBible.org")
+            )
+            assertEquals(
+                "Cirílico",
+                DesktopStrings.text(DesktopStringKeys.desktop_script_cyrillic)
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("de", requested = "de"))
+            assertEquals(
+                "Wörterbuch durchsuchen",
+                DesktopStrings.text(DesktopStringKeys.desktop_dictionary_search_a11y)
+            )
+            assertEquals(
+                "Seite 1 von 3",
+                DesktopStrings.text(DesktopStringKeys.desktop_handout_pdf_page, 1, 3)
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
     fun pseudoLocaleAccentsTextKeepsPlaceholdersAndSupportsPlurals() {
         assertEquals("[Ĥî {name}]", pseudoText("Hi {name}"))
         assertEquals("[Šéţţîñĝš]", pseudoText("Settings"))

@@ -120,9 +120,16 @@ fun DesktopNotebookScreen(
     var exportFailed by remember { mutableStateOf(false) }
     var exportedTarget by remember { mutableStateOf<File?>(null) }
     var exportedFolder by remember { mutableStateOf<File?>(null) }
-    val tabs = listOf("Notes", "Highlights", "Bookmarks")
+    val tabs = listOf(
+        DesktopStrings.text(DesktopStringKeys.app_tab_notes),
+        DesktopStrings.text(DesktopStringKeys.notebook_tab_highlights),
+        DesktopStrings.text(DesktopStringKeys.notebook_tab_bookmarks)
+    )
     val books = bible.books
-    val bookName: (Int) -> String = { id -> books.firstOrNull { it.id == id }?.name ?: "Book $id" }
+    val bookName: (Int) -> String = { id ->
+        books.firstOrNull { it.id == id }?.name
+            ?: DesktopStrings.text(DesktopStringKeys.desktop_notebook_book_fallback, id)
+    }
     val parsedQuery = remember(query, books) { NotebookSearch.parseReference(query, books) }
 
     fun clearExportNotice() {
@@ -136,7 +143,11 @@ fun DesktopNotebookScreen(
         clearExportNotice()
         val dialog = FileDialog(
             null as Frame?,
-            if (only == null) "Export notes as Markdown" else "Export note as Markdown",
+            if (only == null) {
+                DesktopStrings.text(DesktopStringKeys.export_share_notes)
+            } else {
+                DesktopStrings.text(DesktopStringKeys.desktop_notebook_export_note_dialog)
+            },
             FileDialog.SAVE
         )
         dialog.file = if (only == null) {
@@ -159,7 +170,10 @@ fun DesktopNotebookScreen(
         )
         val error = DesktopExports.writeText(markdown, target)
         if (error == null) {
-            exportMessage = "Exported Markdown to ${target.absolutePath}"
+            exportMessage = DesktopStrings.text(
+                DesktopStringKeys.desktop_notebook_exported,
+                target.absolutePath
+            )
             exportedTarget = target
             exportedFolder = target.absoluteFile.parentFile
             exportFailed = false
@@ -219,27 +233,32 @@ fun DesktopNotebookScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Notebook",
+                    DesktopStrings.text(DesktopStringKeys.notebook_title),
                     color = c.ink,
                     fontFamily = ReadingFont,
                     fontSize = DesktopType.title,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "${store.notes.size} notes · ${store.highlights.size} highlights · ${store.bookmarks.size} bookmarks",
+                    DesktopStrings.text(
+                        DesktopStringKeys.notebook_summary,
+                        store.notes.size,
+                        store.highlights.size,
+                        store.bookmarks.size
+                    ),
                     color = c.muted,
                     fontSize = DesktopType.body,
                     modifier = Modifier.padding(top = 2.dp)
                 )
                 Text(
-                    "Stored on this device only — no account, no cloud, no telemetry.",
+                    DesktopStrings.text(DesktopStringKeys.desktop_notebook_local_only),
                     color = c.muted,
                     fontSize = DesktopType.caption,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
             DesktopActionPill(
-                "Export Markdown",
+                DesktopStrings.text(DesktopStringKeys.sermons_export_markdown),
                 enabled = store.notes.isNotEmpty() || store.highlights.isNotEmpty() || store.bookmarks.isNotEmpty()
             ) { exportMarkdown() }
         }
@@ -257,9 +276,16 @@ fun DesktopNotebookScreen(
                 )
                 val folder = exportedFolder
                 if (!exportFailed && folder != null && folder.exists()) {
-                    NotebookLink("Open folder", "Open the export folder") {
+                    NotebookLink(
+                        DesktopStrings.text(DesktopStringKeys.desktop_settings_open_folder_link),
+                        DesktopStrings.text(DesktopStringKeys.desktop_notebook_open_folder_a11y)
+                    ) {
                         if (!DesktopLinks.openFolder(folder)) {
-                            exportMessage = "Could not open ${folder.absolutePath}. The file is at ${exportedTarget?.absolutePath ?: message}."
+                            exportMessage = DesktopStrings.text(
+                                DesktopStringKeys.desktop_notebook_open_folder_failed,
+                                folder.absolutePath,
+                                exportedTarget?.absolutePath ?: message
+                            )
                             exportFailed = true
                         }
                     }
@@ -282,7 +308,7 @@ fun DesktopNotebookScreen(
                     else -> store.bookmarks.size
                 }
                 Text(
-                    "$title ($count)",
+                    DesktopStrings.text(DesktopStringKeys.desktop_notebook_tab_count, title, count),
                     color = if (active) c.background else c.muted,
                     fontSize = DesktopType.label,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
@@ -293,7 +319,11 @@ fun DesktopNotebookScreen(
                         .selectable(selected = active, role = Role.Tab, onClick = { tab = index })
                         .semantics {
                             role = Role.Tab
-                            contentDescription = "$title tab, $count items"
+                            contentDescription = DesktopStrings.text(
+                                DesktopStringKeys.desktop_notebook_tab_a11y,
+                                title,
+                                count
+                            )
                             this.selected = active
                         }
                         .padding(horizontal = 18.dp, vertical = 9.dp)
@@ -307,8 +337,15 @@ fun DesktopNotebookScreen(
             onValueChange = { query = it },
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Search notebook" },
-            placeholder = { Text("Search notes or a reference…", fontSize = DesktopType.body) },
+                .semantics {
+                    contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_notebook_search_a11y)
+                },
+            placeholder = {
+                Text(
+                    DesktopStrings.text(DesktopStringKeys.notebook_search_placeholder),
+                    fontSize = DesktopType.body
+                )
+            },
             singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = DesktopType.bodyLarge, color = c.ink),
             colors = TextFieldDefaults.colors(
@@ -326,15 +363,15 @@ fun DesktopNotebookScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                if (filtering) "$matchCount ${if (matchCount == 1) "match" else "matches"}"
-                else "Note text or a reference like John 1:1",
+                if (filtering) DesktopStrings.plural(DesktopStringKeys.notebook_match_count, matchCount)
+                else DesktopStrings.text(DesktopStringKeys.notebook_search_hint),
                 color = c.muted,
                 fontSize = DesktopType.caption
             )
             Spacer(Modifier.weight(1f))
             if (query.isNotBlank() || selectedTag != null) {
                 Text(
-                    "Clear",
+                    DesktopStrings.text(DesktopStringKeys.common_action_clear),
                     color = c.accent,
                     fontSize = DesktopType.label,
                     fontWeight = FontWeight.Medium,
@@ -343,7 +380,7 @@ fun DesktopNotebookScreen(
                         .controlFocusRing(RoundedCornerShape(8.dp))
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Clear notebook search and tag filter"
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_notebook_clear_filter_a11y)
                         }
                         .clickable(role = Role.Button) {
                             query = ""
@@ -359,7 +396,10 @@ fun DesktopNotebookScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                NotebookTagChip("All", active = selectedTag == null) { selectedTag = null }
+                NotebookTagChip(
+                    DesktopStrings.text(DesktopStringKeys.common_action_all),
+                    active = selectedTag == null
+                ) { selectedTag = null }
                 tagOptions.forEach { tag ->
                     NotebookTagChip(tag, active = selectedTag == tag) {
                         selectedTag = if (selectedTag == tag) null else tag
@@ -438,9 +478,17 @@ private fun NotesList(
     val c = Emmaus.colors
     if (notes.isEmpty()) {
         if (filtering) {
-            NotebookEmpty("No matches", "Try another word, tag or reference.", onOpenRead)
+            NotebookEmpty(
+                DesktopStrings.text(DesktopStringKeys.notebook_no_matches),
+                DesktopStrings.text(DesktopStringKeys.desktop_notebook_no_matches_notes),
+                onOpenRead
+            )
         } else {
-            NotebookEmpty("No notes yet", "Select a verse in Read, then add a note from its action bar.", onOpenRead)
+            NotebookEmpty(
+                DesktopStrings.text(DesktopStringKeys.notebook_no_notes),
+                DesktopStrings.text(DesktopStringKeys.desktop_notebook_no_notes_body),
+                onOpenRead
+            )
         }
         return
     }
@@ -460,7 +508,13 @@ private fun NotesList(
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
                     .controlFocusRing(RoundedCornerShape(12.dp))
                     .semantics { role = Role.Button }
-                    .clickable(onClickLabel = "Open note on $label", role = Role.Button) {
+                    .clickable(
+                        onClickLabel = DesktopStrings.text(
+                            DesktopStringKeys.desktop_notebook_open_note_a11y,
+                            label
+                        ),
+                        role = Role.Button
+                    ) {
                         onOpen(note.book, note.chapter, note.verse)
                     }
                     .padding(14.dp)
@@ -473,11 +527,20 @@ private fun NotesList(
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f)
                     )
-                    NotebookLink("Edit", "Edit note on $label") { onEdit(note) }
+                    NotebookLink(
+                        DesktopStrings.text(DesktopStringKeys.desktop_notebook_action_edit),
+                        DesktopStrings.text(DesktopStringKeys.desktop_notebook_edit_note_a11y, label)
+                    ) { onEdit(note) }
                     Spacer(Modifier.width(4.dp))
-                    NotebookLink("Export", "Export note on $label") { onExport(note) }
+                    NotebookLink(
+                        DesktopStrings.text(DesktopStringKeys.common_action_export),
+                        DesktopStrings.text(DesktopStringKeys.desktop_notebook_export_note_a11y, label)
+                    ) { onExport(note) }
                     Spacer(Modifier.width(4.dp))
-                    NotebookLink("Delete", "Delete note on $label") {
+                    NotebookLink(
+                        DesktopStrings.text(DesktopStringKeys.common_action_delete),
+                        DesktopStrings.text(DesktopStringKeys.desktop_notebook_delete_note_a11y, label)
+                    ) {
                         store.deleteNote(note.book, note.chapter, note.verse)
                     }
                 }
@@ -514,7 +577,7 @@ private fun NotesList(
                 if (mentions > 0) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Mentioned in $mentions ${if (mentions == 1) "note" else "notes"}",
+                        DesktopStrings.plural(DesktopStringKeys.desktop_notebook_mentions, mentions),
                         color = c.muted,
                         fontSize = DesktopType.caption
                     )
@@ -549,9 +612,17 @@ private fun HighlightsList(
     val c = Emmaus.colors
     if (keys.isEmpty()) {
         if (filtering) {
-            NotebookEmpty("No matches", "Try another reference or clear the search.", onOpenRead)
+            NotebookEmpty(
+                DesktopStrings.text(DesktopStringKeys.notebook_no_matches),
+                DesktopStrings.text(DesktopStringKeys.notebook_no_matches_ref),
+                onOpenRead
+            )
         } else {
-            NotebookEmpty("No highlights", "Select a verse in Read and choose a highlight colour.", onOpenRead)
+            NotebookEmpty(
+                DesktopStrings.text(DesktopStringKeys.notebook_no_highlights),
+                DesktopStrings.text(DesktopStringKeys.desktop_notebook_no_highlights_body),
+                onOpenRead
+            )
         }
         return
     }
@@ -571,7 +642,13 @@ private fun HighlightsList(
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
                     .controlFocusRing(RoundedCornerShape(12.dp))
                     .semantics { role = Role.Button }
-                    .clickable(onClickLabel = "Open highlight on $label", role = Role.Button) {
+                    .clickable(
+                        onClickLabel = DesktopStrings.text(
+                            DesktopStringKeys.desktop_notebook_open_highlight_a11y,
+                            label
+                        ),
+                        role = Role.Button
+                    ) {
                         onOpen(book, chapter, verse)
                     }
                     .padding(14.dp),
@@ -600,7 +677,10 @@ private fun HighlightsList(
                         )
                     }
                 }
-                NotebookLink("Remove", "Remove highlight from $label") {
+                NotebookLink(
+                    DesktopStrings.text(DesktopStringKeys.desktop_notebook_remove_action),
+                    DesktopStrings.text(DesktopStringKeys.desktop_notebook_remove_highlight_a11y, label)
+                ) {
                     store.setHighlight(book, chapter, verse, null)
                 }
             }
@@ -621,9 +701,17 @@ private fun BookmarksList(
     val c = Emmaus.colors
     if (keys.isEmpty()) {
         if (filtering) {
-            NotebookEmpty("No matches", "Try another reference or clear the search.", onOpenRead)
+            NotebookEmpty(
+                DesktopStrings.text(DesktopStringKeys.notebook_no_matches),
+                DesktopStrings.text(DesktopStringKeys.notebook_no_matches_ref),
+                onOpenRead
+            )
         } else {
-            NotebookEmpty("No bookmarks", "Select a verse in Read and bookmark it from its action bar.", onOpenRead)
+            NotebookEmpty(
+                DesktopStrings.text(DesktopStringKeys.notebook_no_bookmarks),
+                DesktopStrings.text(DesktopStringKeys.desktop_notebook_no_bookmarks_body),
+                onOpenRead
+            )
         }
         return
     }
@@ -642,7 +730,13 @@ private fun BookmarksList(
                     .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
                     .controlFocusRing(RoundedCornerShape(12.dp))
                     .semantics { role = Role.Button }
-                    .clickable(onClickLabel = "Open bookmark on $label", role = Role.Button) {
+                    .clickable(
+                        onClickLabel = DesktopStrings.text(
+                            DesktopStringKeys.desktop_notebook_open_bookmark_a11y,
+                            label
+                        ),
+                        role = Role.Button
+                    ) {
                         onOpen(book, chapter, verse)
                     }
                     .padding(14.dp),
@@ -663,7 +757,10 @@ private fun BookmarksList(
                         )
                     }
                 }
-                NotebookLink("Remove", "Remove bookmark from $label") {
+                NotebookLink(
+                    DesktopStrings.text(DesktopStringKeys.desktop_notebook_remove_action),
+                    DesktopStrings.text(DesktopStringKeys.desktop_notebook_remove_bookmark_a11y, label)
+                ) {
                     store.setBookmark(book, chapter, verse, false)
                 }
             }
@@ -687,7 +784,10 @@ private fun NotebookTagChip(label: String, active: Boolean, onClick: () -> Unit)
             .semantics {
                 role = Role.RadioButton
                 this.selected = active
-                contentDescription = "Tag filter $label"
+                contentDescription = DesktopStrings.text(
+                    DesktopStringKeys.desktop_notebook_tag_filter_a11y,
+                    label
+                )
             }
             .padding(horizontal = 14.dp, vertical = 7.dp)
     )
@@ -722,8 +822,9 @@ private fun NotebookEmpty(title: String, message: String, onOpenRead: () -> Unit
             Spacer(Modifier.height(4.dp))
             Text(message, color = c.muted, fontSize = DesktopType.body, lineHeight = 22.sp)
             Spacer(Modifier.height(12.dp))
+            val openReader = DesktopStrings.text(DesktopStringKeys.notebook_open_reader)
             Text(
-                "Open the reader",
+                openReader,
                 color = c.accent,
                 fontSize = DesktopType.label,
                 fontWeight = FontWeight.Medium,
@@ -733,7 +834,7 @@ private fun NotebookEmpty(title: String, message: String, onOpenRead: () -> Unit
                     .controlFocusRing(RoundedCornerShape(8.dp))
                     .semantics {
                         role = Role.Button
-                        contentDescription = "Open the reader"
+                        contentDescription = openReader
                     }
                     .clickable(role = Role.Button, onClick = onOpenRead)
                     .padding(horizontal = 14.dp, vertical = 8.dp)
