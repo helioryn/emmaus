@@ -1648,6 +1648,15 @@
     "desktop_menu_stop_reading": {
       "text": "Vorlesen stoppen"
     },
+    "desktop_menu_url_failed": {
+      "args": [
+        {
+          "name": "url",
+          "type": "string"
+        }
+      ],
+      "text": "{url} konnte nicht geöffnet werden. Kopiere die Adresse in deinen Browser."
+    },
     "desktop_menu_welcome_tour": {
       "text": "Willkommenstour"
     },
@@ -2577,6 +2586,227 @@
         }
       ],
       "text": "{platform}-Vorschau"
+    },
+    "desktop_reader_appearance_a11y": {
+      "args": [
+        {
+          "name": "size",
+          "type": "int"
+        },
+        {
+          "name": "spacing",
+          "type": "int"
+        },
+        {
+          "name": "serif",
+          "type": "string"
+        }
+      ],
+      "text": "Leseerscheinung: Größe {size}, Zeilenabstand {spacing}, Serif: {serif}. Erscheinungsbild ändern"
+    },
+    "desktop_reader_back_history": {
+      "text": "Im Verlauf zurück"
+    },
+    "desktop_reader_change_book": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "text": "{book}. Buch wechseln"
+    },
+    "desktop_reader_change_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Kapitel {chapter}. Kapitel wechseln"
+    },
+    "desktop_reader_change_translation": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Übersetzung: {translation}. Übersetzung wechseln"
+    },
+    "desktop_reader_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Kapitel {chapter}"
+    },
+    "desktop_reader_chapter_unavailable": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Dieses Kapitel ist in {translation} nicht verfügbar."
+    },
+    "desktop_reader_close_study_panel": {
+      "text": "Studienpanel schließen"
+    },
+    "desktop_reader_decrease": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{label} verringern"
+    },
+    "desktop_reader_err_open_library": {
+      "args": [
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ],
+      "text": "Bibliothek konnte nicht geöffnet werden: {error}"
+    },
+    "desktop_reader_export": {
+      "text": "Exportieren…"
+    },
+    "desktop_reader_export_markdown_dialog": {
+      "text": "Kapitel-Handblatt als Markdown exportieren"
+    },
+    "desktop_reader_export_pdf_dialog": {
+      "text": "Kapitel-Handblatt als PDF exportieren"
+    },
+    "desktop_reader_exported_handout": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Handblatt exportiert nach {path}"
+    },
+    "desktop_reader_forward_history": {
+      "text": "Im Verlauf vor"
+    },
+    "desktop_reader_go_to": {
+      "text": "Gehe zu…"
+    },
+    "desktop_reader_handout_markdown_menu": {
+      "text": "Kapitel-Handblatt (Markdown)…"
+    },
+    "desktop_reader_handout_pdf_menu": {
+      "text": "Kapitel-Handblatt (PDF)…"
+    },
+    "desktop_reader_increase": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{label} erhöhen"
+    },
+    "desktop_reader_next_chapter": {
+      "text": "Nächstes Kapitel"
+    },
+    "desktop_reader_no_commentary": {
+      "text": "Kein Kommentar zu diesem Vers in der installierten Bibliothek."
+    },
+    "desktop_reader_not_installed_body": {
+      "text": "Diese Übersetzung ist ein kostenloser Download, damit die App klein bleibt. Installiere sie unter Übersetzungen & Pakete."
+    },
+    "desktop_reader_open_commentary_a11y": {
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{work} bei {reference} im Studientisch öffnen"
+    },
+    "desktop_reader_open_folder_failed": {
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "{folder} konnte nicht geöffnet werden. Die Datei liegt unter {file}."
+    },
+    "desktop_reader_open_note_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Notiz zu {reference} öffnen"
+    },
+    "desktop_reader_open_reference_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Referenz {reference} öffnen"
+    },
+    "desktop_reader_open_study_desk_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Studientisch bei {reference} öffnen"
+    },
+    "desktop_reader_opening_library": {
+      "text": "Bibliothek wird geöffnet…"
+    },
+    "desktop_reader_previous_chapter": {
+      "text": "Vorheriges Kapitel"
+    },
+    "desktop_reader_reading_appearance": {
+      "text": "Leseerscheinung"
+    },
+    "desktop_reader_select_book": {
+      "text": "Buch wählen"
+    },
+    "desktop_reader_select_verse_hint": {
+      "text": "Wähle einen Vers, um eine Notiz hinzuzufügen, ihn zu markieren, mit einem Lesezeichen zu versehen oder zu kopieren."
+    },
+    "desktop_reader_state_off": {
+      "text": "aus"
+    },
+    "desktop_reader_state_on": {
+      "text": "an"
+    },
+    "desktop_reader_stepper_value": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "text": "{label}: {value}"
     },
     "desktop_reading_log_add_dialog_title": {
       "text": "Lesung hinzufügen"

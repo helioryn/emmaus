@@ -633,6 +633,49 @@ class DesktopLocalizationTest {
     }
 
     @Test
+    fun readerKeysFollowLocale() {
+        try {
+            DesktopStrings.install(DesktopStringsState.load("es", requested = "es"))
+            assertEquals(
+                "Capítulo 1. Cambiar de capítulo",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_change_chapter, 1)
+            )
+            assertEquals(
+                "Capítulo 3",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_chapter, 3)
+            )
+            assertEquals(
+                "Este capítulo no está disponible en RVR.",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_chapter_unavailable, "RVR")
+            )
+            assertEquals(
+                "Abrir nota sobre Génesis 1:1",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_open_note_a11y, "Génesis 1:1")
+            )
+            assertEquals(
+                "ANTIGUO TESTAMENTO",
+                DesktopStrings.text(DesktopStringKeys.testament_old).uppercase()
+            )
+            assertEquals(
+                "No se pudo abrir https://example.org. Copia la dirección en tu navegador.",
+                DesktopStrings.text(DesktopStringKeys.desktop_menu_url_failed, "https://example.org")
+            )
+            assertEquals(
+                "No se pudo abrir la biblioteca: boom",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_err_open_library, "boom")
+            )
+
+            DesktopStrings.install(DesktopStringsState.load("fr", requested = "fr"))
+            assertEquals(
+                "Traduction : RVR. Changer de traduction",
+                DesktopStrings.text(DesktopStringKeys.desktop_reader_change_translation, "RVR")
+            )
+        } finally {
+            DesktopStrings.reset()
+        }
+    }
+
+    @Test
     fun pseudoLocaleAccentsTextKeepsPlaceholdersAndSupportsPlurals() {
         assertEquals("[Ĥî {name}]", pseudoText("Hi {name}"))
         assertEquals("[Šéţţîñĝš]", pseudoText("Settings"))

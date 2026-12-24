@@ -1650,6 +1650,15 @@
     "desktop_menu_stop_reading": {
       "text": "Stop reading"
     },
+    "desktop_menu_url_failed": {
+      "text": "Could not open {url}. Copy the address into your browser.",
+      "args": [
+        {
+          "name": "url",
+          "type": "string"
+        }
+      ]
+    },
     "desktop_menu_welcome_tour": {
       "text": "Welcome tour"
     },
@@ -2576,6 +2585,227 @@
       "args": [
         {
           "name": "platform",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_appearance_a11y": {
+      "text": "Reading appearance: size {size}, line spacing {spacing}, serif {serif}. Change appearance",
+      "args": [
+        {
+          "name": "size",
+          "type": "int"
+        },
+        {
+          "name": "spacing",
+          "type": "int"
+        },
+        {
+          "name": "serif",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_back_history": {
+      "text": "Back in history"
+    },
+    "desktop_reader_change_book": {
+      "text": "{book}. Change book",
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_change_chapter": {
+      "text": "Chapter {chapter}. Change chapter",
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_reader_change_translation": {
+      "text": "Translation: {translation}. Change translation",
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_chapter": {
+      "text": "Chapter {chapter}",
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ]
+    },
+    "desktop_reader_chapter_unavailable": {
+      "text": "This chapter is not available in {translation}.",
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_close_study_panel": {
+      "text": "Close study panel"
+    },
+    "desktop_reader_decrease": {
+      "text": "Decrease {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_err_open_library": {
+      "text": "Could not open the library: {error}",
+      "args": [
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_export": {
+      "text": "Export…"
+    },
+    "desktop_reader_export_markdown_dialog": {
+      "text": "Export chapter handout as Markdown"
+    },
+    "desktop_reader_export_pdf_dialog": {
+      "text": "Export chapter handout as PDF"
+    },
+    "desktop_reader_exported_handout": {
+      "text": "Exported handout to {path}",
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_forward_history": {
+      "text": "Forward in history"
+    },
+    "desktop_reader_go_to": {
+      "text": "Go to…"
+    },
+    "desktop_reader_handout_markdown_menu": {
+      "text": "Chapter handout (Markdown)…"
+    },
+    "desktop_reader_handout_pdf_menu": {
+      "text": "Chapter handout (PDF)…"
+    },
+    "desktop_reader_increase": {
+      "text": "Increase {label}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_next_chapter": {
+      "text": "Next chapter"
+    },
+    "desktop_reader_no_commentary": {
+      "text": "No commentary on this verse in the installed library."
+    },
+    "desktop_reader_not_installed_body": {
+      "text": "This translation is a free download, so the app stays small. Install it from Translations & packs."
+    },
+    "desktop_reader_open_commentary_a11y": {
+      "text": "Open {work} at {reference} in the Study desk",
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_open_folder_failed": {
+      "text": "Could not open {folder}. The file is at {file}.",
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_open_note_a11y": {
+      "text": "Open note on {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_open_reference_a11y": {
+      "text": "Open reference {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_open_study_desk_a11y": {
+      "text": "Open the Study desk at {reference}",
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ]
+    },
+    "desktop_reader_opening_library": {
+      "text": "Opening the library…"
+    },
+    "desktop_reader_previous_chapter": {
+      "text": "Previous chapter"
+    },
+    "desktop_reader_reading_appearance": {
+      "text": "Reading appearance"
+    },
+    "desktop_reader_select_book": {
+      "text": "Select book"
+    },
+    "desktop_reader_select_verse_hint": {
+      "text": "Select a verse to add a note, highlight, bookmark or copy it."
+    },
+    "desktop_reader_state_off": {
+      "text": "off"
+    },
+    "desktop_reader_state_on": {
+      "text": "on"
+    },
+    "desktop_reader_stepper_value": {
+      "text": "{label}: {value}",
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "value",
           "type": "string"
         }
       ]

@@ -7,11 +7,11 @@ files by hand.
 
 | Locale | Source file | Status |
 |---|---|---|
-| English | `localization/en.json` | Source of truth (`schema: 1`, 1479 keys) |
-| Spanish | `localization/es.json` | AI-drafted full table (1479/1479 keys), **pending native review** |
-| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1479/1479 keys), **pending native review** |
-| French | `localization/fr.json` | AI-drafted full table (1479/1479 keys), **pending native review** |
-| German | `localization/de.json` | AI-drafted full table (1479/1479 keys), **pending native review** |
+| English | `localization/en.json` | Source of truth (`schema: 1`, 1515 keys) |
+| Spanish | `localization/es.json` | AI-drafted full table (1515/1515 keys), **pending native review** |
+| Portuguese (Brazil) | `localization/pt-BR.json` | AI-drafted full table (1515/1515 keys), **pending native review** |
+| French | `localization/fr.json` | AI-drafted full table (1515/1515 keys), **pending native review** |
+| German | `localization/de.json` | AI-drafted full table (1515/1515 keys), **pending native review** |
 
 First-wave languages are Spanish, Portuguese (Brazil), French and German.
 Translations are AI-drafted from `en.json` against the biblical-term glossary
@@ -278,13 +278,20 @@ translation codes, licence names or attribution URLs.
 - **Library/pack store errors** (`DesktopLibrary.kt`/`DesktopPackStore.kt` —
   library download/checksum/size errors, pack import/validation/download/
   checksum errors) — pass 7.
-- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1479).
-- **Still hardcoded English (next slices):** desktop Reader
-  (`DesktopApp.kt`/`DesktopReading.kt` and reader helpers),
-  shared Markdown export headings/body layout (`NoteExport`/`Handout` data
-  models), and the remaining reader/help menus and widgets in
-  `DesktopApp.kt`/`DesktopDailyVerse.kt` (`DesktopKeybindings.kt` holds key
-  names/symbols, not prose).
+- **Reader** (`DesktopApp.kt` and the daily-verse widget — toolbar book/
+  chapter/translation menus, appearance menu/stepper labels and a11y, Go to/Export
+  handout dialogs and notices, history nav, not-installed/chapter-unavailable
+  states, chapter heading testaments and hint, study panel notes/mentions/
+  cross-references/commentary/interlinear sections and a11y, startup messages)
+  — pass 7.
+- First-wave drafts in es/pt-BR/fr/de now cover every `en.json` key (1515).
+- **Still hardcoded English (next slices):** shared Markdown export
+  headings/body layout (`NoteExport`/`Handout` data models — needs a
+  shared-data slice), shared `SermonTemplate` titles/summaries/prompts, desktop
+  Study desk prose (`DesktopStudyScreen.kt`) and About licence/attribution
+  prose (`DesktopAbout.kt`), plus format strings, reference examples and
+  translation codes in `DesktopApp.kt`/`DesktopReading.kt`/`DesktopDailyVerse.kt`
+  and data/setting keys in `DesktopKeybindings.kt` (not prose).
 - On macOS/iOS only the generated `L10nGenerated.swift` table and `L10n.swift`
   runtime exist; SwiftUI views are not migrated yet, there is no in-app
   language picker or `CFBundleLocalizations` entry, and `ios/project.yml` needs

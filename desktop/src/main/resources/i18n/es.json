@@ -1648,6 +1648,15 @@
     "desktop_menu_stop_reading": {
       "text": "Detener lectura"
     },
+    "desktop_menu_url_failed": {
+      "args": [
+        {
+          "name": "url",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo abrir {url}. Copia la dirección en tu navegador."
+    },
     "desktop_menu_welcome_tour": {
       "text": "Recorrido de bienvenida"
     },
@@ -2577,6 +2586,227 @@
         }
       ],
       "text": "Vista previa para {platform}"
+    },
+    "desktop_reader_appearance_a11y": {
+      "args": [
+        {
+          "name": "size",
+          "type": "int"
+        },
+        {
+          "name": "spacing",
+          "type": "int"
+        },
+        {
+          "name": "serif",
+          "type": "string"
+        }
+      ],
+      "text": "Apariencia de lectura: tamaño {size}, interlineado {spacing}, serif: {serif}. Cambiar apariencia"
+    },
+    "desktop_reader_back_history": {
+      "text": "Atrás en el historial"
+    },
+    "desktop_reader_change_book": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "text": "{book}. Cambiar de libro"
+    },
+    "desktop_reader_change_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Capítulo {chapter}. Cambiar de capítulo"
+    },
+    "desktop_reader_change_translation": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Traducción: {translation}. Cambiar traducción"
+    },
+    "desktop_reader_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Capítulo {chapter}"
+    },
+    "desktop_reader_chapter_unavailable": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Este capítulo no está disponible en {translation}."
+    },
+    "desktop_reader_close_study_panel": {
+      "text": "Cerrar panel de estudio"
+    },
+    "desktop_reader_decrease": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Reducir {label}"
+    },
+    "desktop_reader_err_open_library": {
+      "args": [
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo abrir la biblioteca: {error}"
+    },
+    "desktop_reader_export": {
+      "text": "Exportar…"
+    },
+    "desktop_reader_export_markdown_dialog": {
+      "text": "Exportar guía del capítulo como Markdown"
+    },
+    "desktop_reader_export_pdf_dialog": {
+      "text": "Exportar guía del capítulo como PDF"
+    },
+    "desktop_reader_exported_handout": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Guía exportada a {path}"
+    },
+    "desktop_reader_forward_history": {
+      "text": "Adelante en el historial"
+    },
+    "desktop_reader_go_to": {
+      "text": "Ir a…"
+    },
+    "desktop_reader_handout_markdown_menu": {
+      "text": "Guía del capítulo (Markdown)…"
+    },
+    "desktop_reader_handout_pdf_menu": {
+      "text": "Guía del capítulo (PDF)…"
+    },
+    "desktop_reader_increase": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Aumentar {label}"
+    },
+    "desktop_reader_next_chapter": {
+      "text": "Capítulo siguiente"
+    },
+    "desktop_reader_no_commentary": {
+      "text": "No hay comentarios sobre este versículo en la biblioteca instalada."
+    },
+    "desktop_reader_not_installed_body": {
+      "text": "Esta traducción es una descarga gratuita, para que la app siga siendo pequeña. Instálala desde Traducciones y paquetes."
+    },
+    "desktop_reader_open_commentary_a11y": {
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir {work} en {reference} en el escritorio de estudio"
+    },
+    "desktop_reader_open_folder_failed": {
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "No se pudo abrir {folder}. El archivo está en {file}."
+    },
+    "desktop_reader_open_note_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir nota sobre {reference}"
+    },
+    "desktop_reader_open_reference_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir referencia {reference}"
+    },
+    "desktop_reader_open_study_desk_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Abrir el escritorio de estudio en {reference}"
+    },
+    "desktop_reader_opening_library": {
+      "text": "Abriendo la biblioteca…"
+    },
+    "desktop_reader_previous_chapter": {
+      "text": "Capítulo anterior"
+    },
+    "desktop_reader_reading_appearance": {
+      "text": "Apariencia de lectura"
+    },
+    "desktop_reader_select_book": {
+      "text": "Elegir libro"
+    },
+    "desktop_reader_select_verse_hint": {
+      "text": "Selecciona un versículo para añadir una nota, resaltarlo, marcarlo o copiarlo."
+    },
+    "desktop_reader_state_off": {
+      "text": "no"
+    },
+    "desktop_reader_state_on": {
+      "text": "sí"
+    },
+    "desktop_reader_stepper_value": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "text": "{label}: {value}"
     },
     "desktop_reading_log_add_dialog_title": {
       "text": "Añadir lectura"

@@ -278,6 +278,7 @@ internal object DesktopStringKeys {
     const val desktop_menu_settings = "desktop_menu_settings"
     const val desktop_menu_source_repository = "desktop_menu_source_repository"
     const val desktop_menu_stop_reading = "desktop_menu_stop_reading"
+    const val desktop_menu_url_failed = "desktop_menu_url_failed"
     const val desktop_menu_welcome_tour = "desktop_menu_welcome_tour"
     const val desktop_milestone_a11y = "desktop_milestone_a11y"
     const val desktop_milestone_dismiss_a11y = "desktop_milestone_dismiss_a11y"
@@ -438,6 +439,41 @@ internal object DesktopStringKeys {
     const val desktop_plans_view_plan = "desktop_plans_view_plan"
     const val desktop_plans_view_plan_short = "desktop_plans_view_plan_short"
     const val desktop_platform_preview = "desktop_platform_preview"
+    const val desktop_reader_appearance_a11y = "desktop_reader_appearance_a11y"
+    const val desktop_reader_back_history = "desktop_reader_back_history"
+    const val desktop_reader_change_book = "desktop_reader_change_book"
+    const val desktop_reader_change_chapter = "desktop_reader_change_chapter"
+    const val desktop_reader_change_translation = "desktop_reader_change_translation"
+    const val desktop_reader_chapter = "desktop_reader_chapter"
+    const val desktop_reader_chapter_unavailable = "desktop_reader_chapter_unavailable"
+    const val desktop_reader_close_study_panel = "desktop_reader_close_study_panel"
+    const val desktop_reader_decrease = "desktop_reader_decrease"
+    const val desktop_reader_err_open_library = "desktop_reader_err_open_library"
+    const val desktop_reader_export = "desktop_reader_export"
+    const val desktop_reader_export_markdown_dialog = "desktop_reader_export_markdown_dialog"
+    const val desktop_reader_export_pdf_dialog = "desktop_reader_export_pdf_dialog"
+    const val desktop_reader_exported_handout = "desktop_reader_exported_handout"
+    const val desktop_reader_forward_history = "desktop_reader_forward_history"
+    const val desktop_reader_go_to = "desktop_reader_go_to"
+    const val desktop_reader_handout_markdown_menu = "desktop_reader_handout_markdown_menu"
+    const val desktop_reader_handout_pdf_menu = "desktop_reader_handout_pdf_menu"
+    const val desktop_reader_increase = "desktop_reader_increase"
+    const val desktop_reader_next_chapter = "desktop_reader_next_chapter"
+    const val desktop_reader_no_commentary = "desktop_reader_no_commentary"
+    const val desktop_reader_not_installed_body = "desktop_reader_not_installed_body"
+    const val desktop_reader_open_commentary_a11y = "desktop_reader_open_commentary_a11y"
+    const val desktop_reader_open_folder_failed = "desktop_reader_open_folder_failed"
+    const val desktop_reader_open_note_a11y = "desktop_reader_open_note_a11y"
+    const val desktop_reader_open_reference_a11y = "desktop_reader_open_reference_a11y"
+    const val desktop_reader_open_study_desk_a11y = "desktop_reader_open_study_desk_a11y"
+    const val desktop_reader_opening_library = "desktop_reader_opening_library"
+    const val desktop_reader_previous_chapter = "desktop_reader_previous_chapter"
+    const val desktop_reader_reading_appearance = "desktop_reader_reading_appearance"
+    const val desktop_reader_select_book = "desktop_reader_select_book"
+    const val desktop_reader_select_verse_hint = "desktop_reader_select_verse_hint"
+    const val desktop_reader_state_off = "desktop_reader_state_off"
+    const val desktop_reader_state_on = "desktop_reader_state_on"
+    const val desktop_reader_stepper_value = "desktop_reader_stepper_value"
     const val desktop_reading_log_add_dialog_title = "desktop_reading_log_add_dialog_title"
     const val desktop_reading_log_back_a11y = "desktop_reading_log_back_a11y"
     const val desktop_reading_log_chapters_line = "desktop_reading_log_chapters_line"
@@ -1490,7 +1526,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1479)
+        val map = LinkedHashMap<String, DesktopString>(1515)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1764,6 +1800,7 @@ internal object DesktopStringsGenerated {
         map["desktop_menu_settings"] = DesktopString(text = "Settings…")
         map["desktop_menu_source_repository"] = DesktopString(text = "Source repository")
         map["desktop_menu_stop_reading"] = DesktopString(text = "Stop reading")
+        map["desktop_menu_url_failed"] = DesktopString(args = listOf(DesktopArg("url", "string")), text = "Could not open {url}. Copy the address into your browser.")
         map["desktop_menu_welcome_tour"] = DesktopString(text = "Welcome tour")
         map["desktop_milestone_a11y"] = DesktopString(args = listOf(DesktopArg("title", "string")), text = "Milestone: {title}")
         map["desktop_milestone_dismiss_a11y"] = DesktopString(text = "Dismiss milestone celebration")
@@ -1924,6 +1961,41 @@ internal object DesktopStringsGenerated {
         map["desktop_plans_view_plan"] = DesktopString(text = "View plan →")
         map["desktop_plans_view_plan_short"] = DesktopString(text = "View plan")
         map["desktop_platform_preview"] = DesktopString(args = listOf(DesktopArg("platform", "string")), text = "{platform} preview")
+        map["desktop_reader_appearance_a11y"] = DesktopString(args = listOf(DesktopArg("size", "int"), DesktopArg("spacing", "int"), DesktopArg("serif", "string")), text = "Reading appearance: size {size}, line spacing {spacing}, serif {serif}. Change appearance")
+        map["desktop_reader_back_history"] = DesktopString(text = "Back in history")
+        map["desktop_reader_change_book"] = DesktopString(args = listOf(DesktopArg("book", "string")), text = "{book}. Change book")
+        map["desktop_reader_change_chapter"] = DesktopString(args = listOf(DesktopArg("chapter", "int")), text = "Chapter {chapter}. Change chapter")
+        map["desktop_reader_change_translation"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "Translation: {translation}. Change translation")
+        map["desktop_reader_chapter"] = DesktopString(args = listOf(DesktopArg("chapter", "int")), text = "Chapter {chapter}")
+        map["desktop_reader_chapter_unavailable"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
+        map["desktop_reader_close_study_panel"] = DesktopString(text = "Close study panel")
+        map["desktop_reader_decrease"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Decrease {label}")
+        map["desktop_reader_err_open_library"] = DesktopString(args = listOf(DesktopArg("error", "string")), text = "Could not open the library: {error}")
+        map["desktop_reader_export"] = DesktopString(text = "Export…")
+        map["desktop_reader_export_markdown_dialog"] = DesktopString(text = "Export chapter handout as Markdown")
+        map["desktop_reader_export_pdf_dialog"] = DesktopString(text = "Export chapter handout as PDF")
+        map["desktop_reader_exported_handout"] = DesktopString(args = listOf(DesktopArg("path", "string")), text = "Exported handout to {path}")
+        map["desktop_reader_forward_history"] = DesktopString(text = "Forward in history")
+        map["desktop_reader_go_to"] = DesktopString(text = "Go to…")
+        map["desktop_reader_handout_markdown_menu"] = DesktopString(text = "Chapter handout (Markdown)…")
+        map["desktop_reader_handout_pdf_menu"] = DesktopString(text = "Chapter handout (PDF)…")
+        map["desktop_reader_increase"] = DesktopString(args = listOf(DesktopArg("label", "string")), text = "Increase {label}")
+        map["desktop_reader_next_chapter"] = DesktopString(text = "Next chapter")
+        map["desktop_reader_no_commentary"] = DesktopString(text = "No commentary on this verse in the installed library.")
+        map["desktop_reader_not_installed_body"] = DesktopString(text = "This translation is a free download, so the app stays small. Install it from Translations & packs.")
+        map["desktop_reader_open_commentary_a11y"] = DesktopString(args = listOf(DesktopArg("work", "string"), DesktopArg("reference", "string")), text = "Open {work} at {reference} in the Study desk")
+        map["desktop_reader_open_folder_failed"] = DesktopString(args = listOf(DesktopArg("folder", "string"), DesktopArg("file", "string")), text = "Could not open {folder}. The file is at {file}.")
+        map["desktop_reader_open_note_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Open note on {reference}")
+        map["desktop_reader_open_reference_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Open reference {reference}")
+        map["desktop_reader_open_study_desk_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Open the Study desk at {reference}")
+        map["desktop_reader_opening_library"] = DesktopString(text = "Opening the library…")
+        map["desktop_reader_previous_chapter"] = DesktopString(text = "Previous chapter")
+        map["desktop_reader_reading_appearance"] = DesktopString(text = "Reading appearance")
+        map["desktop_reader_select_book"] = DesktopString(text = "Select book")
+        map["desktop_reader_select_verse_hint"] = DesktopString(text = "Select a verse to add a note, highlight, bookmark or copy it.")
+        map["desktop_reader_state_off"] = DesktopString(text = "off")
+        map["desktop_reader_state_on"] = DesktopString(text = "on")
+        map["desktop_reader_stepper_value"] = DesktopString(args = listOf(DesktopArg("label", "string"), DesktopArg("value", "string")), text = "{label}: {value}")
         map["desktop_reading_log_add_dialog_title"] = DesktopString(text = "Add reading")
         map["desktop_reading_log_back_a11y"] = DesktopString(text = "Back to Journey")
         map["desktop_reading_log_chapters_line"] = DesktopString(args = listOf(DesktopArg("read", "int"), DesktopArg("total", "int"), DesktopArg("finished", "int"), DesktopArg("books", "int")), text = "{read} of {total} chapters · {finished} of {books} books finished")

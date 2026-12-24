@@ -1648,6 +1648,15 @@
     "desktop_menu_stop_reading": {
       "text": "Arrêter la lecture"
     },
+    "desktop_menu_url_failed": {
+      "args": [
+        {
+          "name": "url",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible d’ouvrir {url}. Copiez l’adresse dans votre navigateur."
+    },
     "desktop_menu_welcome_tour": {
       "text": "Visite de bienvenue"
     },
@@ -2577,6 +2586,227 @@
         }
       ],
       "text": "Aperçu {platform}"
+    },
+    "desktop_reader_appearance_a11y": {
+      "args": [
+        {
+          "name": "size",
+          "type": "int"
+        },
+        {
+          "name": "spacing",
+          "type": "int"
+        },
+        {
+          "name": "serif",
+          "type": "string"
+        }
+      ],
+      "text": "Apparence de lecture : taille {size}, interligne {spacing}, serif : {serif}. Changer l’apparence"
+    },
+    "desktop_reader_back_history": {
+      "text": "Retour dans l’historique"
+    },
+    "desktop_reader_change_book": {
+      "args": [
+        {
+          "name": "book",
+          "type": "string"
+        }
+      ],
+      "text": "{book}. Changer de livre"
+    },
+    "desktop_reader_change_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Chapitre {chapter}. Changer de chapitre"
+    },
+    "desktop_reader_change_translation": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Traduction : {translation}. Changer de traduction"
+    },
+    "desktop_reader_chapter": {
+      "args": [
+        {
+          "name": "chapter",
+          "type": "int"
+        }
+      ],
+      "text": "Chapitre {chapter}"
+    },
+    "desktop_reader_chapter_unavailable": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Ce chapitre n’est pas disponible dans {translation}."
+    },
+    "desktop_reader_close_study_panel": {
+      "text": "Fermer le panneau d’étude"
+    },
+    "desktop_reader_decrease": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Réduire {label}"
+    },
+    "desktop_reader_err_open_library": {
+      "args": [
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible d’ouvrir la bibliothèque : {error}"
+    },
+    "desktop_reader_export": {
+      "text": "Exporter…"
+    },
+    "desktop_reader_export_markdown_dialog": {
+      "text": "Exporter la fiche du chapitre en Markdown"
+    },
+    "desktop_reader_export_pdf_dialog": {
+      "text": "Exporter la fiche du chapitre en PDF"
+    },
+    "desktop_reader_exported_handout": {
+      "args": [
+        {
+          "name": "path",
+          "type": "string"
+        }
+      ],
+      "text": "Fiche exportée vers {path}"
+    },
+    "desktop_reader_forward_history": {
+      "text": "Avancer dans l’historique"
+    },
+    "desktop_reader_go_to": {
+      "text": "Aller à…"
+    },
+    "desktop_reader_handout_markdown_menu": {
+      "text": "Fiche du chapitre (Markdown)…"
+    },
+    "desktop_reader_handout_pdf_menu": {
+      "text": "Fiche du chapitre (PDF)…"
+    },
+    "desktop_reader_increase": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Augmenter {label}"
+    },
+    "desktop_reader_next_chapter": {
+      "text": "Chapitre suivant"
+    },
+    "desktop_reader_no_commentary": {
+      "text": "Aucun commentaire sur ce verset dans la bibliothèque installée."
+    },
+    "desktop_reader_not_installed_body": {
+      "text": "Cette traduction est un téléchargement gratuit, pour que l’application reste légère. Installez-la dans Traductions et packs."
+    },
+    "desktop_reader_open_commentary_a11y": {
+      "args": [
+        {
+          "name": "work",
+          "type": "string"
+        },
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir {work} sur {reference} dans le bureau d’étude"
+    },
+    "desktop_reader_open_folder_failed": {
+      "args": [
+        {
+          "name": "folder",
+          "type": "string"
+        },
+        {
+          "name": "file",
+          "type": "string"
+        }
+      ],
+      "text": "Impossible d’ouvrir {folder}. Le fichier se trouve dans {file}."
+    },
+    "desktop_reader_open_note_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir la note sur {reference}"
+    },
+    "desktop_reader_open_reference_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir la référence {reference}"
+    },
+    "desktop_reader_open_study_desk_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Ouvrir le bureau d’étude sur {reference}"
+    },
+    "desktop_reader_opening_library": {
+      "text": "Ouverture de la bibliothèque…"
+    },
+    "desktop_reader_previous_chapter": {
+      "text": "Chapitre précédent"
+    },
+    "desktop_reader_reading_appearance": {
+      "text": "Apparence de lecture"
+    },
+    "desktop_reader_select_book": {
+      "text": "Choisir un livre"
+    },
+    "desktop_reader_select_verse_hint": {
+      "text": "Sélectionnez un verset pour ajouter une note, le surligner, le mettre en signet ou le copier."
+    },
+    "desktop_reader_state_off": {
+      "text": "non"
+    },
+    "desktop_reader_state_on": {
+      "text": "oui"
+    },
+    "desktop_reader_stepper_value": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
+      "text": "{label} : {value}"
     },
     "desktop_reading_log_add_dialog_title": {
       "text": "Ajouter une lecture"
