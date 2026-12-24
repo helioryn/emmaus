@@ -55,6 +55,13 @@ Out of scope:
 - **Android updates** must have the same package name and signing certificate as the
   installed app and a higher `versionCode`; GitHub's SHA-256 digest is required and
   verified, so an update without a digest is refused (fail closed).
+- **Android release signing** passes the keystore passwords to Gradle through the
+  environment, not `-P` command-line arguments. After `apksigner verify --print-certs`
+  the release workflow requires exactly one signer certificate whose SHA-256 matches
+  the repository variable `EMMAUS_APK_CERT_SHA256` (the sideload key's certificate
+  digest); an unset variable or a mismatch fails the build before upload (fail
+  closed). Maintainers set the variable once to the digest from
+  `apksigner verify --print-certs` on a published APK.
 - **macOS updates** use Sparkle 2.10.1 with EdDSA-signed archives. The app now sets
   `SURequireSignedFeed`, so an unsigned appcast item is refused. The DMG itself is
   ad-hoc signed and not notarized yet; Gatekeeper trust for the first install comes
