@@ -301,6 +301,19 @@ enum ReferenceParser {
         return (book: book, chapter: chapter, verse: verse)
     }
 
+    /// Resolves a raw book name/abbreviation (already lowercased or as typed)
+    /// to its book id, or nil when it is not a known name/alias.
+    static func bookId(forRawBook input: String) -> Int? {
+        var name = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            .replacingOccurrences(of: ".", with: "")
+        name = name.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+        guard !name.isEmpty else { return nil }
+        if let first = name.first, "123".contains(first), !name.contains(" ") {
+            name = String(first) + " " + name.dropFirst()
+        }
+        return alias[name] ?? alias[name.replacingOccurrences(of: " ", with: "")]
+    }
+
     /// Drops a verse that is not in the translation, so opening "John 3:99"
     /// lands on the chapter without selecting or recording an invalid verse.
     static func validated(

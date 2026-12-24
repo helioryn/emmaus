@@ -74,6 +74,25 @@ struct SermonsView: View {
             .padding(.horizontal, 14)
             .padding(.top, 16)
 
+            Button {
+                app.section = .sermonNotes
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "note.text")
+                        .font(.system(size: 10))
+                    Text("Sermon notes")
+                        .font(.system(size: 10.5, weight: .medium))
+                }
+                .foregroundColor(t.accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 14)
+            .help("Notes during the service")
+            .accessibilityLabel("Open Sermon notes")
+
             if user.sermons.isEmpty {
                 Text("Nothing here yet. Start from a template.")
                     .font(.system(size: 11))
