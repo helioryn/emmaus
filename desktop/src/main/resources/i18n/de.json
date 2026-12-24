@@ -867,6 +867,21 @@
         "other": "Hinweis: {count} verschiedene Codepunkte aus nicht unterstützten Schriftsystemen ({scripts}) konnten nicht mit der mitgelieferten Schrift dargestellt werden und wurden durch \"?\" ersetzt (z. B. {sample})."
       }
     },
+    "desktop_highlight_colour_a11y": {
+      "args": [
+        {
+          "name": "color",
+          "type": "string"
+        }
+      ],
+      "text": "Markierungsfarbe {color}"
+    },
+    "desktop_highlight_removed_feedback": {
+      "text": "Markierung entfernt"
+    },
+    "desktop_highlight_saved_feedback": {
+      "text": "Markierung gespeichert"
+    },
     "desktop_home_continue_a11y": {
       "args": [
         {
@@ -1064,6 +1079,81 @@
     "desktop_nav_study": {
       "text": "Studientisch"
     },
+    "desktop_note_add_tag": {
+      "text": "Tag hinzufügen"
+    },
+    "desktop_note_add_tag_button": {
+      "text": "Tag hinzufügen"
+    },
+    "desktop_note_add_tag_placeholder": {
+      "text": "Tag hinzufügen…"
+    },
+    "desktop_note_cancel_a11y": {
+      "text": "Notizbearbeitung abbrechen"
+    },
+    "desktop_note_close_a11y": {
+      "text": "Notizeditor schließen"
+    },
+    "desktop_note_delete": {
+      "text": "Notiz löschen"
+    },
+    "desktop_note_delete_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Notiz zu {reference} löschen"
+    },
+    "desktop_note_dialog_title": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Notiz zu {reference}"
+    },
+    "desktop_note_local_only": {
+      "text": "Nur auf diesem Gerät gespeichert. Nichts wird hochgeladen."
+    },
+    "desktop_note_placeholder": {
+      "text": "Schreibe deine Notiz…"
+    },
+    "desktop_note_remove_tag_a11y": {
+      "args": [
+        {
+          "name": "tag",
+          "type": "string"
+        }
+      ],
+      "text": "Tag {tag} entfernen"
+    },
+    "desktop_note_save": {
+      "text": "Notiz speichern"
+    },
+    "desktop_note_save_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Notiz zu {reference} speichern"
+    },
+    "desktop_note_tags_note": {
+      "text": "Tags bleiben beim Vers, auch wenn der Notiztext geleert wird."
+    },
+    "desktop_note_text_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Notiztext für {reference}"
+    },
     "desktop_notebook_action_edit": {
       "text": "Bearbeiten"
     },
@@ -1247,6 +1337,15 @@
       ],
       "text": "Tag-Filter {label}"
     },
+    "desktop_open_a11y": {
+      "args": [
+        {
+          "name": "title",
+          "type": "string"
+        }
+      ],
+      "text": "{title} öffnen"
+    },
     "desktop_open_milestone_a11y": {
       "args": [
         {
@@ -1255,6 +1354,51 @@
         }
       ],
       "text": "{title} öffnen"
+    },
+    "desktop_pack_prompt_also": {
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ],
+      "text": " Du kannst es auch jetzt in {fallback} öffnen."
+    },
+    "desktop_pack_prompt_install": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "installiere das Übersetzungspaket {code} (kostenlos, mit einem Klick)."
+    },
+    "desktop_pack_prompt_not_installed": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{translation} ist nicht installiert"
+    },
+    "desktop_pack_prompt_to_open": {
+      "args": [
+        {
+          "name": "target",
+          "type": "string"
+        }
+      ],
+      "text": "Um {target} zu öffnen, "
+    },
+    "desktop_pack_prompt_use": {
+      "args": [
+        {
+          "name": "fallback",
+          "type": "string"
+        }
+      ],
+      "text": "{fallback} verwenden"
     },
     "desktop_packs_available": {
       "text": "Verfügbare Pakete"
@@ -1471,6 +1615,266 @@
     },
     "desktop_script_thai": {
       "text": "Thailändisch"
+    },
+    "desktop_search_all_installed_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Alle installierten ({count})"
+    },
+    "desktop_search_all_installed_lower": {
+      "text": "alle installierten Übersetzungen"
+    },
+    "desktop_search_all_translations_count": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Alle installierten Übersetzungen ({count})"
+    },
+    "desktop_search_bible_reference_a11y": {
+      "text": "Bibelstelle"
+    },
+    "desktop_search_clear_history": {
+      "text": "Verlauf löschen"
+    },
+    "desktop_search_empty_body": {
+      "text": "Probiere weniger Wörter, einen anderen Bereich oder eine andere Übersetzung."
+    },
+    "desktop_search_go_to_reference_eyebrow": {
+      "text": "ZUR STELLE GEHEN"
+    },
+    "desktop_search_input_a11y": {
+      "text": "Die Bibel nach einem Wort, einer Phrase, Strong-Nummer oder Stelle durchsuchen"
+    },
+    "desktop_search_kjv_usage": {
+      "args": [
+        {
+          "name": "usage",
+          "type": "string"
+        }
+      ],
+      "text": "Verwendung in der KJV: {usage}"
+    },
+    "desktop_search_library_failed": {
+      "args": [
+        {
+          "name": "error",
+          "type": "string"
+        }
+      ],
+      "text": "Die Bibliothek konnte nicht durchsucht werden ({error})."
+    },
+    "desktop_search_load_more": {
+      "text": "Mehr laden"
+    },
+    "desktop_search_loading_more": {
+      "text": "Weitere Ergebnisse werden geladen…"
+    },
+    "desktop_search_loading_more_a11y": {
+      "text": "Weitere Ergebnisse werden geladen"
+    },
+    "desktop_search_manage_packs": {
+      "text": "Pakete verwalten…"
+    },
+    "desktop_search_mode_a11y": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Suchübersetzung: {label}. Suchübersetzung ändern"
+    },
+    "desktop_search_mode_menu": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "{label}  ▾"
+    },
+    "desktop_search_more_matches": {
+      "text": "Weitere Treffer sind möglich."
+    },
+    "desktop_search_no_text": {
+      "text": "Kein Text verfügbar."
+    },
+    "desktop_search_no_translations": {
+      "text": "Es sind keine Übersetzungen installiert."
+    },
+    "desktop_search_open_hit_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        },
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} öffnen, {translation}"
+    },
+    "desktop_search_placeholder": {
+      "text": "Wort, Phrase, Strong-Nummer oder Stelle…"
+    },
+    "desktop_search_press_enter": {
+      "args": [
+        {
+          "name": "translation",
+          "type": "string"
+        }
+      ],
+      "text": "Drücke Enter oder klicke, um in {translation} zu öffnen."
+    },
+    "desktop_search_recent_searches": {
+      "text": "Letzte Suchen"
+    },
+    "desktop_search_reference_hint": {
+      "text": "Gib ein Buch und ein Kapitel ein, optional mit Vers."
+    },
+    "desktop_search_results_for": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "text": " für „{query}“"
+    },
+    "desktop_search_scope_line": {
+      "args": [
+        {
+          "name": "scope",
+          "type": "string"
+        },
+        {
+          "name": "target",
+          "type": "string"
+        }
+      ],
+      "text": "Bereich: {scope} · {target}"
+    },
+    "desktop_search_searching": {
+      "text": "Suche…"
+    },
+    "desktop_search_section_strongs": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Strong · {count}"
+    },
+    "desktop_search_show_all": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Alle {count} anzeigen"
+    },
+    "desktop_search_show_fewer": {
+      "text": "Weniger anzeigen"
+    },
+    "desktop_search_showing_first": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "Erste {count} Vers-Treffer werden angezeigt"
+    },
+    "desktop_search_subtitle_all": {
+      "args": [
+        {
+          "name": "count",
+          "type": "int"
+        }
+      ],
+      "text": "{count} installierte Übersetzungen durchsuchen, dazu Kommentar, Wörterbuch und Strong."
+    },
+    "desktop_search_subtitle_single": {
+      "args": [
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "text": "Suche in {label}, dazu Kommentar, Wörterbuch und Strong."
+    },
+    "desktop_search_suggest_grace": {
+      "text": "Gnade"
+    },
+    "desktop_search_suggest_in_the_beginning": {
+      "text": "\"Am Anfang\""
+    },
+    "desktop_search_suggest_love": {
+      "text": "Liebe"
+    },
+    "desktop_search_suggest_shepherd": {
+      "text": "Hirte"
+    },
+    "desktop_search_tip_accents_example": {
+      "text": "אלהים finds אֱלֹהִים"
+    },
+    "desktop_search_tip_accents_title": {
+      "text": "Punkte und Akzente sind optional"
+    },
+    "desktop_search_tip_and_or_example": {
+      "text": "faith AND works"
+    },
+    "desktop_search_tip_and_or_title": {
+      "text": "Kombiniere Wörter mit AND / OR"
+    },
+    "desktop_search_tip_quotes_example": {
+      "text": "\"the Lord is my shepherd\""
+    },
+    "desktop_search_tip_quotes_title": {
+      "text": "Anführungszeichen suchen eine genaue Phrase"
+    },
+    "desktop_search_tip_reference_example": {
+      "text": "John 3:16 or Ps 23"
+    },
+    "desktop_search_tip_reference_title": {
+      "text": "Springe direkt zu einem Vers"
+    },
+    "desktop_search_tip_stem_example": {
+      "text": "lov* finds love, loved, loving"
+    },
+    "desktop_search_tip_stem_title": {
+      "text": "Setze einen Stern hinter einen Wortstamm"
+    },
+    "desktop_search_tip_strongs_example": {
+      "text": "G26 or H430"
+    },
+    "desktop_search_tip_strongs_title": {
+      "text": "Suche eine Strong-Nummer"
+    },
+    "desktop_search_tips": {
+      "text": "Tipps"
+    },
+    "desktop_search_translation_not_installed": {
+      "args": [
+        {
+          "name": "short",
+          "type": "string"
+        }
+      ],
+      "text": "{short} ist nicht installiert. Installiere das Paket über Übersetzungen & Pakete oder durchsuche alle installierten Übersetzungen."
+    },
+    "desktop_search_updating_results": {
+      "text": "Ergebnisse werden aktualisiert"
     },
     "desktop_settings_about_licences": {
       "text": "Über, Lizenzen & Unterstützung"
@@ -2075,6 +2479,183 @@
         }
       ],
       "text": "Emmaus {version} ist auf dem neuesten Stand."
+    },
+    "desktop_verse_bookmark": {
+      "text": "Merken"
+    },
+    "desktop_verse_bookmark_add_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Lesezeichen für {reference} setzen"
+    },
+    "desktop_verse_bookmark_added_feedback": {
+      "text": "Lesezeichen gesetzt"
+    },
+    "desktop_verse_bookmark_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Lesezeichen von {reference} entfernen"
+    },
+    "desktop_verse_bookmarked_active": {
+      "text": "Gemerkt ✓"
+    },
+    "desktop_verse_bookmarked_state": {
+      "text": "Lesezeichen gesetzt"
+    },
+    "desktop_verse_choosing_colour_state": {
+      "text": "Farbe wird gewählt"
+    },
+    "desktop_verse_close_colours_a11y": {
+      "text": "Markierungsfarben schließen"
+    },
+    "desktop_verse_copy_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Text von {reference} kopieren"
+    },
+    "desktop_verse_copy_failed": {
+      "text": "Kopieren nicht möglich"
+    },
+    "desktop_verse_highlight": {
+      "text": "Markieren"
+    },
+    "desktop_verse_highlight_active": {
+      "text": "Markiert ✓"
+    },
+    "desktop_verse_highlight_add_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} markieren"
+    },
+    "desktop_verse_highlight_change_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Markierung zu {reference} ändern oder entfernen"
+    },
+    "desktop_verse_highlighted_state": {
+      "text": "Markiert"
+    },
+    "desktop_verse_memorise": {
+      "text": "Auswendig lernen"
+    },
+    "desktop_verse_memorise_active": {
+      "text": "Auswendig ✓"
+    },
+    "desktop_verse_memorise_not_saved_state": {
+      "text": "Nicht für die Merkpraxis gespeichert"
+    },
+    "desktop_verse_memorise_remove_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} aus der Merkpraxis entfernen"
+    },
+    "desktop_verse_memorise_removed_feedback": {
+      "text": "Aus der Merkpraxis entfernt"
+    },
+    "desktop_verse_memorise_save_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} für die Merkpraxis speichern"
+    },
+    "desktop_verse_memorise_saved_state": {
+      "text": "Für die Merkpraxis gespeichert"
+    },
+    "desktop_verse_no_highlight": {
+      "text": "Keine Markierung"
+    },
+    "desktop_verse_no_text": {
+      "text": "Der Verstext ist nicht verfügbar"
+    },
+    "desktop_verse_not_bookmarked_state": {
+      "text": "Kein Lesezeichen"
+    },
+    "desktop_verse_not_highlighted_state": {
+      "text": "Nicht markiert"
+    },
+    "desktop_verse_not_reading_state": {
+      "text": "Wird nicht vorgelesen"
+    },
+    "desktop_verse_note_add": {
+      "text": "Notiz hinzufügen"
+    },
+    "desktop_verse_note_add_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Notiz zu {reference} hinzufügen"
+    },
+    "desktop_verse_note_edit": {
+      "text": "Notiz bearbeiten"
+    },
+    "desktop_verse_note_edit_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Notiz zu {reference} bearbeiten"
+    },
+    "desktop_verse_read_aloud_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "{reference} vorlesen"
+    },
+    "desktop_verse_reading_state": {
+      "text": "Wird vorgelesen"
+    },
+    "desktop_verse_remove_highlight_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Markierung von {reference} entfernen"
+    },
+    "desktop_verse_share_card_a11y": {
+      "args": [
+        {
+          "name": "reference",
+          "type": "string"
+        }
+      ],
+      "text": "Vorschau und Speichern einer Teilen-Karte für {reference}"
     },
     "desktop_version_line": {
       "args": [

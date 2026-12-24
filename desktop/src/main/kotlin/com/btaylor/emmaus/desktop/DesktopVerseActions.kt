@@ -88,10 +88,6 @@ object DesktopHighlights {
 
 /** Small pure helpers for the verse action bar, kept apart so they can be tested. */
 object DesktopVerseActions {
-    const val ACTION_NOTE = "Add a note"
-    const val ACTION_EDIT_NOTE = "Edit note"
-    const val ACTION_COPY = "Copy verse"
-
     /** Same text Android copies: reference · translation, then the verse. */
     fun copyText(reference: String, translationName: String, text: String): String =
         "$reference · $translationName\n$text"
@@ -157,67 +153,128 @@ fun DesktopVerseActionBar(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             VerseActionChip(
-                label = if (hasNote) DesktopVerseActions.ACTION_EDIT_NOTE else DesktopVerseActions.ACTION_NOTE,
-                description = if (hasNote) "Edit note on $reference" else "Add a note to $reference"
+                label = if (hasNote) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_note_edit)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_note_add)
+                },
+                description = if (hasNote) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_note_edit_a11y, reference)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_note_add_a11y, reference)
+                }
             ) { editingNote = true }
             VerseActionChip(
-                label = if (highlightIndex != null) "Highlight ✓" else "Highlight",
+                label = if (highlightIndex != null) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_highlight_active)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_highlight)
+                },
                 active = choosingColor || highlightIndex != null,
-                description = if (highlightIndex != null) "Change or remove highlight on $reference"
-                else "Highlight $reference",
+                description = if (highlightIndex != null) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_highlight_change_a11y, reference)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_highlight_add_a11y, reference)
+                },
                 stateDescription = when {
-                    highlightIndex != null -> "Highlighted"
-                    choosingColor -> "Choosing a colour"
-                    else -> "Not highlighted"
+                    highlightIndex != null ->
+                        DesktopStrings.text(DesktopStringKeys.desktop_verse_highlighted_state)
+                    choosingColor ->
+                        DesktopStrings.text(DesktopStringKeys.desktop_verse_choosing_colour_state)
+                    else -> DesktopStrings.text(DesktopStringKeys.desktop_verse_not_highlighted_state)
                 }
             ) { choosingColor = !choosingColor }
             VerseActionChip(
-                label = if (bookmarked) "Bookmarked ✓" else "Bookmark",
+                label = if (bookmarked) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_bookmarked_active)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_bookmark)
+                },
                 active = bookmarked,
-                description = if (bookmarked) "Remove bookmark from $reference" else "Bookmark $reference",
-                stateDescription = if (bookmarked) "Bookmarked" else "Not bookmarked"
+                description = if (bookmarked) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_bookmark_remove_a11y, reference)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_bookmark_add_a11y, reference)
+                },
+                stateDescription = if (bookmarked) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_bookmarked_state)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_not_bookmarked_state)
+                }
             ) {
                 val marked = store.toggleBookmark(bookId, chapter, verse)
-                feedback = if (marked) "Bookmark added" else "Bookmark removed"
+                feedback = if (marked) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_bookmark_added_feedback)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.app_bookmark_removed)
+                }
             }
             val savedForMemory = store.isMemoryVerse(bookId, chapter, verse)
             VerseActionChip(
-                label = if (savedForMemory) "Memorise ✓" else "Memorise",
+                label = if (savedForMemory) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_memorise_active)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_memorise)
+                },
                 active = savedForMemory,
                 description = if (savedForMemory) {
-                    "Remove $reference from memory practice"
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_memorise_remove_a11y, reference)
                 } else {
-                    "Save $reference for memory practice"
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_memorise_save_a11y, reference)
                 },
-                stateDescription = if (savedForMemory) "Saved for memory practice" else "Not saved for memory practice"
+                stateDescription = if (savedForMemory) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_memorise_saved_state)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_memorise_not_saved_state)
+                }
             ) {
                 val nowSaved = store.toggleMemoryVerse(bookId, chapter, verse, translationCode)
-                feedback = if (nowSaved) "Saved for memory practice" else "Removed from memory practice"
+                feedback = if (nowSaved) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_memorise_saved_state)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_memorise_removed_feedback)
+                }
             }
             VerseActionChip(
-                label = DesktopVerseActions.ACTION_COPY,
-                description = "Copy $reference text"
+                label = DesktopStrings.text(DesktopStringKeys.verse_actions_copy_verse),
+                description = DesktopStrings.text(DesktopStringKeys.desktop_verse_copy_a11y, reference)
             ) {
                 val copied = DesktopVerseActions.copyToClipboard(
                     DesktopVerseActions.copyText(reference, translationName, verseText)
                 )
-                feedback = if (copied) "Verse copied" else "Could not copy"
+                feedback = if (copied) {
+                    DesktopStrings.text(DesktopStringKeys.verse_actions_verse_copied)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_copy_failed)
+                }
             }
             VerseActionChip(
-                label = "Share card",
-                description = "Preview and save a share card for $reference"
+                label = DesktopStrings.text(DesktopStringKeys.desktop_share_card),
+                description = DesktopStrings.text(DesktopStringKeys.desktop_verse_share_card_a11y, reference)
             ) {
                 if (verseText.isBlank()) {
-                    feedback = "Verse text is not available"
+                    feedback = DesktopStrings.text(DesktopStringKeys.desktop_verse_no_text)
                 } else {
                     showingCard = true
                 }
             }
             VerseActionChip(
-                label = if (speaking) "Stop reading" else "Read aloud",
+                label = if (speaking) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_menu_stop_reading)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.common_action_read_aloud)
+                },
                 active = speaking,
-                description = if (speaking) "Stop reading aloud" else "Read $reference aloud",
-                stateDescription = if (speaking) "Reading aloud" else "Not reading aloud"
+                description = if (speaking) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_speech_stop_a11y)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_read_aloud_a11y, reference)
+                },
+                stateDescription = if (speaking) {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_reading_state)
+                } else {
+                    DesktopStrings.text(DesktopStringKeys.desktop_verse_not_reading_state)
+                }
             ) {
                 if (speaking) {
                     speech.stop()
@@ -246,25 +303,31 @@ fun DesktopVerseActionBar(
                             )
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Highlight colour ${DesktopHighlights.name(index)}"
+                                contentDescription = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_highlight_colour_a11y,
+                                    highlightColourName(index)
+                                )
                                 this.selected = selected
                             }
                             .clickable(role = Role.Button) {
                                 store.setHighlight(bookId, chapter, verse, index)
                                 choosingColor = false
-                                feedback = "Highlight saved"
+                                feedback = DesktopStrings.text(DesktopStringKeys.desktop_highlight_saved_feedback)
                             }
                     )
                 }
                 VerseActionChip(
-                    label = "No highlight",
-                    description = "Remove highlight from $reference"
+                    label = DesktopStrings.text(DesktopStringKeys.desktop_verse_no_highlight),
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_verse_remove_highlight_a11y, reference)
                 ) {
                     store.setHighlight(bookId, chapter, verse, null)
                     choosingColor = false
-                    feedback = "Highlight removed"
+                    feedback = DesktopStrings.text(DesktopStringKeys.desktop_highlight_removed_feedback)
                 }
-                VerseActionChip(label = "Close", description = "Close highlight colours") {
+                VerseActionChip(
+                    label = DesktopStrings.text(DesktopStringKeys.common_action_close),
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_verse_close_colours_a11y)
+                ) {
                     choosingColor = false
                 }
             }
@@ -376,7 +439,11 @@ fun DesktopNoteEditorDialog(
             Modifier
                 .widthIn(min = 340.dp, max = 580.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .semantics { paneTitle = DesktopA11y.dialogTitle("Note on $reference") }
+                .semantics {
+                    paneTitle = DesktopA11y.dialogTitle(
+                        DesktopStrings.text(DesktopStringKeys.desktop_note_dialog_title, reference)
+                    )
+                }
                 .background(c.surface)
                 .border(1.dp, c.border, RoundedCornerShape(18.dp))
                 .verticalScroll(rememberScrollState())
@@ -386,7 +453,7 @@ fun DesktopNoteEditorDialog(
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Note on $reference",
+                        DesktopStrings.text(DesktopStringKeys.desktop_note_dialog_title, reference),
                         color = c.ink,
                         fontFamily = ReadingFont,
                         fontSize = 23.sp,
@@ -407,7 +474,11 @@ fun DesktopNoteEditorDialog(
                     }
                 }
                 Spacer(Modifier.width(12.dp))
-                VerseActionChip(label = "Close", description = "Close note editor", onClick = onDismiss)
+                VerseActionChip(
+                    label = DesktopStrings.text(DesktopStringKeys.common_action_close),
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_note_close_a11y),
+                    onClick = onDismiss
+                )
             }
             OutlinedTextField(
                 value = body,
@@ -416,8 +487,18 @@ fun DesktopNoteEditorDialog(
                     .fillMaxWidth()
                     .heightIn(min = 132.dp)
                     .focusRequester(bodyFocus)
-                    .semantics { contentDescription = "Note text for $reference" },
-                placeholder = { Text("Write your note…", fontSize = DesktopType.body) },
+                    .semantics {
+                        contentDescription = DesktopStrings.text(
+                            DesktopStringKeys.desktop_note_text_a11y,
+                            reference
+                        )
+                    },
+                placeholder = {
+                    Text(
+                        DesktopStrings.text(DesktopStringKeys.desktop_note_placeholder),
+                        fontSize = DesktopType.body
+                    )
+                },
                 textStyle = androidx.compose.ui.text.TextStyle(
                     fontSize = DesktopType.bodyLarge,
                     lineHeight = 23.sp,
@@ -434,7 +515,7 @@ fun DesktopNoteEditorDialog(
                     cursorColor = c.accent
                 )
             )
-            SectionLabel("Tags")
+            SectionLabel(DesktopStrings.text(DesktopStringKeys.study_tags))
             if (tags.isNotEmpty()) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -459,7 +540,10 @@ fun DesktopNoteEditorDialog(
                                     .controlFocusRing(CircleShape)
                                     .semantics {
                                         role = Role.Button
-                                        contentDescription = "Remove tag $tag"
+                                        contentDescription = DesktopStrings.text(
+                                            DesktopStringKeys.desktop_note_remove_tag_a11y,
+                                            tag
+                                        )
                                     }
                                     .clickable(role = Role.Button) { tags = tags - tag }
                                     .padding(horizontal = 3.dp)
@@ -474,7 +558,9 @@ fun DesktopNoteEditorDialog(
                     onValueChange = { tagInput = it },
                     modifier = Modifier
                         .weight(1f)
-                        .semantics { contentDescription = "Add a tag" }
+                        .semantics {
+                            contentDescription = DesktopStrings.text(DesktopStringKeys.desktop_note_add_tag)
+                        }
                         .onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown && event.key == Key.Enter) {
                                 addPendingTag()
@@ -483,7 +569,12 @@ fun DesktopNoteEditorDialog(
                                 false
                             }
                         },
-                    placeholder = { Text("Add a tag…", fontSize = DesktopType.body) },
+                    placeholder = {
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.desktop_note_add_tag_placeholder),
+                            fontSize = DesktopType.body
+                        )
+                    },
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontSize = DesktopType.body,
@@ -500,15 +591,16 @@ fun DesktopNoteEditorDialog(
                     )
                 )
                 Spacer(Modifier.width(8.dp))
-                VerseActionChip(label = "Add tag", description = "Add tag", onClick = { addPendingTag() })
+                val addTag = DesktopStrings.text(DesktopStringKeys.desktop_note_add_tag_button)
+                VerseActionChip(label = addTag, description = addTag, onClick = { addPendingTag() })
             }
             Text(
-                "Tags stay with the verse even if the note body is cleared.",
+                DesktopStrings.text(DesktopStringKeys.desktop_note_tags_note),
                 color = c.muted,
                 fontSize = DesktopType.caption
             )
             if (mentions.isNotEmpty()) {
-                SectionLabel("Mentioned in your notes")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.study_mentioned_in_notes))
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     mentions.forEach { note ->
                         val noteLabel = refLabel(bible.book(note.book), note.chapter, note.verse)
@@ -519,7 +611,13 @@ fun DesktopNoteEditorDialog(
                                 .background(c.surfaceAlt.copy(alpha = 0.65f))
                                 .controlFocusRing(RoundedCornerShape(10.dp))
                                 .semantics { role = Role.Button }
-                                .clickable(onClickLabel = "Open note on $noteLabel", role = Role.Button) {
+                                .clickable(
+                                    onClickLabel = DesktopStrings.text(
+                                        DesktopStringKeys.desktop_notebook_open_note_a11y,
+                                        noteLabel
+                                    ),
+                                    role = Role.Button
+                                ) {
                                     onOpen(note.book, note.chapter, note.verse)
                                 }
                                 .padding(10.dp)
@@ -538,14 +636,14 @@ fun DesktopNoteEditorDialog(
                 }
             }
             Text(
-                "Stored on this device only. Nothing is uploaded.",
+                DesktopStrings.text(DesktopStringKeys.desktop_note_local_only),
                 color = c.muted,
                 fontSize = DesktopType.caption
             )
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (existingBody.isNotBlank()) {
                     Text(
-                        "Delete note",
+                        DesktopStrings.text(DesktopStringKeys.desktop_note_delete),
                         color = c.red,
                         fontSize = DesktopType.label,
                         fontWeight = FontWeight.Medium,
@@ -554,7 +652,10 @@ fun DesktopNoteEditorDialog(
                             .controlFocusRing(RoundedCornerShape(8.dp))
                             .semantics {
                                 role = Role.Button
-                                contentDescription = "Delete note on $reference"
+                                contentDescription = DesktopStrings.text(
+                                    DesktopStringKeys.desktop_note_delete_a11y,
+                                    reference
+                                )
                             }
                             .clickable(role = Role.Button) {
                                 store.saveNote(bookId, chapter, verse, "")
@@ -564,11 +665,15 @@ fun DesktopNoteEditorDialog(
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                VerseActionChip(label = "Cancel", description = "Cancel note edit", onClick = onDismiss)
+                VerseActionChip(
+                    label = DesktopStrings.text(DesktopStringKeys.common_action_cancel),
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_note_cancel_a11y),
+                    onClick = onDismiss
+                )
                 Spacer(Modifier.width(8.dp))
                 VerseActionChip(
-                    label = "Save note",
-                    description = "Save note on $reference",
+                    label = DesktopStrings.text(DesktopStringKeys.desktop_note_save),
+                    description = DesktopStrings.text(DesktopStringKeys.desktop_note_save_a11y, reference),
                     active = true
                 ) {
                     val finalTags = DesktopVerseActions.mergePendingTag(tags, tagInput)
