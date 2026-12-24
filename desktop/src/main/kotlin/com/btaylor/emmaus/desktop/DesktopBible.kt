@@ -534,22 +534,26 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
      * one search box. Uses the same tokenizing AND semantics as the verse
      * literal fallback, with LIKE wildcards escaped.
      */
-    fun searchCommentary(query: String, limit: Int = 12): List<CommentaryEntry> =
+    fun searchCommentary(query: String, limit: Int = 12, work: String? = null): List<CommentaryEntry> =
         catchSql(emptyList()) {
             val terms = literalLikeTerms(query)
             if (terms.isEmpty()) return@catchSql emptyList()
+            if (limit <= 0) return@catchSql emptyList()
             val out = mutableListOf<CommentaryEntry>()
             val sql = buildString {
                 append("SELECT work,book,chapter,verse_start,verse_end,body FROM commentaries WHERE ")
+                if (work != null) append("work = ? AND ")
                 append(terms.take(8).joinToString(" AND ") { "body LIKE ? ESCAPE '\\'" })
                 append(" ORDER BY book,chapter,verse_start LIMIT ?")
             }
             withCore { store ->
                 store.prepareStatement(sql).use { statement ->
-                    terms.take(8).forEachIndexed { index, term ->
-                        statement.setString(index + 1, "%${escapeLike(term)}%")
+                    var index = 1
+                    if (work != null) statement.setString(index++, work)
+                    terms.take(8).forEach { term ->
+                        statement.setString(index++, "%${escapeLike(term)}%")
                     }
-                    statement.setInt(terms.take(8).size + 1, limit)
+                    statement.setInt(index, limit)
                     statement.executeQuery().use { rs ->
                         while (rs.next()) {
                             out += CommentaryEntry(
@@ -565,6 +569,148 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
                 }
             }
             out
+        }
+
+    /** Commentary works that have at least one row in the library. */
+    fun commentaryWorks(): List<String> = catchSql(emptyList()) {
+        val out = mutableListOf<String>()
+        withCore { store ->
+            store.prepareStatement("SELECT DISTINCT work FROM commentaries ORDER BY work").use { statement ->
+                statement.executeQuery().use { rs ->
+                    while (rs.next()) rs.getString(1)?.takeIf { it.isNotBlank() }?.let { out += it }
+                }
+            }
+        }
+        out
+    }
+
+    /** Entry count per commentary work, for the library rows. */
+    fun commentaryWorkCounts(): Map<String, Int> = catchSql(emptyMap()) {
+        val out = linkedMapOf<String, Int>()
+        withCore { store ->
+            store.prepareStatement("SELECT work, COUNT(*) FROM commentaries GROUP BY work").use { statement ->
+                statement.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        val work = rs.getString(1) ?: continue
+                        out[work] = rs.getInt(2)
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /** One work's entries covering [verse]. */
+    fun commentaryForWork(work: String, book: Int, chapter: Int, verse: Int): List<CommentaryEntry> =
+        catchSql(emptyList()) {
+            val out = mutableListOf<CommentaryEntry>()
+            withCore { store ->
+                store.prepareStatement(
+                    "SELECT work,verse_start,verse_end,body FROM commentaries " +
+                        "WHERE work=? AND book=? AND chapter=? AND verse_start<=? AND verse_end>=? " +
+                        "ORDER BY verse_start"
+                ).use { statement ->
+                    statement.setString(1, work)
+                    statement.setInt(2, book)
+                    statement.setInt(3, chapter)
+                    statement.setInt(4, verse)
+                    statement.setInt(5, verse)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            out += CommentaryEntry(
+                                work = rs.getString(1) ?: work,
+                                book = book,
+                                chapter = chapter,
+                                verseStart = rs.getInt(2),
+                                verseEnd = rs.getInt(3),
+                                body = rs.getString(4) ?: ""
+                            )
+                        }
+                    }
+                }
+            }
+            out
+        }
+
+    /** All entries of one work in a chapter, for the chapter overview. */
+    fun commentaryChapterForWork(work: String, book: Int, chapter: Int): List<CommentaryEntry> =
+        catchSql(emptyList()) {
+            val out = mutableListOf<CommentaryEntry>()
+            withCore { store ->
+                store.prepareStatement(
+                    "SELECT work,verse_start,verse_end,body FROM commentaries " +
+                        "WHERE work=? AND book=? AND chapter=? ORDER BY verse_start"
+                ).use { statement ->
+                    statement.setString(1, work)
+                    statement.setInt(2, book)
+                    statement.setInt(3, chapter)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            out += CommentaryEntry(
+                                work = rs.getString(1) ?: work,
+                                book = book,
+                                chapter = chapter,
+                                verseStart = rs.getInt(2),
+                                verseEnd = rs.getInt(3),
+                                body = rs.getString(4) ?: ""
+                            )
+                        }
+                    }
+                }
+            }
+            out
+        }
+
+    /**
+     * Previous and next commentary entries of [work] around [verse]. When an
+     * entry's range covers [verse], navigation moves to the entry before/after
+     * that one; otherwise to the nearest entry before/after the verse. This is
+     * the "previous/next verse with commentary" step across chapters and books.
+     */
+    fun commentaryNeighbors(work: String, book: Int, chapter: Int, verse: Int): CommentaryNeighbors =
+        catchSql(CommentaryNeighbors(null, null)) {
+            withCore { store ->
+                val anchor = store.prepareStatement(
+                    "SELECT verse_start FROM commentaries " +
+                        "WHERE work=? AND book=? AND chapter=? AND verse_start<=? AND verse_end>=? " +
+                        "ORDER BY verse_start LIMIT 1"
+                ).use { statement ->
+                    statement.setString(1, work)
+                    statement.setInt(2, book)
+                    statement.setInt(3, chapter)
+                    statement.setInt(4, verse)
+                    statement.setInt(5, verse)
+                    statement.executeQuery().use { rs ->
+                        if (rs.next()) rs.getInt(1) else null
+                    }
+                } ?: verse
+
+                fun pick(orderDesc: Boolean): CommentaryRangeRef? {
+                    val comparator = if (orderDesc) "<" else ">"
+                    val order = if (orderDesc) "DESC" else "ASC"
+                    val sql = "SELECT book,chapter,verse_start,verse_end FROM commentaries " +
+                        "WHERE work=? AND (book $comparator ? OR (book = ? AND (chapter $comparator ? " +
+                        "OR (chapter = ? AND verse_start $comparator ?)))) " +
+                        "ORDER BY book $order, chapter $order, verse_start $order LIMIT 1"
+                    return store.prepareStatement(sql).use { statement ->
+                        statement.setString(1, work)
+                        statement.setInt(2, book)
+                        statement.setInt(3, book)
+                        statement.setInt(4, chapter)
+                        statement.setInt(5, chapter)
+                        statement.setInt(6, anchor)
+                        statement.executeQuery().use { rs ->
+                            if (rs.next()) {
+                                CommentaryRangeRef(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4))
+                            } else {
+                                null
+                            }
+                        }
+                    }
+                }
+
+                CommentaryNeighbors(previous = pick(orderDesc = true), next = pick(orderDesc = false))
+            }
         }
 
     /** Lexicon search ranked by [StrongsSearch] (gloss/usage before definitions). */

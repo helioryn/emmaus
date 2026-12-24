@@ -24,7 +24,7 @@ you open a chapter.
 
 **The study desk is one tap away.** Tap a word for its Strong's number,
 morphology and every other occurrence. Tap a verse number for cross-references,
-commentary (Matthew Henry, JFB, Geneva, Scofield, Tyndale), the interlinear line,
+commentary (Matthew Henry, JFB, Geneva, John Gill, John Lightfoot, Scofield, Tyndale), the interlinear line,
 a translation comparison and your own notes.
 
 **Search every word.** Quoted phrases, `AND` / `OR`, prefix stems, references,

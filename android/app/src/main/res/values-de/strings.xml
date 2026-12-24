@@ -190,6 +190,7 @@
     <string name="desktop_milestone_dismiss_a11y">"Feier der Marke schließen"</string>
     <string name="desktop_milestone_tap_continue">"Klicke irgendwo, um fortzufahren"</string>
     <string name="desktop_nav_memory">"Auswendiglernen"</string>
+    <string name="desktop_nav_study">"Studientisch"</string>
     <string name="desktop_open_milestone_a11y">"%1$s öffnen"</string>
     <string name="desktop_path_progress">"%1$d von %2$d"</string>
     <string name="desktop_platform_preview">"%1$s-Vorschau"</string>
@@ -834,7 +835,7 @@
         <item quantity="one">"%1$d Wort · etwa %2$d Min."</item>
         <item quantity="other">"%1$d Wörter · etwa %2$d Min."</item>
     </plurals>
-    <string name="settings_about_body">"Emmaus %1$s · eine Studienbibel für Android.\n\n42 Offline-Bibeln: KJV mit Strong und roten Buchstaben, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, dazu Chinesisch, Spanisch, Französisch, Deutsch, Portugiesisch, Russisch, Koreanisch, Japanisch, Türkisch, Vietnamesisch, Thailändisch und mehr. Hebräische WLC, griechisches Neues Testament, Vulgata und arabische Van Dyck. Gemeinfreie Texte mit freundlicher Genehmigung von eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible-Lexika und Interlinear (CC BY 4.0). Querverweise von openbible.info (CC BY). Gemeinfreie Kommentare und Wörterbücher."</string>
+    <string name="settings_about_body">"Emmaus %1$s · eine Studienbibel für Android.\n\n42 Offline-Bibeln: KJV mit Strong und roten Buchstaben, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, dazu Chinesisch, Spanisch, Französisch, Deutsch, Portugiesisch, Russisch, Koreanisch, Japanisch, Türkisch, Vietnamesisch, Thailändisch und mehr. Hebräische WLC, griechisches Neues Testament, Vulgata und arabische Van Dyck. Gemeinfreie Texte mit freundlicher Genehmigung von eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible-Lexika und Interlinear (CC BY 4.0). Querverweise von openbible.info (CC BY). Kommentare: Matthew Henry, Jamieson–Fausset–Brown, Genfer Notizen, John Gill und John Lightfoot (gemeinfrei); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (gemeinfrei). Gemeinfreie Wörterbücher."</string>
     <string name="settings_about_licence">"Quellcode verfügbar unter der PolyForm Noncommercial License 1.0.0. Kostenlos für persönliche, kirchliche, schulische, gemeinnützige und behördliche Nutzung; gewerbliche Nutzung erfordert eine kostenpflichtige Lizenz."</string>
     <string name="settings_all_bundled">"Alle %1$d Übersetzungen sind in dieser Version enthalten."</string>
     <string name="settings_all_installed">"Alle %1$d Übersetzungen sind installiert, darunter %2$d importierte Pakete."</string>
