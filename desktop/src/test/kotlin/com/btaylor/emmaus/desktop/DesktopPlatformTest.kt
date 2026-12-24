@@ -167,7 +167,10 @@ class DesktopPlatformTest {
         assertTrue(linuxHint.contains("Download the package for your Linux distribution"))
         val windowsHint = DesktopUpdates.installHint(isWindows = true)
         assertTrue(windowsHint.contains("Linux preview"))
-        assertTrue(windowsHint.contains("not published"))
+        assertTrue(windowsHint.contains("Windows preview MSI"))
+        assertTrue(windowsHint.contains("GitHub Releases"))
+        assertTrue(windowsHint.contains("no in-app update install"))
+        assertFalse(windowsHint.contains("not published"))
         assertFalse(windowsHint.contains("Download the package for your Linux"))
     }
 }

@@ -234,13 +234,15 @@ object DesktopUpdates {
     }
 
     /**
-     * Plain hint under an available update. Release assets carry Linux packages
-     * only for now; the Windows preview build is not published in releases yet.
+     * Plain hint under an available update. Releases carry Linux packages and a
+     * Windows preview MSI; the check only links to the release page and never
+     * installs updates on any platform.
      */
     fun installHint(isWindows: Boolean): String =
         if (isWindows) {
-            "Emmaus does not replace itself. The download links above are for the Linux preview; " +
-                "Windows preview builds are not published in releases yet."
+            "Emmaus does not replace itself. The download button above is for the Linux preview; " +
+                "the Windows preview MSI is on the GitHub Releases page. There is no in-app update " +
+                "install on Windows yet."
         } else {
             "Emmaus does not replace itself. Download the package for your Linux " +
                 "distribution from GitHub Releases and install it normally."
