@@ -3,6 +3,7 @@ package com.btaylor.emmaus.data
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -22,6 +23,17 @@ data class RemotePack(
 object PackCatalog {
     const val MANIFEST_URL =
         "https://github.com/helioryn/emmaus/releases/download/packs-v2/manifest.json"
+    const val BASE_URL =
+        "https://github.com/helioryn/emmaus/releases/download/packs-v2/"
+
+    /**
+     * Hard caps for remote pack inputs. The largest published pack in
+     * packs-v2 is about 23 MB (39 packs, 288 MB total), so 128 MB leaves ample
+     * headroom while refusing a hostile or corrupted response that could fill
+     * the device's disk or memory.
+     */
+    const val MAX_PACK_BYTES: Long = 128L * 1024 * 1024
+    const val MAX_MANIFEST_BYTES: Long = 1024L * 1024
 
     private val codePattern = Regex("^[A-Z0-9]{2,8}$")
     private val hashPattern = Regex("^[0-9a-fA-F]{64}$")
@@ -38,26 +50,37 @@ object PackCatalog {
             val code = o.optString("code")
             val file = o.optString("file")
             val sha256 = o.optString("sha256").trim()
-            // A manifest is remote input: reject path tricks and entries without
-            // a full SHA-256 instead of trusting them later.
+            val bytes = o.optLong("bytes", 0)
+            // A manifest is remote input: reject path tricks, impossible sizes
+            // and entries without a full SHA-256 instead of trusting them later.
             if (!codePattern.matches(code)) throw IOException("Unsupported pack code.")
             if (file.isBlank() || file.contains('/') || file.contains('\\') || file.contains("..") || !file.endsWith(".db")) {
                 throw IOException("Unsupported pack file name.")
             }
             if (!hashPattern.matches(sha256)) throw IOException("Pack manifest is missing a checksum.")
+            if (bytes <= 0 || bytes > MAX_PACK_BYTES) throw IOException("Unsupported pack size.")
             out += RemotePack(
                 code = code,
                 name = o.optString("name", code),
                 file = file,
-                bytes = o.optLong("bytes", 0),
+                bytes = bytes,
                 sha256 = sha256
             )
         }
         return out.sortedBy { it.code }
     }
 
-    fun download(pack: RemotePack, target: File, onProgress: (Float) -> Unit): File {
-        val url = "https://github.com/helioryn/emmaus/releases/download/packs-v2/${pack.file}"
+    fun download(
+        pack: RemotePack,
+        target: File,
+        baseUrl: String = BASE_URL,
+        onProgress: (Float) -> Unit
+    ): File {
+        if (pack.bytes > MAX_PACK_BYTES) {
+            throw IOException("The download is larger than the allowed size.")
+        }
+        val limit = if (pack.bytes > 0) minOf(MAX_PACK_BYTES, pack.bytes) else MAX_PACK_BYTES
+        val url = baseUrl.trimEnd('/') + "/" + pack.file
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 20_000
             readTimeout = 30_000
@@ -67,7 +90,9 @@ object PackCatalog {
         return try {
             val status = conn.responseCode
             if (status !in 200..299) throw IOException("Download failed (HTTP $status).")
-            val total = conn.contentLengthLong.takeIf { it > 0 } ?: pack.bytes
+            val contentLength = conn.contentLengthLong
+            if (contentLength > limit) throw IOException("The download is larger than the allowed size.")
+            val total = contentLength.takeIf { it > 0 } ?: pack.bytes
             target.parentFile?.mkdirs()
             val digest = MessageDigest.getInstance("SHA-256")
             var copied = 0L
@@ -78,9 +103,10 @@ object PackCatalog {
                     while (true) {
                         val read = input.read(buffer)
                         if (read <= 0) break
+                        copied += read
+                        if (copied > limit) throw IOException("The download is larger than the allowed size.")
                         output.write(buffer, 0, read)
                         digest.update(buffer, 0, read)
-                        copied += read
                         if (total > 0) {
                             val fraction = (copied.toFloat() / total).coerceIn(0f, 1f)
                             if (fraction - last >= 0.02f) {
@@ -90,6 +116,10 @@ object PackCatalog {
                         }
                     }
                 }
+            }
+            if (copied == 0L) throw IOException("The download was empty.")
+            if (pack.bytes > 0 && copied != pack.bytes) {
+                throw IOException("The download size did not match the pack manifest.")
             }
             val expected = pack.sha256.trim()
             if (!hashPattern.matches(expected)) {
@@ -120,9 +150,24 @@ object PackCatalog {
         return try {
             val status = conn.responseCode
             if (status !in 200..299) throw IOException("HTTP $status")
-            conn.inputStream.bufferedReader().use { it.readText() }
+            if (conn.contentLengthLong > MAX_MANIFEST_BYTES) throw IOException("The pack manifest is too large.")
+            conn.inputStream.use { input -> readLimited(input, MAX_MANIFEST_BYTES, "The pack manifest is too large.") }
         } finally {
             conn.disconnect()
         }
+    }
+
+    private fun readLimited(input: InputStream, limit: Long, message: String): String {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var total = 0L
+        while (true) {
+            val read = input.read(buffer)
+            if (read <= 0) break
+            total += read
+            if (total > limit) throw IOException(message)
+            out.write(buffer, 0, read)
+        }
+        return out.toString("UTF-8")
     }
 }

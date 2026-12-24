@@ -28,11 +28,13 @@ enum AppPaths {
         let old = base.appendingPathComponent("Selah", isDirectory: true)
         guard fm.fileExists(atPath: old.path) else { return }
         try? fm.createDirectory(at: new, withIntermediateDirectories: true)
+        restrictDirectory(new)
         for name in ["user.db", "user.db-wal", "user.db-shm", "config.json"] {
             let src = old.appendingPathComponent(name)
             let dst = new.appendingPathComponent(name)
             if fm.fileExists(atPath: src.path), !fm.fileExists(atPath: dst.path) {
                 try? fm.copyItem(at: src, to: dst)
+                restrictFile(dst)
             }
         }
     }
@@ -40,6 +42,23 @@ enum AppPaths {
     static func ensureSupportDirectory() {
         migrateIfNeeded()
         try? FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        restrictDirectory(supportDirectory)
+    }
+
+    /// Owner-only directory (0700) for personal data; POSIX platforms.
+    static func restrictDirectory(_ url: URL) {
+        try? FileManager.default.setAttributes(
+            [.posixPermissions: 0o700],
+            ofItemAtPath: url.path
+        )
+    }
+
+    /// Owner-only file (0600) for personal data; POSIX platforms.
+    static func restrictFile(_ url: URL) {
+        try? FileManager.default.setAttributes(
+            [.posixPermissions: 0o600],
+            ofItemAtPath: url.path
+        )
     }
 }
 
@@ -78,10 +97,12 @@ final class UserStore: ObservableObject {
 
     init(path: URL? = nil) {
         if let path {
+            let directory = path.deletingLastPathComponent()
             try? FileManager.default.createDirectory(
-                at: path.deletingLastPathComponent(),
+                at: directory,
                 withIntermediateDirectories: true
             )
+            AppPaths.restrictDirectory(directory)
         } else {
             AppPaths.ensureSupportDirectory()
         }
@@ -89,6 +110,7 @@ final class UserStore: ObservableObject {
         db = opened
         lastError = problem
         createSchema()
+        db.restrictPermissions()
         loadAll()
         reloadSermons()
     }
@@ -110,6 +132,7 @@ final class UserStore: ObservableObject {
             let target = URL(fileURLWithPath: url.path + ".unreadable-\(stamp)" + suffix)
             do {
                 try FileManager.default.moveItem(at: source, to: target)
+                AppPaths.restrictFile(target)
                 if suffix.isEmpty { kept = target.lastPathComponent }
             } catch {
                 kept = "a file that could not be moved"

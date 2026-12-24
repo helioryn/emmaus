@@ -1,5 +1,6 @@
 package com.btaylor.emmaus.desktop
 
+import com.btaylor.emmaus.data.UrlPolicy
 import java.awt.Desktop
 import java.io.File
 import java.net.URI
@@ -37,7 +38,7 @@ object DesktopLinks {
 
     fun openUrl(url: String): Boolean {
         val clean = url.trim()
-        if (clean.isEmpty()) return false
+        if (!UrlPolicy.isAllowed(clean)) return false
         val uri = runCatching { URI(clean) }.getOrNull() ?: return false
         val viaAwt = runCatching {
             if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {

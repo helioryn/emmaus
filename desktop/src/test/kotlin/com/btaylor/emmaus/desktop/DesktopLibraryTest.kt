@@ -301,6 +301,44 @@ class DesktopLibraryTest {
     }
 
     @Test
+    fun downloadRejectsContentLengthOrStreamAboveSizeCap() {
+        val dir = tempDir()
+        val payload = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII) + ByteArray(256) { 1 }
+
+        // Content-Length above the cap fails before the body is read.
+        val header = "HTTP/1.1 200 OK\r\nContent-Length: ${payload.size}\r\nConnection: close\r\n\r\n"
+        val (server, worker) = startServer(header.toByteArray(Charsets.US_ASCII) + payload)
+        val target = File(dir, "capped.db")
+        val headerResult = DesktopLibrary.download(
+            target,
+            "http://127.0.0.1:${server.localPort}/bible.db",
+            sha256(payload),
+            maxBytes = 64
+        )
+        worker.join(5000)
+        assertTrue(headerResult.isFailure)
+        assertTrue(headerResult.exceptionOrNull()!!.message.orEmpty().contains("larger"))
+        assertFalse(target.exists())
+        assertFalse(File(dir, "bible.db.part").exists())
+
+        // Unknown length still aborts while streaming once the cap is crossed.
+        val streamHeader = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n"
+        val (server2, worker2) = startServer(streamHeader.toByteArray(Charsets.US_ASCII) + payload)
+        val target2 = File(dir, "capped-stream.db")
+        val streamResult = DesktopLibrary.download(
+            target2,
+            "http://127.0.0.1:${server2.localPort}/bible.db",
+            sha256(payload),
+            maxBytes = 64
+        )
+        worker2.join(5000)
+        assertTrue(streamResult.isFailure)
+        assertTrue(streamResult.exceptionOrNull()!!.message.orEmpty().contains("larger"))
+        assertFalse(target2.exists())
+        assertFalse(File(dir, "bible.db.part").exists())
+    }
+
+    @Test
     fun downloadRejectsHtmlAndHttpErrors() {
         val dir = tempDir()
         val body = "<html>not found</html>".toByteArray()

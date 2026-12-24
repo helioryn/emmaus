@@ -22,6 +22,7 @@ enum DBError: Error, LocalizedError {
 final class Database {
     private var db: OpaquePointer?
     private let lock = NSRecursiveLock()
+    private let isReadOnly: Bool
     let path: String
     /// Last failure from a read or write, so callers can surface it instead of
     /// treating an error as an empty result.
@@ -29,6 +30,7 @@ final class Database {
 
     init(path: String, readonly: Bool = false) throws {
         self.path = path
+        self.isReadOnly = readonly
         var flags = readonly ? SQLITE_OPEN_READONLY : (SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE)
         flags |= SQLITE_OPEN_FULLMUTEX
         if sqlite3_open_v2(path, &db, flags, nil) != SQLITE_OK {
@@ -43,12 +45,26 @@ final class Database {
         if !readonly {
             _ = exec("PRAGMA journal_mode=WAL;")
             _ = exec("PRAGMA synchronous=NORMAL;")
+            restrictPermissions()
         } else {
             // The library and packs are read-only: keep hot pages in memory and
             // map the file instead of copying pages through the cache.
             _ = exec("PRAGMA cache_size=-32768;")
             _ = exec("PRAGMA mmap_size=268435456;")
             _ = exec("PRAGMA query_only=ON;")
+        }
+    }
+
+    /// Owner-only permissions (0600) for the personal database and its WAL
+    /// sidecars. Call again after the first schema writes create them.
+    func restrictPermissions() {
+        guard !isReadOnly, path != ":memory:" else { return }
+        let fm = FileManager.default
+        for suffix in ["", "-wal", "-shm"] {
+            let file = path + suffix
+            if fm.fileExists(atPath: file) {
+                try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file)
+            }
         }
     }
 

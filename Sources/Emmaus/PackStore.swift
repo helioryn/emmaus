@@ -58,6 +58,7 @@ final class PackStore: @unchecked Sendable {
         defer { lock.unlock() }
         var found: [String: TranslationPack] = [:]
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        AppPaths.restrictDirectory(directory)
         let files = (try? FileManager.default.contentsOfDirectory(
             at: directory,
             includingPropertiesForKeys: nil
@@ -113,10 +114,12 @@ final class PackStore: @unchecked Sendable {
             throw PackError.notADatabase
         }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        AppPaths.restrictDirectory(directory)
         let staging = directory.appendingPathComponent(".incoming-\(UUID().uuidString).db")
 
         do {
-            try FileManager.default.copyItem(at: source, to: staging)
+            try Self.copyLimited(from: source, to: staging, limit: PackCatalog.maxPackBytes)
+            AppPaths.restrictFile(staging)
             guard let pack = Self.open(staging, requireNameMatch: false) else { throw PackError.invalidPack }
             if let expectedCode, pack.code != expectedCode {
                 throw PackError.unexpectedCode(expected: expectedCode, actual: pack.code)
@@ -133,11 +136,32 @@ final class PackStore: @unchecked Sendable {
                 try FileManager.default.removeItem(at: target)
             }
             try FileManager.default.moveItem(at: staging, to: target)
+            AppPaths.restrictFile(target)
             packs[pack.code] = TranslationPack(code: pack.code, name: pack.name, url: target, db: pack.db)
             return pack.code
         } catch {
             try? FileManager.default.removeItem(at: staging)
             throw error
+        }
+    }
+
+    /// Copies a selected or downloaded pack into staging while refusing files
+    /// above the catalogue cap, so an oversized import cannot fill the disk.
+    private static func copyLimited(from source: URL, to target: URL, limit: Int64) throws {
+        let input = try FileHandle(forReadingFrom: source)
+        defer { try? input.close() }
+        guard FileManager.default.createFile(atPath: target.path, contents: nil) else {
+            throw PackError.invalidPack
+        }
+        let output = try FileHandle(forWritingTo: target)
+        defer { try? output.close() }
+        var copied: Int64 = 0
+        while true {
+            let chunk = try input.read(upToCount: 64 * 1024) ?? Data()
+            if chunk.isEmpty { break }
+            copied += Int64(chunk.count)
+            if copied > limit { throw PackError.tooLarge }
+            try output.write(contentsOf: chunk)
         }
     }
 
@@ -153,12 +177,14 @@ final class PackStore: @unchecked Sendable {
 enum PackError: LocalizedError {
     case notADatabase
     case invalidPack
+    case tooLarge
     case unexpectedCode(expected: String, actual: String)
 
     var errorDescription: String? {
         switch self {
         case .notADatabase: return "That file is not a database."
         case .invalidPack: return "That file is not an Emmaus translation pack."
+        case .tooLarge: return "That pack is too large."
         case .unexpectedCode(let expected, let actual):
             return "That file contains the \(actual) translation, but \(expected) was expected."
         }

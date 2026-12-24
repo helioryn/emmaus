@@ -682,6 +682,70 @@ class DesktopPackStoreTest {
     }
 
     @Test
+    fun rejectsOversizedImportAndDownload() {
+        val dir = tempDir()
+        val packsDir = File(dir, "packs")
+        val store = DesktopPackStore(packsDir, maxPackBytes = 64)
+        try {
+            val source = fakePack(File(dir, "web-big.db"), code = "WEB")
+            assertTrue(source.length() > 64)
+
+            val importError = assertFailsWith<DesktopPackStore.PackException> { store.install(source) }
+            assertTrue(importError.message.orEmpty().contains("large"))
+            assertTrue(store.installed().isEmpty())
+
+            val payload = source.readBytes()
+            val pack = RemotePack("WEB", "World English Bible", "WEB.db", payload.size.toLong(), sha256(payload))
+            val downloadError = assertFailsWith<IOException> {
+                store.download(pack, baseUrl = "http://127.0.0.1:1/")
+            }
+            assertTrue(downloadError.message.orEmpty().contains("large"))
+            assertFalse(store.isInstalled("WEB"))
+            assertTrue(packsDir.listFiles()?.isEmpty() ?: true)
+        } finally {
+            store.close()
+        }
+    }
+
+    @Test
+    fun downloadRejectsDeclaredSizeMismatch() {
+        val dir = tempDir()
+        val packsDir = File(dir, "packs")
+        val payload = fakePack(File(dir, "web-source.db"), code = "WEB").readBytes()
+        val digest = sha256(payload)
+        val store = DesktopPackStore(packsDir)
+        try {
+            // Manifest size larger than the streamed body: rejected after transfer.
+            val (server, worker) = startHttpServer(payload, contentLength = true)
+            val largerDeclared = assertFailsWith<IOException> {
+                store.download(
+                    RemotePack("WEB", "World English Bible", "WEB.db", payload.size.toLong() + 1, digest),
+                    baseUrl = "http://127.0.0.1:${server.localPort}/"
+                )
+            }
+            worker.join(5000)
+            assertTrue(largerDeclared.message.orEmpty().contains("size"))
+            assertFalse(store.isInstalled("WEB"))
+            assertTrue(packsDir.listFiles()?.isEmpty() ?: true)
+
+            // Manifest size smaller than the streamed body: aborted mid-stream.
+            val (server2, worker2) = startHttpServer(payload, contentLength = true)
+            val smallerDeclared = assertFailsWith<IOException> {
+                store.download(
+                    RemotePack("WEB", "World English Bible", "WEB.db", payload.size.toLong() - 1, digest),
+                    baseUrl = "http://127.0.0.1:${server2.localPort}/"
+                )
+            }
+            worker2.join(5000)
+            assertTrue(smallerDeclared.message.orEmpty().contains("large"))
+            assertFalse(store.isInstalled("WEB"))
+            assertTrue(packsDir.listFiles()?.isEmpty() ?: true)
+        } finally {
+            store.close()
+        }
+    }
+
+    @Test
     fun downloadPollsCancellationDuringUnknownLengthSmallTransfer() {
         val dir = tempDir()
         val packsDir = File(dir, "packs")

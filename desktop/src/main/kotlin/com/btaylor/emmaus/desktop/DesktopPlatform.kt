@@ -1,6 +1,8 @@
 package com.btaylor.emmaus.desktop
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 
 /**
  * Small, pure platform helper for the shared Compose desktop app. Each function
@@ -54,6 +56,29 @@ object DesktopPlatform {
 
     /** Older Linux lowercase workaround directory still accepted when finding `bible.db`. */
     fun linuxLegacyAppDataDirectory(home: File): File = File(home, ".local/share/emmaus")
+
+    /** Owner-only directory (0700) on Linux/macOS; no-op on Windows or unsupported filesystems. */
+    fun restrictDirectory(directory: File?) {
+        if (directory == null) return
+        setPosixPermissions(directory, "rwx------")
+    }
+
+    /** Owner-only file (0600) on Linux/macOS; no-op on Windows or unsupported filesystems. */
+    fun restrictFile(file: File?) {
+        if (file == null) return
+        setPosixPermissions(file, "rw-------")
+    }
+
+    private fun setPosixPermissions(file: File, mode: String) {
+        if (isWindows()) return
+        try {
+            if (file.exists()) {
+                Files.setPosixFilePermissions(file.toPath(), PosixFilePermissions.fromString(mode))
+            }
+        } catch (_: Exception) {
+            // Unsupported filesystem: leave the default permissions.
+        }
+    }
 
     /** Human platform name for copy such as "a personal study Bible for Linux". */
     fun platformName(osName: String = currentOsName()): String = when (os(osName)) {

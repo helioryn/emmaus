@@ -1374,8 +1374,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun refLabel(verse: Int? = null): String = refLabel(activeBook, chapter, verse)
 
     fun openUrl(context: android.content.Context, url: String) {
+        if (!com.btaylor.emmaus.data.UrlPolicy.isAllowed(url)) return
         try {
-            context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+            context.startActivity(
+                android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse(url.trim())
+                )
+            )
         } catch (_: Exception) {
         }
     }
