@@ -14,12 +14,13 @@ class DesktopSidebarTest {
         val items = DesktopSidebar.scrollableItems(entries)
         assertEquals(
             listOf(
-                "Home", "Read", "Study desk", "Chapter guides", "Search", "Journey", "Follow", "Notebook",
-                "Dictionary", "Topics", "Translations & packs", "Reading plans", "Sermons",
-                "Sermon notes", "Memory"
+                "Study desk", "Read", "Journey", "Chapter guides", "Follow", "Memory", "Sermons",
+                "Notebook", "Home", "Dictionary", "Topics", "Translations & packs", "Reading plans",
+                "Sermon notes"
             ),
             items.map { it.title }
         )
+        assertFalse(items.contains(DesktopScreen.SEARCH))
         assertFalse(items.contains(DesktopScreen.SETTINGS))
         assertFalse(items.contains(DesktopScreen.ABOUT))
     }
@@ -69,7 +70,7 @@ class DesktopSidebarTest {
 
     @Test
     fun scrollTargetIsNullWhenItemFitsOrIndexInvalid() {
-        // Index 10 (Sermons) ends at 524 at 44 + 4 pitch, inside an 860px window's nav viewport.
+        // Index 10 ends at 524 at 44 + 4 pitch, inside an 860px window's nav viewport.
         assertNull(DesktopSidebar.scrollTarget(10, 0, 670, 44, 4, 0))
         assertNull(DesktopSidebar.scrollTarget(-1, 0, 300, 44, 4, 400))
         assertNull(DesktopSidebar.scrollTarget(0, 0, 0, 44, 4, 400))
@@ -79,7 +80,7 @@ class DesktopSidebarTest {
 
     @Test
     fun scrollTargetBringsLastItemIntoViewAtSmallWindowAndHighScale() {
-        // 1024x700 window: nav viewport ~499px; Sermons (index 10) bottom is 524.
+        // 1024x700 window: nav viewport ~499px; a row at index 10 has bottom 524.
         assertEquals(25, DesktopSidebar.scrollTarget(10, 0, 499, 44, 4, 36))
         // 200% display scale: rows and viewport double in pixels (44dp -> 88px, 238dp -> 476px).
         assertEquals(572, DesktopSidebar.scrollTarget(10, 0, 476, 88, 8, 1224))
