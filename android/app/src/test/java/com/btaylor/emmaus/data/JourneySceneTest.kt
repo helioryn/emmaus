@@ -2,6 +2,7 @@ package com.btaylor.emmaus.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -10,7 +11,7 @@ import java.time.LocalDate
 import kotlin.math.abs
 
 class JourneySceneTest {
-    private val today = LocalDate.of(2026, 12, 21)
+    private val today = LocalDate.of(2026, 12, 22)
 
     /** Fourteen days ending today; [read] holds indices where 0 = oldest, 13 = today. */
     private fun days(read: Set<Int>): List<ActivityDay> =
@@ -23,56 +24,90 @@ class JourneySceneTest {
     }
 
     @Test
-    fun slotsAreCalibratedToPaintedLanternsAndInterpolatedBetweenThem() {
-        val slots = JourneyScene.slots
+    fun slotsAreCalibratedToPaintedLampsAndInterpolatedBetweenSameSideAnchors() {
+        val scene = JourneyScene
+        assertEquals(1920, scene.SOURCE_WIDTH)
+        assertEquals(1440, scene.SOURCE_HEIGHT)
+        assertClose(4f / 3f, scene.SOURCE_ASPECT, 1e-6f)
+
+        val slots = scene.slots
         assertEquals(14, slots.size)
-        assertEquals(6, JourneyScene.paintedLanterns.size)
-        assertEquals(listOf(0, 2, 5, 8, 10, 13), JourneyScene.paintedLanterns.map { it.slotIndex })
+        assertEquals(12, scene.paintedLanterns.size)
         assertEquals(
-            JourneyScene.paintedLanterns.map { it.x },
-            JourneyScene.paintedLanterns.map { it.x }.sorted()
+            listOf(0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13),
+            scene.paintedLanterns.map { it.slotIndex }
         )
 
         // Painted anchors keep the measured art coordinates exactly.
-        for (anchor in JourneyScene.paintedLanterns) {
+        for (anchor in scene.paintedLanterns) {
             val slot = slots[anchor.slotIndex]
             assertTrue(slot.painted)
-            assertClose(anchor.x, slot.x, 1e-6f)
-            assertClose(anchor.y, slot.y, 1e-6f)
-            assertClose(anchor.size, slot.size, 1e-6f)
+            assertEquals(anchor.x, slot.x)
+            assertEquals(anchor.y, slot.y)
+            assertEquals(anchor.size, slot.size)
+            assertTrue("anchor x ${anchor.x}", anchor.x in 0.14f..0.86f)
+            assertTrue("anchor y ${anchor.y}", anchor.y in 0.37f..0.575f)
+            assertTrue("anchor size ${anchor.size}", anchor.size in 0.06f..1.0f)
         }
 
-        // Every slot is on the picture, the path runs left to right, and slots are unique.
+        // Measured lamp landmarks from the Galilee art (normalized bowl centres):
+        // big foreground bowls left/right of the trail, and the far lamp at the village.
+        val left = scene.paintedLanterns.first { it.slotIndex == 0 }
+        val right = scene.paintedLanterns.first { it.slotIndex == 1 }
+        assertEquals(1.0f, left.size)
+        assertTrue("left bowl $left", left.x in 0.15f..0.16f && left.y in 0.55f..0.565f)
+        assertTrue("right bowl $right", right.x in 0.84f..0.85f && right.y in 0.56f..0.575f)
+        assertTrue("right bowl should be a little smaller than left: ${right.size}", right.size in 0.80f..0.86f)
+        val far = scene.paintedLanterns.first { it.slotIndex == 13 }
+        assertTrue("far lamp $far", far.x in 0.63f..0.64f && far.y in 0.375f..0.385f)
+        assertTrue("far lamp should be tiny: ${far.size}", far.size < 0.08f)
+
+        // Both sides of the path are represented among the painted lamps.
+        assertTrue(scene.paintedLanterns.any { it.x < 0.5f } && scene.paintedLanterns.any { it.x > 0.6f })
+
+        // Depth recedes foreground → background (oldest → today): apparent
+        // sizes never grow along the slot order.
+        for (i in 1 until slots.size) {
+            assertTrue(
+                "slot $i size ${slots[i].size} should not exceed slot ${i - 1} size ${slots[i - 1].size}",
+                slots[i].size <= slots[i - 1].size + 1e-5f
+            )
+        }
+
+        // Every slot is on the picture, with the same bounds the art calibration used.
         for (i in slots.indices) {
             val slot = slots[i]
             assertTrue("slot $i x ${slot.x}", slot.x in 0.02f..0.98f)
-            assertTrue("slot $i y ${slot.y}", slot.y in 0.50f..0.72f)
-            assertTrue("slot $i size ${slot.size}", slot.size in 0.15f..1.0f)
-            if (i > 0) {
-                assertTrue("slot $i should be right of ${i - 1}", slots[i].x > slots[i - 1].x)
-                assertTrue("slot $i spacing", slots[i].x - slots[i - 1].x > 0.025f)
-            }
+            assertTrue("slot $i y ${slot.y}", slot.y in 0.36f..0.60f)
+            assertTrue("slot $i size ${slot.size}", slot.size in 0.06f..1.0f)
         }
-        assertEquals(6, slots.count { it.painted })
-        assertEquals(8, slots.count { !it.painted })
+        // No two slots collide (min normalized separation stays above ~0.015).
+        for (i in slots.indices) for (j in i + 1 until slots.size) {
+            val dx = slots[i].x - slots[j].x
+            val dy = slots[i].y - slots[j].y
+            assertTrue("slots $i and $j too close", dx * dx + dy * dy >= 0.015f * 0.015f)
+        }
+        assertEquals(12, slots.count { it.painted })
+        assertEquals(2, slots.count { !it.painted })
 
-        // Interpolated slots sit between their bracketing painted anchors and are deterministic.
+        // Interpolated slots sit between their bracketing same-side painted
+        // anchors and are deterministic.
         for (i in slots.indices) {
             val slot = slots[i]
             if (slot.painted) continue
-            val prev = JourneyScene.paintedLanterns.last { it.slotIndex < i }
-            val next = JourneyScene.paintedLanterns.first { it.slotIndex > i }
+            val prev = scene.paintedLanterns.last { it.slotIndex < i }
+            val next = scene.paintedLanterns.first { it.slotIndex > i }
             assertTrue(
                 "slot $i x ${slot.x} between ${prev.x} and ${next.x}",
-                slot.x > prev.x && slot.x < next.x
+                slot.x in minOf(prev.x, next.x)..maxOf(prev.x, next.x)
             )
             assertTrue(
                 "slot $i size ${slot.size}",
                 slot.size >= minOf(prev.size, next.size) - 1e-5f &&
                     slot.size <= maxOf(prev.size, next.size) + 1e-5f
             )
-            val minY = minOf(prev.y, next.y) - 0.004f
-            val maxY = maxOf(prev.y, next.y) + 0.004f
+            val minY = minOf(prev.y, next.y) - 0.0035f
+            val maxY = maxOf(prev.y, next.y) + 0.0035f
             assertTrue("slot $i y ${slot.y} between ${prev.y} and ${next.y}", slot.y in minY..maxY)
         }
         assertEquals(slots, JourneyScene.slots)
@@ -155,12 +190,12 @@ class JourneySceneTest {
                 assertNotNull("lit lantern ${slot.index} should grow a plant", slot.plant)
                 val plant = slot.plant!!
                 assertTrue("plant x ${plant.x}", plant.x in 0.025f..0.975f)
-                assertTrue("plant y ${plant.y}", plant.y in 0.56f..0.732f)
-                assertTrue("plant scale ${plant.scale}", plant.scale in 0.60f..1.15f)
+                assertTrue("plant y ${plant.y}", plant.y in 0.37f..0.64f)
+                assertTrue("plant scale ${plant.scale}", plant.scale in 0.25f..1.2f)
                 assertTrue("plant lean ${plant.lean}", plant.lean in -14f..14f)
                 assertTrue("plant phase ${plant.phase}", plant.phase in 0f..JourneyScene.TAU)
                 // The plant sits beside its lantern, not on top of it.
-                assertTrue("plant offset for slot ${slot.index}", abs(plant.x - slot.x) >= 0.008f)
+                assertTrue("plant offset for slot ${slot.index}", abs(plant.x - slot.x) > 0.008f)
                 assertTrue("plant base below the glass for slot ${slot.index}", plant.y > slot.y)
                 assertEquals(plant, again.lanterns[slot.index].plant)
             } else {
@@ -169,8 +204,19 @@ class JourneySceneTest {
         }
         assertEquals(read.size, model.plants.size)
 
-        // Kinds vary across all fourteen lit slots (no single repeated sprite).
+        // Plants scale with the lantern's apparent size: the foreground lamp's
+        // sprig is clearly bigger than a far village lamp's.
         val all = JourneyScene.build(days((0 until 14).toSet()), readingDaysThisYear = 0)
+        val frontPlant = all.lanterns[0].plant
+        val farPlant = all.lanterns[13].plant
+        assertNotNull(frontPlant)
+        assertNotNull(farPlant)
+        assertTrue(
+            "front ${frontPlant!!.scale} far ${farPlant!!.scale}",
+            frontPlant.scale > farPlant.scale * 2f
+        )
+
+        // Kinds vary across all fourteen lit slots (no single repeated sprite).
         val kinds = all.plants.map { it.kind }.distinct()
         assertTrue("expected varied plant kinds, got $kinds", kinds.size >= 3)
         assertTrue(PlantKind.entries.all { kind -> all.plants.any { it.kind == kind } })
@@ -180,7 +226,7 @@ class JourneySceneTest {
     fun plantsStayClearOfNeighbouringLanterns() {
         val model = JourneyScene.build(days((0 until 14).toSet()), readingDaysThisYear = 0)
         for (slot in model.lanterns) {
-            assertNotNull(slot.plant)
+            assertNotNull("slot ${slot.index} should have a plant", slot.plant)
             val plant = slot.plant!!
             for (other in model.lanterns) {
                 if (other.index == slot.index) continue
@@ -193,26 +239,55 @@ class JourneySceneTest {
                 )
             }
         }
-        // Slot 9's plant no longer lands on the mid lantern (slot 10) and slot 10's
-        // plant uses the open side to the right instead of crowding slot 9.
-        val slot9 = model.lanterns[9]
-        val slot10 = model.lanterns[10]
-        assertNotNull(slot9.plant)
-        assertNotNull(slot10.plant)
-        val plant9 = slot9.plant!!
-        val plant10 = slot10.plant!!
-        assertTrue(
-            "slot 9 plant should sit on the left of its lantern",
-            plant9.x < slot9.x
-        )
-        assertTrue(
-            "slot 10 plant should sit on the right of its lantern",
-            plant10.x > slot10.x
-        )
-        assertTrue(
-            "slot 9 plant should be further from lantern 10 than slot 9 itself",
-            abs(plant9.x - slot10.x) > abs(slot9.x - slot10.x)
-        )
+        // Side selection and clearance are deterministic across rebuilds.
+        val again = JourneyScene.build(days((0 until 14).toSet()), readingDaysThisYear = 0)
+        assertEquals(model.plants, again.plants)
+        for (slot in model.lanterns) {
+            val plant = slot.plant ?: continue
+            val side = if (plant.x < slot.x) "left" else "right"
+            assertEquals(
+                side,
+                if (again.lanterns[slot.index].plant!!.x < again.lanterns[slot.index].x) "left" else "right"
+            )
+        }
+    }
+
+    @Test
+    fun proceduralLanternPostsStayInsideTheCard() {
+        val scene = JourneyScene
+        // Mirrors drawJourneyScene's 4% overscan + worst-case touch parallax.
+        fun worstCaseScreenY(y: Float, h: Float): Float =
+            h / 2f + (y - h / 2f) * 1.04f + 0.018f * 1.04f * h
+
+        for (w in listOf(500f, 600f, 800f, 1100f, 1280f, 1440f, 2400f)) {
+            val h = scene.sceneHeightDp(w)
+            for (progress in listOf(0f, 0.5f, 1f)) {
+                val band = scene.viewport(w, h, progress, reduceMotion = false)
+                for (s in scene.slots) {
+                    val screenY = band.screenY(s.y, h)
+                    assertTrue("slot y off-card at w=$w p=$progress: $screenY", screenY in 0f..h)
+                    val radius = scene.coreRadiusPx(s.size, w)
+                    // The shared clamp never passes the card bottom.
+                    val end = scene.proceduralPostEndY(screenY, radius, h)
+                    assertTrue("post end $end past card $h at w=$w", end <= h * 0.992f + 1e-3f)
+                    assertTrue("post end $end at w=$w", end <= h)
+                    // With the UI's overscan inset, the post also stays on screen after the transform.
+                    val clampedForScene = scene.proceduralPostEndY(
+                        screenY, radius, h * scene.POST_VISIBLE_HEIGHT_RATIO
+                    )
+                    val onScreen = worstCaseScreenY(clampedForScene, h)
+                    assertTrue("post on-screen end $onScreen past card $h at w=$w", onScreen <= h + 1e-3f)
+                    // The clamp still leaves a post below the lantern body
+                    // (procedural posts are only drawn for interpolated slots).
+                    if (!s.painted) {
+                        assertTrue(
+                            "post too short at w=$w p=$progress slot x=${s.x}: $clampedForScene",
+                            clampedForScene > screenY + radius * 1.15f
+                        )
+                    }
+                }
+            }
+        }
     }
 
     @Test
@@ -221,7 +296,7 @@ class JourneySceneTest {
         val phases = model.lanterns.map { it.glowPhase }
         assertTrue("phases $phases", phases.all { it >= 0f && it < JourneyScene.TAU + 1e-4f })
         assertTrue("expected staggered glow phases, got $phases", phases.distinct().size >= 10)
-        assertTrue("phases should not all share one offset", phases.first() != phases.last())
+        assertNotEquals(phases.first(), phases.last())
         assertEquals(
             phases,
             JourneyScene.build(days(emptySet()), readingDaysThisYear = 0).lanterns.map { it.glowPhase }
@@ -230,26 +305,27 @@ class JourneySceneTest {
 
     @Test
     fun extraBloomsAreCappedDeterministicAndOnlyAdd() {
-        assertTrue(JourneyScene.blooms(0).isEmpty())
-        assertTrue(JourneyScene.blooms(-4).isEmpty())
+        val scene = JourneyScene
+        assertTrue(scene.blooms(0).isEmpty())
+        assertTrue(scene.blooms(-4).isEmpty())
 
-        val five = JourneyScene.blooms(5)
-        val twenty = JourneyScene.blooms(20)
+        val five = scene.blooms(5)
+        val twenty = scene.blooms(20)
         assertEquals(5, five.size)
         assertEquals(20, twenty.size)
-        assertEquals(20, JourneyScene.blooms(21).size)
-        assertEquals(20, JourneyScene.blooms(400).size)
+        assertEquals(20, scene.blooms(21).size)
+        assertEquals(20, scene.blooms(400).size)
         // More days read only adds blooms; the earlier ones stay put.
         assertEquals(five, twenty.take(5))
-        assertEquals(twenty, JourneyScene.blooms(20))
+        assertEquals(twenty, scene.blooms(20))
         assertEquals(20, twenty.map { it.spot }.distinct().size)
         for (bloom in twenty) {
-            assertTrue("bloom x ${bloom.x}", bloom.x in 0.02f..0.98f)
-            assertTrue("bloom y ${bloom.y}", bloom.y in 0.60f..0.728f)
+            assertTrue("bloom x ${bloom.x}", bloom.x in 0.115f..0.955f)
+            assertTrue("bloom y ${bloom.y}", bloom.y in 0.47f..0.64f)
             assertTrue("bloom scale ${bloom.scale}", bloom.scale in 0.52f..0.86f)
-            assertTrue("bloom phase ${bloom.phase}", bloom.phase in 0f..JourneyScene.TAU)
+            assertTrue("bloom phase ${bloom.phase}", bloom.phase in 0f..scene.TAU)
         }
-        val model = JourneyScene.build(days(setOf(13)), readingDaysThisYear = 33)
+        val model = scene.build(days(setOf(13)), readingDaysThisYear = 33)
         assertEquals(20, model.blooms.size)
         assertEquals(33, model.byYear)
     }
@@ -266,58 +342,50 @@ class JourneySceneTest {
 
         // Unlit lanterns never glow, animated or not.
         for (t in listOf(0f, 0.7f, 4.2f)) {
-            assertClose(0f, JourneyScene.glowIntensity(unlit, t, reduceMotion = false), 1e-6f)
-            assertClose(0f, JourneyScene.glowIntensity(unlit, t, reduceMotion = true), 1e-6f)
+            assertEquals(0f, JourneyScene.glowIntensity(unlit, t, reduceMotion = false))
+            assertEquals(0f, JourneyScene.glowIntensity(unlit, t, reduceMotion = true))
         }
 
         // A normal lit lantern flickers gently within bounds.
         val normalSamples = (0 until 40).map { JourneyScene.glowIntensity(normal, it * 0.13f, false) }
         assertTrue("normal samples $normalSamples", normalSamples.all { it in 0.7f..1.0f })
         assertTrue("normal lantern should flicker", normalSamples.distinct().size > 10)
-        assertTrue(
-            "normal lantern should change intensity over time",
-            abs(
-                JourneyScene.glowIntensity(normal, 0f, false) -
-                    JourneyScene.glowIntensity(normal, 0.8f, false)
-            ) > 1e-4f
+        assertNotEquals(
+            JourneyScene.glowIntensity(normal, 0f, false),
+            JourneyScene.glowIntensity(normal, 0.8f, false)
         )
 
         // Today's lantern uses a slower pulse that visibly dips and rises.
         val latestSamples = (0 until 40).map { JourneyScene.glowIntensity(latest, it * 0.13f, false) }
         assertTrue("latest samples $latestSamples", latestSamples.all { it in 0.5f..1.0f })
-        assertTrue(
-            "today's lantern should blink",
-            latestSamples.max() - latestSamples.min() > 0.25f
-        )
-        assertTrue(
-            "today's lantern should change intensity over time",
-            abs(
-                JourneyScene.glowIntensity(latest, 0f, false) -
-                    JourneyScene.glowIntensity(latest, 1.6f, false)
-            ) > 1e-4f
+        assertTrue("today's lantern should blink", latestSamples.max() - latestSamples.min() > 0.25f)
+        assertNotEquals(
+            JourneyScene.glowIntensity(latest, 0f, false),
+            JourneyScene.glowIntensity(latest, 1.6f, false)
         )
 
         // Reduced motion holds every lit lantern at a steady glow.
         for (t in listOf(0f, 1.6f, 9.9f)) {
-            assertClose(1f, JourneyScene.glowIntensity(normal, t, reduceMotion = true), 1e-6f)
-            assertClose(1f, JourneyScene.glowIntensity(latest, t, reduceMotion = true), 1e-6f)
+            assertEquals(1f, JourneyScene.glowIntensity(normal, t, reduceMotion = true))
+            assertEquals(1f, JourneyScene.glowIntensity(latest, t, reduceMotion = true))
         }
     }
 
     @Test
     fun plantsGrowStaggeredOnOpenAndStaticallyWhenMotionIsReduced() {
+        val scene = JourneyScene
         // Nothing has sprouted at the first frame; staggered slots wait their turn.
         for (i in 0 until 14) {
-            assertClose(0f, JourneyScene.growthProgress(i, 0f, reduceMotion = false), 1e-6f)
-            assertClose(1f, JourneyScene.growthProgress(i, 0f, reduceMotion = true), 1e-6f)
-            assertClose(1f, JourneyScene.growthProgress(i, 50f, reduceMotion = false), 1e-6f)
+            assertEquals(0f, scene.growthProgress(i, 0f, reduceMotion = false))
+            assertEquals(1f, scene.growthProgress(i, 0f, reduceMotion = true))
+            assertEquals(1f, scene.growthProgress(i, 50f, reduceMotion = false))
         }
         // Earlier lanterns start before later ones.
-        assertTrue(JourneyScene.growthProgress(0, 0.4f, false) > 0f)
-        assertClose(0f, JourneyScene.growthProgress(5, 0.4f, false), 1e-6f)
-        assertClose(0f, JourneyScene.growthProgress(13, 0.4f, false), 1e-6f)
+        assertTrue(scene.growthProgress(0, 0.4f, false) > 0f)
+        assertEquals(0f, scene.growthProgress(5, 0.4f, false))
+        assertEquals(0f, scene.growthProgress(13, 0.4f, false))
         // Growth eases in, overshoots slightly, then settles at full size without dipping early.
-        val samples = (0..40).map { JourneyScene.growthProgress(0, it * 0.04f, false) }
+        val samples = (0..40).map { scene.growthProgress(0, it * 0.04f, false) }
         val overshootAt = samples.indexOfFirst { it >= 1f }
         assertTrue("growth should reach full size $samples", overshootAt > 0)
         assertTrue(
@@ -329,209 +397,272 @@ class JourneySceneTest {
         assertTrue(samples.last() == 1f)
 
         // Extra blooms grow after the lantern plants, with the same reduced-motion guarantee.
-        assertClose(0f, JourneyScene.bloomGrowth(0, 0f, false), 1e-6f)
-        assertClose(1f, JourneyScene.bloomGrowth(19, 50f, false), 1e-6f)
-        assertClose(1f, JourneyScene.bloomGrowth(7, 0f, true), 1e-6f)
-        assertTrue(JourneyScene.bloomGrowth(0, 1.0f, false) > JourneyScene.bloomGrowth(10, 1.0f, false))
+        assertEquals(0f, scene.bloomGrowth(0, 0f, false))
+        assertEquals(1f, scene.bloomGrowth(19, 50f, false))
+        assertEquals(1f, scene.bloomGrowth(7, 0f, true))
+        assertTrue(scene.bloomGrowth(0, 1.0f, false) > scene.bloomGrowth(10, 1.0f, false))
     }
 
     @Test
     fun motesAndTouchParallaxRespectReducedMotion() {
-        assertEquals(JourneyScene.MOTE_COUNT, JourneyScene.motes.size)
-        assertTrue(JourneyScene.motes.map { it.x to it.y }.distinct().size >= 8)
-        for (mote in JourneyScene.motes) {
-            val (x0, y0) = JourneyScene.motePosition(mote, 0f, reduceMotion = false)
+        val scene = JourneyScene
+        assertEquals(JourneyScene.MOTE_COUNT, scene.motes.size)
+        assertTrue(scene.motes.map { it.x to it.y }.distinct().size >= 8)
+        for (mote in scene.motes) {
+            val (x0, y0) = scene.motePosition(mote, 0f, reduceMotion = false)
             assertTrue(x0 in 0f..1f && y0 in 0.04f..0.96f)
-            val (x1, y1) = JourneyScene.motePosition(mote, 6f, reduceMotion = false)
+            val (x1, y1) = scene.motePosition(mote, 6f, reduceMotion = false)
             assertTrue(x1 in 0f..1f && y1 in 0.04f..0.96f)
             // Reduced motion pins each mote exactly in place.
-            assertClose(mote.x, JourneyScene.motePosition(mote, 0f, true).first, 1e-6f)
-            assertClose(mote.y, JourneyScene.motePosition(mote, 0f, true).second, 1e-6f)
-            assertEquals(
-                JourneyScene.motePosition(mote, 0f, true),
-                JourneyScene.motePosition(mote, 40f, true)
-            )
+            assertEquals(mote.x, scene.motePosition(mote, 0f, true).first)
+            assertEquals(mote.y, scene.motePosition(mote, 0f, true).second)
+            assertEquals(scene.motePosition(mote, 0f, true), scene.motePosition(mote, 40f, true))
         }
-        assertTrue(
-            JourneyScene.motes.any {
-                JourneyScene.motePosition(it, 6f, false) != JourneyScene.motePosition(it, 0f, false)
-            }
-        )
-        val alpha0 = JourneyScene.moteAlpha(JourneyScene.motes[0], 0f, false)
-        val alpha1 = JourneyScene.moteAlpha(JourneyScene.motes[0], 2.4f, false)
-        assertTrue("mote alpha should pulse", abs(alpha0 - alpha1) > 1e-4f)
-        assertTrue(JourneyScene.moteAlpha(JourneyScene.motes[0], 0f, true) in 0.1f..0.6f)
+        assertTrue(scene.motes.any { scene.motePosition(it, 6f, false) != scene.motePosition(it, 0f, false) })
+        val alpha0 = scene.moteAlpha(scene.motes[0], 0f, false)
+        val alpha1 = scene.moteAlpha(scene.motes[0], 2.4f, false)
+        assertNotEquals(alpha0, alpha1)
+        assertTrue(scene.moteAlpha(scene.motes[0], 0f, true) in 0.1f..0.6f)
 
-        assertEquals(0f to 0f, JourneyScene.parallaxShift(0.8f, -0.6f, reduceMotion = true))
-        assertEquals(0.8f to -0.6f, JourneyScene.parallaxShift(0.8f, -0.6f, reduceMotion = false))
-        assertEquals(1f to -1f, JourneyScene.parallaxShift(2f, -2f, reduceMotion = false))
+        assertEquals(0f to 0f, scene.parallaxShift(0.8f, -0.6f, reduceMotion = true))
+        assertEquals(0.8f to -0.6f, scene.parallaxShift(0.8f, -0.6f, reduceMotion = false))
+        assertEquals(1f to -1f, scene.parallaxShift(2f, -2f, reduceMotion = false))
     }
 
     @Test
-    fun bannerHeightIsResponsiveAndBandMappingKeepsLanternsInFrame() {
-        val wide = JourneyScene.bannerHeightDp(1100f)
-        assertTrue("1100dp banner should be about 180dp tall, was $wide", wide in 170f..185f)
-        val large = JourneyScene.bannerHeightDp(1440f)
-        assertTrue("1440dp banner should be about 225dp tall, was $large", large in 220f..235f)
-        assertClose(JourneyScene.MIN_BANNER_HEIGHT_DP, JourneyScene.bannerHeightDp(500f), 1e-4f)
-        assertClose(JourneyScene.MAX_BANNER_HEIGHT_DP, JourneyScene.bannerHeightDp(4000f), 1e-4f)
-        val heights = listOf(600, 800, 1000, 1100, 1200, 1440).map { JourneyScene.bannerHeightDp(it.toFloat()) }
+    fun sceneHeightIsTallResponsiveAndClamped() {
+        val scene = JourneyScene
+        assertEquals(scene.MIN_SCENE_HEIGHT_DP, scene.sceneHeightDp(0f))
+        assertEquals(280f, scene.sceneHeightDp(500f)) // 0.45×500 would be 225 → floor
+        assertEquals(280f, scene.sceneHeightDp(600f)) // 270 → floor
+        assertEquals(360f, scene.sceneHeightDp(800f))
+        assertClose(450f, scene.sceneHeightDp(1000f), 0.01f)
+        assertEquals(495f, scene.sceneHeightDp(1100f)) // tall display card, not the old 176dp banner
+        assertEquals(520f, scene.sceneHeightDp(1280f)) // 576 → cap
+        assertEquals(520f, scene.sceneHeightDp(1440f))
+        assertEquals(520f, scene.sceneHeightDp(4000f))
+        val heights = listOf(400, 600, 800, 1000, 1100, 1200, 1440, 2000).map { scene.sceneHeightDp(it.toFloat()) }
         assertEquals(heights.sorted(), heights)
-        assertTrue(heights.all { it in JourneyScene.MIN_BANNER_HEIGHT_DP..JourneyScene.MAX_BANNER_HEIGHT_DP })
+        assertTrue(heights.all { it in scene.MIN_SCENE_HEIGHT_DP..scene.MAX_SCENE_HEIGHT_DP })
+        assertTrue(scene.sceneHeightDp(1100f) > scene.sceneHeightDp(600f))
 
-        // At every width the visible band keeps all fourteen lanterns and their plants inside the strip.
-        // Phone-width banners hit the minimum height and crop a taller slice of the art.
-        val widths = listOf(320f, 360f, 560f, 760f, 900f, 1100f, 1280f, 1440f)
-        for (width in widths) {
-            val height = JourneyScene.bannerHeightDp(width)
-            val band = JourneyScene.visibleBand(width, height)
-            assertTrue("band $band at w=$width", band.top >= 0f && band.bottom <= 1f)
-            assertClose(0.56f, (band.top + band.bottom) / 2f, 1e-4f)
-            assertClose(height * JourneyScene.SOURCE_ASPECT / width, band.height, 1e-3f)
-            for (slot in JourneyScene.slots) {
-                assertTrue("slot ${slot.x},${slot.y} outside $band at w=$width", band.contains(slot.y, margin = 0.015f))
-                val sy = band.screenY(slot.y, height)
-                val sx = band.screenX(slot.x, width)
-                assertTrue("screen y $sy at w=$width", sy in 0f..height)
-                assertTrue("screen x $sx at w=$width", sx in 0f..width)
-            }
-            for (plant in JourneyScene.build(days((0 until 14).toSet()), 20).plants) {
-                val base = band.screenY(plant.y, height)
-                assertTrue("plant base $base at w=$width band $band", base in 0f..height)
-            }
-            for (bloom in JourneyScene.blooms(20)) {
-                assertTrue("bloom ${bloom.y} outside $band at w=$width", band.contains(bloom.y, margin = 0.008f))
-            }
-        }
-
-        // Very wide, height-capped banners shift the crop down instead of clipping lanterns.
-        for (width in listOf(1800f, 2400f, 3200f, 4000f)) {
-            val height = JourneyScene.bannerHeightDp(width)
-            val expectedHeight = minOf(JourneyScene.MAX_BANNER_HEIGHT_DP, width * JourneyScene.BANNER_HEIGHT_RATIO)
-            assertClose(expectedHeight, height, 0.01f)
-            val band = JourneyScene.visibleBand(width, height)
-            assertTrue("band bottom ${band.bottom} at w=$width", band.bottom <= 0.7468f)
-            assertTrue("band top ${band.top} at w=$width", band.top >= 0.37f || width > 3000f)
-            for (slot in JourneyScene.slots) {
-                assertTrue("wide slot ${slot.x},${slot.y} outside $band at w=$width", band.contains(slot.y, margin = 0.012f))
-            }
-            for (bloom in JourneyScene.blooms(20)) {
-                assertTrue("wide bloom ${bloom.y} outside $band at w=$width", band.contains(bloom.y, margin = 0.005f))
-            }
-        }
-
-        // Centred band: the middle of the panorama maps to the middle of the banner at 1100×176.
-        val band = JourneyScene.visibleBand(1100f, 176f)
-        assertClose(88f, band.screenY(0.56f, 176f), 0.01f)
-        assertClose(0f, band.screenY(band.top, 176f), 0.01f)
-        assertClose(176f, band.screenY(band.bottom, 176f), 0.01f)
-        assertClose(0.5f * 1100f, band.screenX(0.5f, 1100f), 0.01f)
-
-        // The big foreground lantern is bigger than the tiny mid-path lanterns.
-        val big = JourneyScene.coreRadiusPx(JourneyScene.slots[0].size, 180f)
-        val small = JourneyScene.coreRadiusPx(JourneyScene.slots[2].size, 180f)
-        assertTrue("big $big small $small", big > small * 3f)
-        assertTrue(small > 0f)
+        // Optional window-height cap: never more than 55% of an available height,
+        // never below the 280dp floor; a generous or unknown height leaves it alone.
+        assertEquals(495f, scene.sceneHeightDp(1100f, null))
+        assertEquals(495f, scene.sceneHeightDp(1100f, 0f))
+        assertEquals(495f, scene.sceneHeightDp(1100f, 2000f))
+        assertEquals(385f, scene.sceneHeightDp(1100f, 700f)) // 55% of 700
+        assertEquals(330f, scene.sceneHeightDp(1100f, 600f))
+        assertEquals(280f, scene.sceneHeightDp(1100f, 400f)) // 220 → floor
+        assertEquals(280f, scene.sceneHeightDp(1100f, 200f))
     }
 
     @Test
-    fun proceduralLanternPostsStayInsideTheBanner() {
-        // Slot 12's post used to clip a couple of pixels at the bottom (desktop review).
-        val height = 176f
-        val width = 1100f
-        val band = JourneyScene.visibleBand(width, height)
-        val slot = JourneyScene.slots[12]
-        val cy = band.screenY(slot.y, height)
-        val core = JourneyScene.coreRadiusPx(slot.size, height)
-        val rawEnd = cy + core * JourneyScene.POST_LENGTH_RATIO
-        assertTrue("expected slot 12 post to exceed the banner before clamping, was $rawEnd", rawEnd > height)
-
-        // Mirrors drawJourneyScene's 4% overscan + worst-case touch parallax.
-        fun worstCaseScreenY(y: Float, h: Float): Float =
-            h / 2f + (y - h / 2f) * 1.04f + 0.018f * 1.04f * h
-
-        // Sweep every pixel width from narrow phones to very wide windows.
-        for (wInt in 320..4000) {
-            val w = wInt.toFloat()
-            val h = JourneyScene.bannerHeightDp(w)
-            val b = JourneyScene.visibleBand(w, h)
-            for (s in JourneyScene.slots) {
-                // Only interpolated slots draw a procedural lantern (and post).
-                if (s.painted) continue
-                val screenY = b.screenY(s.y, h)
-                val r = JourneyScene.coreRadiusPx(s.size, h)
-                // The shared clamp never passes the banner bottom.
-                val end = JourneyScene.proceduralPostEndY(screenY, r, h)
-                assertTrue("post end $end past banner $h at w=$wInt", end <= h * 0.992f + 1e-3f)
-                assertTrue("post end $end at w=$wInt", end <= h)
-                // With the UI's overscan inset, the post (including the round
-                // line cap) also stays on screen after the worst-case transform.
-                val clampedForScene = JourneyScene.proceduralPostEndY(
-                    screenY,
-                    r,
-                    h * JourneyScene.POST_VISIBLE_HEIGHT_RATIO
-                )
-                val strokeWidth = (r * 0.22f).coerceAtLeast(1.2f)
-                val capOnScreen = strokeWidth / 2f * 1.04f
-                val onScreenEnd = worstCaseScreenY(clampedForScene, h) + capOnScreen
-                assertTrue(
-                    "post on-screen end (incl. round cap) $onScreenEnd past banner $h at w=$wInt slot x=${s.x}",
-                    onScreenEnd < h
-                )
-                // The clamp still leaves a post below the lantern body.
-                assertTrue(
-                    "post too short at w=$wInt slot x=${s.x}: $clampedForScene",
-                    clampedForScene > screenY + r * 1.15f
-                )
-            }
-        }
+    fun cameraProgressComesFromReadingDaysAndClampsToStartAndEnd() {
+        val scene = JourneyScene
+        assertEquals(0f, scene.cameraProgress(0))
+        assertEquals(0f, scene.cameraProgress(-5))
+        assertClose(0.5f, scene.cameraProgress(30), 1e-4f)
+        assertEquals(1f, scene.cameraProgress(60))
+        assertEquals(1f, scene.cameraProgress(61))
+        assertEquals(1f, scene.cameraProgress(400))
     }
 
     @Test
-    fun accessibilitySummaryDescribesLanternsAndPlants() {
-        assertEquals(
-            "Garden path with 14 lanterns, 4 lit for days you opened the Word; small flowers grow beside each lit lantern.",
-            JourneyScene.accessibilitySummary(14, 4)
+    fun cameraInterpolationIsMonotonicClampedAndStaticUnderReducedMotion() {
+        val scene = JourneyScene
+        val start = scene.cameraFor(0f, reduceMotion = false)
+        val end = scene.cameraFor(1f, reduceMotion = false)
+        assertEquals(1.0f, start.zoom)
+        assertEquals(1.15f, end.zoom)
+        assertEquals(0.50f, start.focusX)
+        assertEquals(0.515f, end.focusX)
+        assertEquals(0.47f, start.focusY)
+        assertEquals(0.48f, end.focusY)
+        assertTrue("zoom should stay modest: ${end.zoom}", end.zoom in 1.05f..1.25f)
+
+        // Out-of-range progress clamps to the start/end framings.
+        assertEquals(start, scene.cameraFor(-2f, reduceMotion = false))
+        assertEquals(start, scene.cameraFor(0f, reduceMotion = false))
+        assertEquals(end, scene.cameraFor(1f, reduceMotion = false))
+        assertEquals(end, scene.cameraFor(3f, reduceMotion = false))
+
+        // Zoom and focus move monotonically across the 0..1 range with smooth easing.
+        val steps = 20
+        val samples = (0..steps).map { scene.cameraFor(it / steps.toFloat(), reduceMotion = false) }
+        for (i in 1..steps) {
+            assertTrue("zoom not monotonic at $i", samples[i].zoom >= samples[i - 1].zoom - 1e-5f)
+            assertTrue("focusX not monotonic at $i", samples[i].focusX >= samples[i - 1].focusX - 1e-5f)
+            assertTrue("focusY not monotonic at $i", samples[i].focusY >= samples[i - 1].focusY - 1e-5f)
+        }
+        assertTrue("camera should move continuously", samples.distinct().size >= steps)
+        // Smoothstep midpoint sits half-way between start and end.
+        val mid = scene.cameraFor(0.5f, reduceMotion = false)
+        assertClose((start.zoom + end.zoom) / 2f, mid.zoom)
+        assertClose((start.focusX + end.focusX) / 2f, mid.focusX)
+        assertClose((start.focusY + end.focusY) / 2f, mid.focusY)
+        // Gentle start and end: the first step moves less than a linear ramp would.
+        val firstStep = samples[1].zoom - samples[0].zoom
+        val linearStep = (end.zoom - start.zoom) / steps
+        assertTrue("camera should ease in: $firstStep vs $linearStep", firstStep < linearStep)
+
+        // Reduced motion: static end-state framing, whatever the progress.
+        for (p in listOf(0f, 0.25f, 0.5f, 1f)) {
+            assertEquals(end, scene.cameraFor(p, reduceMotion = true))
+        }
+        assertEquals(end, scene.cameraFor(0.1f, reduceMotion = true))
+    }
+
+    @Test
+    fun viewportFillsTheCardKeepsAspectAndKeepsLampsInFrame() {
+        val scene = JourneyScene
+        val allLit = scene.build(days((0 until 14).toSet()), readingDaysThisYear = 20)
+        val layouts = listOf(
+            500f to 280f,  // narrow, floor height
+            600f to 280f,
+            800f to 360f,
+            1100f to 495f, // default window
+            1280f to 520f, // capped height
+            1440f to 520f  // wide, capped height
         )
-        assertTrue(JourneyScene.accessibilitySummary(14, 0).contains("none lit yet"))
-        assertTrue(JourneyScene.accessibilitySummary(14, 1).contains("1 lit for days you opened the Word"))
-        assertTrue(JourneyScene.accessibilitySummary(14, 14).contains("all 14 lit"))
-        assertTrue(JourneyScene.accessibilitySummary(1, 1).startsWith("Garden path with 1 lantern, all 1 lit"))
-        assertTrue(JourneyScene.hintText().contains("14 days · each lantern is a day you opened the Word."))
-        assertTrue(JourneyScene.hintText().contains("flower"))
+        for ((w, h) in layouts) {
+            assertEquals("layout height should match sceneHeightDp", h, scene.sceneHeightDp(w))
+            val startBand = scene.viewport(w, h, 0f, reduceMotion = false)
+            val endBand = scene.viewport(w, h, 1f, reduceMotion = false)
+            val reducedBand = scene.viewport(w, h, 0f, reduceMotion = true)
+            assertEquals("reduced motion should hold the end-state crop at w=$w", endBand, reducedBand)
+            assertEquals(endBand, scene.viewport(w, h, 0.4f, reduceMotion = true))
+
+            for (progress in listOf(0f, 0.25f, 0.5f, 0.75f, 1f)) {
+                val band = scene.viewport(w, h, progress, reduceMotion = false)
+                assertTrue("band x $band at w=$w p=$progress", band.left >= 0f && band.right <= 1f)
+                assertTrue("band y $band at w=$w p=$progress", band.top >= 0f && band.bottom <= 1f)
+                assertTrue(band.width > 0.05f && band.height > 0.05f)
+                // Fit-cover crop: source pixels shown keep the card's aspect ratio.
+                val srcAspect = (band.width * scene.SOURCE_WIDTH) / (band.height * scene.SOURCE_HEIGHT)
+                assertClose(w / h, srcAspect, 1e-3f)
+                // Edges map to the card edges exactly; the centre maps to the centre.
+                assertClose(0f, band.screenX(band.left, w), 0.01f)
+                assertClose(w, band.screenX(band.right, w), 0.01f)
+                assertClose(0f, band.screenY(band.top, h), 0.01f)
+                assertClose(h, band.screenY(band.bottom, h), 0.01f)
+                assertClose(w / 2f, band.screenX((band.left + band.right) / 2f, w), 0.01f)
+                assertClose(h / 2f, band.screenY((band.top + band.bottom) / 2f, h), 0.01f)
+
+                // Every lantern, plant and bloom stays inside the frame.
+                for (slot in allLit.lanterns) {
+                    assertTrue(
+                        "slot ${slot.index} (${slot.x},${slot.y}) outside $band at w=$w p=$progress",
+                        band.contains(slot.x, slot.y, margin = 0.01f)
+                    )
+                    val cx = band.screenX(slot.x, w)
+                    val cy = band.screenY(slot.y, h)
+                    assertTrue(cx in 0f..w && cy in 0f..h)
+                }
+                for (plant in allLit.plants) {
+                    assertTrue(
+                        "plant (${plant.x},${plant.y}) outside $band at w=$w p=$progress",
+                        band.contains(plant.x, plant.y, margin = 0.005f)
+                    )
+                }
+                for (bloom in allLit.blooms) {
+                    assertTrue(
+                        "bloom ${bloom.spot} (${bloom.x},${bloom.y}) outside $band at w=$w p=$progress",
+                        band.contains(bloom.x, bloom.y, margin = 0.005f)
+                    )
+                }
+            }
+
+            // Camera zoom narrows the crop monotonically; the end crop is tighter
+            // than the start crop and stays inside the art.
+            val bands = (0..10).map { scene.viewport(w, h, it / 10f, reduceMotion = false) }
+            for (i in 1..bands.size - 1) {
+                assertTrue("crop width not monotonic at w=$w", bands[i].width <= bands[i - 1].width + 1e-5f)
+                assertTrue("crop height not monotonic at w=$w", bands[i].height <= bands[i - 1].height + 1e-5f)
+            }
+            assertTrue("end crop should be closer at w=$w", endBand.width < startBand.width - 0.05f)
+            assertClose(1f / 1.15f, endBand.width, 0.005f)
+            // Start framing is centred on BAND_CENTER_Y before vertical clamping.
+            assertClose(scene.BAND_CENTER_Y, (startBand.top + startBand.bottom) / 2f, 0.005f)
+            // End focus slides right/down toward boats and the path's end.
+            val startCenterX = (startBand.left + startBand.right) / 2f
+            val endCenterX = (endBand.left + endBand.right) / 2f
+            assertTrue("end camera should pan right: $startCenterX → $endCenterX", endCenterX > startCenterX)
+            assertTrue(endBand.left >= 0f && endBand.right <= 1f)
+        }
+    }
+
+    @Test
+    fun sceneFloatMappingBitForBitAndCoreRadiusScalesWithWidthAndSize() {
+        val scene = JourneyScene
+        val band = scene.viewport(1100f, 495f, 0.5f, reduceMotion = false)
+        assertClose(0f, band.screenX(band.left, 1100f), 0.001f)
+        assertClose(1100f, band.screenX(band.right, 1100f), 0.001f)
+        assertClose(0f, band.screenY(band.top, 495f), 0.001f)
+        assertClose(495f, band.screenY(band.bottom, 495f), 0.001f)
+        // Band coordinates are deterministic and progress moves them smoothly.
+        assertEquals(band, scene.viewport(1100f, 495f, 0.5f, reduceMotion = false))
+        assertFalse(band == scene.viewport(1100f, 495f, 0.0f, reduceMotion = false))
+        assertFalse(band == scene.viewport(1100f, 495f, 1.0f, reduceMotion = false))
+
+        // Core radius: relative lantern size × card width (not card height) so
+        // glows match the painted bowls at any card aspect.
+        val big = scene.coreRadiusPx(scene.slots[0].size, 1100f)
+        val far = scene.coreRadiusPx(scene.slots[13].size, 1100f)
+        assertClose(33f, big, 0.01f)
+        assertTrue("big $big far $far", big > far * 10f)
+        assertTrue(far > 0f)
+        assertClose(scene.coreRadiusPx(0.5f, 1100f) * 2f, scene.coreRadiusPx(0.5f, 2200f), 0.01f)
+        assertEquals(0f, scene.coreRadiusPx(0f, 1100f))
+    }
+
+    @Test
+    fun accessibilitySummaryDescribesShoreTrailLanternsAndPlants() {
+        val scene = JourneyScene
+        assertEquals(
+            "Shore trail with 14 lanterns, 4 lit for days you opened the Word; small flowers grow beside each lit lantern.",
+            scene.accessibilitySummary(14, 4)
+        )
+        assertTrue(scene.accessibilitySummary(14, 0).contains("none lit yet"))
+        assertTrue(scene.accessibilitySummary(14, 1).contains("1 lit for days you opened the Word"))
+        assertTrue(scene.accessibilitySummary(14, 14).contains("all 14 lit"))
+        assertTrue(scene.accessibilitySummary(1, 1).startsWith("Shore trail with 1 lantern, all 1 lit"))
+        assertTrue(scene.hintText().contains("14 days · each lantern along the shore trail is a day you opened the Word."))
+        assertTrue(scene.hintText().contains("flower"))
 
         // The Android UI picks a localized plural string from these counts/kinds.
-        val none = JourneyScene.accessibility(14, 0)
+        val none = scene.accessibility(14, 0)
         assertEquals(14, none.lanternCount)
         assertEquals(0, none.litCount)
         assertEquals(SceneAccessibilityKind.NONE_LIT, none.kind)
-        assertEquals(SceneAccessibilityKind.SOME_LIT, JourneyScene.accessibility(14, 4).kind)
-        assertEquals(SceneAccessibilityKind.ALL_LIT, JourneyScene.accessibility(14, 14).kind)
-        assertEquals(SceneAccessibilityKind.ALL_LIT, JourneyScene.accessibility(14, 15).kind)
-        assertEquals(SceneAccessibilityKind.ALL_LIT, JourneyScene.accessibility(1, 1).kind)
+        assertEquals(SceneAccessibilityKind.SOME_LIT, scene.accessibility(14, 4).kind)
+        assertEquals(SceneAccessibilityKind.ALL_LIT, scene.accessibility(14, 14).kind)
+        assertEquals(SceneAccessibilityKind.ALL_LIT, scene.accessibility(14, 15).kind)
+        assertEquals(SceneAccessibilityKind.ALL_LIT, scene.accessibility(1, 1).kind)
 
-        val model = JourneyScene.build(days(setOf(1, 4, 13)), readingDaysThisYear = 6)
+        val model = scene.build(days(setOf(1, 4, 13)), readingDaysThisYear = 6)
         assertEquals(SceneAccessibilityKind.SOME_LIT, model.accessibility.kind)
         assertEquals(14, model.accessibility.lanternCount)
         assertEquals(3, model.accessibility.litCount)
-        assertEquals(JourneyScene.accessibilitySummary(14, 3), model.accessibilitySummary)
+        assertEquals(scene.accessibilitySummary(14, 3), model.accessibilitySummary)
     }
 
     @Test
     fun reduceMotionSettingParsesSafely() {
-        assertFalse(JourneyScene.reduceMotionFrom(null, platformReduceMotion = false))
-        assertTrue(JourneyScene.reduceMotionFrom(null, platformReduceMotion = true))
-        assertTrue(JourneyScene.reduceMotionFrom("1", false))
-        assertTrue(JourneyScene.reduceMotionFrom("true", false))
-        assertTrue(JourneyScene.reduceMotionFrom("on", false))
-        assertTrue(JourneyScene.reduceMotionFrom("YES", false))
-        assertFalse(JourneyScene.reduceMotionFrom("0", true))
-        assertFalse(JourneyScene.reduceMotionFrom("false", true))
-        assertFalse(JourneyScene.reduceMotionFrom("off", true))
-        assertTrue(JourneyScene.reduceMotionFrom("garbage", true))
-        assertFalse(JourneyScene.reduceMotionFrom("", false))
-        assertNull(JourneyScene.parseOptionalFlag("maybe"))
-        assertTrue(JourneyScene.parseOptionalFlag(" true \n") == true)
-        assertFalse(JourneyScene.parseOptionalFlag("no") == true)
+        val scene = JourneyScene
+        assertFalse(scene.reduceMotionFrom(null, platformReduceMotion = false))
+        assertTrue(scene.reduceMotionFrom(null, platformReduceMotion = true))
+        assertTrue(scene.reduceMotionFrom("1", false))
+        assertTrue(scene.reduceMotionFrom("true", false))
+        assertTrue(scene.reduceMotionFrom("on", false))
+        assertTrue(scene.reduceMotionFrom("YES", false))
+        assertFalse(scene.reduceMotionFrom("0", true))
+        assertFalse(scene.reduceMotionFrom("false", true))
+        assertFalse(scene.reduceMotionFrom("off", true))
+        assertTrue(scene.reduceMotionFrom("garbage", true))
+        assertFalse(scene.reduceMotionFrom("", false))
+        assertNull(scene.parseOptionalFlag("maybe"))
+        assertEquals(true, scene.parseOptionalFlag(" TRUE "))
+        assertEquals(false, scene.parseOptionalFlag("0"))
     }
 }

@@ -5035,8 +5035,8 @@
         }
       ],
       "plural": {
-        "one": "Gartenweg mit {count} Laterne, alle {count} entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne.",
-        "other": "Gartenweg mit {count} Laternen, alle {count} entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."
+        "one": "Uferweg mit {count} Laterne, alle {count} entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne.",
+        "other": "Uferweg mit {count} Laternen, alle {count} entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."
       }
     },
     "journey_scene_a11y_none": {
@@ -5047,8 +5047,8 @@
         }
       ],
       "plural": {
-        "one": "Gartenweg mit {count} Laterne, noch keine entzündet; jeder Tag, an dem du das Wort öffnest, entzündet eine und lässt eine Blume daneben wachsen.",
-        "other": "Gartenweg mit {count} Laternen, noch keine entzündet; jeder Tag, an dem du das Wort öffnest, entzündet eine und lässt eine Blume daneben wachsen."
+        "one": "Uferweg mit {count} Laterne, noch keine entzündet; jeder Tag, an dem du das Wort öffnest, entzündet eine und lässt eine Blume daneben wachsen.",
+        "other": "Uferweg mit {count} Laternen, noch keine entzündet; jeder Tag, an dem du das Wort öffnest, entzündet eine und lässt eine Blume daneben wachsen."
       }
     },
     "journey_scene_a11y_some": {
@@ -5063,12 +5063,12 @@
         }
       ],
       "plural": {
-        "one": "Gartenweg mit {count} Laterne, {lit} entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne.",
-        "other": "Gartenweg mit {count} Laternen, {lit} entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."
+        "one": "Uferweg mit {count} Laterne, {lit} entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne.",
+        "other": "Uferweg mit {count} Laternen, {lit} entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."
       }
     },
     "journey_scene_hint": {
-      "text": "14 Tage · jede Laterne steht für einen Tag, an dem du das Wort geöffnet hast. Entzündete Laternen lassen eine Blume daneben wachsen; in diesem Jahr gelesene Tage fügen kleine Blüten entlang des Weges hinzu."
+      "text": "14 Tage · jede Laterne entlang des Uferwegs steht für einen Tag, an dem du das Wort geöffnet hast. Entzündete Laternen lassen eine Blume daneben wachsen; in diesem Jahr gelesene Tage fügen kleine Blüten entlang des Weges hinzu."
     },
     "journey_share_card": {
       "text": "Als Karte teilen"
@@ -5077,7 +5077,7 @@
       "text": "Dein Rhythmus, dein Garten und die Marken unterwegs."
     },
     "journey_the_garden_path": {
-      "text": "Der Gartenweg"
+      "text": "Der Uferweg"
     },
     "library_chapter_guides_subtitle": {
       "text": "Dieses Kapitel verstehen: Was geschieht, Fragen, Verbindungen und mehr"
