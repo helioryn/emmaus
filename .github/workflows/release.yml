@@ -362,16 +362,31 @@ jobs:
             SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
             APKSIGNER=$(find "$SDK_ROOT/build-tools" -name apksigner -type f | sort | tail -1)
             CERTS="$("$APKSIGNER" verify --print-certs "$APK")"
-            printf '%s\n' "$CERTS" | sed -n '1,5p'
+            # Print the certificate lines from whichever apksigner layout this
+            # build-tools uses, so a failed check is diagnosable from the log.
+            CERT_LINES=$(printf '%s\n' "$CERTS" | sed -nE '/certificate|Signer/p')
+            if [ -n "$CERT_LINES" ]; then
+              printf '%s\n' "$CERT_LINES"
+            else
+              printf '%s\n' "$CERTS" | sed -n '1,5p'
+            fi
             # The sideload channel must carry exactly one signer: the testing
-            # key. apksigner prints one "Signer #N certificate SHA-256 digest"
-            # line per certificate; strip any "sha256/" prefix and compare
-            # lowercased hex.
+            # key. apksigner prints the certificate SHA-256 digest in one of two
+            # layouts:
+            #   older build-tools: "Signer #N certificate SHA-256 digest: <hex>"
+            #   newer build-tools: "V<N> Signer: certificate SHA-256 digest: <hex>"
+            # The newer V2/V3 Signer lines repeat the same certificate once per
+            # signature scheme. Accept both layouts, strip whitespace and any
+            # "sha256/" prefix, lowercase hex, and deduplicate so a certificate
+            # reported for more than one scheme counts once while two different
+            # signer digests still fail closed.
             DIGESTS=$(printf '%s\n' "$CERTS" \
-              | sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: *//p' \
+              | sed -nE 's/^[[:space:]]*(Signer #[0-9]+|V[0-9]+ Signer:) certificate SHA-256 digest:[[:space:]]*//p' \
               | sed -E 's/[[:space:]]//g' \
               | tr '[:upper:]' '[:lower:]' \
-              | sed -E 's#^sha256/##')
+              | sed -E 's#^sha256/##' \
+              | sed -E '/^$/d' \
+              | sort -u)
             DIGEST_COUNT=$(printf '%s\n' "$DIGESTS" | grep -c . || true)
             if [ "$DIGEST_COUNT" -ne 1 ]; then
               echo "Expected exactly one APK signer certificate, found $DIGEST_COUNT." >&2
