@@ -116,9 +116,9 @@ else
 fi
 
 if [ -f Resources/AppIcon.icns ]; then cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"; fi
-[ -f Resources/journey-scene.webp ] || { echo "missing Resources/journey-scene.webp" >&2; exit 1; }
-cp Resources/journey-scene.webp "$APP/Contents/Resources/journey-scene.webp"
-[ -f "$APP/Contents/Resources/journey-scene.webp" ] || { echo "journey-scene.webp was not bundled" >&2; exit 1; }
+[ -f Resources/journey-scene-v2.webp ] || { echo "missing Resources/journey-scene-v2.webp" >&2; exit 1; }
+cp Resources/journey-scene-v2.webp "$APP/Contents/Resources/journey-scene-v2.webp"
+[ -f "$APP/Contents/Resources/journey-scene-v2.webp" ] || { echo "journey-scene-v2.webp was not bundled" >&2; exit 1; }
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

@@ -16,7 +16,7 @@
 		0EC6F9B582A14B6B3897BAEE /* Sermons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FD7245C8C9E796DF093BBB /* Sermons.swift */; };
 		A1B2C3D4E5F60718293A4B5C /* JourneySceneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60718293A4B5C6D /* JourneySceneModel.swift */; };
 		C3D4E5F60718293A4B5C6D7E /* JourneySceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F60718293A4B5C6D7E8F /* JourneySceneView.swift */; };
-		E5F60718293A4B5C6D7E8F90 /* journey-scene.webp in Resources */ = {isa = PBXBuildFile; fileRef = F60718293A4B5C6D7E8F90A1 /* journey-scene.webp */; };
+		E5F60718293A4B5C6D7E8F90 /* journey-scene-v2.webp in Resources */ = {isa = PBXBuildFile; fileRef = F60718293A4B5C6D7E8F90A1 /* journey-scene-v2.webp */; };
 		1D65B018EFC73F7A7BAD9DB3 /* SearchQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C5E849CA48770C5B8737D6D /* SearchQuery.swift */; };
 		1E4F235B7F7FBD3F1BDCFA74 /* BookPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CF812D60EC2E3C3B0CB7F76 /* BookPickerSheet.swift */; };
 		2427182BBA687ACD744978EE /* StudySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA92D3DC608FEBA3B3CC2470 /* StudySheet.swift */; };
@@ -48,7 +48,7 @@
 		111BF1FECAED280B160EAB12 /* Milestones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Milestones.swift; sourceTree = "<group>"; };
 		B2C3D4E5F60718293A4B5C6D /* JourneySceneModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneySceneModel.swift; sourceTree = "<group>"; };
 		D4E5F60718293A4B5C6D7E8F /* JourneySceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneySceneView.swift; sourceTree = "<group>"; };
-		F60718293A4B5C6D7E8F90A1 /* journey-scene.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; path = "journey-scene.webp"; sourceTree = "<group>"; };
+		F60718293A4B5C6D7E8F90A1 /* journey-scene-v2.webp */ = {isa = PBXFileReference; lastKnownFileType = image.webp; path = "journey-scene-v2.webp"; sourceTree = "<group>"; };
 		14FF2DCAC79E70C28FEB2154 /* bible.db */ = {isa = PBXFileReference; path = bible.db; sourceTree = "<group>"; };
 		169FD04F55180F3024DB85BB /* BibleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleStore.swift; sourceTree = "<group>"; };
 		17345DDFC5E403333CE1D04D /* IOSComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSComponents.swift; sourceTree = "<group>"; };
@@ -132,7 +132,7 @@
 			isa = PBXGroup;
 			children = (
 				14FF2DCAC79E70C28FEB2154 /* bible.db */,
-				F60718293A4B5C6D7E8F90A1 /* journey-scene.webp */,
+				F60718293A4B5C6D7E8F90A1 /* journey-scene-v2.webp */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -260,7 +260,7 @@
 			files = (
 				DC5D4DB0072E46C9EE62499A /* Assets.xcassets in Resources */,
 				0DACB55AA590D0C6845BB300 /* bible.db in Resources */,
-				E5F60718293A4B5C6D7E8F90 /* journey-scene.webp in Resources */,
+				E5F60718293A4B5C6D7E8F90 /* journey-scene-v2.webp in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

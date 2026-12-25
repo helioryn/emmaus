@@ -5,12 +5,12 @@ import AppKit
 import UIKit
 #endif
 
-/// Loads the approved golden-hour panorama once for the Journey banner.
-/// `journey-scene.webp` ships in the Mac app bundle (copied by `build_app.sh`)
-/// and in the iOS app (`project.yml`); WebP decoding is native on macOS 11+
-/// and iOS 14+ (deployment targets are macOS 14 / iOS 17).
+/// Loads the approved Galilee shore-trail painting once for the Journey card.
+/// `journey-scene-v2.webp` ships in the Mac app bundle (copied by
+/// `build_app.sh`) and in the iOS app (`project.yml`); WebP decoding is native
+/// on macOS 11+ and iOS 14+ (deployment targets are macOS 14 / iOS 17).
 enum JourneySceneArt {
-    static let resourceName = "journey-scene"
+    static let resourceName = "journey-scene-v2"
     static let resourceExtension = "webp"
 
     /// Decoded once and reused across frames; nil falls back to a painted gradient.
@@ -48,11 +48,13 @@ private struct JourneySceneWidthKey: PreferenceKey {
     }
 }
 
-/// The responsive Journey banner: one Canvas draws the panorama band, warm
+/// The tall Journey scene card: one Canvas draws the Galilee painting, warm
 /// lantern glow/flicker, sprouting plants and blooms, drifting motes, vignette
-/// and a gentle hover parallax. Everything shares the same `visibleBand`
-/// mapping so overlays stay on the painted lanterns. Reduced motion pauses the
-/// timeline and renders the finished, static scene.
+/// and a gentle hover parallax. The painting fills the card width and the
+/// visible slice is the shared fit-cover `viewport` for the progress camera,
+/// so every overlay drawn through the same mapping stays on the painted
+/// lamps. Reduced motion pauses the timeline, holds the end-state camera
+/// framing, and renders the finished, static scene.
 struct JourneySceneBanner: View {
     let scene: JourneySceneModel.Scene
     let reduceMotion: Bool
@@ -63,7 +65,10 @@ struct JourneySceneBanner: View {
     @State private var openedAt = Date()
 
     var body: some View {
-        let height = JourneySceneModel.bannerHeight(width: availableWidth)
+        let height = JourneySceneModel.sceneHeight(width: availableWidth)
+        // Camera progress is the same "days read this year" signal the card
+        // already carries (`Scene.byYear`): clamp(days / 60).
+        let cameraProgress = JourneySceneModel.cameraProgress(readingDaysThisYear: scene.byYear)
         // Pause the timeline for reduced motion and while the app is inactive;
         // TimelineView itself stops updating when the view is off screen.
         let paused = reduceMotion || scenePhase != .active
@@ -79,6 +84,7 @@ struct JourneySceneBanner: View {
                     scene: scene,
                     time: time,
                     reduceMotion: reduceMotion,
+                    progressFraction: cameraProgress,
                     hoverX: hover.x,
                     hoverY: hover.y
                 )
@@ -154,13 +160,19 @@ enum JourneySceneRenderer {
         scene: JourneySceneModel.Scene,
         time: CGFloat,
         reduceMotion: Bool,
+        progressFraction: CGFloat = 0,
         hoverX: CGFloat = 0,
         hoverY: CGFloat = 0
     ) {
         let w = size.width
         let h = size.height
         guard w > 0, h > 0 else { return }
-        let band = JourneySceneModel.visibleBand(width: w, height: h)
+        let band = JourneySceneModel.viewport(
+            width: w,
+            height: h,
+            progress: progressFraction,
+            reduceMotion: reduceMotion
+        )
         let parallax = JourneySceneModel.parallaxShift(
             hoverX: hoverX,
             hoverY: hoverY,
@@ -184,12 +196,12 @@ enum JourneySceneRenderer {
         for slot in scene.lanterns where !slot.lit {
             let cx = band.screenX(slot.x, width: w)
             let cy = band.screenY(slot.y, height: h)
-            let core = JourneySceneModel.coreRadiusPx(size: slot.size, bannerHeight: h)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w)
             // Painted lanterns are dimmed; interpolated slots get their own dark lantern.
             if slot.painted {
                 drawUnlitDim(&sceneContext, cx: cx, cy: cy, core: core)
             } else {
-                drawProceduralLantern(&sceneContext, cx: cx, cy: cy, core: core, lit: false, bannerHeight: h)
+                drawProceduralLantern(&sceneContext, cx: cx, cy: cy, core: core, lit: false, cardHeight: h)
             }
         }
 
@@ -197,7 +209,7 @@ enum JourneySceneRenderer {
         for slot in scene.lanterns where slot.lit {
             let cx = band.screenX(slot.x, width: w)
             let cy = band.screenY(slot.y, height: h)
-            let core = JourneySceneModel.coreRadiusPx(size: slot.size, bannerHeight: h)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w)
             let intensity = JourneySceneModel.glowIntensity(slot: slot, time: time, reduceMotion: reduceMotion)
             drawLanternHalo(&sceneContext, cx: cx, cy: cy, core: core, intensity: intensity)
         }
@@ -205,14 +217,14 @@ enum JourneySceneRenderer {
         for slot in scene.lanterns where slot.lit && !slot.painted {
             let cx = band.screenX(slot.x, width: w)
             let cy = band.screenY(slot.y, height: h)
-            let core = JourneySceneModel.coreRadiusPx(size: slot.size, bannerHeight: h)
-            drawProceduralLantern(&sceneContext, cx: cx, cy: cy, core: core, lit: true, bannerHeight: h)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w)
+            drawProceduralLantern(&sceneContext, cx: cx, cy: cy, core: core, lit: true, cardHeight: h)
         }
 
         for slot in scene.lanterns where slot.lit {
             let cx = band.screenX(slot.x, width: w)
             let cy = band.screenY(slot.y, height: h)
-            let core = JourneySceneModel.coreRadiusPx(size: slot.size, bannerHeight: h)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w)
             let intensity = JourneySceneModel.glowIntensity(slot: slot, time: time, reduceMotion: reduceMotion)
             drawLanternCore(&sceneContext, cx: cx, cy: cy, core: core, intensity: intensity)
         }
@@ -229,7 +241,7 @@ enum JourneySceneRenderer {
                 kind: plant.kind,
                 baseX: band.screenX(plant.x, width: w),
                 baseY: band.screenY(plant.y, height: h),
-                height: h * 0.155 * plant.scale * grow,
+                height: h * 0.100 * plant.scale * grow,
                 rotationDegrees: plant.lean + sway,
                 alpha: 1
             )
@@ -247,7 +259,7 @@ enum JourneySceneRenderer {
                 kind: bloom.kind,
                 baseX: band.screenX(bloom.x, width: w),
                 baseY: band.screenY(bloom.y, height: h),
-                height: h * 0.105 * bloom.scale * grow,
+                height: h * 0.065 * bloom.scale * grow,
                 rotationDegrees: lean + sway,
                 alpha: 0.94
             )
@@ -283,12 +295,14 @@ enum JourneySceneRenderer {
             )
             return
         }
-        // Source band [top, bottom] fills the banner: full width, cropped height.
+        // The visible band fills the card (fit-cover): the full painting is
+        // scaled so the band slice maps edge-to-edge, cropped on both axes.
+        let fullWidth = w / max(band.width, 0.001)
         let fullHeight = h / max(band.height, 0.001)
         let destination = CGRect(
-            x: 0,
+            x: -band.left * fullWidth,
             y: -band.top * fullHeight,
-            width: w,
+            width: fullWidth,
             height: fullHeight
         )
         context.draw(image, in: destination)
@@ -355,7 +369,7 @@ enum JourneySceneRenderer {
         cy: CGFloat,
         core: CGFloat,
         lit: Bool,
-        bannerHeight: CGFloat
+        cardHeight: CGFloat
     ) {
         let frame = JourneyScenePalette.frame.opacity(0.92)
         let glass = lit
@@ -363,12 +377,15 @@ enum JourneySceneRenderer {
             : JourneyScenePalette.glassUnlit.opacity(0.88)
         let edge = max(core * 0.14, 0.8)
 
-        // Post down to the flowerbed, clamped inside the banner so it never clips.
+        // Post down to the flowerbed, clamped inside the card so it never
+        // clips at the bottom edge. The 4% overscan/parallax transform scales
+        // and shifts the post, so the clamp uses the inset visible height
+        // (postVisibleHeightRatio × card height), as on desktop.
         let postStart = cy + core * 1.15
-        let postBottom = JourneySceneModel.postBottomY(
+        let postBottom = JourneySceneModel.postEndY(
             centerY: cy,
             core: core,
-            bannerHeight: bannerHeight
+            cardHeight: cardHeight * JourneySceneModel.postVisibleHeightRatio
         )
         if postBottom > postStart {
             var post = Path()
