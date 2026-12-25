@@ -5035,8 +5035,8 @@
         }
       ],
       "plural": {
-        "one": "Sendero del jardín con {count} farol, los {count} encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido.",
-        "other": "Sendero del jardín con {count} faroles, los {count} encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."
+        "one": "Sendero de la orilla con {count} farol, los {count} encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido.",
+        "other": "Sendero de la orilla con {count} faroles, los {count} encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."
       }
     },
     "journey_scene_a11y_none": {
@@ -5047,8 +5047,8 @@
         }
       ],
       "plural": {
-        "one": "Sendero del jardín con {count} farol, ninguno encendido aún; cada día que abres la Palabra enciende uno y hace crecer una flor a su lado.",
-        "other": "Sendero del jardín con {count} faroles, ninguno encendido aún; cada día que abres la Palabra enciende uno y hace crecer una flor a su lado."
+        "one": "Sendero de la orilla con {count} farol, ninguno encendido aún; cada día que abres la Palabra enciende uno y hace crecer una flor a su lado.",
+        "other": "Sendero de la orilla con {count} faroles, ninguno encendido aún; cada día que abres la Palabra enciende uno y hace crecer una flor a su lado."
       }
     },
     "journey_scene_a11y_some": {
@@ -5063,12 +5063,12 @@
         }
       ],
       "plural": {
-        "one": "Sendero del jardín con {count} farol, {lit} encendido por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido.",
-        "other": "Sendero del jardín con {count} faroles, {lit} encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."
+        "one": "Sendero de la orilla con {count} farol, {lit} encendido por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido.",
+        "other": "Sendero de la orilla con {count} faroles, {lit} encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."
       }
     },
     "journey_scene_hint": {
-      "text": "14 días · cada farol es un día que abriste la Palabra. Los faroles encendidos hacen crecer una flor a su lado; los días leídos este año añaden pequeñas flores por el sendero."
+      "text": "14 días · cada farol a lo largo del sendero de la orilla es un día que abriste la Palabra. Los faroles encendidos hacen crecer una flor a su lado; los días leídos este año añaden pequeñas flores por el sendero."
     },
     "journey_share_card": {
       "text": "Compartir como tarjeta"
@@ -5077,7 +5077,7 @@
       "text": "Tu ritmo, tu jardín y las marcas del camino."
     },
     "journey_the_garden_path": {
-      "text": "El sendero del jardín"
+      "text": "El sendero de la orilla"
     },
     "library_chapter_guides_subtitle": {
       "text": "Entiende este capítulo: qué ocurre, preguntas, conexiones y más"

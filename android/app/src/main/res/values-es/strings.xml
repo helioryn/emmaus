@@ -989,21 +989,21 @@
     <string name="journey_reading_log_hint">"Registro día a día, totales del mes y del año, y un mapa para completar los 66 libros. Añade también lo que hayas leído en otros sitios. Basado en lo registrado en este dispositivo."</string>
     <string name="journey_reading_log_progress">"Biblia leída hasta ahora: %1$s →"</string>
     <plurals name="journey_scene_a11y_all">
-        <item quantity="one">"Sendero del jardín con %1$d farol, los %1$d encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."</item>
-        <item quantity="other">"Sendero del jardín con %1$d faroles, los %1$d encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."</item>
+        <item quantity="one">"Sendero de la orilla con %1$d farol, los %1$d encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."</item>
+        <item quantity="other">"Sendero de la orilla con %1$d faroles, los %1$d encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."</item>
     </plurals>
     <plurals name="journey_scene_a11y_none">
-        <item quantity="one">"Sendero del jardín con %1$d farol, ninguno encendido aún; cada día que abres la Palabra enciende uno y hace crecer una flor a su lado."</item>
-        <item quantity="other">"Sendero del jardín con %1$d faroles, ninguno encendido aún; cada día que abres la Palabra enciende uno y hace crecer una flor a su lado."</item>
+        <item quantity="one">"Sendero de la orilla con %1$d farol, ninguno encendido aún; cada día que abres la Palabra enciende uno y hace crecer una flor a su lado."</item>
+        <item quantity="other">"Sendero de la orilla con %1$d faroles, ninguno encendido aún; cada día que abres la Palabra enciende uno y hace crecer una flor a su lado."</item>
     </plurals>
     <plurals name="journey_scene_a11y_some">
-        <item quantity="one">"Sendero del jardín con %1$d farol, %2$d encendido por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."</item>
-        <item quantity="other">"Sendero del jardín con %1$d faroles, %2$d encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."</item>
+        <item quantity="one">"Sendero de la orilla con %1$d farol, %2$d encendido por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."</item>
+        <item quantity="other">"Sendero de la orilla con %1$d faroles, %2$d encendidos por los días que abriste la Palabra; crecen flores pequeñas junto a cada farol encendido."</item>
     </plurals>
-    <string name="journey_scene_hint">"14 días · cada farol es un día que abriste la Palabra. Los faroles encendidos hacen crecer una flor a su lado; los días leídos este año añaden pequeñas flores por el sendero."</string>
+    <string name="journey_scene_hint">"14 días · cada farol a lo largo del sendero de la orilla es un día que abriste la Palabra. Los faroles encendidos hacen crecer una flor a su lado; los días leídos este año añaden pequeñas flores por el sendero."</string>
     <string name="journey_share_card">"Compartir como tarjeta"</string>
     <string name="journey_subtitle">"Tu ritmo, tu jardín y las marcas del camino."</string>
-    <string name="journey_the_garden_path">"El sendero del jardín"</string>
+    <string name="journey_the_garden_path">"El sendero de la orilla"</string>
     <string name="library_chapter_guides_subtitle">"Entiende este capítulo: qué ocurre, preguntas, conexiones y más"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock y Nave, con búsqueda"</string>
     <string name="library_follow_subtitle">"Hilos por la Escritura y caminos de lectura guiada"</string>

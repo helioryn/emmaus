@@ -989,21 +989,21 @@
     <string name="journey_reading_log_hint">"Registro dia a dia, totais do mês e do ano, e um mapa para preencher os 66 livros. Adicione também o que você leu em outros lugares. Baseado no que está registrado neste dispositivo."</string>
     <string name="journey_reading_log_progress">"Bíblia lida até agora: %1$s →"</string>
     <plurals name="journey_scene_a11y_all">
-        <item quantity="one">"Caminho do jardim com %1$d lanterna, acesa por %1$d dia em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."</item>
-        <item quantity="other">"Caminho do jardim com %1$d lanternas, todas %1$d acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."</item>
+        <item quantity="one">"Caminho da margem com %1$d lanterna, acesa por %1$d dia em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."</item>
+        <item quantity="other">"Caminho da margem com %1$d lanternas, todas %1$d acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."</item>
     </plurals>
     <plurals name="journey_scene_a11y_none">
-        <item quantity="one">"Caminho do jardim com %1$d lanterna, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado."</item>
-        <item quantity="other">"Caminho do jardim com %1$d lanternas, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado."</item>
+        <item quantity="one">"Caminho da margem com %1$d lanterna, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado."</item>
+        <item quantity="other">"Caminho da margem com %1$d lanternas, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado."</item>
     </plurals>
     <plurals name="journey_scene_a11y_some">
-        <item quantity="one">"Caminho do jardim com %1$d lanterna, %2$d acesa pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."</item>
-        <item quantity="other">"Caminho do jardim com %1$d lanternas, %2$d acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."</item>
+        <item quantity="one">"Caminho da margem com %1$d lanterna, %2$d acesa pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."</item>
+        <item quantity="other">"Caminho da margem com %1$d lanternas, %2$d acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."</item>
     </plurals>
-    <string name="journey_scene_hint">"14 dias · cada lanterna é um dia em que você abriu a Palavra. As lanternas acesas fazem crescer uma flor ao lado; os dias lidos neste ano acrescentam pequenas flores pelo caminho."</string>
+    <string name="journey_scene_hint">"14 dias · cada lanterna ao longo do caminho da margem é um dia em que você abriu a Palavra. As lanternas acesas fazem crescer uma flor ao lado; os dias lidos neste ano acrescentam pequenas flores pelo caminho."</string>
     <string name="journey_share_card">"Compartilhar como cartão"</string>
     <string name="journey_subtitle">"Seu ritmo, seu jardim e as marcas pelo caminho."</string>
-    <string name="journey_the_garden_path">"O caminho do jardim"</string>
+    <string name="journey_the_garden_path">"O caminho da margem"</string>
     <string name="library_chapter_guides_subtitle">"Entenda este capítulo: o que acontece, perguntas, conexões e mais"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock e Nave, com busca"</string>
     <string name="library_follow_subtitle">"Fios pelas Escrituras e trilhas de leitura guiada"</string>

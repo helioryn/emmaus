@@ -989,21 +989,21 @@
     <string name="journey_reading_log_hint">"Journal jour par jour, totaux du mois et de l'année, et une carte à compléter des 66 livres. Ajoutez aussi les lectures faites ailleurs. D'après ce qui est enregistré sur cet appareil."</string>
     <string name="journey_reading_log_progress">"Bible lue jusqu'ici : %1$s →"</string>
     <plurals name="journey_scene_a11y_all">
-        <item quantity="one">"Sentier du jardin avec %1$d lanterne, toutes %1$d allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."</item>
-        <item quantity="other">"Sentier du jardin avec %1$d lanternes, toutes %1$d allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."</item>
+        <item quantity="one">"Sentier du rivage avec %1$d lanterne, toutes %1$d allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."</item>
+        <item quantity="other">"Sentier du rivage avec %1$d lanternes, toutes %1$d allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."</item>
     </plurals>
     <plurals name="journey_scene_a11y_none">
-        <item quantity="one">"Sentier du jardin avec %1$d lanterne, aucune allumée pour l’instant ; chaque jour où vous ouvrez la Parole en allume une et fait pousser une fleur à côté."</item>
-        <item quantity="other">"Sentier du jardin avec %1$d lanternes, aucune allumée pour l’instant ; chaque jour où vous ouvrez la Parole en allume une et fait pousser une fleur à côté."</item>
+        <item quantity="one">"Sentier du rivage avec %1$d lanterne, aucune allumée pour l’instant ; chaque jour où vous ouvrez la Parole en allume une et fait pousser une fleur à côté."</item>
+        <item quantity="other">"Sentier du rivage avec %1$d lanternes, aucune allumée pour l’instant ; chaque jour où vous ouvrez la Parole en allume une et fait pousser une fleur à côté."</item>
     </plurals>
     <plurals name="journey_scene_a11y_some">
-        <item quantity="one">"Sentier du jardin avec %1$d lanterne, %2$d allumée pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."</item>
-        <item quantity="other">"Sentier du jardin avec %1$d lanternes, %2$d allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."</item>
+        <item quantity="one">"Sentier du rivage avec %1$d lanterne, %2$d allumée pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."</item>
+        <item quantity="other">"Sentier du rivage avec %1$d lanternes, %2$d allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."</item>
     </plurals>
-    <string name="journey_scene_hint">"14 jours · chaque lanterne représente un jour où vous avez ouvert la Parole. Les lanternes allumées font pousser une fleur à côté ; les jours lus cette année ajoutent de petites fleurs le long du sentier."</string>
+    <string name="journey_scene_hint">"14 jours · chaque lanterne le long du sentier du rivage représente un jour où vous avez ouvert la Parole. Les lanternes allumées font pousser une fleur à côté ; les jours lus cette année ajoutent de petites fleurs le long du sentier."</string>
     <string name="journey_share_card">"Partager en carte"</string>
     <string name="journey_subtitle">"Votre rythme, votre jardin et les marques en chemin."</string>
-    <string name="journey_the_garden_path">"Le sentier du jardin"</string>
+    <string name="journey_the_garden_path">"Le sentier du rivage"</string>
     <string name="library_chapter_guides_subtitle">"Comprendre ce chapitre : ce qui s’y passe, des questions, des liens et plus encore"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock et Nave, avec recherche"</string>
     <string name="library_follow_subtitle">"Fils à travers l’Écriture et parcours de lecture guidée"</string>
