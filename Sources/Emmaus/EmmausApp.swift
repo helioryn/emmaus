@@ -71,13 +71,12 @@ struct AppCommands: Commands {
                 .keyboardShortcut("]", modifiers: .command)
                 .disabled(!app.canGoForward)
             Divider()
-            Button("Home") { app.section = .home }
-                .keyboardShortcut("h", modifiers: [.command, .shift])
+            Button("Study Desk") { app.openStudyDesk() }
             Button("Read") { app.section = .read }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
-            Divider()
-            Button("Study Desk") { app.openStudyDesk() }
             Button("Chapter Guides") { app.section = .chapterGuides }
+            Button("Home") { app.section = .home }
+                .keyboardShortcut("h", modifiers: [.command, .shift])
         }
 
         CommandMenu("Reading") {

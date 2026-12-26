@@ -51,10 +51,22 @@ private data class LibraryEntry(
 
 private val libraryEntries = listOf(
     LibraryEntry(
+        Screen.STUDY,
+        R.string.desktop_nav_study,
+        R.string.library_study_desk_subtitle,
+        Icons.Outlined.MenuBook
+    ),
+    LibraryEntry(
         Screen.JOURNEY,
         R.string.library_journey_title,
         R.string.library_journey_subtitle,
         Icons.Outlined.Timeline
+    ),
+    LibraryEntry(
+        Screen.GUIDES,
+        R.string.desktop_nav_chapter_guides,
+        R.string.library_chapter_guides_subtitle,
+        Icons.Outlined.Explore
     ),
     LibraryEntry(
         Screen.FOLLOW,
@@ -79,18 +91,6 @@ private val libraryEntries = listOf(
         R.string.sermon_notes_title,
         R.string.sermon_notes_subtitle,
         Icons.AutoMirrored.Outlined.EventNote
-    ),
-    LibraryEntry(
-        Screen.STUDY,
-        R.string.desktop_nav_study,
-        R.string.library_study_desk_subtitle,
-        Icons.Outlined.MenuBook
-    ),
-    LibraryEntry(
-        Screen.GUIDES,
-        R.string.desktop_nav_chapter_guides,
-        R.string.library_chapter_guides_subtitle,
-        Icons.Outlined.Explore
     ),
     LibraryEntry(
         Screen.WORD,

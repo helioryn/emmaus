@@ -99,16 +99,15 @@ import java.awt.Frame
 import java.io.File
 
 internal enum class DesktopScreen(val titleKey: String, val inSidebar: Boolean = true) {
-    HOME(DesktopStringKeys.app_tab_home), READ(DesktopStringKeys.app_tab_read),
-    STUDY(DesktopStringKeys.desktop_nav_study),
-    GUIDES(DesktopStringKeys.desktop_nav_chapter_guides),
-    SEARCH(DesktopStringKeys.app_tab_search), JOURNEY(DesktopStringKeys.library_journey_title),
-    FOLLOW(DesktopStringKeys.library_follow_title), NOTES(DesktopStringKeys.notebook_title),
+    STUDY(DesktopStringKeys.desktop_nav_study), READ(DesktopStringKeys.app_tab_read),
+    JOURNEY(DesktopStringKeys.library_journey_title),
+    GUIDES(DesktopStringKeys.desktop_nav_chapter_guides), FOLLOW(DesktopStringKeys.library_follow_title),
+    MEMORY(DesktopStringKeys.desktop_nav_memory), SERMONS(DesktopStringKeys.library_sermons_title),
+    NOTES(DesktopStringKeys.notebook_title), HOME(DesktopStringKeys.app_tab_home),
     DICTIONARY(DesktopStringKeys.dictionary_title), TOPICS(DesktopStringKeys.topics_title),
     PACKS(DesktopStringKeys.library_packs_title), PLANS(DesktopStringKeys.library_plans_title),
-    SERMONS(DesktopStringKeys.library_sermons_title), SERMON_NOTES(DesktopStringKeys.sermon_notes_title),
-    MEMORY(DesktopStringKeys.desktop_nav_memory),
-    SETTINGS(DesktopStringKeys.settings_title), ABOUT(DesktopStringKeys.desktop_screen_about, inSidebar = false);
+    SERMON_NOTES(DesktopStringKeys.sermon_notes_title), SETTINGS(DesktopStringKeys.settings_title),
+    SEARCH(DesktopStringKeys.app_tab_search, inSidebar = false), ABOUT(DesktopStringKeys.desktop_screen_about, inSidebar = false);
 
     val title: String get() = DesktopStrings.text(titleKey)
 
