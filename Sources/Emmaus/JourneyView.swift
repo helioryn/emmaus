@@ -20,7 +20,7 @@ struct JourneyView: View {
         VStack(spacing: 0) {
             SectionHeaderBar(
                 title: "Journey",
-                subtitle: "Your rhythm, your garden, and the marks along the way.",
+                subtitle: "Your rhythm, the shore trail, and the marks along the way.",
                 theme: t
             )
             ScrollView {
@@ -140,7 +140,7 @@ struct JourneyView: View {
             JourneySceneBanner(scene: scene, reduceMotion: reduceMotion)
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    SectionLabel(text: "The garden path", theme: t)
+                    SectionLabel(text: "The shore trail", theme: t)
                     Spacer()
                     Text("\(days) of \(elapsed) days this year")
                         .font(.system(size: 9.5, weight: .medium))

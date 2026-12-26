@@ -42,7 +42,7 @@ targets:
       - path: ../Sources/Emmaus/Theme.swift
       - path: ../Resources/bible.db
         buildPhase: resources
-      - path: ../Resources/journey-scene.webp
+      - path: ../Resources/journey-scene-v2.webp
         buildPhase: resources
     dependencies:
       - sdk: libsqlite3.tbd
