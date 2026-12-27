@@ -683,6 +683,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun open(book: Int, chapter: Int, verse: Int? = null) {
+        // Clear any stale suppression from a prior navigation so each open starts
+        // clean; next/previous re-assert suppression after this returns.
+        suppressResume = false
         overviewOpen = false
         bookId = book.coerceIn(1, 66)
         this.chapter = chapter.coerceAtLeast(1)
@@ -803,18 +806,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun nextChapter() {
-        suppressResume = true
         val book = activeBook ?: return
-        if (chapter < book.chapters) open(bookId, chapter + 1)
-        else if (bookId < 66) open(bookId + 1, 1)
+        if (chapter < book.chapters) {
+            open(bookId, chapter + 1)
+            suppressResume = true
+        } else if (bookId < 66) {
+            open(bookId + 1, 1)
+            suppressResume = true
+        }
     }
 
     fun previousChapter() {
-        suppressResume = true
-        if (chapter > 1) open(bookId, chapter - 1)
-        else if (bookId > 1) {
+        if (chapter > 1) {
+            open(bookId, chapter - 1)
+            suppressResume = true
+        } else if (bookId > 1) {
             val prev = bible.book(bookId - 1)
             open(bookId - 1, prev?.chapters ?: 1)
+            suppressResume = true
         }
     }
 
