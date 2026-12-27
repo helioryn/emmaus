@@ -4877,8 +4877,8 @@
     },
     "journey_scene_a11y_all": {
       "plural": {
-        "one": "Garden path with {count} lantern, all {count} lit for days you opened the Word; small flowers grow beside each lit lantern.",
-        "other": "Garden path with {count} lanterns, all {count} lit for days you opened the Word; small flowers grow beside each lit lantern."
+        "one": "Shore trail with {count} lantern, all {count} lit for days you opened the Word; small flowers grow beside each lit lantern.",
+        "other": "Shore trail with {count} lanterns, all {count} lit for days you opened the Word; small flowers grow beside each lit lantern."
       },
       "args": [
         {
@@ -4889,8 +4889,8 @@
     },
     "journey_scene_a11y_none": {
       "plural": {
-        "one": "Garden path with {count} lantern, none lit yet; each day you open the Word lights one and grows a flower beside it.",
-        "other": "Garden path with {count} lanterns, none lit yet; each day you open the Word lights one and grows a flower beside it."
+        "one": "Shore trail with {count} lantern, none lit yet; each day you open the Word lights one and grows a flower beside it.",
+        "other": "Shore trail with {count} lanterns, none lit yet; each day you open the Word lights one and grows a flower beside it."
       },
       "args": [
         {
@@ -4901,8 +4901,8 @@
     },
     "journey_scene_a11y_some": {
       "plural": {
-        "one": "Garden path with {count} lantern, {lit} lit for days you opened the Word; small flowers grow beside each lit lantern.",
-        "other": "Garden path with {count} lanterns, {lit} lit for days you opened the Word; small flowers grow beside each lit lantern."
+        "one": "Shore trail with {count} lantern, {lit} lit for days you opened the Word; small flowers grow beside each lit lantern.",
+        "other": "Shore trail with {count} lanterns, {lit} lit for days you opened the Word; small flowers grow beside each lit lantern."
       },
       "args": [
         {
@@ -4916,7 +4916,7 @@
       ]
     },
     "journey_scene_hint": {
-      "text": "14 days · each lantern is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the path."
+      "text": "14 days · each lantern along the shore trail is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the trail."
     },
     "journey_share_card": {
       "text": "Share as card"
@@ -4925,7 +4925,7 @@
       "text": "Your rhythm, your garden, and the marks along the way."
     },
     "journey_the_garden_path": {
-      "text": "The garden path"
+      "text": "The shore trail"
     },
     "library_dictionary_subtitle": {
       "text": "Easton, Smith, Hitchcock and Nave's, searchable"

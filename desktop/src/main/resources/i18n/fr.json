@@ -5035,8 +5035,8 @@
         }
       ],
       "plural": {
-        "one": "Sentier du jardin avec {count} lanterne, toutes {count} allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée.",
-        "other": "Sentier du jardin avec {count} lanternes, toutes {count} allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."
+        "one": "Sentier du rivage avec {count} lanterne, toutes {count} allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée.",
+        "other": "Sentier du rivage avec {count} lanternes, toutes {count} allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."
       }
     },
     "journey_scene_a11y_none": {
@@ -5047,8 +5047,8 @@
         }
       ],
       "plural": {
-        "one": "Sentier du jardin avec {count} lanterne, aucune allumée pour l’instant ; chaque jour où vous ouvrez la Parole en allume une et fait pousser une fleur à côté.",
-        "other": "Sentier du jardin avec {count} lanternes, aucune allumée pour l’instant ; chaque jour où vous ouvrez la Parole en allume une et fait pousser une fleur à côté."
+        "one": "Sentier du rivage avec {count} lanterne, aucune allumée pour l’instant ; chaque jour où vous ouvrez la Parole en allume une et fait pousser une fleur à côté.",
+        "other": "Sentier du rivage avec {count} lanternes, aucune allumée pour l’instant ; chaque jour où vous ouvrez la Parole en allume une et fait pousser une fleur à côté."
       }
     },
     "journey_scene_a11y_some": {
@@ -5063,12 +5063,12 @@
         }
       ],
       "plural": {
-        "one": "Sentier du jardin avec {count} lanterne, {lit} allumée pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée.",
-        "other": "Sentier du jardin avec {count} lanternes, {lit} allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."
+        "one": "Sentier du rivage avec {count} lanterne, {lit} allumée pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée.",
+        "other": "Sentier du rivage avec {count} lanternes, {lit} allumées pour les jours où vous avez ouvert la Parole ; de petites fleurs poussent près de chaque lanterne allumée."
       }
     },
     "journey_scene_hint": {
-      "text": "14 jours · chaque lanterne représente un jour où vous avez ouvert la Parole. Les lanternes allumées font pousser une fleur à côté ; les jours lus cette année ajoutent de petites fleurs le long du sentier."
+      "text": "14 jours · chaque lanterne le long du sentier du rivage représente un jour où vous avez ouvert la Parole. Les lanternes allumées font pousser une fleur à côté ; les jours lus cette année ajoutent de petites fleurs le long du sentier."
     },
     "journey_share_card": {
       "text": "Partager en carte"
@@ -5077,7 +5077,7 @@
       "text": "Votre rythme, votre jardin et les marques en chemin."
     },
     "journey_the_garden_path": {
-      "text": "Le sentier du jardin"
+      "text": "Le sentier du rivage"
     },
     "library_chapter_guides_subtitle": {
       "text": "Comprendre ce chapitre : ce qui s’y passe, des questions, des liens et plus encore"

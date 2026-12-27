@@ -604,17 +604,17 @@ class DesktopJourneySceneTest {
     fun accessibilitySummaryDescribesLanternsAndPlants() {
         val scene = DesktopJourneyScene
         assertEquals(
-            "Garden path with 14 lanterns, 4 lit for days you opened the Word; small flowers grow beside each lit lantern.",
+            "Shore trail with 14 lanterns, 4 lit for days you opened the Word; small flowers grow beside each lit lantern.",
             scene.accessibilitySummary(14, 4)
         )
         assertTrue(scene.accessibilitySummary(14, 0).contains("none lit yet"))
         assertTrue(scene.accessibilitySummary(14, 1).contains("1 lit for days you opened the Word"))
         assertTrue(scene.accessibilitySummary(14, 14).contains("all 14 lit"))
-        assertTrue(scene.accessibilitySummary(1, 1).startsWith("Garden path with 1 lantern, all 1 lit"))
+        assertTrue(scene.accessibilitySummary(1, 1).startsWith("Shore trail with 1 lantern, all 1 lit"))
 
         val model = scene.build(days(setOf(1, 4, 13)), readingDaysThisYear = 6)
         assertEquals(scene.accessibilitySummary(14, 3), model.accessibilitySummary)
-        assertTrue(scene.hintText().contains("14 days · each lantern is a day you opened the Word."))
+        assertTrue(scene.hintText().contains("14 days · each lantern along the shore trail is a day you opened the Word."))
         assertTrue(scene.hintText().contains("flower"))
     }
 

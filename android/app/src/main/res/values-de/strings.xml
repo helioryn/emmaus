@@ -989,21 +989,21 @@
     <string name="journey_reading_log_hint">"Tag für Tag, Monats- und Jahressummen und eine Karte zum Ausfüllen der 66 Bücher. Trage auch Lesen von anderswo ein. Basiert auf dem, was auf diesem Gerät festgehalten ist."</string>
     <string name="journey_reading_log_progress">"Bisher gelesene Bibel: %1$s →"</string>
     <plurals name="journey_scene_a11y_all">
-        <item quantity="one">"Gartenweg mit %1$d Laterne, alle %1$d entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."</item>
-        <item quantity="other">"Gartenweg mit %1$d Laternen, alle %1$d entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."</item>
+        <item quantity="one">"Uferweg mit %1$d Laterne, alle %1$d entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."</item>
+        <item quantity="other">"Uferweg mit %1$d Laternen, alle %1$d entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."</item>
     </plurals>
     <plurals name="journey_scene_a11y_none">
-        <item quantity="one">"Gartenweg mit %1$d Laterne, noch keine entzündet; jeder Tag, an dem du das Wort öffnest, entzündet eine und lässt eine Blume daneben wachsen."</item>
-        <item quantity="other">"Gartenweg mit %1$d Laternen, noch keine entzündet; jeder Tag, an dem du das Wort öffnest, entzündet eine und lässt eine Blume daneben wachsen."</item>
+        <item quantity="one">"Uferweg mit %1$d Laterne, noch keine entzündet; jeder Tag, an dem du das Wort öffnest, entzündet eine und lässt eine Blume daneben wachsen."</item>
+        <item quantity="other">"Uferweg mit %1$d Laternen, noch keine entzündet; jeder Tag, an dem du das Wort öffnest, entzündet eine und lässt eine Blume daneben wachsen."</item>
     </plurals>
     <plurals name="journey_scene_a11y_some">
-        <item quantity="one">"Gartenweg mit %1$d Laterne, %2$d entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."</item>
-        <item quantity="other">"Gartenweg mit %1$d Laternen, %2$d entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."</item>
+        <item quantity="one">"Uferweg mit %1$d Laterne, %2$d entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."</item>
+        <item quantity="other">"Uferweg mit %1$d Laternen, %2$d entzündet für Tage, an denen du das Wort geöffnet hast; kleine Blumen wachsen neben jeder entzündeten Laterne."</item>
     </plurals>
-    <string name="journey_scene_hint">"14 Tage · jede Laterne steht für einen Tag, an dem du das Wort geöffnet hast. Entzündete Laternen lassen eine Blume daneben wachsen; in diesem Jahr gelesene Tage fügen kleine Blüten entlang des Weges hinzu."</string>
+    <string name="journey_scene_hint">"14 Tage · jede Laterne entlang des Uferwegs steht für einen Tag, an dem du das Wort geöffnet hast. Entzündete Laternen lassen eine Blume daneben wachsen; in diesem Jahr gelesene Tage fügen kleine Blüten entlang des Weges hinzu."</string>
     <string name="journey_share_card">"Als Karte teilen"</string>
     <string name="journey_subtitle">"Dein Rhythmus, dein Garten und die Marken unterwegs."</string>
-    <string name="journey_the_garden_path">"Der Gartenweg"</string>
+    <string name="journey_the_garden_path">"Der Uferweg"</string>
     <string name="library_chapter_guides_subtitle">"Dieses Kapitel verstehen: Was geschieht, Fragen, Verbindungen und mehr"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock und Nave, durchsuchbar"</string>
     <string name="library_follow_subtitle">"Fäden durch die Schrift und geführte Lesewege"</string>

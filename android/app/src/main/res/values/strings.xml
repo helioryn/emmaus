@@ -989,21 +989,21 @@
     <string name="journey_reading_log_hint">"Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did elsewhere too. Based on what is recorded on this device."</string>
     <string name="journey_reading_log_progress">"Bible read so far: %1$s →"</string>
     <plurals name="journey_scene_a11y_all">
-        <item quantity="one">"Garden path with %1$d lantern, all %1$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
-        <item quantity="other">"Garden path with %1$d lanterns, all %1$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
+        <item quantity="one">"Shore trail with %1$d lantern, all %1$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
+        <item quantity="other">"Shore trail with %1$d lanterns, all %1$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
     </plurals>
     <plurals name="journey_scene_a11y_none">
-        <item quantity="one">"Garden path with %1$d lantern, none lit yet; each day you open the Word lights one and grows a flower beside it."</item>
-        <item quantity="other">"Garden path with %1$d lanterns, none lit yet; each day you open the Word lights one and grows a flower beside it."</item>
+        <item quantity="one">"Shore trail with %1$d lantern, none lit yet; each day you open the Word lights one and grows a flower beside it."</item>
+        <item quantity="other">"Shore trail with %1$d lanterns, none lit yet; each day you open the Word lights one and grows a flower beside it."</item>
     </plurals>
     <plurals name="journey_scene_a11y_some">
-        <item quantity="one">"Garden path with %1$d lantern, %2$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
-        <item quantity="other">"Garden path with %1$d lanterns, %2$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
+        <item quantity="one">"Shore trail with %1$d lantern, %2$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
+        <item quantity="other">"Shore trail with %1$d lanterns, %2$d lit for days you opened the Word; small flowers grow beside each lit lantern."</item>
     </plurals>
-    <string name="journey_scene_hint">"14 days · each lantern is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the path."</string>
+    <string name="journey_scene_hint">"14 days · each lantern along the shore trail is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the trail."</string>
     <string name="journey_share_card">"Share as card"</string>
     <string name="journey_subtitle">"Your rhythm, your garden, and the marks along the way."</string>
-    <string name="journey_the_garden_path">"The garden path"</string>
+    <string name="journey_the_garden_path">"The shore trail"</string>
     <string name="library_chapter_guides_subtitle">"Understand this chapter: what happens, questions, connections and more"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock and Nave's, searchable"</string>
     <string name="library_follow_subtitle">"Threads through Scripture and guided reading paths"</string>

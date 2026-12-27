@@ -5035,8 +5035,8 @@
         }
       ],
       "plural": {
-        "one": "Caminho do jardim com {count} lanterna, acesa por {count} dia em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa.",
-        "other": "Caminho do jardim com {count} lanternas, todas {count} acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."
+        "one": "Caminho da margem com {count} lanterna, acesa por {count} dia em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa.",
+        "other": "Caminho da margem com {count} lanternas, todas {count} acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."
       }
     },
     "journey_scene_a11y_none": {
@@ -5047,8 +5047,8 @@
         }
       ],
       "plural": {
-        "one": "Caminho do jardim com {count} lanterna, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado.",
-        "other": "Caminho do jardim com {count} lanternas, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado."
+        "one": "Caminho da margem com {count} lanterna, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado.",
+        "other": "Caminho da margem com {count} lanternas, nenhuma acesa ainda; cada dia em que você abre a Palavra acende uma e faz crescer uma flor ao lado."
       }
     },
     "journey_scene_a11y_some": {
@@ -5063,12 +5063,12 @@
         }
       ],
       "plural": {
-        "one": "Caminho do jardim com {count} lanterna, {lit} acesa pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa.",
-        "other": "Caminho do jardim com {count} lanternas, {lit} acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."
+        "one": "Caminho da margem com {count} lanterna, {lit} acesa pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa.",
+        "other": "Caminho da margem com {count} lanternas, {lit} acesas pelos dias em que você abriu a Palavra; flores pequenas crescem ao lado de cada lanterna acesa."
       }
     },
     "journey_scene_hint": {
-      "text": "14 dias · cada lanterna é um dia em que você abriu a Palavra. As lanternas acesas fazem crescer uma flor ao lado; os dias lidos neste ano acrescentam pequenas flores pelo caminho."
+      "text": "14 dias · cada lanterna ao longo do caminho da margem é um dia em que você abriu a Palavra. As lanternas acesas fazem crescer uma flor ao lado; os dias lidos neste ano acrescentam pequenas flores pelo caminho."
     },
     "journey_share_card": {
       "text": "Compartilhar como cartão"
@@ -5077,7 +5077,7 @@
       "text": "Seu ritmo, seu jardim e as marcas pelo caminho."
     },
     "journey_the_garden_path": {
-      "text": "O caminho do jardim"
+      "text": "O caminho da margem"
     },
     "library_chapter_guides_subtitle": {
       "text": "Entenda este capítulo: o que acontece, perguntas, conexões e mais"
