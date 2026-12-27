@@ -654,32 +654,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         overviewOpen = false
     }
 
-    /** Reading position, so a chapter reopens where it was left. */
-    private var positionSavedAt = 0L
-
     /** Set by next/previous so a chapter change starts at the top, not at an old mark. */
     private var suppressResume = false
 
-    fun resumeIndex(): Int {
+    /**
+     * Scroll position to restore when a chapter is opened, as a
+     * (firstVisibleItemIndex, offset) pair for the reader's LazyColumn.
+     * Returns (0, 0) (top) when suppressed or when nothing is saved.
+     */
+    fun resumeScrollPosition(): Pair<Int, Int> {
         if (suppressResume) {
             suppressResume = false
-            return 0
+            return 0 to 0
         }
-        val data = chapterData ?: return 0
-        val verse = user.setting("pos.${data.book}.${data.chapter}").toIntOrNull() ?: return 0
-        val index = data.verses.indexOfFirst { it.number == verse }
-        return if (index >= 0) index + 1 else 0
+        val data = chapterData ?: return 0 to 0
+        val verse = selectedVerse
+        if (verse != null) {
+            val index = data.verses.indexOfFirst { it.number == verse }
+            if (index >= 0) return (index + 1) to 0
+        }
+        return user.readingPosition(data.book, data.chapter) ?: (0 to 0)
     }
 
-    /** Index 0 is the chapter heading, so verse rows start at 1. */
-    fun noteTopVerse(index: Int) {
+    /** Saves the current scroll position for the chapter on screen. */
+    fun saveReadingPosition(index: Int, offset: Int) {
         val data = chapterData ?: return
-        if (index <= 0) return
-        val verse = data.verses.getOrNull(index - 1)?.number ?: return
-        val now = System.currentTimeMillis()
-        if (now - positionSavedAt < 1500) return
-        positionSavedAt = now
-        user.setSetting("pos.${data.book}.${data.chapter}", verse)
+        user.setReadingPosition(data.book, data.chapter, index, offset)
     }
 
     fun open(book: Int, chapter: Int, verse: Int? = null) {
