@@ -98,9 +98,21 @@ fun EmmausApp(vm: AppViewModel) {
                     if (restored) vm.saveReadingPosition(index, offset)
                 }
         }
-        DisposableEffect(Unit) {
+        // Keyed to screen/chapter so the pending position is flushed whenever the
+        // reader is left or the chapter changes (not only on app teardown), which
+        // closes the 500 ms debounce gap on quick navigation. Capture the chapter
+        // and reading state at creation time so we save to the chapter that was
+        // actually on screen (state has already advanced by dispose time).
+        DisposableEffect(vm.screen, vm.chapterData) {
+            val data = vm.chapterData
+            val wasReading = vm.screen == Screen.READ
             onDispose {
-                if (restored) vm.saveReadingPosition(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+                if (restored && wasReading && data != null) {
+                    vm.user.setReadingPosition(
+                        data.book, data.chapter,
+                        listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset
+                    )
+                }
             }
         }
 
