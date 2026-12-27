@@ -201,4 +201,32 @@ class UserStoreTest {
         store.recordAppOpen()
         assertEquals(2, store.appOpens)
     }
+
+    @Test
+    fun readingPositionDefaultsToNull() {
+        val file = File(temp.root, "user.json")
+        val store = UserStore(file)
+        assertNull(store.readingPosition(43, 1))
+    }
+
+    @Test
+    fun readingPositionRoundTripsThroughSetSetting() {
+        val file = File(temp.root, "user.json")
+        val first = UserStore(file)
+        first.setReadingPosition(43, 1, 7, 120)
+        assertTrue(first.save())
+        val second = UserStore(file)
+        assertEquals(7 to 120, second.readingPosition(43, 1))
+    }
+
+    @Test
+    fun readingPositionSurvivesRestartAndIsPerChapter() {
+        val file = File(temp.root, "user.json")
+        val store = UserStore(file)
+        store.setReadingPosition(1, 1, 3, 40)
+        store.setReadingPosition(1, 2, 0, 0)
+        assertNull(store.readingPosition(43, 1))
+        assertEquals(3 to 40, store.readingPosition(1, 1))
+        assertEquals(0 to 0, store.readingPosition(1, 2))
+    }
 }

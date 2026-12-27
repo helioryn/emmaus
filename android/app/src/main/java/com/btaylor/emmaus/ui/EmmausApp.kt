@@ -34,11 +34,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +57,7 @@ import com.btaylor.emmaus.AppViewModel
 import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
@@ -74,13 +79,29 @@ fun EmmausApp(vm: AppViewModel) {
             vm.sheetOpen && vm.selectedVerse != null
 
         // Restore the reading position once the chapter is in memory, then keep it.
+        var restored by remember { mutableStateOf(false) }
         LaunchedEffect(vm.chapterData) {
-            if (vm.chapterData != null) listState.scrollToItem(vm.resumeIndex())
+            if (vm.chapterData != null) {
+                restored = false
+                val (index, offset) = vm.resumeScrollPosition()
+                listState.scrollToItem(index, offset)
+                restored = true
+            } else {
+                restored = false
+            }
         }
         LaunchedEffect(listState) {
-            snapshotFlow { listState.firstVisibleItemIndex }
+            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
                 .distinctUntilChanged()
-                .collect { vm.noteTopVerse(it) }
+                .debounce(500)
+                .collect { (index, offset) ->
+                    if (restored) vm.saveReadingPosition(index, offset)
+                }
+        }
+        DisposableEffect(Unit) {
+            onDispose {
+                if (restored) vm.saveReadingPosition(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+            }
         }
 
         BackHandler(enabled = vm.settingsOpen) { vm.settingsOpen = false }
