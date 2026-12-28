@@ -187,4 +187,31 @@ class DesktopUserStoreTest {
             .filter { it.name.startsWith("user.json.tmp-") }
         assertTrue(leftovers.isEmpty(), "temporary save files should be removed: $leftovers")
     }
+
+    @Test
+    fun readingPositionDefaultsToNull() {
+        val file = tempFile()
+        val store = DesktopUserStore(file)
+        assertNull(store.readingPosition(43, 1))
+    }
+
+    @Test
+    fun readingPositionRoundTripsThroughSetSetting() {
+        val file = tempFile()
+        val first = DesktopUserStore(file)
+        first.setReadingPosition(43, 1, 7, 120)
+        val second = DesktopUserStore(file)
+        assertEquals(7 to 120, second.readingPosition(43, 1))
+    }
+
+    @Test
+    fun readingPositionSurvivesRestartAndIsPerChapter() {
+        val file = tempFile()
+        val store = DesktopUserStore(file)
+        store.setReadingPosition(1, 1, 3, 40)
+        store.setReadingPosition(1, 2, 0, 0)
+        assertNull(store.readingPosition(43, 1))
+        assertEquals(3 to 40, store.readingPosition(1, 1))
+        assertEquals(0 to 0, store.readingPosition(1, 2))
+    }
 }
