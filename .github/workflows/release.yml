@@ -212,8 +212,8 @@ jobs:
           DB_TAG: ${{ needs.preflight.outputs.db_tag }}
         run: |
           set -euo pipefail
-          gh release download "$DB_TAG" --repo "$GITHUB_REPOSITORY" --pattern bible.db --dir .
-          mv bible.db Resources/bible.db
+          curl -fsSL -o Resources/bible.db \
+            "https://github.com/helioryn/emmaus/releases/download/${DB_TAG}/bible.db"
           python3 - <<'PY'
           import sqlite3
           con = sqlite3.connect("file:Resources/bible.db?mode=ro", uri=True)
@@ -291,8 +291,12 @@ jobs:
           DB_TAG: ${{ needs.preflight.outputs.db_tag }}
         run: |
           set -euo pipefail
-          gh release download "$DB_TAG" --repo "$GITHUB_REPOSITORY" --pattern bible.db --dir .
-          mv bible.db Resources/bible.db
+          curl -fsSL -o Resources/bible.db \
+            "https://github.com/helioryn/emmaus/releases/download/${DB_TAG}/bible.db"
+          python3 - <<'PY'
+          import os
+          print(f"Downloaded bible.db: {os.path.getsize('Resources/bible.db')} bytes")
+          PY
           bash ./sync_assets.sh
 
       - name: Install the sideload key
