@@ -27,6 +27,7 @@ struct ReaderView: View {
     @EnvironmentObject var speech: SpeechService
 
     @State private var showAppearance = false
+    @State private var topVerse: Int? = nil
 
     var body: some View {
         let t = app.theme
@@ -331,6 +332,8 @@ struct ReaderView: View {
                     proxy.scrollTo("top", anchor: .top)
                 } else if let verse = app.savedVerse(book: app.bookId, chapter: app.chapter) {
                     proxy.scrollTo("verse-\(verse)", anchor: .top)
+                } else if let pos = user.readingPosition(book: app.bookId, chapter: app.chapter), pos.0 > 0 {
+                    proxy.scrollTo("verse-\(pos.0)", anchor: .top)
                 } else {
                     proxy.scrollTo("top", anchor: .top)
                 }
@@ -338,7 +341,14 @@ struct ReaderView: View {
             .onPreferenceChange(TopVerseKey.self) { positions in
                 let visible = positions.filter { $0.value <= 60 }
                 if let top = visible.max(by: { $0.value < $1.value })?.key {
+                    topVerse = top
                     app.noteTopVerse(top)
+                    user.setReadingPosition(book: app.bookId, chapter: app.chapter, index: top, offset: 0)
+                }
+            }
+            .onDisappear {
+                if let top = topVerse {
+                    user.setReadingPosition(book: app.bookId, chapter: app.chapter, index: top, offset: 0)
                 }
             }
         }

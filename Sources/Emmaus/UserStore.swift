@@ -842,6 +842,24 @@ final class UserStore: ObservableObject {
         }
     }
 
+    /**
+     * Persisted scroll position for a chapter, as (firstVisibleItemIndex, offset)
+     * in the reader. Stored under the setting key `readingPos_{book}_{chapter}`
+     * so it survives app restart. Nil when no position has been saved (start at
+     * the top).
+     */
+    func readingPosition(book: Int, chapter: Int) -> (Int, Int)? {
+        guard let raw = settings["readingPos_\(book)_\(chapter)"] else { return nil }
+        let parts = raw.split(separator: ",", omittingEmptySubsequences: false)
+        guard let index = Int(parts.first ?? "") else { return nil }
+        let offset = parts.count > 1 ? (Int(parts[1]) ?? 0) : 0
+        return (index, offset)
+    }
+
+    func setReadingPosition(book: Int, chapter: Int, index: Int, offset: Int) {
+        setSetting("readingPos_\(book)_\(chapter)", "\(index),\(offset)")
+    }
+
     // MARK: - Notes
 
     func note(book: Int, chapter: Int, verse: Int) -> Note? {
