@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.runtime.snapshotFlow
@@ -949,6 +950,7 @@ internal fun DesktopSidebarPane(
     }
 }
 
+@OptIn(FlowPreview::class)
 @Composable
 private fun Reader(
     bible: DesktopBible,
@@ -989,23 +991,27 @@ private fun Reader(
     var appearanceMenu by remember { mutableStateOf(false) }
     var showGoTo by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    var restored by remember { mutableStateOf(false) }
 
     LaunchedEffect(listState, bookId, chapter) {
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
             .distinctUntilChanged()
             .debounce(500)
             .collect { (index, offset) ->
-                store.setReadingPosition(bookId, chapter, index, offset)
+                if (restored) store.setReadingPosition(bookId, chapter, index, offset)
             }
     }
     DisposableEffect(bookId, chapter) {
         val savedBook = bookId
         val savedChapter = chapter
+        val savedData = data
         onDispose {
-            store.setReadingPosition(
-                savedBook, savedChapter,
-                listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset
-            )
+            if (restored && savedData != null) {
+                store.setReadingPosition(
+                    savedBook, savedChapter,
+                    listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset
+                )
+            }
         }
     }
     val book = bible.book(bookId)
@@ -1082,8 +1088,12 @@ private fun Reader(
 
     LaunchedEffect(data, bookId, chapter, suppressResume) {
         clearExportNotice()
-        if (data == null) return@LaunchedEffect
+        if (data == null) {
+            restored = false
+            return@LaunchedEffect
+        }
         if (selectedVerse != null) return@LaunchedEffect
+        restored = false
         if (suppressResume) {
             listState.scrollToItem(0)
             onConsumedSuppress()
@@ -1092,6 +1102,7 @@ private fun Reader(
             if (pos != null) listState.scrollToItem(pos.first, pos.second)
             else listState.scrollToItem(0)
         }
+        restored = true
     }
     LaunchedEffect(data, selectedVerse) {
         val target = selectedVerse ?: return@LaunchedEffect
@@ -1352,18 +1363,18 @@ private fun Reader(
                 enabled = chapter > 1 || bookId > 1,
                 label = DesktopStrings.text(DesktopStringKeys.desktop_reader_previous_chapter)
             ) {
-                onSuppressResume()
                 if (chapter > 1) onChapter(chapter - 1)
                 else if (bookId > 1) onOpen(bookId - 1, bible.book(bookId - 1)?.chapters ?: 1, null)
+                onSuppressResume()
             }
             ChapterStepButton(
                 glyph = "›",
                 enabled = chapter < (book?.chapters ?: 1) || bookId < 66,
                 label = DesktopStrings.text(DesktopStringKeys.desktop_reader_next_chapter)
             ) {
-                onSuppressResume()
                 if (chapter < (book?.chapters ?: 1)) onChapter(chapter + 1)
                 else if (bookId < 66) onOpen(bookId + 1, 1, null)
+                onSuppressResume()
             }
         }
         SpeechStatusNotice(
