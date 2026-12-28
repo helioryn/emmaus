@@ -31,7 +31,9 @@ import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -1056,6 +1058,48 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             }
         }
         return out
+    }
+
+    /** Last-read date for a chapter, derived from the history timestamp (null if never read). */
+    fun lastReadAt(book: Int, chapter: Int): LocalDate? {
+        val ts = history["${book}-${chapter}"] ?: return null
+        return Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate()
+    }
+
+    /**
+     * Chapters that have not been read in the last [days] days (or never read),
+     * for catch-up. Includes history entries older than [days] days, plus unread
+     * chapters of books the reader has started (when [books] supplies chapter
+     * counts). [today] is injectable for tests.
+     */
+    fun chaptersNotReadSince(
+        days: Int,
+        books: List<Book> = emptyList(),
+        today: LocalDate = LocalDate.now()
+    ): List<Pair<Int, Int>> {
+        val cutoff = today.minusDays(days.toLong())
+        val out = linkedSetOf<Pair<Int, Int>>()
+        for ((key, ts) in history) {
+            val parts = key.split("-")
+            if (parts.size != 2) continue
+            val bookId = parts[0].toIntOrNull() ?: continue
+            val chapter = parts[1].toIntOrNull() ?: continue
+            val date = Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate()
+            if (date.isBefore(cutoff)) out += bookId to chapter
+        }
+        val readBooks = history.keys.mapNotNull { key ->
+            val parts = key.split("-")
+            if (parts.size != 2) null else parts[0].toIntOrNull()
+        }.toSet()
+        for (bookId in readBooks) {
+            val book = books.firstOrNull { it.id == bookId }
+            val total = book?.chapters ?: 0
+            val read = readChapters(bookId)
+            for (ch in 1..total) {
+                if (ch !in read) out += bookId to ch
+            }
+        }
+        return out.toList().sortedWith(compareBy({ it.first }, { it.second }))
     }
 
     private fun historyPairs(): List<Pair<Int, Int>> =

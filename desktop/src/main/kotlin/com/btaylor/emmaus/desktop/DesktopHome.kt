@@ -82,6 +82,7 @@ import com.btaylor.emmaus.data.refLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -267,6 +268,54 @@ fun DesktopHomeScreen(
                                 }
                                 .padding(horizontal = 12.dp, vertical = 7.dp)
                         )
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+
+        // Catch up (chapters not read in the last 30 days or never read)
+        val catchUp = store.chaptersNotReadSince(30, books, today)
+        if (catchUp.isNotEmpty()) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(DesktopMetrics.cardRadius))
+                    .background(c.surface)
+                    .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
+                    .padding(18.dp)
+            ) {
+                SectionLabel("Catch up")
+                Spacer(Modifier.height(8.dp))
+                catchUp.groupBy { it.first }.forEach { (bookId, chapters) ->
+                    val book = bible.book(bookId)
+                    val bookName = book?.name ?: DesktopStrings.text(DesktopStringKeys.home_book_fallback)
+                    Text(bookName, color = c.ink, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        chapters.forEach { (_, chapter) ->
+                            val lastRead = store.lastReadAt(bookId, chapter)
+                            val label = if (lastRead == null) {
+                                "never read"
+                            } else {
+                                val days = ChronoUnit.DAYS.between(lastRead, today).toInt()
+                                "last read $days days ago"
+                            }
+                            Text(
+                                "${book?.short ?: bookName} $chapter · $label",
+                                color = c.accent,
+                                fontSize = DesktopType.label,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(99.dp))
+                                    .background(c.accent.copy(alpha = 0.09f))
+                                    .semantics { role = Role.Button }
+                                    .clickable(role = Role.Button) { onContinue(bookId, chapter) }
+                                    .padding(horizontal = 12.dp, vertical = 7.dp)
+                            )
+                        }
                     }
                 }
             }
