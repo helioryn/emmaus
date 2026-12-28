@@ -742,6 +742,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun readChapters(book: Int): Set<Int> = user.readChapters(book)
     fun lastChapter(book: Int): Int? = user.lastChapter(book)
+    fun lastReadAt(book: Int, chapter: Int): java.time.LocalDate? = user.lastReadAt(book, chapter)
+    fun chaptersNotReadSince(days: Int): List<Pair<Int, Int>> = user.chaptersNotReadSince(days, bible.books)
     fun chapterHasMarks(book: Int, chapter: Int): Boolean = user.chapterHasMarks(book, chapter)
     fun notesInBook(book: Int): List<BookNote> = user.notesInBook(book)
 

@@ -10,8 +10,9 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
-
+import java.time.ZoneId
 class UserStore(private val file: File) {
     constructor(context: Context) : this(File(context.filesDir, "user.json"))
 
@@ -638,6 +639,41 @@ class UserStore(private val file: File) {
         return out
     }
 
+    /** Last-read date for a chapter, derived from the history timestamp (null if never read). */
+    fun lastReadAt(book: Int, chapter: Int): LocalDate? {
+        val ts = history["${book}-${chapter}"] ?: return null
+        return Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate()
+    }
+
+    /**
+     * Chapters that have not been read in the last [days] days (or never read),
+     * for catch-up. Includes history entries older than [days] days, plus unread
+     * chapters of books the reader has started (when [books] supplies chapter
+     * counts). [today] is injectable for tests.
+     */
+    fun chaptersNotReadSince(
+        days: Int,
+        books: List<Book> = emptyList(),
+        today: LocalDate = LocalDate.now()
+    ): List<Pair<Int, Int>> {
+        val cutoff = today.minusDays(days.toLong())
+        val out = linkedSetOf<Pair<Int, Int>>()
+        for ((key, ts) in history) {
+            val parsed = parseChapterKey(key) ?: continue
+            val date = Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate()
+            if (date.isBefore(cutoff)) out += parsed.book to parsed.chapter
+        }
+        val readBooks = history.keys.mapNotNull { parseChapterKey(it)?.book }.toSet()
+        for (bookId in readBooks) {
+            val book = books.firstOrNull { it.id == bookId }
+            val total = book?.chapters ?: 0
+            val read = readChapters(bookId)
+            for (ch in 1..total) {
+                if (ch !in read) out += bookId to ch
+            }
+        }
+        return out.toList().sortedWith(compareBy({ it.first }, { it.second }))
+    }
     fun chapterHasMarks(book: Int, chapter: Int): Boolean {
         val prefix = "$book-$chapter-"
         return notes.keys.any { it.startsWith(prefix) } ||
