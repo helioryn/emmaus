@@ -103,11 +103,12 @@ import java.awt.Frame
 import java.io.File
 
 internal enum class DesktopScreen(val titleKey: String, val inSidebar: Boolean = true) {
+    HOME(DesktopStringKeys.app_tab_home),
     STUDY(DesktopStringKeys.desktop_nav_study), READ(DesktopStringKeys.app_tab_read),
     JOURNEY(DesktopStringKeys.library_journey_title),
     GUIDES(DesktopStringKeys.desktop_nav_chapter_guides), FOLLOW(DesktopStringKeys.library_follow_title),
     MEMORY(DesktopStringKeys.desktop_nav_memory), SERMONS(DesktopStringKeys.library_sermons_title),
-    NOTES(DesktopStringKeys.notebook_title), HOME(DesktopStringKeys.app_tab_home),
+    NOTES(DesktopStringKeys.notebook_title),
     DICTIONARY(DesktopStringKeys.dictionary_title), TOPICS(DesktopStringKeys.topics_title),
     PACKS(DesktopStringKeys.library_packs_title), PLANS(DesktopStringKeys.library_plans_title),
     SERMON_NOTES(DesktopStringKeys.sermon_notes_title), SETTINGS(DesktopStringKeys.settings_title),
