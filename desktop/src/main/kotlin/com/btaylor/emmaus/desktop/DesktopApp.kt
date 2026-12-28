@@ -626,6 +626,7 @@ private fun DesktopMainContent(
                             bookId = bookId,
                             chapter = chapter,
                             data = data,
+                            screen = screen,
                             selectedVerse = selectedVerse,
                             appearance = appearance,
                             onAppearance = { next -> appearance = next; next.save(store) },
@@ -960,6 +961,7 @@ private fun Reader(
     bookId: Int,
     chapter: Int,
     data: ChapterData?,
+    screen: DesktopScreen = DesktopScreen.READ,
     selectedVerse: Int?,
     appearance: ReadingAppearance,
     onAppearance: (ReadingAppearance) -> Unit,
@@ -1001,12 +1003,20 @@ private fun Reader(
                 if (restored) store.setReadingPosition(bookId, chapter, index, offset)
             }
     }
-    DisposableEffect(bookId, chapter) {
+    // Keyed to screen/chapterData so the pending scroll position is flushed
+    // whenever the reader is left or the chapter changes (not only on app
+    // teardown), closing the 500 ms debounce gap on quick navigation. Capture
+    // the book/chapter/data/restored state at creation time so we save to the
+    // chapter that was actually on screen (state has already advanced by
+    // dispose time).
+    DisposableEffect(screen, data) {
         val savedBook = bookId
         val savedChapter = chapter
         val savedData = data
+        val wasReading = screen == DesktopScreen.READ
+        val savedRestored = restored
         onDispose {
-            if (restored && savedData != null) {
+            if (savedRestored && wasReading && savedData != null) {
                 store.setReadingPosition(
                     savedBook, savedChapter,
                     listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset
