@@ -1021,6 +1021,24 @@ class DesktopUserStore(private val file: File = defaultFile()) {
             return ReadingLocation(book, chapter)
         }
 
+    /**
+     * Persisted scroll position for a chapter, as (firstVisibleItemIndex, offset)
+     * in the reader's LazyColumn. Stored under the setting key
+     * `readingPos_{book}_{chapter}` so it survives app restart. Null when no
+     * position has been saved (start at the top).
+     */
+    fun readingPosition(book: Int, chapter: Int): Pair<Int, Int>? {
+        val raw = settings["readingPos_${book}_${chapter}"] ?: return null
+        val parts = raw.split(",")
+        val index = parts.getOrNull(0)?.toIntOrNull() ?: return null
+        val offset = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        return index to offset
+    }
+
+    fun setReadingPosition(book: Int, chapter: Int, index: Int, offset: Int) {
+        setSetting("readingPos_${book}_${chapter}", "$index,$offset")
+    }
+
     fun recentActivityDays(count: Int = 14): List<ActivityDay> {
         val today = LocalDate.now()
         return (count - 1 downTo 0).map { offset ->

@@ -26,6 +26,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.selection.selectable
@@ -232,6 +235,7 @@ private fun DesktopMainContent(
     }
 
     var screen by remember { mutableStateOf(DesktopScreen.HOME) }
+    var suppressResume by remember { mutableStateOf(false) }
     var translationCode by remember { mutableStateOf(initialPosition.translationCode) }
     var bookId by remember { mutableStateOf(initialPosition.book) }
     var chapter by remember { mutableStateOf(initialPosition.chapter) }
@@ -327,6 +331,7 @@ private fun DesktopMainContent(
     }
 
     fun open(book: Int, ch: Int, verse: Int? = null) {
+        suppressResume = false
         navGeneration.value++
         bookId = book
         chapter = ch
@@ -376,6 +381,7 @@ private fun DesktopMainContent(
     }
 
     fun applyHistoryEntry(entry: PassageHistory.Entry) {
+        suppressResume = false
         bookId = entry.book
         chapter = entry.chapter
         selectedVerse = entry.verse
@@ -646,7 +652,10 @@ private fun DesktopMainContent(
                             canGoForward = canGoForward,
                             onBack = { passageHistory.back()?.let { applyHistoryEntry(it) } },
                             onForward = { passageHistory.forward()?.let { applyHistoryEntry(it) } },
-                            onToggleReadAloud = { toggleChapterSpeech() }
+                            onToggleReadAloud = { toggleChapterSpeech() },
+                            suppressResume = suppressResume,
+                            onSuppressResume = { suppressResume = true },
+                            onConsumedSuppress = { suppressResume = false }
                         )
                         DesktopScreen.STUDY -> androidx.compose.runtime.key(studyRequest) {
                             DesktopStudyScreen(
@@ -968,7 +977,10 @@ private fun Reader(
     canGoForward: Boolean,
     onBack: () -> Unit,
     onForward: () -> Unit,
-    onToggleReadAloud: () -> Unit
+    onToggleReadAloud: () -> Unit,
+    suppressResume: Boolean = false,
+    onSuppressResume: () -> Unit = {},
+    onConsumedSuppress: () -> Unit = {}
 ) {
     val c = Emmaus.colors
     var bookMenu by remember { mutableStateOf(false) }
@@ -977,6 +989,25 @@ private fun Reader(
     var appearanceMenu by remember { mutableStateOf(false) }
     var showGoTo by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+
+    LaunchedEffect(listState, bookId, chapter) {
+        snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+            .distinctUntilChanged()
+            .debounce(500)
+            .collect { (index, offset) ->
+                store.setReadingPosition(bookId, chapter, index, offset)
+            }
+    }
+    DisposableEffect(bookId, chapter) {
+        val savedBook = bookId
+        val savedChapter = chapter
+        onDispose {
+            store.setReadingPosition(
+                savedBook, savedChapter,
+                listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset
+            )
+        }
+    }
     val book = bible.book(bookId)
     val translationShort = bible.translation(translationCode)?.short ?: translationCode
     val speaking = speech.state is DesktopSpeechState.Speaking
@@ -1049,9 +1080,18 @@ private fun Reader(
         }
     }
 
-    LaunchedEffect(data) {
+    LaunchedEffect(data, bookId, chapter, suppressResume) {
         clearExportNotice()
-        if (selectedVerse == null && data != null) listState.scrollToItem(0)
+        if (data == null) return@LaunchedEffect
+        if (selectedVerse != null) return@LaunchedEffect
+        if (suppressResume) {
+            listState.scrollToItem(0)
+            onConsumedSuppress()
+        } else {
+            val pos = store.readingPosition(bookId, chapter)
+            if (pos != null) listState.scrollToItem(pos.first, pos.second)
+            else listState.scrollToItem(0)
+        }
     }
     LaunchedEffect(data, selectedVerse) {
         val target = selectedVerse ?: return@LaunchedEffect
@@ -1312,6 +1352,7 @@ private fun Reader(
                 enabled = chapter > 1 || bookId > 1,
                 label = DesktopStrings.text(DesktopStringKeys.desktop_reader_previous_chapter)
             ) {
+                onSuppressResume()
                 if (chapter > 1) onChapter(chapter - 1)
                 else if (bookId > 1) onOpen(bookId - 1, bible.book(bookId - 1)?.chapters ?: 1, null)
             }
@@ -1320,6 +1361,7 @@ private fun Reader(
                 enabled = chapter < (book?.chapters ?: 1) || bookId < 66,
                 label = DesktopStrings.text(DesktopStringKeys.desktop_reader_next_chapter)
             ) {
+                onSuppressResume()
                 if (chapter < (book?.chapters ?: 1)) onChapter(chapter + 1)
                 else if (bookId < 66) onOpen(bookId + 1, 1, null)
             }
