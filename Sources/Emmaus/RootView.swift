@@ -77,7 +77,7 @@ struct SidebarView: View {
     private var nav: some View {
         let t = app.theme
         return VStack(spacing: 2) {
-            ForEach([AppSection.study, .read, .journey, .chapterGuides, .library, .follow, .memory, .sermons, .notebook, .home]) { item in
+            ForEach([AppSection.home, .study, .read, .journey, .chapterGuides, .library, .follow, .memory, .sermons, .notebook]) { item in
                 Button {
                     if item == .study {
                         app.openStudyDesk()
