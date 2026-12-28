@@ -63,12 +63,6 @@ private val libraryEntries = listOf(
         Icons.Outlined.Timeline
     ),
     LibraryEntry(
-        Screen.GUIDES,
-        R.string.desktop_nav_chapter_guides,
-        R.string.library_chapter_guides_subtitle,
-        Icons.Outlined.Explore
-    ),
-    LibraryEntry(
         Screen.FOLLOW,
         R.string.library_follow_title,
         R.string.library_follow_subtitle,
@@ -145,7 +139,6 @@ fun LibraryScreen(vm: AppViewModel) {
                 LibraryRow(entry) {
                     when (entry.screen) {
                         Screen.STUDY -> vm.openStudyDesk()
-                        Screen.GUIDES -> vm.openChapterGuides()
                         else -> vm.screen = entry.screen
                     }
                 }

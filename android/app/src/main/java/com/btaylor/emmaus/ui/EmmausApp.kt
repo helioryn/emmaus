@@ -127,7 +127,7 @@ fun EmmausApp(vm: AppViewModel) {
             // Study tools live under Library, so back returns there rather than Home.
             vm.screen = when (vm.screen) {
                 Screen.WORD, Screen.PLANS, Screen.PACKS, Screen.SERMONS, Screen.SERMON_NOTES,
-                Screen.DICTIONARY, Screen.TOPICS, Screen.MEMORY, Screen.STUDY, Screen.GUIDES ->
+                Screen.DICTIONARY, Screen.TOPICS, Screen.MEMORY, Screen.STUDY ->
                     Screen.LIBRARY
                 Screen.READING_LOG -> Screen.JOURNEY
                 else -> Screen.HOME
@@ -203,7 +203,6 @@ fun EmmausApp(vm: AppViewModel) {
                         Screen.MEMORY -> MemoryScreen(vm)
                         Screen.READING_LOG -> ReadingLogScreen(vm)
                         Screen.STUDY -> key(vm.studyRequest) { StudyDeskScreen(vm) }
-                        Screen.GUIDES -> key(vm.guidesRequest) { ChapterGuidesScreen(vm) }
                     }
                 }
             }

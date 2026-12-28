@@ -124,7 +124,6 @@ final class StudyDeskTests: XCTestCase {
         XCTAssertEqual(AppSection.study.title, "Study desk")
         XCTAssertEqual(AppSection.study.rawValue, "study")
         XCTAssertTrue(AppSection.libraryTools.contains(.study))
-        XCTAssertEqual(AppSection.chapterGuides.title, "Chapter guides")
     }
 
     // MARK: - Recently read works

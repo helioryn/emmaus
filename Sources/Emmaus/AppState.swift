@@ -3,10 +3,10 @@ import SwiftUI
 import AppKit
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, journey, follow, memory, read, study, chapterGuides, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, sermonNotes, settings
+    case home, journey, follow, memory, read, study, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, sermonNotes, settings
 
     /// Destinations reached from the Library hub. The sidebar highlights Library for these.
-    static let libraryTools: [AppSection] = [.journey, .follow, .study, .chapterGuides, .sermons, .wordStudy, .dictionary, .topics, .plans, .packs]
+    static let libraryTools: [AppSection] = [.journey, .follow, .study, .sermons, .wordStudy, .dictionary, .topics, .plans, .packs]
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -16,7 +16,6 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .memory: return "Memory"
         case .read: return "Read"
         case .study: return "Study desk"
-        case .chapterGuides: return "Chapter guides"
         case .search: return "Search"
         case .library: return "Library"
         case .sermons: return "Sermons"
@@ -38,7 +37,6 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .memory: return "graduationcap"
         case .read: return "book"
         case .study: return "book.pages"
-        case .chapterGuides: return "map"
         case .search: return "magnifyingglass"
         case .library: return "books.vertical"
         case .sermons: return "text.book.closed"

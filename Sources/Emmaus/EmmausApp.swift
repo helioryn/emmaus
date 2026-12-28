@@ -74,7 +74,6 @@ struct AppCommands: Commands {
             Button("Study Desk") { app.openStudyDesk() }
             Button("Read") { app.section = .read }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
-            Button("Chapter Guides") { app.section = .chapterGuides }
             Button("Home") { app.section = .home }
                 .keyboardShortcut("h", modifiers: [.command, .shift])
         }

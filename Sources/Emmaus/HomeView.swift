@@ -541,7 +541,6 @@ struct HomeView: View {
             quick("Browse books", "books.vertical") { showBookBrowser = true }
             quick("Search the Bible", "magnifyingglass") { app.section = .search }
             quick("Study desk", "book.pages") { app.openStudyDesk() }
-            quick("Chapter guides", "map") { app.section = .chapterGuides }
             quick("Word Study", "character.book.closed") { app.section = .wordStudy }
             quick("Dictionary", "text.book.closed") { app.section = .dictionary }
             quick("Topics", "list.bullet.rectangle") { app.section = .topics }
