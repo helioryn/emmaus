@@ -106,7 +106,8 @@ fun BookOverviewScreen(vm: AppViewModel) {
                     number = chapter,
                     isRead = read.contains(chapter),
                     isLast = last == chapter,
-                    hasMarks = vm.chapterHasMarks(book.id, chapter)
+                    hasMarks = vm.chapterHasMarks(book.id, chapter),
+                    lastRead = vm.lastReadAt(book.id, chapter)
                 ) {
                     vm.open(book.id, chapter)
                 }
@@ -300,6 +301,7 @@ private fun ChapterTile(
     isRead: Boolean,
     isLast: Boolean,
     hasMarks: Boolean,
+    lastRead: java.time.LocalDate? = null,
     onClick: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -310,10 +312,11 @@ private fun ChapterTile(
     }
     val description = stringResource(R.string.book_overview_chapter_description, number) +
         (if (isRead) stringResource(R.string.book_overview_chapter_desc_read) else "") +
-        (if (hasMarks) stringResource(R.string.book_overview_chapter_desc_notes) else "")
+        (if (hasMarks) stringResource(R.string.book_overview_chapter_desc_notes) else "") +
+        (if (lastRead != null) " ${lastRead}" else " unread")
     Box(
         Modifier
-            .height(44.dp)
+            .height(52.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(background)
             .border(
@@ -327,12 +330,20 @@ private fun ChapterTile(
             },
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            "$number",
-            color = if (isRead || isLast) c.accent else c.ink.copy(alpha = 0.88f),
-            fontSize = 12.sp,
-            fontWeight = if (isRead || isLast) FontWeight.SemiBold else FontWeight.Normal
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                "$number",
+                color = if (isRead || isLast) c.accent else c.ink.copy(alpha = 0.88f),
+                fontSize = 12.sp,
+                fontWeight = if (isRead || isLast) FontWeight.SemiBold else FontWeight.Normal
+            )
+            Text(
+                if (lastRead != null) lastRead.toString().takeLast(5) else "unread",
+                color = c.muted.copy(alpha = 0.7f),
+                fontSize = 7.sp,
+                maxLines = 1
+            )
+        }
         if (hasMarks) {
             Box(
                 Modifier

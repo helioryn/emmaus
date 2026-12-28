@@ -78,6 +78,7 @@ fun HomeScreen(vm: AppViewModel) {
     val daily = remember(vm.translationCode) { vm.dailyVerse() }
     val recentReads = vm.recentReadings(6).drop(1)
     val recentNotes = vm.recentNotes(3)
+    val catchUp = remember(vm.user.history.size) { vm.chaptersNotReadSince(30) }
     val greeting = when (LocalTime.now().hour) {
         in 0..11 -> stringResource(R.string.home_greeting_morning)
         in 12..17 -> stringResource(R.string.home_greeting_afternoon)
@@ -166,6 +167,61 @@ fun HomeScreen(vm: AppViewModel) {
                                         color = c.muted,
                                         fontSize = 9.5.sp
                                     )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (catchUp.isNotEmpty()) {
+                item {
+                    Column {
+                        SectionLabel("Catch up")
+                        Spacer(Modifier.height(8.dp))
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(c.surface)
+                                .border(0.6.dp, c.border, RoundedCornerShape(12.dp))
+                        ) {
+                            catchUp.groupBy { it.first }.forEach { (bookId, chapters) ->
+                                val book = vm.bible.book(bookId)
+                                Text(
+                                    book?.name ?: stringResource(R.string.home_book_fallback),
+                                    color = c.ink,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(start = 13.dp, top = 10.dp, bottom = 4.dp)
+                                )
+                                chapters.forEachIndexed { index, (_, chapter) ->
+                                    val last = vm.lastReadAt(bookId, chapter)
+                                    val daysAgo = last?.let { java.time.temporal.ChronoUnit.DAYS.between(it, LocalDate.now()).toInt() }
+                                    Row(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .clickable { vm.open(bookId, chapter) }
+                                            .padding(horizontal = 13.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.book_overview_chapter_description, chapter),
+                                            color = c.accent,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.width(90.dp)
+                                        )
+                                        Text(
+                                            if (last == null) "never read"
+                                            else "last read $daysAgo days ago",
+                                            color = c.muted,
+                                            fontSize = 10.sp
+                                        )
+                                    }
+                                    if (index < chapters.lastIndex) {
+                                        HorizontalDivider(color = c.border.copy(alpha = 0.5f), modifier = Modifier.padding(start = 13.dp))
+                                    }
                                 }
                             }
                         }
