@@ -1086,13 +1086,16 @@ private fun Reader(
         }
     }
 
-    LaunchedEffect(data, bookId, chapter, suppressResume) {
+    LaunchedEffect(data, bookId, chapter) {
         clearExportNotice()
         if (data == null) {
             restored = false
             return@LaunchedEffect
         }
-        if (selectedVerse != null) return@LaunchedEffect
+        if (selectedVerse != null) {
+            restored = false
+            return@LaunchedEffect
+        }
         restored = false
         if (suppressResume) {
             listState.scrollToItem(0)
@@ -1113,6 +1116,7 @@ private fun Reader(
             val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == itemIndex }
             if (!visible) listState.scrollToItem(itemIndex)
         }
+        restored = true
     }
 
     Column(Modifier.fillMaxSize()) {
