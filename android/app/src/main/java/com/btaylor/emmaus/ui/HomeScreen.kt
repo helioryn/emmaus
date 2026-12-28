@@ -78,6 +78,7 @@ fun HomeScreen(vm: AppViewModel) {
     val daily = remember(vm.translationCode) { vm.dailyVerse() }
     val recentReads = vm.recentReadings(6).drop(1)
     val recentNotes = vm.recentNotes(3)
+    val catchUp = remember(vm.user.history.size) { vm.chaptersNotReadSince(30) }
     val greeting = when (LocalTime.now().hour) {
         in 0..11 -> stringResource(R.string.home_greeting_morning)
         in 12..17 -> stringResource(R.string.home_greeting_afternoon)
@@ -173,7 +174,6 @@ fun HomeScreen(vm: AppViewModel) {
                 }
             }
 
-            val catchUp = remember(vm.user.history.size) { vm.chaptersNotReadSince(30) }
             if (catchUp.isNotEmpty()) {
                 item {
                     Column {
