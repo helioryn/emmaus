@@ -111,6 +111,9 @@ jobs:
       - name: Chapter guide extractor tests
         run: python3 ../tools/test_chapter_guides.py
 
+      - name: Release database guard tests
+        run: python3 ../tools/test_release_db.py
+
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
 

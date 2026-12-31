@@ -194,11 +194,27 @@ jobs:
             echo "skip=false"
           } >> "$GITHUB_OUTPUT"
 
+      # The resolved library must carry the study data the apps expect
+      # (chapter guides, expanded commentary, verses, translations). An old or
+      # wrong bible.db fails here, before any build job can package it.
+      - name: Verify the Bible library
+        if: steps.check.outputs.skip != 'true'
+        env:
+          DB_TAG: ${{ steps.check.outputs.db_tag }}
+        run: |
+          set -euo pipefail
+          DB_FILE="$RUNNER_TEMP/bible.db"
+          curl -fsSL --retry 3 -o "$DB_FILE" \
+            "https://github.com/helioryn/emmaus/releases/download/${DB_TAG}/bible.db"
+          echo "Downloaded bible.db from $DB_TAG: $(wc -c < "$DB_FILE") bytes"
+          python3 tools/verify_release_db.py "$DB_FILE"
+          rm -f "$DB_FILE"
+
   macos:
     name: macOS DMG
     needs: preflight
     if: needs.preflight.outputs.skip != 'true'
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, emmaus-mac]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -208,12 +224,11 @@ jobs:
 
       - name: Fetch the Bible library
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DB_TAG: ${{ needs.preflight.outputs.db_tag }}
         run: |
           set -euo pipefail
-          gh release download "$DB_TAG" --repo "$GITHUB_REPOSITORY" --pattern bible.db --dir .
-          mv bible.db Resources/bible.db
+          curl -fsSL -o Resources/bible.db \
+            "https://github.com/helioryn/emmaus/releases/download/${DB_TAG}/bible.db"
           python3 - <<'PY'
           import sqlite3
           con = sqlite3.connect("file:Resources/bible.db?mode=ro", uri=True)
@@ -287,12 +302,15 @@ jobs:
       - name: Fetch the Bible library
         working-directory: .
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DB_TAG: ${{ needs.preflight.outputs.db_tag }}
         run: |
           set -euo pipefail
-          gh release download "$DB_TAG" --repo "$GITHUB_REPOSITORY" --pattern bible.db --dir .
-          mv bible.db Resources/bible.db
+          curl -fsSL -o Resources/bible.db \
+            "https://github.com/helioryn/emmaus/releases/download/${DB_TAG}/bible.db"
+          python3 - <<'PY'
+          import os
+          print(f"Downloaded bible.db: {os.path.getsize('Resources/bible.db')} bytes")
+          PY
           bash ./sync_assets.sh
 
       - name: Install the sideload key
