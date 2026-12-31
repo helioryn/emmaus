@@ -289,7 +289,7 @@ class DesktopLibraryTest {
     @Test
     fun officialLibraryUrlAndChecksumPinAreVersioned() {
         assertEquals(
-            "https://github.com/helioryn/emmaus/releases/download/v1.2.1/bible.db",
+            "https://github.com/helioryn/emmaus/releases/download/v1.3.0/bible.db",
             DesktopLibrary.DOWNLOAD_URL
         )
         assertFalse(DesktopLibrary.DOWNLOAD_URL.contains("/latest/"))

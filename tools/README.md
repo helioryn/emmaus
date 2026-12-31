@@ -121,3 +121,18 @@ python3 tools/test_chapter_guides.py                         # extractor + licen
 candidates and rebuild order are in
 [`docs/chapter-guides-sources.md`](../docs/chapter-guides-sources.md) and
 [`DATA-LICENSES.md`](../DATA-LICENSES.md).
+
+## Release database check
+
+`tools/verify_release_db.py` opens a release `bible.db` read-only and fails
+unless it is a valid SQLite library (`PRAGMA quick_check` ok) with the
+chapter-guide, commentary, verse and translation tables the apps expect
+(`chapter_guides` ≥ 6,000 rows, `book_guides` ≥ 60, `guide_sources` ≥ 1,
+`commentaries` ≥ 50,000, plus non-empty `verses` and `translations`). The
+release workflow preflight runs it against the resolved `db_tag` library so an
+old library without the guide tables can never be packaged again:
+
+```bash
+python3 tools/verify_release_db.py Resources/bible.db
+python3 tools/test_release_db.py
+```
