@@ -1,0 +1,330 @@
+#!/bin/sh
+# Forge-0 — internal CI/CD for any project. Local only: no hosted CI,
+# no GitHub Actions, nothing leaves the machine.
+#   forge init                 detect project, write forge.conf
+#   forge ci [--quick|--full] [--stage a,b] [--jobs N] [--no-cache]
+#   forge gate checkin|pr      local check-in / PR-review gates
+#   forge deploy [--prefix D] [--skip-ci] [--allow-dirty] [--dry-run]
+#   forge rollback [ID] | list | status | install | version
+# Config: forge.conf in project root (see examples/). State: .forge/
+# Parallel batches + incremental fingerprint cache: re-runs in seconds.
+set -u
+FORGE_VERSION="0.1.0"
+# --- locate project root + config ---
+ROOT="${FORGE_ROOT:-$PWD}"
+while [ ! -f "$ROOT/forge.conf" ] && [ "$ROOT" != "/" ]; do ROOT="$(dirname "$ROOT")"; done
+[ -f "$ROOT/forge.conf" ] || ROOT="$PWD"
+CONF="${FORGE_CONF:-$ROOT/forge.conf}"
+cd "$ROOT" 2>/dev/null || { echo "forge: cannot cd $ROOT" >&2; exit 2; }
+export PATH="$HOME/.cargo/bin:$PATH"
+conf() { [ -f "$CONF" ] && sed -n "s/^$1=//p" "$CONF" | head -n 1; }
+conf_all() { [ -f "$CONF" ] && sed -n "s/^$1=//p" "$CONF"; }
+STATE="$(conf state_dir)"; [ -n "$STATE" ] || STATE=".forge"
+stage_names() { [ -f "$CONF" ] && sed -n 's/^stage\.\([A-Za-z0-9_-]*\)\.cmd=.*/\1/p' "$CONF"; }
+need_conf() { [ -f "$CONF" ] || { echo "forge: no forge.conf in $ROOT — run: forge init" >&2; exit 2; }; }
+sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else shasum -a 256; fi | cut -d' ' -f1; }
+
+cmd_init() {
+  [ -f "$CONF" ] && { echo "forge: forge.conf already exists"; exit 1; }
+  name="$(basename "$ROOT")"
+  { echo "# Forge-0 config for $name. Commands run in project root."
+    echo "name=$name"; echo "state_dir=.forge"; echo
+    quick=""
+    if [ -f Cargo.toml ] || [ -f core/Cargo.toml ]; then
+      m="Cargo.toml"; [ -f core/Cargo.toml ] && m="core/Cargo.toml"
+      echo "stage.fmt.cmd=cargo fmt --manifest-path $m --check"
+      echo "stage.fmt.paths=."; echo "stage.fmt.batch=1"
+      echo "stage.clippy.cmd=cargo clippy --manifest-path $m --all-targets --locked --offline -- -D warnings"
+      echo "stage.clippy.paths=."; echo "stage.clippy.batch=2"
+      echo "stage.test.cmd=cargo test --manifest-path $m --locked --offline"
+      echo "stage.test.paths=."; echo "stage.test.batch=3"
+      quick="fmt clippy test"
+    fi
+    if [ -f package.json ]; then
+      echo "stage.node-test.cmd=npm test --silent"; echo "stage.node-test.paths=."
+      echo "stage.node-test.batch=2"; quick="$quick node-test"
+    fi
+    if [ -d tests ] && ls tests/test_*.py >/dev/null 2>&1; then
+      echo "stage.py-test.cmd=PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests"
+      echo "stage.py-test.paths=tests"; echo "stage.py-test.batch=2"; quick="$quick py-test"
+    fi
+    if [ -f go.mod ]; then
+      echo "stage.go-vet.cmd=go vet ./..."; echo "stage.go-vet.paths=."; echo "stage.go-vet.batch=1"
+      echo "stage.go-test.cmd=go test ./..."; echo "stage.go-test.paths=."; echo "stage.go-test.batch=2"
+      quick="$quick go-vet go-test"
+    fi
+    [ -n "$quick" ] || { echo "stage.smoke.cmd=true"; echo "stage.smoke.paths=."; echo "stage.smoke.batch=1"; quick="smoke"; }
+    echo; echo "quick=$(echo "$quick" | sed 's/^ //')"
+    echo; echo "# Deploy (optional):"
+    echo "# deploy.build=cargo build --release --locked --offline"
+    echo "# deploy.install=sh packaging/install.sh --source \"\$FORGE_ROOT\" --prefix \"\$FORGE_PREFIX\""
+    echo "# deploy.smoke=\"\$FORGE_PREFIX/bin/$name\" version"
+    echo "# deploy.manifest=share/$name/install-manifest.txt"
+    echo "# deploy.prefix=\$HOME/.local"
+  } > "$CONF"
+  grep -qx '.forge/' .gitignore 2>/dev/null || echo '.forge/' >> .gitignore
+  echo "wrote $CONF — review stages, then: forge ci"
+}
+
+fingerprint() { # $1 stage; excludes state dir, hashes untracked contents
+  paths="$(conf "stage.$1.paths")"; [ -n "$paths" ] || paths="."
+  { conf "stage.$1.cmd"; cargo --version 2>/dev/null; node --version 2>/dev/null; python3 --version 2>&1
+    git ls-files -s -- $paths ":(exclude)$STATE" ":(exclude)$STATE/**" 2>/dev/null
+    git diff HEAD -- $paths ":(exclude)$STATE" ":(exclude)$STATE/**" 2>/dev/null
+    git ls-files --others --exclude-standard -- $paths ":(exclude)$STATE" ":(exclude)$STATE/**" 2>/dev/null | head -n 2000 | while IFS= read -r f; do
+      [ -f "$f" ] && { echo "untracked:$f"; sha256 < "$f"; }
+    done
+    git rev-parse HEAD >/dev/null 2>&1 || find $paths -type f -not -path "./$STATE/*" -not -path '*/.git/*' 2>/dev/null | sort | head -n 2000 | while IFS= read -r f; do echo "$f"; sha256 < "$f"; done
+  } | sha256
+}
+dirty_tree() { [ -n "$(git status --porcelain -- . ":(exclude)$STATE" ":(exclude)$STATE/**" 2>/dev/null)" ]; }
+
+cmd_ci() {
+  need_conf
+  STAGES=""; CACHE=1; FAIL_FAST=0
+  JOBS="$( (nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4) )"
+  [ "$JOBS" -gt 4 ] 2>/dev/null && JOBS=4
+  while [ $# -gt 0 ]; do case "$1" in
+    --quick) STAGES="$(conf quick)"; shift;;
+    --full) STAGES="$(stage_names | tr '\n' ' ')"; shift;;
+    --stage) STAGES="$(echo "$2" | tr ',' ' ')"; shift 2;;
+    --jobs) JOBS="$2"; shift 2;;
+    --no-cache) CACHE=0; shift;;
+    --fail-fast) FAIL_FAST=1; shift;;
+    --list) stage_names; return 0;;
+    *) echo "forge ci: unknown argument: $1" >&2; return 2;;
+  esac; done
+  [ -n "$(echo "$STAGES" | tr -d ' ')" ] || STAGES="$(stage_names | tr '\n' ' ')"
+  case "$JOBS" in ''|*[!0-9]*) JOBS=4;; esac; [ "$JOBS" -lt 1 ] && JOBS=1
+  TS="$(date +%Y%m%d-%H%M%S)-$$"; LOGDIR="$STATE/logs/$TS"
+  mkdir -p "$LOGDIR" "$STATE/cache"
+  SHA="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+  DIRTY=0; dirty_tree && DIRTY=1
+  START_ALL=$(date +%s); FAILED=0; PASSED=""; FAILED_LIST=""; CACHED=""
+  # group by batch number ascending
+  BATCHES="$(for s in $STAGES; do b="$(conf "stage.$s.batch")"; echo "${b:-2}"; done | sort -un)"
+  for batch in $BATCHES; do
+    members=""
+    for s in $STAGES; do b="$(conf "stage.$s.batch")"; [ "${b:-2}" = "$batch" ] && members="$members $s"; done
+    running=0; pids=""
+    for s in $members; do
+      ( cmd="$(conf "stage.$s.cmd")"
+        if [ -z "$cmd" ]; then echo "unknown stage" > "$LOGDIR/$s.log"; echo "2 0" > "$LOGDIR/$s.result"; exit 0; fi
+        fp="$(fingerprint "$s")"
+        if [ "$CACHE" = "1" ] && [ -f "$STATE/cache/$s" ] && [ "$(cat "$STATE/cache/$s")" = "$fp" ]; then
+          echo "cached: inputs unchanged since last pass" > "$LOGDIR/$s.log"
+          echo "0 0 cached" > "$LOGDIR/$s.result"; exit 0
+        fi
+        start=$(date +%s)
+        if FORGE_ROOT="$ROOT" sh -c "$cmd" >"$LOGDIR/$s.log" 2>&1; then rc=0; else rc=$?; fi
+        echo "$rc $(( $(date +%s)-start ))" > "$LOGDIR/$s.result"
+        [ "$rc" -eq 0 ] && echo "$fp" > "$STATE/cache/$s"
+      ) & pids="$pids $!"; running=$((running+1))
+      if [ "$running" -ge "$JOBS" ]; then wait $pids; pids=""; running=0; fi
+    done
+    [ -n "$pids" ] && wait $pids
+    for s in $members; do
+      read -r rc secs note < "$LOGDIR/$s.result" || { rc=1; secs=0; note=""; }
+      if [ "$rc" = "0" ]; then
+        if [ "${note:-}" = "cached" ]; then echo "SKIP: $s (cached)"; CACHED="$CACHED $s"
+        else echo "PASS: $s (${secs}s)"; fi
+        PASSED="$PASSED $s"
+      else
+        echo "FAIL: $s (${secs}s) — tail:"; tail -n 30 "$LOGDIR/$s.log"
+        FAILED=$((FAILED+1)); FAILED_LIST="$FAILED_LIST $s"
+      fi
+    done
+    if [ "$FAIL_FAST" = "1" ] && [ "$FAILED" -gt 0 ]; then break; fi
+  done
+  TOTAL=$(( $(date +%s)-START_ALL ))
+  { echo "sha: $SHA"; echo "dirty: $DIRTY"; echo "stages: $STAGES"
+    echo "passed:$PASSED"; echo "cached:$CACHED"; echo "failed:$FAILED_LIST"
+    echo "seconds: $TOTAL"; } > "$LOGDIR/summary.txt"
+  ln -sfn "$TS" "$STATE/logs/latest" 2>/dev/null || true
+  echo "=== forge CI: $FAILED failed, ${TOTAL}s, logs $LOGDIR ==="
+  if [ "$FAILED" -eq 0 ]; then
+    printf '{"sha":"%s","dirty":%s,"stages":"%s","seconds":%s,"logdir":"%s"}\n' \
+      "$SHA" "$DIRTY" "$(echo "$STAGES" | tr -s ' ')" "$TOTAL" "$LOGDIR" > "$STATE/last-pass.json"
+  fi
+  [ "$FAILED" -gt 125 ] && FAILED=125
+  return "$FAILED"
+}
+
+cmd_gate() {
+  need_conf
+  MODE="${1:-}"; [ $# -gt 0 ] && shift
+  BASE=""; STAGED=0
+  while [ $# -gt 0 ]; do case "$1" in
+    --base) BASE="$2"; shift 2;; --staged) STAGED=1; shift;;
+    *) echo "forge gate: unknown argument: $1" >&2; return 2;;
+  esac; done
+  case "$MODE" in checkin|pr) ;; *) echo "usage: forge gate checkin|pr [--base REF] [--staged]" >&2; return 2;; esac
+  FAIL=0
+  if [ "$MODE" = "pr" ]; then
+    [ -n "$BASE" ] || BASE="$(git rev-parse --verify -q origin/main >/dev/null && echo origin/main || echo 'HEAD~1')"
+    RANGE="$BASE...HEAD"; DIFF="git diff $RANGE"; NAMES="git diff --name-only $RANGE"
+  elif [ "$STAGED" = "1" ]; then DIFF="git diff --cached"; NAMES="git diff --cached --name-only"
+  else DIFF="git diff HEAD"; NAMES="git diff --name-only HEAD"; fi
+  FILES="$($NAMES 2>/dev/null)"
+  echo "== forge gate: $MODE =="
+  if [ "$(conf gate.ban_github)" != "0" ] && echo "$FILES" | grep -q '^\.github/'; then
+    echo "FAIL: .github/ present — hosted CI banned for this project"; FAIL=1
+  fi
+  SECRETS="$($DIFF 2>/dev/null | grep -E '^\+' | grep -vE '^\+\+\+' \
+    | grep -iE '(api[_-]?key|secret|password|passwd|private[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"']{8,}' \
+    | grep -viE 'example|placeholder|REPLACE_ME|test|fake|dummy|xxx' | wc -l | tr -d ' ')"
+  [ "$SECRETS" != "0" ] && { echo "FAIL: $SECRETS added line(s) look like hard-coded secrets"; FAIL=1; }
+  MAXMB="$(conf gate.max_file_mb)"; [ -n "$MAXMB" ] || MAXMB=5
+  for f in $FILES; do
+    if [ -f "$f" ]; then sz=$(wc -c < "$f" | tr -d ' ')
+      [ "$sz" -gt $((MAXMB*1048576)) ] && { echo "FAIL: $f is ${sz} bytes (>${MAXMB}MB)"; FAIL=1; }
+    fi
+  done
+  conf_all gate.risk | while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    regex="$(echo "$line" | sed 's/::.*//')"; label="$(echo "$line" | sed 's/.*:://')"
+    echo "$FILES" | grep -qE "$regex" && echo "REVIEW: $label"
+  done
+  if [ -n "$FILES" ] && ! echo "$FILES" | grep -qiE 'test'; then
+    echo "REVIEW: no test files in diff — intentional?"
+  fi
+  if [ "$MODE" = "checkin" ]; then
+    cmd_ci --quick || FAIL=1
+  else
+    mkdir -p "$STATE"
+    { echo "# Local PR review — $(date '+%Y-%m-%d %H:%M')"; echo
+      echo "Base: $BASE  Head: $(git rev-parse --short HEAD 2>/dev/null)"
+      echo; echo "## Commits"; git log --oneline "$BASE..HEAD" 2>/dev/null
+      echo; echo "## Diffstat"; git diff --stat "$RANGE" 2>/dev/null
+      echo; echo "## Checklist"
+      echo "- [ ] Full CI green"; echo "- [ ] No secrets / banned paths / personal data"
+      echo "- [ ] Docs updated"; echo "- [ ] Rollback known (forge rollback)"
+    } > "$STATE/review.md"
+    echo "review report: $STATE/review.md"
+    cmd_ci --full || FAIL=1
+  fi
+  [ "$FAIL" -eq 0 ] && echo "GATE PASS: $MODE" || echo "GATE FAIL: $MODE"
+  return "$FAIL"
+}
+
+# --- deploy / rollback ---
+deploy_prefix() {
+  p="$1"; [ -n "$p" ] || p="$(conf deploy.prefix)"
+  [ -n "$p" ] || p="$HOME/.local"
+  p="$(eval echo "$p")"
+  case "$p" in /*) ;; *) p="$ROOT/$p";; esac
+  echo "$p"
+}
+backup_current() { # prefix id
+  dest="$1/share/forge-backups/$2"; mkdir -p "$dest/files"
+  manifest="$(conf deploy.manifest)"
+  if [ -n "$manifest" ] && [ -f "$1/$manifest" ]; then
+    cp "$1/$manifest" "$dest/manifest.txt"
+    while IFS= read -r f; do case "$f" in ''|'#'*) continue;; esac
+      if [ -f "$1/$f" ]; then mkdir -p "$dest/files/$(dirname "$f")"; cp -p "$1/$f" "$dest/files/$f"; fi
+    done < "$1/$manifest"
+  elif [ -n "$(conf deploy.backup_paths)" ]; then
+    for f in $(conf deploy.backup_paths); do
+      if [ -e "$1/$f" ]; then mkdir -p "$dest/files/$(dirname "$f")"; cp -Rp "$1/$f" "$dest/files/$f"; fi
+    done
+    ls "$dest/files" >/dev/null 2>&1 && [ -n "$(ls -A "$dest/files")" ] || echo empty > "$dest/EMPTY"
+  else echo "no prior install" > "$dest/EMPTY"; fi
+  printf 'id: %s\nsha: %s\ndate: %s\n' "$2" "$(git rev-parse --short HEAD 2>/dev/null || echo unknown)" \
+    "$(date '+%Y-%m-%d %H:%M:%S')" > "$dest/meta.txt"
+}
+restore_backup() { # prefix id
+  src="$1/share/forge-backups/$2"
+  [ -d "$src" ] || { echo "forge: no such backup: $2" >&2; return 1; }
+  manifest="$(conf deploy.manifest)"
+  if [ -n "$manifest" ] && [ -f "$1/$manifest" ]; then
+    while IFS= read -r f; do case "$f" in ''|'#'*) continue;; esac; rm -f "$1/$f"; done < "$1/$manifest"
+  fi
+  for f in $(conf deploy.backup_paths); do rm -rf "$1/$f"; done
+  if [ ! -f "$src/EMPTY" ]; then
+    (cd "$src/files" && find . -type f | while IFS= read -r f; do
+       mkdir -p "$1/$(dirname "$f")"; cp -p "$f" "$1/$f"; done)
+  fi
+}
+cmd_deploy() {
+  need_conf
+  PREFIX_ARG=""; SKIP_CI=0; ALLOW_DIRTY=0; DRY=0; RESTART_CMD="$(conf deploy.restart)"
+  while [ $# -gt 0 ]; do case "$1" in
+    --prefix) PREFIX_ARG="$2"; shift 2;; --skip-ci) SKIP_CI=1; shift;;
+    --allow-dirty) ALLOW_DIRTY=1; shift;; --dry-run) DRY=1; shift;;
+    --restart) shift;; *) echo "forge deploy: unknown argument: $1" >&2; return 2;;
+  esac; done
+  PREFIX="$(deploy_prefix "$PREFIX_ARG")"
+  if [ "$PREFIX" = "/" ] || [ "$PREFIX" = "$HOME" ]; then
+    echo "forge: refusing unsafe prefix: $PREFIX" >&2; return 2; fi
+  INSTALL="$(conf deploy.install)"
+  [ -n "$INSTALL" ] || { echo "forge: deploy.install not set in forge.conf" >&2; return 2; }
+  if [ "$SKIP_CI" = "0" ]; then
+    head_sha="$(git rev-parse HEAD 2>/dev/null || echo none)"
+    if [ ! -f "$STATE/last-pass.json" ] || ! grep -q "\"sha\":\"$head_sha\"" "$STATE/last-pass.json"; then
+      echo "forge: no CI pass recorded for HEAD — run: forge ci --full (or --skip-ci)" >&2; return 1
+    fi
+    # full pass must include every stage
+    for s in $(stage_names); do
+      grep -q "$s" "$STATE/last-pass.json" || { echo "forge: last CI pass missing stage $s — run forge ci --full" >&2; return 1; }
+    done
+    if dirty_tree && [ "$ALLOW_DIRTY" = "0" ]; then
+      echo "forge: working tree dirty — commit first or --allow-dirty" >&2; return 1; fi
+  fi
+  ID="$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD 2>/dev/null || echo local)"
+  echo "deploy -> $PREFIX (backup id $ID)"
+  [ "$DRY" = "1" ] && { echo "dry-run: nothing changed"; return 0; }
+  BUILD="$(conf deploy.build)"
+  if [ -n "$BUILD" ] && ! FORGE_ROOT="$ROOT" FORGE_PREFIX="$PREFIX" sh -c "$BUILD"; then
+    echo "build FAILED — nothing deployed" >&2; return 1
+  fi
+  backup_current "$PREFIX" "$ID"
+  if ! FORGE_ROOT="$ROOT" FORGE_PREFIX="$PREFIX" PREFIX="$PREFIX" sh -c "$INSTALL"; then
+    echo "install FAILED — rolling back" >&2; restore_backup "$PREFIX" "$ID"; return 1
+  fi
+  SMOKE="$(conf deploy.smoke)"
+  if [ -n "$SMOKE" ] && ! FORGE_ROOT="$ROOT" FORGE_PREFIX="$PREFIX" PREFIX="$PREFIX" sh -c "$SMOKE"; then
+    echo "smoke FAILED — auto-rolling back to $ID" >&2; restore_backup "$PREFIX" "$ID"; return 1
+  fi
+  echo "$ID" > "$PREFIX/share/forge-backups/.last-deployed"
+  echo "deploy OK. rollback: forge rollback $ID --prefix $PREFIX"
+}
+cmd_rollback() {
+  need_conf; PREFIX_ARG=""; ID=""
+  while [ $# -gt 0 ]; do case "$1" in
+    --prefix) PREFIX_ARG="$2"; shift 2;; -*) echo "forge rollback: unknown $1" >&2; return 2;;
+    *) ID="$1"; shift;; esac; done
+  PREFIX="$(deploy_prefix "$PREFIX_ARG")"
+  BACKUPS="$PREFIX/share/forge-backups"
+  [ -n "$ID" ] || ID="$(ls -t "$BACKUPS" 2>/dev/null | grep -v '^\.' | head -n 1)"
+  [ -n "$ID" ] || { echo "forge: no backups" >&2; return 1; }
+  case "$ID" in */*|*..*) echo "forge: bad backup id" >&2; return 2;; esac
+  echo "rolling back to $ID (prefix $PREFIX)"
+  restore_backup "$PREFIX" "$ID" && echo "rollback OK"
+}
+cmd_list() {
+  PREFIX="$(deploy_prefix "${2:-}")"; BACKUPS="$PREFIX/share/forge-backups"
+  [ -d "$BACKUPS" ] || { echo "no backups in $BACKUPS"; return 0; }
+  for d in "$BACKUPS"/*/; do [ -f "$d/meta.txt" ] && cat "$d/meta.txt" && echo ---; done
+}
+cmd_status() {
+  echo "forge $FORGE_VERSION  root: $ROOT"
+  [ -f "$CONF" ] && echo "stages: $(stage_names | tr '\n' ' ')" || echo "no forge.conf (forge init)"
+  [ -f "$STATE/last-pass.json" ] && echo "last CI pass: $(cat "$STATE/last-pass.json")"
+}
+cmd_install() {
+  PREFIX="$(deploy_prefix "${2:-$HOME/.local}")"
+  mkdir -p "$PREFIX/bin"; cp "$0" "$PREFIX/bin/forge"; chmod +x "$PREFIX/bin/forge" 2>/dev/null || true
+  echo "installed $PREFIX/bin/forge (ensure $PREFIX/bin is on PATH)"
+}
+case "${1:-help}" in
+  init) shift; cmd_init "$@";;
+  ci) shift; cmd_ci "$@";;
+  gate) shift; cmd_gate "$@";;
+  deploy) shift; cmd_deploy "$@";;
+  rollback) shift; cmd_rollback "$@";;
+  list) shift; cmd_list "$@";;
+  status) cmd_status;;
+  install) shift; cmd_install "$@";;
+  version|--version) echo "Forge-0 $FORGE_VERSION";;
+  *) sed -n '2,11p' "$0";;
+esac
