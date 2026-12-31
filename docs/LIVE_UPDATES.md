@@ -27,12 +27,6 @@ When an update exists:
 There is no update server and no telemetry. GitHub is the source of truth, the
 same place the APK is published.
 
-### Play installs
-
-The GitHub updater is skipped when the installer package is `com.android.vending`
-(Play). Play builds should use Play In-App Updates and Play's own signing; the
-GitHub APK has a different certificate, so it would be rejected by design.
-
 ### Release signing
 
 The Android sideload APK is signed by the release workflow with the testing
@@ -56,7 +50,6 @@ unsigned APK and skip this check.
   `packs-v2` are ignored.
 - `versionCode` must increase; the updater refuses equal or lower versions.
 - The `REQUEST_INSTALL_PACKAGES` permission is required for the system installer.
-  Play may ask for a declaration; Play builds do not use this path.
 - Android may block background downloads on metered connections depending on the
   system; the check itself is tiny.
 
@@ -77,9 +70,9 @@ daily. Updates are EdDSA-signed; the public key is in `Info.plist`
   in the website repo). The feed carries one signed item per published release.
 - The private signing key lives in the login keychain (Sparkle account
   `ed25519`); an exported copy must be backed up securely and never committed.
-- The DMG is ad-hoc signed today. Sparkle can deliver the update, but **new
-  installs still need notarization** (P0.3) to pass Gatekeeper. Treat this as
-  update plumbing ready for the Developer ID build, not a public channel yet.
+- The DMG is ad-hoc signed and never store-signed, by policy. Sparkle
+  delivers updates; first installs trust the website and the published
+  SHA-256, and Gatekeeper may warn. That trade is accepted, not a TODO.
 - A check ran on this machine (`SULastCheckTime` was recorded); the update dialog
   and replacement were not observed because a full-screen app occupies the
   current Space.

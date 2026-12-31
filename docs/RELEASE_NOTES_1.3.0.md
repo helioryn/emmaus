@@ -9,7 +9,6 @@
 - **Android 8+** — Kotlin + Jetpack Compose, sideload APK
 - **Linux (preview)** — Compose Multiplatform: .deb, .rpm, AppImage, tarball
 - **Windows (preview)** — Compose Multiplatform MSI (unsigned)
-- **iOS** — SwiftUI (builds from source; App Store pending)
 
 All share one idea in native toolkits: no Electron, no web view, no shared runtime.
 No account, no ads, no subscription, no telemetry. Free and offline-first.
@@ -27,7 +26,7 @@ No account, no ads, no subscription, no telemetry. Free and offline-first.
 - Full-text search — phrase, prefix, and reference
 - ⌘K / jump to any reference instantly
 - Translation compare — read a verse in every installed version at once
-- **Resume reading position** — pick up where you left off (chapter + scroll/verse) across app restarts and navigation (Android, desktop, macOS, iOS)
+- **Resume reading position** — pick up where you left off (chapter + scroll/verse) across app restarts and navigation (Android, desktop, macOS)
 - Reading plans — Bible in a year, NT in 90 days, Gospels in 60, Psalms & Proverbs in 31, Paul in 30, Wisdom in 30
 - Streaks and progress across every plan
 - Pronunciation / text-to-speech for Hebrew, Greek, Latin, Arabic
@@ -107,6 +106,6 @@ No account, no ads, no subscription, no telemetry. Free and offline-first.
 
 - Linux & Windows are previews (unsigned, manual update check, no auto-install)
 - Windows: no read-aloud/TTS yet, no in-app update install
-- Android: beta sideload, not on Play yet
-- iOS: builds from source; App Store pending
-- macOS DMG is unsigned beta (notarization needs Apple Developer account)
+- Android: beta sideload only, never store-distributed
+- No iOS version, and none planned
+- macOS DMG is unsigned beta (not notarized or store-signed, by policy)

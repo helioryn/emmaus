@@ -20,6 +20,7 @@ closed without discussion:
 - Add a paywall, subscription, license check, or account requirement
 - Add anything that sends reading activity, notes, or search queries off-device
 - Bundle or redistribute a copyrighted Bible translation without a license
+- Route distribution or signing through an app store
 
 If you want to build a commercial product, a separate commercial licence is
 required — see [COMMERCIAL.md](COMMERCIAL.md). A fork is not Emmaus, and it may
@@ -96,8 +97,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Kotlin 2.5, AGP 9.5, Gradle 9.9, `compileSdk 37.1`, `minSdk 26`. Release signing
-uses the local testing keystore (`android/emmaus-testing.jks`); the Play AAB
-uses the upload key (`./gradlew :app:bundleRelease -PplayUpload`).
+uses the local testing keystore (`android/emmaus-testing.jks`). Emmaus is
+distributed directly and is never store-signed.
 
 ## Code standards
 
@@ -110,7 +111,8 @@ uses the upload key (`./gradlew :app:bundleRelease -PplayUpload`).
 - **Never block the main thread on SQLite.** Chapter loads, searches, and imports
   are background work.
 - **No new dependencies** without discussing it first. Every dependency is a
-  supply-chain and licensing decision, and this project ships to two stores.
+  supply-chain and licensing decision, and this project ships directly to
+users on every platform.
 - **Handle the empty case.** A chapter that is missing from a translation must
   show a clear message, not a blank screen.
 - **Match the typography.** Serif for Scripture, system sans for UI, the existing

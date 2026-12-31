@@ -42,6 +42,7 @@ mean, and where else does it appear?*
 - **No ads, ever.** Not now, not "later, to support development".
 - **No telemetry.** The app does not phone home. Your reading stays on your device.
 - **No AI rewriting scripture.** The text is the text.
+- **No app stores.** Emmaus is distributed directly and is never store-signed.
 
 This is a covenant, not a marketing line. Contributions that add advertising,
 tracking, paywalls, or a required account will be declined — see
@@ -103,8 +104,8 @@ and attribution.
 
 | Platform | Status | How |
 |---|---|---|
-| **macOS 14+** | Beta 1.3.0 | [Download `Emmaus-1.3.0.dmg`](../../releases/download/v1.3.0/Emmaus-1.3.0.dmg) (75 MB DMG; unsigned beta) or build from source (below). A notarized `.dmg` needs an Apple Developer account — [help wanted](#good-first-issues). |
-| **Android 8+** | Beta 1.3.0 | [Download `Emmaus-1.3.0.apk`](../../releases/download/v1.3.0/Emmaus-1.3.0.apk) (71 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v2). Play closed testing pending. |
+| **macOS 14+** | Beta 1.3.0 | [Download `Emmaus-1.3.0.dmg`](../../releases/download/v1.3.0/Emmaus-1.3.0.dmg) (75 MB DMG; unsigned beta, not store-signed) or build from source (below). |
+| **Android 8+** | Beta 1.3.0 | [Download `Emmaus-1.3.0.apk`](../../releases/download/v1.3.0/Emmaus-1.3.0.apk) (71 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v2). |
 | **Linux (preview)** | Preview 1.3.0 | Debian/Ubuntu [`.deb`](../../releases/download/v1.3.0/emmaus_1.3.0_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.3.0/emmaus_1.3.0_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.3.0/Emmaus-1.3.0-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.3.0/emmaus_1.3.0_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.3.0/bible.db) (204 MB). Place the library beside the app or pass `--db=`. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook today, plus red-letter words of Christ and verse share-card PNG export; Settings, About/Support, persistent settings, extra Home cards, reading plans with Today's Reading, the sermon desk with Markdown export, notes/handout exports plus JSON backup/import, read-aloud/TTS, a manual opt-in-daily update check (opens GitHub Releases; no auto-install), a welcome tour, Journey mark-card PNG export and a native menu bar with Ctrl-based keyboard shortcuts and accessibility semantics (manual screen-reader check pending) are on `main` for the next release. |
 | **Windows (preview)** | Preview 1.3.0 | [Download `Emmaus-1.3.0.msi`](../../releases/download/v1.3.0/Emmaus-1.3.0.msi) (77 MB MSI; Windows 10/11 x64). Early, unsigned preview — SmartScreen may warn, so choose **More info → Run anyway**. Runs the shared Compose desktop app with Windows paths and keeps app data in `%LOCALAPPDATA%\Emmaus`; no `bible.db` is bundled (it is fetched or chosen on first run), read-aloud/TTS is not available yet, and there is no in-app update install. The 1.3.0 MSI was built from newer desktop code than the 1.3.0 Linux packages: reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings are included. Build steps: [desktop/README.md](desktop/README.md). |
 
@@ -113,8 +114,29 @@ Compose on Android, and Compose Multiplatform for the Linux and Windows previews
 No Electron, no web view, no shared runtime.
 
 The Android app is a beta sideload. It reads, searches, studies, and takes notes
-with the same library, but it has not shipped to Play yet. Expect rough edges
+with the same library, distributed directly and never through an app store.
+Expect rough edges
 and tell us about them.
+
+### Installing (no store, no store signing)
+
+Emmaus is never store-signed, so some systems warn once on first install.
+That warning is expected; the app itself installs and runs on every
+platform below. Verify the published SHA-256 before opening anything.
+
+- **macOS:** open the DMG, drag Emmaus to Applications, try to open it once,
+  then go to System Settings → Privacy & Security and click **Open Anyway**.
+  After that it opens normally, and Sparkle delivers updates.
+- **Android:** open the APK and allow installs from your browser/files app
+  when Android asks. Updates install in-app after that.
+- **Windows:** run the MSI; if SmartScreen warns, choose
+  **More info → Run anyway**.
+- **Linux:** install the `.deb`/`.rpm` with your package manager, or make
+  the AppImage executable (`chmod +x`) and run it. Keep `bible.db` beside
+  the app or pass `--db=`.
+- **iOS:** there is no iOS version and none is planned. Apple does not
+  allow installing an unsigned app on a real iPhone, and Emmaus will not
+  be store-signed to change that.
 
 ## Build from source
 
@@ -154,7 +176,8 @@ Tools; `build_app.sh` compiles a universal binary (`--arch arm64 --arch x86_64`)
 and fails if either slice is missing from `dist/Emmaus.app` or its Sparkle
 framework. The build script probes the installed SDKs and picks one whose
 SwiftUI macros the toolchain can load; set `EMMAUS_SDK=/path/to/SDK.sdk` to force
-one. To make a signed, notarized DMG, run `bash tools/release_macos.sh`.
+one. To package a DMG, run `bash tools/release_macos.sh` (ad-hoc signed;
+Emmaus is not notarized or store-signed).
 
 For Android, one command copies the library into the app and verifies it:
 
@@ -189,7 +212,7 @@ full workflow, schema rules, glossary/tone and what is still hardcoded.
 | **Android** | Beta 1.1.3. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
 | **Linux** | Preview 1.1.3. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook from the same library, with red-letter words of Christ and verse share-card PNG export. On `main` for the next release: Settings, About/Support, persistent settings, Home cards (Verse for today, Jump Back In, quick actions), reading plans with Today's Reading, the sermon desk (templates, outline, Markdown export), notes Markdown export, chapter handouts (Markdown and PDF), JSON backup/import, read-aloud/TTS, an update check (manual or optional daily; opens GitHub Releases, never auto-installs), a welcome tour, Journey mark-card PNG export, and a menu bar with keyboard shortcuts and accessibility semantics (manual screen-reader check pending). |
 | **Windows** | Preview 1.1.3 (early, unsigned). `Emmaus-1.1.3.msi` is attached to the 1.1.3 release and built from newer desktop code than the 1.1.3 Linux packages: the shared Compose desktop app with reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings. Per-machine MSI install (`C:\Program Files\Emmaus`) with app data in `%LOCALAPPDATA%\Emmaus`; the Bible library is fetched or chosen on first run (not bundled); read-aloud/TTS is not available yet and there is no in-app update install. Unsigned, so SmartScreen warns. Installs and launches on Windows 10/11; expect early rough edges. |
-| **iOS** | Preview scaffold (not released): reader with word study, Journey and Follow, sharing the Mac core. Simulator build; see `ios/README.md`. |
+| **iOS** | No iOS version, and none planned. An unsigned app cannot install on a real iPhone, and Emmaus is never store-signed. |
 | **Sync** | Not built (planned): cross-device sync of notes, highlights and bookmarks between desktop and mobile — opt-in, end-to-end encrypted, never a required account. |
 
 Emmaus is maintained by one developer. That is the honest reason features arrive
@@ -201,9 +224,7 @@ useful, not ceremonial.
 - [x] Linux desktop preview: reader, study panel, search, dictionary, topics, translation packs, notes, highlights, bookmarks and Notebook
 - [x] Linux packages: `.deb`, `.rpm`, AppImage and tarball
 - [x] Linux parity: red letters, verse share cards and Journey mark cards join Settings/About, Home cards, reading plans, the sermon desk, notes/handout exports, JSON backup/import, read-aloud/TTS, update check and welcome tour on `main` for the next release (release is a separate owner decision)
-- [ ] Notarized macOS `.dmg`
 - [x] Signed Android sideload with in-app updates
-- [ ] iOS app (preview scaffold in `ios/`; Simulator build works, not released)
 - [x] Full-text search across all 42 translations on macOS
 - [ ] Opt-in, end-to-end encrypted sync between desktop and mobile (notes, highlights, bookmarks) — never a required account.
 - [ ] VoiceOver and TalkBack pass
@@ -225,7 +246,7 @@ first — it covers the build, the review process, and the rules that keep this
 project healthy.
 
 <a id="good-first-issues"></a>
-**Good first issues:** notarization, indexing the eBible.org translations into the
+**Good first issues:** indexing the eBible.org translations into the
 macOS FTS table so the literal-scan fallback can be retired, Linux-friendly
 scripts in `tools/`, accessibility labels, and extra tests around navigation
 state.
@@ -269,7 +290,7 @@ and packs are verified by SHA-256 before they are opened.
 ## Support
 
 Emmaus has no ads, accounts, or paid features. If it has been useful, you can
-help cover notarization, hosting, and pack storage — entirely optional, with no
+help cover hosting and pack storage — entirely optional, with no
 effect on what you can use. See [SPONSORS.md](SPONSORS.md) for ways to support
 the project.
 
@@ -288,7 +309,7 @@ us were born.
 
 ---
 <p align="center">
-  <a href="[https://paypal.me/nordicnomad73]">
+  <a href="https://paypal.me/nordicnomad73">
     <img src="Resources/paypal-qr-smaller.png"
          alt="Donate to Emmaus through PayPal"
          width="200">
