@@ -17,9 +17,6 @@ macOS:
   Resources/AppIcon.icns                      multi-resolution ICNS (16..1024)
   Resources/AppIcon.iconset/icon_*.png        local iconset (gitignored)
   Resources/AppIcon-1024.png                  local 1024 master (gitignored)
-iOS:
-  ios/Emmaus/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
-                                              opaque 1024 RGB, espresso bg
 Android:
   android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/
       ic_launcher.png                          48/72/96/144/192 legacy
@@ -63,10 +60,6 @@ CANVAS = 1024
 TILE_INSET = 44  # transparent margin around the rounded tile in 1024 units
 TILE_RADIUS = 190  # corner radius on the 936px tile (fitted source tile radius ~186/1024)
 
-# iOS/Android legacy use the same tile; iOS composites it on this opaque dark
-# espresso tone matching the tile edge (so the rounded corners blend in).
-IOS_BG = (0x27, 0x14, 0x0B)
-
 # Android adaptive foreground: 744x744 of the tile interior, edge-clamped
 # outwards to fill the full 108dp layer (seamless background, no seams).  The
 # modern emblem solid bbox in the 1024 master is x 156..866, y 153..834, so the
@@ -84,7 +77,6 @@ ADAPTIVE_EXTENT = 1500  # 744 + 2 * 378 of edge-clamped background
 # macOS/Linux/Windows/Play icon: same rounded-tile composition as before.
 
 # --- File targets -----------------------------------------------------------
-IOS_ICON = ROOT / "ios/Emmaus/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
 ANDROID_RES = ROOT / "android/app/src/main/res"
 ANDROID_DENSITIES = {
     "mdpi": 1.0,
@@ -482,28 +474,6 @@ def main() -> int:
         (MAC_ICONSET / name).write_bytes(png_rgba(size))
     MAC_PNG_1024.write_bytes(png_rgba(1024))
 
-    # iOS: opaque 1024 square, espresso tile background, no alpha.
-    tile1024 = tile_rgba(1024)
-    ios_rows = []
-    bg = IOS_BG
-    for row in tile1024:
-        out_row = []
-        for r, g, b, a in row:
-            if a == 255:
-                out_row.append((r, g, b))
-            elif a == 0:
-                out_row.append(bg)
-            else:
-                inv = 255 - a
-                out_row.append(
-                    (
-                        (r * a + bg[0] * inv + 127) // 255,
-                        (g * a + bg[1] * inv + 127) // 255,
-                        (b * a + bg[2] * inv + 127) // 255,
-                    )
-                )
-        ios_rows.append(out_row)
-    emit(IOS_ICON, encode_png(ios_rows, alpha=False))
 
     # Android: legacy launcher + adaptive foreground per density.
     adaptive_ext = None

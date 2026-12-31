@@ -153,7 +153,7 @@ Linux packages, `bible.db` and `SHA256SUMS-X.Y.Z.txt`; the checksum file lists
 bare asset filenames (no `./` prefix) so the website asset checker can match
 them.
 
-The Android, macOS and iOS apps bundle the core database inside the app (or use
+The Android and macOS apps bundle the core database inside the app (or use
 the core produced locally by `tools/build_packs.py` for a core-only build) and
 never download it. The desktop first-run flow is the only core downloader: it
 fetches the versioned `releases/download/v1.3.0/bible.db` asset and verifies it
@@ -205,10 +205,10 @@ the routing mirrors macOS.
 
 - **Sideload:** download `<CODE>.db` from the release, verify sha256, place it in
   the packs directory (or import through Settings).
-- **Play:** Play Asset Delivery is the right channel eventually. For the first
-  release, an in-app download from GitHub Releases is simpler and already needs
-  the `INTERNET` permission. Serve from a versioned URL, verify the hash, and
-  never execute anything from the pack.
+- **In-app download:** packs download from GitHub Releases, which needs the
+  `INTERNET` permission. Serve from a versioned URL, verify the hash, and
+  never execute anything from the pack. Emmaus is never store-distributed,
+  so there is no store asset-delivery channel.
 - A pack is data only. There is no code loading and no signature requirement;
   the hash is the integrity check.
 
@@ -230,7 +230,7 @@ the routing mirrors macOS.
    `filesDir/packs`, import through the system file picker. Verified on a Pixel 8
    emulator with a core-only APK: Luther chapter loads, `Liebe` returns 200 hits,
    an uninstalled translation explains itself. Then: core-only APK distribution.
-5. **Distribution** — GitHub release assets first, Play Asset Delivery later.
+5. **Distribution** — GitHub release assets. No store channel, by policy.
 
 ## Risks
 

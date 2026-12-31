@@ -1,7 +1,7 @@
 # Data safety answers
 
-Play's Data safety form, answered for the current build. Re-check this whenever
-a dependency or feature changes; an inaccurate declaration is a policy issue.
+Data-safety answers for the current build, kept as a plain record.
+Re-check this whenever a dependency or feature changes.
 
 ## Collection and sharing
 

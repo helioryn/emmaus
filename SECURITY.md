@@ -64,8 +64,8 @@ Out of scope:
   `apksigner verify --print-certs` on a published APK.
 - **macOS updates** use Sparkle 2.10.1 with EdDSA-signed archives. The app now sets
   `SURequireSignedFeed`, so an unsigned appcast item is refused. The DMG itself is
-  ad-hoc signed and not notarized yet; Gatekeeper trust for the first install comes
-  from the website and the published SHA-256.
+  ad-hoc signed and not notarized or store-signed, by policy; Gatekeeper trust
+  for the first install comes from the website and the published SHA-256.
 - There is **no telemetry, crash uploader, or analytics SDK** in the project. A pull
   request that adds one will be rejected.
 
@@ -95,8 +95,9 @@ Android and Windows checks.
   separately signed, so a compromise of the GitHub release could publish a
   malicious pack. Packs are data-only SQLite files, schema-validated and opened
   read-only; they cannot execute code, but they can supply wrong text or metadata.
-- The macOS build is ad-hoc signed, so the first download is trusted only through
-  the website and the published checksum. Notarization remains the fix.
+- The macOS build is ad-hoc signed and never store-signed, so the first
+  download is trusted only through the website and the published checksum.
+  Verify the checksum before opening it.
 
 ## Supported versions
 

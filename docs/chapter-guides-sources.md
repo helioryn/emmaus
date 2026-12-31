@@ -249,12 +249,10 @@ dropped and recreated on each run, then `ANALYZE` and `VACUUM` run, matching
 
 ## Not in this slice
 
-- Android and macOS ports: the data tables are in the shared library and the
-  `CommentaryCatalog`-style model/strings can be ported directly. Remaining
-  work: Android `ChapterGuides.kt` + `ChapterGuidesScreen.kt` + `BibleDb`
-  queries + `AppViewModel`/`MainActivity` wiring; macOS
-  `ChapterGuides.swift` + `ChapterGuidesView.swift` + `Database.swift`
-  queries + `RootView`/sidebar wiring.
+- (Done since this audit: Android, macOS, and desktop chapter-guide screens
+  all ship. The 2026-12-31 empty-screen bug was stale libraries without the
+  guide tables plus a downloadable `bible.db` asset missing them; see
+  `docs/DEV-HANDOFF-1.3.0.md`.)
 - Trip-ups and Thought sections (needs a verifiable public-domain per-chapter
   source; none found in this audit).
 - Old Testament questions (see rejected candidates) and OT timeline dates.

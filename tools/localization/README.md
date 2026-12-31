@@ -120,7 +120,7 @@ Generated outputs:
 |---|---|---|
 | Android | `android/app/src/main/res/values/strings.xml` + first-wave `values-es/strings.xml`, `values-pt-rBR/strings.xml`, `values-fr/strings.xml`, `values-de/strings.xml` (other locales via `--platform android --locale <x>`) | Android `stringResource`/`pluralStringResource` |
 | Desktop (Kotlin/Compose) | `desktop/src/main/kotlin/com/btaylor/emmaus/desktop/DesktopStringsGenerated.kt` (English table + `DesktopStringKeys` constants) and `desktop/src/main/resources/i18n/<locale>.json` | `DesktopStrings.kt` runtime |
-| macOS/iOS (Swift) | `Sources/Emmaus/Generated/L10nGenerated.swift` (English + locale tables) | `Sources/Emmaus/L10n.swift` runtime |
+| macOS (Swift) | `Sources/Emmaus/Generated/L10nGenerated.swift` (English + locale tables) | `Sources/Emmaus/L10n.swift` runtime |
 
 Android and desktop are regenerated from the same `en.json`; if you add a key,
 run the exporter once and commit both outputs.
@@ -147,7 +147,7 @@ run the exporter once and commit both outputs.
 To migrate a screen, replace hardcoded `Text("…")`/labels with
 `DesktopStrings.text(DesktopStringKeys.…)`; do not branch on locale in UI code.
 
-## Runtime locale resolution (desktop + shared design for macOS/iOS)
+## Runtime locale resolution (desktop + shared design for macOS)
 
 Order of precedence:
 
@@ -155,7 +155,7 @@ Order of precedence:
    and the `en-XA` pseudo-locale, ignored when invalid).
 2. Stored setting `locale` in `user.json` (`DesktopSettings.KEY_LOCALE`):
    `system` (default) or `en`, `es`, `pt-BR`, `fr`, `de` (and hidden `en-XA`).
-3. OS locale (`Locale.getDefault().toLanguageTag()`; macOS/iOS
+3. OS locale (`Locale.getDefault().toLanguageTag()`; macOS
    `Locale.preferredLanguages.first`), mapped by language: `es-* → es`,
    `pt-* → pt-BR`, `fr-* → fr`, `de-* → de`, other → `en`.
 4. English fallback per missing key.
@@ -171,7 +171,7 @@ and untranslated text stays in English.
 Desktop `DesktopStrings` formatting helpers: `formatNumber`, `formatDecimal`,
 `megabytes`, `percent`, `formatDate` (decimal rounding is `HALF_UP`, matching
 the previous `String.format` behaviour). The Swift `L10n` runtime currently
-exposes `formatNumber` and `formatDate` (the macOS/iOS views are not migrated
+exposes `formatNumber` and `formatDate` (the macOS views are not migrated
 yet). All of them follow the resolved locale (decimal separators, digit
 grouping, month names).
 
@@ -204,7 +204,7 @@ grouping, month names).
 RTL readiness: the desktop root provides Compose
 `LocalLayoutDirection` from the resolved locale (`ar`, `he`, `fa`, `ur` flip to
 RTL; no RTL locale ships yet), and `L10n.isRightToLeft(locale:)` exists for
-macOS/iOS. No Arabic/Hebrew UI is included in the first wave.
+macOS. No Arabic/Hebrew UI is included in the first wave.
 
 ## Translation glossary and tone
 
@@ -292,9 +292,9 @@ translation codes, licence names or attribution URLs.
   prose (`DesktopAbout.kt`), plus format strings, reference examples and
   translation codes in `DesktopApp.kt`/`DesktopReading.kt`/`DesktopDailyVerse.kt`
   and data/setting keys in `DesktopKeybindings.kt` (not prose).
-- On macOS/iOS only the generated `L10nGenerated.swift` table and `L10n.swift`
+- On macOS only the generated `L10nGenerated.swift` table and `L10n.swift`
   runtime exist; SwiftUI views are not migrated yet, there is no in-app
-  language picker or `CFBundleLocalizations` entry, and `ios/project.yml` needs
+  language picker or `CFBundleLocalizations` entry, and the Xcode project needs
   `xcodegen generate` on macOS to pick up the two new shared files. Android has
   translated resources for the first-wave locales; the per-app language picker
   (Android 13+) and any remaining hardcoded Android strings still need a slice.

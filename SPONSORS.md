@@ -12,8 +12,6 @@ buys influence over the text, the notes, or the study material.
 
 | Cost | Amount |
 |---|---|
-| Apple Developer Program (notarization, so macOS builds open without a warning) | $99 / year |
-| Google Play Console (one-time) | $25 |
 | Domain and hosting for the website and update feed | ~$20 / year |
 | Test devices and storage for translation packs | occasional |
 
@@ -29,7 +27,7 @@ and would like to support its continued development, donations
 are appreciated but never expected.
 
 <p align="center">
-  <a href="[https://paypal.me/nordicnomad73]">
+  <a href="https://paypal.me/nordicnomad73">
     <img src="Resources/paypal-qr-smaller.png"
          alt="Donate to Emmaus through PayPal"
          width="200">

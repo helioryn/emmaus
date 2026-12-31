@@ -37,8 +37,6 @@ desktop/.gradle/
 desktop/build/
 marketing_videos/
 
-# iOS
-ios/build/
-ios/DerivedData/
-ios/Emmaus.xcodeproj/xcuserdata/
-ios/Emmaus.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Forge-0 local CI state
+.forge/

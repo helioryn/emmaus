@@ -33,10 +33,9 @@ Outputs:
 | `Resources/AppIcon.icns` | macOS bundle (`build_app.sh` copies it; `EmmausApp.swift` sets the Dock icon) | ICNS with PNG chunks `icp4`–`ic14` (16, 32, 64, 128, 256, 512, 1024 and @2x aliases) |
 | `Resources/AppIcon.iconset/icon_*.png` | Local Xcode/iconset output (gitignored, not committed) | 16–1024 PNG |
 | `Resources/AppIcon-1024.png` | Local reference render (gitignored, not committed) | 1024 PNG |
-| `ios/Emmaus/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` | iOS app icon (`CFBundleIconName` / `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`) | 1024×1024 opaque RGB, no alpha; rounded tile placed on the dark espresso `#27140B` background that matches the tile edge |
 | `android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` | Android legacy launcher icon | 48/72/96/144/192 PNG with transparent corners |
 | `android/app/src/main/res/mipmap-{...}/ic_launcher_foreground.png` | Android adaptive-icon foreground (`mipmap-anydpi-v26/ic_launcher.xml`) | 108/162/216/324/432 opaque full-bleed tile background + emblem; the tile background inside the inner square is edge-clamped outwards so the 108dp layer has no seams. Emblem content stays within ~34dp radius of centre (inside the 33-36dp visible mask), centred for circle/squircle masks. Background colour is `@color/ic_launcher_background` (`values/colors.xml`, `#27140B`; inert because the foreground is opaque) |
-| `docs/play/icon-512.png` | Play Store listing icon and AppImage icon (`desktop/package_linux.sh` copies it to `emmaus.png`) | 512 PNG, rounded tile with transparent corners |
+| `docs/play/icon-512.png` | App icon, also used as the AppImage icon (`desktop/package_linux.sh` copies it to `emmaus.png`) | 512 PNG, rounded tile with transparent corners |
 | `desktop/src/main/resources/icon.png` | Linux jpackage icon (`iconFile` in `desktop/build.gradle.kts`) and the Compose window icon (`Main.kt`) | 512 PNG, rounded tile with transparent corners |
 | `desktop/src/main/resources/icon.ico` | Windows jpackage/MSI icon (`iconFile` in `desktop/build.gradle.kts`) and the Compose window icon on Windows | Multi-size ICO (16, 24, 32, 48, 64, 128, 256), PNG-compressed entries |
 
@@ -52,8 +51,7 @@ Not generated here:
 - Website favicons/social images live in the `helioryn-web` repository and are
   updated separately.
 
-Platform builds that display the icon natively (macOS `.app`/Dock, iOS
-simulator, Windows MSI, Android launcher masks) still need an on-device visual
+Platform builds that display the icon natively (macOS `.app`/Dock, Windows MSI, Android launcher masks) still need an on-device visual
 check in addition to CI.
 
 ## Commentaries

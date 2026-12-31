@@ -1,7 +1,8 @@
-# Play Store listing
+# Emmaus app description
 
-Copy for the Play Console. Keep the tone plain: what it does, what it costs,
-what it never does.
+Plain description copy for the website and release pages. Emmaus is
+distributed directly and is never store-signed or store-distributed.
+Keep the tone plain: what it does, what it costs, what it never does.
 
 ## App name
 
