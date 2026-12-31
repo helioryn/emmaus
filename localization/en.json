@@ -119,7 +119,7 @@
       "text": "Library"
     },
     "app_tab_notes": {
-      "text": "Notes"
+      "text": "Saved"
     },
     "app_tab_read": {
       "text": "Read"
@@ -5612,13 +5612,13 @@
       "text": "No bookmarks"
     },
     "notebook_no_bookmarks_body": {
-      "text": "Bookmark a verse from the study sheet and it will appear here."
+      "text": "Tap a verse, then choose Bookmark. It will appear here."
     },
     "notebook_no_highlights": {
       "text": "No highlights"
     },
     "notebook_no_highlights_body": {
-      "text": "Select a verse, open Notes, and choose a highlight color."
+      "text": "Tap a verse, then choose Highlight and a colour."
     },
     "notebook_no_matches": {
       "text": "No matches"
@@ -5633,7 +5633,7 @@
       "text": "No notes yet"
     },
     "notebook_no_notes_body": {
-      "text": "Open a verse, tap its number, and use the Notes tab."
+      "text": "Tap a verse, then choose Add note."
     },
     "notebook_open_reader": {
       "text": "Open the reader"
@@ -5668,7 +5668,7 @@
       "text": "Highlights"
     },
     "notebook_title": {
-      "text": "Notebook"
+      "text": "Saved"
     },
     "onboarding_appearance_body": {
       "text": "Pick a reading theme and text size. Both can be changed later in Settings."
@@ -6328,10 +6328,10 @@
       "text": "Select verse"
     },
     "reader_tap_hint": {
-      "text": "Tap a verse for actions"
+      "text": "Tap a verse to study · long-press a word"
     },
     "reader_tap_hint_strongs": {
-      "text": "Tap a word for Strong's  ·  tap a verse for actions"
+      "text": "Tap a verse to study · long-press a word for Strong's"
     },
     "reader_translation_entry": {
       "text": "{short} — {name}",
@@ -7266,10 +7266,10 @@
       "text": "Tags"
     },
     "study_tap_a_word": {
-      "text": "Tap a word"
+      "text": "Pick a word"
     },
     "study_tap_a_word_body": {
-      "text": "Select any word in the text to look it up in the dictionary and see where else it occurs."
+      "text": "Long-press any word in the text, or pick one from Words in this verse below, to look it up exactly."
     },
     "study_theologian_bible_hub": {
       "text": "Parallel commentaries & lexicons"
@@ -7422,9 +7422,6 @@
     },
     "verse_actions_remove_bookmark": {
       "text": "Remove bookmark"
-    },
-    "verse_actions_remove_highlight": {
-      "text": "Remove highlight"
     },
     "verse_actions_remove_memorise": {
       "text": "Remove from memory practice"
@@ -8175,6 +8172,205 @@
           "type": "string"
         }
       ]
+    },
+    "guides_library_old_body": {
+      "text": "This install's Bible library is too old to contain chapter guides. Update Emmaus, or reinstall it, to refresh the library; your notes and highlights are kept."
+    },
+    "reader_chapter_guide": {
+      "text": "Chapter guide"
+    },
+    "reader_verse_bookmarked": {
+      "text": "bookmarked"
+    },
+    "reader_verse_has_note": {
+      "text": "has a note"
+    },
+    "reader_verse_highlighted": {
+      "text": "highlighted"
+    },
+    "study_no_lexicon_entry": {
+      "text": "No lexicon entry for {id}.",
+      "args": [
+        {
+          "name": "id",
+          "type": "string"
+        }
+      ]
+    },
+    "verse_actions_edit_note": {
+      "text": "Edit note"
+    },
+    "journey_movie_play": {
+      "text": "Walk the path to the boats"
+    },
+    "journey_movie_pause": {
+      "text": "Pause the walk"
+    },
+    "journey_movie_skip": {
+      "text": "Skip to the boats"
+    },
+    "journey_movie_replay": {
+      "text": "Walk it again"
+    },
+    "journey_movie_back": {
+      "text": "Back to the trail"
+    },
+    "journey_movie_caption": {
+      "text": "Jesus calls his first disciples"
+    },
+    "journey_movie_caption_ref": {
+      "text": "Matthew 4:18–22"
+    },
+    "library_saved_title": {
+      "text": "Saved"
+    },
+    "library_saved_subtitle": {
+      "text": "Your notes, highlights and bookmarks, grouped by book"
+    },
+    "home_catch_up_title": {
+      "text": "Catch up"
+    },
+    "home_catch_up_reason": {
+      "text": "You left off at chapter {last}, {days} days ago",
+      "args": [
+        {
+          "name": "last",
+          "type": "int"
+        },
+        {
+          "name": "days",
+          "type": "int"
+        }
+      ]
+    },
+    "settings_theme_glass": {
+      "text": "Glass Night"
+    },
+    "settings_theme_dawn": {
+      "text": "Dawn Glass"
+    },
+    "onboarding_language_title": {
+      "text": "Read in your language: {name}",
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    "onboarding_language_body": {
+      "text": "Your device language matches this translation. Download it now and Emmaus will open in it. Nothing downloads without your tap, and it works offline afterwards."
+    },
+    "onboarding_language_download": {
+      "text": "Download {code}",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "onboarding_language_downloading": {
+      "text": "Downloading…"
+    },
+    "onboarding_language_use": {
+      "text": "Use {code}",
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ]
+    },
+    "guide_title": {
+      "text": "Feature guide"
+    },
+    "guide_subtitle": {
+      "text": "Everything Emmaus can do, in plain language."
+    },
+    "guide_reading_title": {
+      "text": "Reading"
+    },
+    "guide_reading_body": {
+      "text": "Open any book from the Read tab. Swipe left or right to move between chapters. Tap a verse to study it; long-press a word to look at that exact word."
+    },
+    "guide_position_title": {
+      "text": "Your place is kept"
+    },
+    "guide_position_body": {
+      "text": "Emmaus remembers your exact scroll position in every chapter. Swipe away, open another book, come back days later — you land right where you left off."
+    },
+    "guide_study_title": {
+      "text": "Study panel"
+    },
+    "guide_study_body": {
+      "text": "Tap a verse and the study panel opens: save actions first, then the words in the verse, cross references, commentary, and more. Type a reference like John 3:16 in Search or the Study Desk and that verse comes first."
+    },
+    "guide_word_title": {
+      "text": "Word study"
+    },
+    "guide_word_body": {
+      "text": "Long-press any word to see that exact word: its original language, Strong's entry, and how it is used elsewhere. No guessing, no auto-selected words."
+    },
+    "guide_saved_title": {
+      "text": "Highlights, bookmarks, notes"
+    },
+    "guide_saved_body": {
+      "text": "Tap a verse, then use the labelled Highlight, Bookmark, and Note buttons. Everything you save lives in the Saved tab, grouped by book, searchable by reference or verse text."
+    },
+    "guide_guides_title": {
+      "text": "Chapter guides"
+    },
+    "guide_guides_body": {
+      "text": "Every chapter has a guide: what happens, an outline, connections to other passages, study questions, and where Christ appears in the book. Open it from the Library or the Chapter guide button in the reader."
+    },
+    "guide_search_title": {
+      "text": "Search"
+    },
+    "guide_search_body": {
+      "text": "Search words, phrases, or a reference. Results cover verses, your notes, commentary, and the dictionary, all offline."
+    },
+    "guide_plans_title": {
+      "text": "Reading plans"
+    },
+    "guide_plans_body": {
+      "text": "Choose a schedule plan, a thematic plan about real life (anxiety, money, grief, prayer), or build your own. Each day shows exactly what to read."
+    },
+    "guide_journey_title": {
+      "text": "Journey"
+    },
+    "guide_journey_body": {
+      "text": "Your reading lights lanterns along the path. Press play on the scene and walk the trail toward the boats, where Jesus called his first disciples."
+    },
+    "guide_memory_title": {
+      "text": "Memorise"
+    },
+    "guide_memory_body": {
+      "text": "Save verses to memory practice from the verse actions, then review them in the Memory section until they stick."
+    },
+    "guide_translations_title": {
+      "text": "Translations & packs"
+    },
+    "guide_translations_body": {
+      "text": "Emmaus bundles core translations and offers many more free ones as packs. Download only what you want; everything works offline afterwards. First run offers the translation matching your device language."
+    },
+    "guide_listen_title": {
+      "text": "Listen"
+    },
+    "guide_listen_body": {
+      "text": "Read aloud uses your device voice today, verse by verse with highlighting. A human-quality voice pack is planned as an optional download."
+    },
+    "guide_themes_title": {
+      "text": "Themes"
+    },
+    "guide_themes_body": {
+      "text": "Pick Parchment, Daylight, Sepia, Night, Glass Night, or Dawn Glass in Settings. Glass themes add frosted depth; calm themes stay flat for long reading."
+    },
+    "guide_privacy_title": {
+      "text": "Free and private"
+    },
+    "guide_privacy_body": {
+      "text": "Emmaus is free, offline, and has no accounts, ads, telemetry, or paywall. Your notes stay on your device. An optional donate link lives quietly in Settings and unlocks nothing."
     }
   }
 }

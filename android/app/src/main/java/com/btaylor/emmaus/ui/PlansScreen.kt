@@ -68,7 +68,7 @@ private fun PlanList(vm: AppViewModel) {
     val c = Emmaus.colors
     var buildOpen by remember { mutableStateOf(false) }
     val custom = vm.customPlanDefinition()
-    val plans = listOfNotNull(custom) + PlanLibrary.definitions
+    val plans = listOfNotNull(custom) + com.btaylor.emmaus.data.ThematicPlans.definitions + PlanLibrary.definitions
 
     Column(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp)) {
@@ -328,6 +328,12 @@ private fun DayRow(vm: AppViewModel, definition: PlanDefinition, day: PlanDay, i
         Column(Modifier.weight(1f).padding(start = 2.dp)) {
             Text(stringResource(R.string.plans_day, day.day), color = if (done) c.muted else c.ink, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
             Text(day.label, color = c.muted, fontSize = 10.sp, modifier = Modifier.padding(top = 1.dp))
+            if (day.focus.isNotBlank()) {
+                Text(day.focus, color = c.ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 3.dp))
+            }
+            if (day.prompt.isNotBlank()) {
+                Text(day.prompt, color = c.muted, fontSize = 10.5.sp, lineHeight = 14.sp, modifier = Modifier.padding(top = 1.dp))
+            }
         }
         if (isNext) EmmausPill(stringResource(R.string.plans_next))
     }

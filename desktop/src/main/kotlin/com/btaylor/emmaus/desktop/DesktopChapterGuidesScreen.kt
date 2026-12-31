@@ -48,7 +48,8 @@ private data class GuideLoad(
     val bookRows: List<BookGuideRow>,
     val connections: List<GuideConnection>,
     val sources: Map<String, GuideSource>,
-    val chapterData: ChapterData?
+    val chapterData: ChapterData?,
+    val guidesAvailable: Boolean
 )
 
 /**
@@ -93,7 +94,8 @@ fun DesktopChapterGuidesScreen(
                 bookRows = bible.bookGuides(book),
                 connections = bible.chapterConnections(book, activeChapter),
                 sources = bible.guideSources(),
-                chapterData = bible.chapter(translationCode, book, activeChapter)
+                chapterData = bible.chapter(translationCode, book, activeChapter),
+                guidesAvailable = bible.guidesAvailable()
             )
         }
     }
@@ -203,10 +205,14 @@ fun DesktopChapterGuidesScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        DesktopStrings.text(
-                            DesktopStringKeys.desktop_guides_no_guide_body,
-                            DesktopChapterGuides.passageLabel(books, book, activeChapter, null)
-                        ),
+                        if (data.guidesAvailable) {
+                            DesktopStrings.text(
+                                DesktopStringKeys.desktop_guides_no_guide_body,
+                                DesktopChapterGuides.passageLabel(books, book, activeChapter, null)
+                            )
+                        } else {
+                            DesktopStrings.text(DesktopStringKeys.guides_library_old_body)
+                        },
                         color = c.muted,
                         fontSize = DesktopType.body,
                         lineHeight = 22.sp
@@ -255,51 +261,6 @@ fun DesktopChapterGuidesScreen(
                                     fontFamily = ReadingFont,
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (data.connections.isNotEmpty()) {
-                    GuideSection(DesktopStrings.text(DesktopStringKeys.desktop_guides_section_connections)) {
-                        data.connections.forEach { connection ->
-                            val range = if (connection.verseStart <= connection.verseEnd) {
-                                connection.verseStart..connection.verseEnd
-                            } else {
-                                connection.verseEnd..connection.verseStart
-                            }
-                            val label = DesktopChapterGuides.passageLabel(
-                                books,
-                                connection.book,
-                                connection.chapter,
-                                range
-                            )
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = DesktopChapterGuides.MIN_TARGET_DP.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(c.surfaceAlt.copy(alpha = 0.45f))
-                                    .controlFocusRing(RoundedCornerShape(10.dp))
-                                    .clickable(role = Role.Button) {
-                                        onOpenReader(connection.book, connection.chapter, range.first)
-                                    }
-                                    .semantics {
-                                        role = Role.Button
-                                        contentDescription = DesktopStrings.text(
-                                            DesktopStringKeys.desktop_guides_connection_a11y,
-                                            label
-                                        )
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    label,
-                                    color = c.accent,
-                                    fontSize = DesktopType.label,
-                                    fontWeight = FontWeight.Medium
                                 )
                             }
                         }
@@ -485,6 +446,54 @@ fun DesktopChapterGuidesScreen(
                     }
                 }
             }
+
+            // Connections come from cross_refs, present even in libraries
+            // too old to have guide tables, so they render either way.
+                if (data.connections.isNotEmpty()) {
+                    GuideSection(DesktopStrings.text(DesktopStringKeys.desktop_guides_section_connections)) {
+                        data.connections.forEach { connection ->
+                            val range = if (connection.verseStart <= connection.verseEnd) {
+                                connection.verseStart..connection.verseEnd
+                            } else {
+                                connection.verseEnd..connection.verseStart
+                            }
+                            val label = DesktopChapterGuides.passageLabel(
+                                books,
+                                connection.book,
+                                connection.chapter,
+                                range
+                            )
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = DesktopChapterGuides.MIN_TARGET_DP.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(c.surfaceAlt.copy(alpha = 0.45f))
+                                    .controlFocusRing(RoundedCornerShape(10.dp))
+                                    .clickable(role = Role.Button) {
+                                        onOpenReader(connection.book, connection.chapter, range.first)
+                                    }
+                                    .semantics {
+                                        role = Role.Button
+                                        contentDescription = DesktopStrings.text(
+                                            DesktopStringKeys.desktop_guides_connection_a11y,
+                                            label
+                                        )
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    label,
+                                    color = c.accent,
+                                    fontSize = DesktopType.label,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
+                }
+
         }
     }
 }

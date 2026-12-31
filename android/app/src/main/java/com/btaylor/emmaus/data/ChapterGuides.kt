@@ -55,7 +55,10 @@ data class GuidesRequest(
 inline fun <T> queryOrFallback(fallback: T, block: () -> T): T =
     try {
         block()
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        // Never silent: a missing table on an old library must be visible
+        // in logcat, not indistinguishable from genuine no-coverage.
+        runCatching { android.util.Log.w("Emmaus", "Library query failed, using fallback", e) }
         fallback
     }
 

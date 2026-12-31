@@ -4,7 +4,7 @@ import Foundation
 /// page exists (GitHub Sponsors, Ko-fi, Liberapay). Until then the support
 /// card only points at the project, so the app never shows a dead link.
 enum Support {
-    static let donationURL = ""
+    static let donationURL = "https://paypal.me/nordicnomad73"
     static let projectURL = "https://github.com/helioryn/emmaus"
 
     static var donationLink: URL? {

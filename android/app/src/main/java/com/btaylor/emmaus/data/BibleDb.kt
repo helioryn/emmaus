@@ -97,13 +97,41 @@ class BibleDb(private val context: Context) {
         return prepareLibrary(internal, bundled, onProgress)
     }
 
+    /** SHA-256 stamp of the library inside the APK, if this build ships one. */
+    private fun bundledLibraryStamp(): String? = runCatching {
+        context.assets.open("bible.version").bufferedReader().use { it.readText() }
+            .trim().ifBlank { null }
+    }.getOrNull()
+
+    private fun stampFile(): File = File(context.filesDir, "bible.version")
+
+    private fun installedLibraryStamp(): String? = runCatching {
+        stampFile().takeIf { it.exists() }?.readText()?.trim()?.ifBlank { null }
+    }.getOrNull()
+
+    private fun recordLibraryStamp() {
+        val stamp = bundledLibraryStamp() ?: return
+        runCatching { stampFile().writeText(stamp) }
+    }
+
     private fun prepareLibrary(
         file: File,
         bundled: Int,
         onProgress: (Float) -> Unit
     ): SQLiteDatabase {
-        if (!file.exists()) {
+        // Refresh the installed library when the bundled one changed, even
+        // if the schema version did not: content (chapter guides,
+        // commentaries, translations) ships without schema bumps, and a
+        // stale copy otherwise survives every app update forever. Personal
+        // data lives in user.json and is untouched.
+        val existingVersion = if (file.exists()) readInstalledVersion(file) else null
+        if (existingVersion != null && existingVersion > bundled) {
+            throw UnsupportedSchemaException(existingVersion, bundled)
+        }
+        if (LibraryStamp.needsRefresh(file.exists(), installedLibraryStamp(), bundledLibraryStamp())) {
+            if (file.exists()) file.delete()
             installDatabase(file, onProgress)
+            recordLibraryStamp()
         }
 
         var installed = readInstalledVersion(file)
@@ -112,6 +140,7 @@ class BibleDb(private val context: Context) {
             // data lives in user.json and is untouched.
             file.delete()
             installDatabase(file, onProgress)
+            recordLibraryStamp()
             installed = readInstalledVersion(file)
                 ?: throw IOException("The Bible library could not be verified after copying it.")
         }
@@ -571,6 +600,20 @@ class BibleDb(private val context: Context) {
     }
 
     /**
+     * True when this library actually contains chapter-guide rows. Lets the
+     * guides screen distinguish "library too old / tables missing" from
+     * "no source coverage for this chapter" instead of one misleading
+     * empty state for both.
+     */
+    fun guidesAvailable(): Boolean = queryOrFallback(false) {
+        db.rawQuery(
+            "SELECT (SELECT COUNT(*) FROM chapter_guides) + " +
+                "(SELECT COUNT(*) FROM book_guides)",
+            null
+        ).use { c -> c.moveToFirst() && c.getInt(0) > 0 }
+    }
+
+    /**
      * Top cross-reference targets for a chapter (Connections), excluding targets
      * inside the chapter itself. Ordered by summed votes, then reference.
      */
@@ -632,16 +675,18 @@ class BibleDb(private val context: Context) {
         return out
     }
 
+    /**
+     * Exact Strong's entry for [raw], or its suffix-stripped base entry.
+     * Never a prefix guess: a deliberately selected word must show that
+     * word's entry or honestly show none, not a different word that
+     * happens to share an ID prefix.
+     */
     fun strongs(raw: String): StrongsEntry? {
         val id = normalizeStrong(raw)
         queryStrongs(id)?.let { return it }
         val base = id.replace(Regex("[A-Z]$"), "")
-        queryStrongs(base)?.let { return it }
-        var found: StrongsEntry? = null
-        db.rawQuery("SELECT * FROM strongs WHERE id LIKE ? ORDER BY LENGTH(id) LIMIT 1", arrayOf("$base%")).use { c ->
-            if (c.moveToFirst()) found = strongsFromCursor(c)
-        }
-        return found
+        if (base != id) queryStrongs(base)?.let { return it }
+        return null
     }
 
     fun strongsFamily(raw: String): List<StrongsEntry> {

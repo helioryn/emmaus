@@ -442,7 +442,6 @@ final class AppState: ObservableObject {
     }
 
     /// Set by next/previous so a chapter change starts at the top.
-    var suppressResumeOnce = false
 
     func adjustPanelScale(_ delta: CGFloat) {
         panelScale = min(1.5, max(0.85, panelScale + delta))
@@ -464,7 +463,6 @@ final class AppState: ObservableObject {
     }
 
     func nextChapter() {
-        suppressResumeOnce = true
         let total = activeBook?.chapters ?? 1
         if chapter < total {
             open(book: bookId, chapter: chapter + 1)
@@ -474,7 +472,6 @@ final class AppState: ObservableObject {
     }
 
     func previousChapter() {
-        suppressResumeOnce = true
         if chapter > 1 {
             open(book: bookId, chapter: chapter - 1)
         } else if bookId > 1 {

@@ -2,6 +2,8 @@ package com.btaylor.emmaus.data
 
 import java.time.LocalDate
 import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sin
 
@@ -445,9 +447,11 @@ object JourneyScene {
         heightPx: Float,
         progressFraction: Float,
         reduceMotion: Boolean
-    ): Band {
+    ): Band = viewportForCamera(widthPx, heightPx, cameraFor(progressFraction, reduceMotion))
+
+    /** Cover-crop slice for an explicit [camera] (progress or movie). */
+    fun viewportForCamera(widthPx: Float, heightPx: Float, camera: Camera): Band {
         if (widthPx <= 0f || heightPx <= 0f) return Band(0f, 0.20f, 1f, 0.74f)
-        val camera = cameraFor(progressFraction, reduceMotion)
         val aspect = widthPx / heightPx
         val baseWidth: Float
         val baseHeight: Float
@@ -478,6 +482,77 @@ object JourneyScene {
         fun contains(nx: Float, ny: Float, margin: Float = 0f): Boolean =
             nx >= left + margin && nx <= right - margin &&
                 ny >= top + margin && ny <= bottom - margin
+    }
+
+    // ---- The Journey movie: walk the path to the boats ----
+
+    /** Full walk duration; pacing is baked into the keyframes, not easing. */
+    const val MOVIE_DURATION_MS = 14_000
+
+    /** Caption appears in the final hold, from this fraction of the walk. */
+    const val MOVIE_CAPTION_FROM = 0.86f
+
+    /**
+     * Camera keyframes for the walk: (t, zoom, focusX, focusY). The path
+     * and its fourteen lanterns run foreground-centre to the village; the
+     * boats are left of the path at mid-distance, so the walk dollies up
+     * the trail past every lamp, then turns left toward the shore and
+     * holds on the boats — the scene where Jesus calls his first
+     * disciples. Zoom is capped near 2.25 so the 1920px painting stays
+     * painterly-soft rather than pixelated.
+     */
+    val MOVIE_KEYFRAMES: List<MovieKeyframe> = listOf(
+        MovieKeyframe(0.00f, 1.00f, 0.500f, 0.500f),
+        MovieKeyframe(0.18f, 1.28f, 0.510f, 0.535f),
+        MovieKeyframe(0.42f, 1.55f, 0.535f, 0.490f),
+        MovieKeyframe(0.68f, 1.85f, 0.520f, 0.455f),
+        MovieKeyframe(0.88f, 2.15f, 0.465f, 0.440f),
+        MovieKeyframe(1.00f, 2.25f, 0.450f, 0.440f)
+    )
+
+    /**
+     * Movie camera at walk fraction [t] (0..1). Zoom interpolates in log
+     * space so the dolly speed feels constant; focus follows a smoothstep
+     * blend between keyframes so direction changes never jolt.
+     */
+    fun movieCamera(t: Float): Camera {
+        val x = t.coerceIn(0f, 1f)
+        val frames = MOVIE_KEYFRAMES
+        if (x <= frames.first().t) return frames.first().camera()
+        if (x >= frames.last().t) return frames.last().camera()
+        val index = frames.indexOfFirst { it.t >= x }.coerceAtLeast(1)
+        val from = frames[index - 1]
+        val to = frames[index]
+        val span = (to.t - from.t).coerceAtLeast(0.0001f)
+        val local = ((x - from.t) / span).coerceIn(0f, 1f)
+        val eased = local * local * (3f - 2f * local)
+        return Camera(
+            zoom = exp(lerp(ln(from.zoom), ln(to.zoom), eased)),
+            focusX = lerp(from.focusX, to.focusX, eased),
+            focusY = lerp(from.focusY, to.focusY, eased)
+        )
+    }
+
+    /**
+     * How lit lantern [slotIndex] is at walk fraction [t]: each lantern
+     * lights as the camera passes it, oldest (foreground) first, so the
+     * trail lights up behind the walker. Arrival is never gated by
+     * reading progress — unlit lanterns simply stay dim.
+     */
+    fun lanternReveal(slotIndex: Int, t: Float): Float {
+        val start = slotIndex.toFloat() / SLOT_COUNT
+        val end = (slotIndex + 1).toFloat() / SLOT_COUNT
+        val local = ((t - start) / (end - start)).coerceIn(0f, 1f)
+        return local * local * (3f - 2f * local)
+    }
+
+    /**
+     * Walking bob: a tiny vertical sway (fraction of card height) while
+     * the camera travels, easing out into the final hold on the boats.
+     */
+    fun walkBob(t: Float, timeSeconds: Float): Float {
+        val envelope = sin(PI.toFloat() * t.coerceIn(0f, 1f))
+        return sin(timeSeconds * 2.2f * TAU / 2f) * 0.003f * envelope
     }
 
     /**
@@ -535,6 +610,16 @@ data class PaintedLantern(
     val y: Float,
     val size: Float
 )
+
+/** One keyframe of the Journey movie camera path. */
+data class MovieKeyframe(
+    val t: Float,
+    val zoom: Float,
+    val focusX: Float,
+    val focusY: Float
+) {
+    fun camera(): Camera = Camera(zoom, focusX, focusY)
+}
 
 /** Progress camera state: zoom (≥1) and source-normalized focus point. */
 data class Camera(

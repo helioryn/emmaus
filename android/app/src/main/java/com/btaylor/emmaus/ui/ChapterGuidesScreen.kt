@@ -59,7 +59,8 @@ private data class GuideLoad(
     val bookRows: List<BookGuideRow>,
     val connections: List<GuideConnection>,
     val sources: Map<String, GuideSource>,
-    val chapterData: ChapterData?
+    val chapterData: ChapterData?,
+    val guidesAvailable: Boolean
 )
 
 /**
@@ -102,7 +103,8 @@ fun ChapterGuidesScreen(vm: AppViewModel) {
                 bookRows = bible.bookGuides(book),
                 connections = bible.chapterConnections(book, activeChapter),
                 sources = bible.guideSources(),
-                chapterData = bible.chapter(vm.translationCode, book, activeChapter)
+                chapterData = bible.chapter(vm.translationCode, book, activeChapter),
+                guidesAvailable = bible.guidesAvailable()
             )
         }
     }
@@ -235,10 +237,14 @@ fun ChapterGuidesScreen(vm: AppViewModel) {
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
-                        stringResource(
-                            R.string.desktop_guides_no_guide_body,
-                            ChapterGuides.passageLabel(books, book, activeChapter, null)
-                        ),
+                        if (data.guidesAvailable) {
+                            stringResource(
+                                R.string.desktop_guides_no_guide_body,
+                                ChapterGuides.passageLabel(books, book, activeChapter, null)
+                            )
+                        } else {
+                            stringResource(R.string.guides_library_old_body)
+                        },
                         color = c.muted,
                         fontSize = 12.sp,
                         lineHeight = 18.sp
@@ -287,47 +293,6 @@ fun ChapterGuidesScreen(vm: AppViewModel) {
                                     fontFamily = ReadingFont,
                                     fontSize = 14.sp,
                                     lineHeight = 21.sp
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (data.connections.isNotEmpty()) {
-                    GuideSection(stringResource(R.string.desktop_guides_section_connections)) {
-                        data.connections.forEach { connection ->
-                            val range = ChapterGuides.connectionRange(connection)
-                            val label = ChapterGuides.passageLabel(
-                                books,
-                                connection.book,
-                                connection.chapter,
-                                range
-                            )
-                            val connectionA11y = stringResource(
-                                R.string.desktop_guides_connection_a11y,
-                                label
-                            )
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = ChapterGuides.MIN_TARGET_DP.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(c.surfaceAlt.copy(alpha = 0.45f))
-                                    .clickable(role = Role.Button) {
-                                        vm.open(connection.book, connection.chapter, range.first)
-                                    }
-                                    .semantics {
-                                        role = Role.Button
-                                        contentDescription = connectionA11y
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    label,
-                                    color = c.accent,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium
                                 )
                             }
                         }
@@ -522,6 +487,50 @@ fun ChapterGuidesScreen(vm: AppViewModel) {
                     }
                 }
             }
+
+            // Connections come from cross_refs, present even in libraries
+            // too old to have guide tables, so they render either way.
+                if (data.connections.isNotEmpty()) {
+                    GuideSection(stringResource(R.string.desktop_guides_section_connections)) {
+                        data.connections.forEach { connection ->
+                            val range = ChapterGuides.connectionRange(connection)
+                            val label = ChapterGuides.passageLabel(
+                                books,
+                                connection.book,
+                                connection.chapter,
+                                range
+                            )
+                            val connectionA11y = stringResource(
+                                R.string.desktop_guides_connection_a11y,
+                                label
+                            )
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = ChapterGuides.MIN_TARGET_DP.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(c.surfaceAlt.copy(alpha = 0.45f))
+                                    .clickable(role = Role.Button) {
+                                        vm.open(connection.book, connection.chapter, range.first)
+                                    }
+                                    .semantics {
+                                        role = Role.Button
+                                        contentDescription = connectionA11y
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    label,
+                                    color = c.accent,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
+                }
+
         }
     }
 }

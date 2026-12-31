@@ -13,7 +13,11 @@ data class PlanDay(
     val plan: String,
     val day: Int,
     val readings: List<ReadingLocation>,
-    val label: String
+    val label: String,
+    /** Thematic plans: what to notice today. Empty for schedule plans. */
+    val focus: String = "",
+    /** Thematic plans: one concrete way to live it today. */
+    val prompt: String = ""
 )
 
 data class ReadingPlan(
@@ -53,12 +57,15 @@ object PlanLibrary {
         PlanDefinition("wisdom-30", "Wisdom Literature in 30 Days", "Job, Psalms, Proverbs, Ecclesiastes, Song", 30, 18..22)
     )
 
-    fun definition(id: String): PlanDefinition? = definitions.firstOrNull { it.id == id }
+    fun definition(id: String): PlanDefinition? =
+        definitions.firstOrNull { it.id == id }
+            ?: ThematicPlans.definitions.firstOrNull { it.id == id }
 
     /** The user-built plan, or null when they have not created one yet. */
-    fun customDefinition(scope: IntRange, days: Int): PlanDefinition {
+    fun customDefinition(scope: IntRange, days: Int, name: String = ""): PlanDefinition {
         val cleanDays = days.coerceIn(7, 730)
-        return PlanDefinition(CUSTOM_PLAN_ID, "Your plan", scopeLabel(scope), cleanDays, scope)
+        val cleanName = name.trim().take(60).ifBlank { "Your plan" }
+        return PlanDefinition(CUSTOM_PLAN_ID, cleanName, scopeLabel(scope), cleanDays, scope)
     }
 
     fun scopeLabel(scope: IntRange): String =
@@ -87,6 +94,16 @@ object PlanLibrary {
     }
 
     fun plan(definition: PlanDefinition, books: List<Book>): ReadingPlan {
+        val thematic = ThematicPlans.plans[definition.id]
+        if (thematic != null) {
+            val days = thematic.mapIndexed { index, day ->
+                PlanDay(
+                    definition.id, index + 1, day.readings,
+                    label(day.readings, books), day.focus, day.prompt
+                )
+            }
+            return ReadingPlan(definition.id, definition.name, definition.subtitle, days)
+        }
         val chunks = distribute(chapters(definition, books), definition.days)
         val days = chunks.mapIndexed { index, readings ->
             PlanDay(definition.id, index + 1, readings, label(readings, books))

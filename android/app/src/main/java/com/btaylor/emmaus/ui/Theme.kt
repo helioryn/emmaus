@@ -10,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -29,7 +33,13 @@ data class EmmausColors(
     val border: Color,
     val selection: Color,
     val highlights: List<Color>,
-    val isDark: Boolean
+    val isDark: Boolean,
+    /** Frosted translucent card surface (glass themes); opaque elsewhere. */
+    val glassSurface: Color = surface,
+    /** Hairline highlight border for glass surfaces. */
+    val glassBorder: Color = border,
+    /** Ambient background gradient stops, top to bottom. */
+    val ambient: List<Color> = listOf(background, background)
 )
 
 val LocalEmmausColors = staticCompositionLocalOf {
@@ -105,6 +115,44 @@ fun EmmausTheme(themeName: String, content: @Composable () -> Unit) {
             ),
             isDark = false
         )
+        "glass" -> EmmausColors(
+            background = Color(0xFF10141F),
+            surface = Color(0xFF1D2436),
+            surfaceAlt = Color(0xFF171E2E),
+            ink = Color(0xFFF0EBDD),
+            muted = Color(0xFFA8AFC2),
+            accent = Color(0xFFE3B96B),
+            red = Color(0xFFE88A7A),
+            border = Color(0xFF33405E),
+            selection = Color(0xFF2A3550),
+            highlights = listOf(
+                Color(0xFF6A5320), Color(0xFF6B3034), Color(0xFF2F5138),
+                Color(0xFF26465C), Color(0xFF463A60)
+            ),
+            isDark = true,
+            glassSurface = Color(0xB3283350),
+            glassBorder = Color(0x59FFFFFF),
+            ambient = listOf(Color(0xFF1B2745), Color(0xFF10141F), Color(0xFF0C1018))
+        )
+        "dawn" -> EmmausColors(
+            background = Color(0xFFF6F1E7),
+            surface = Color(0xFFFFFCF5),
+            surfaceAlt = Color(0xFFF1E7D6),
+            ink = Color(0xFF2E2620),
+            muted = Color(0xFF74665A),
+            accent = Color(0xFF9A6428),
+            red = Color(0xFFA22B2B),
+            border = Color(0xFFE2D5BE),
+            selection = Color(0xFFF3E4C4),
+            highlights = listOf(
+                Color(0xFFF5DF9B), Color(0xFFF4C9C9), Color(0xFFCFE6C9),
+                Color(0xFFC9E1F2), Color(0xFFDED0F2)
+            ),
+            isDark = false,
+            glassSurface = Color(0xB3FFFCF5),
+            glassBorder = Color(0x80FFFFFF),
+            ambient = listOf(Color(0xFFF9EEDC), Color(0xFFF6F1E7), Color(0xFFEFE3D2))
+        )
         else -> LocalEmmausColors.current
     }
     val scheme = if (colors.isDark) {
@@ -147,6 +195,13 @@ fun EmmausTheme(themeName: String, content: @Composable () -> Unit) {
         }
     }
     CompositionLocalProvider(LocalEmmausColors provides colors) {
+        androidx.compose.foundation.layout.Box(
+            Modifier
+                .androidx.compose.foundation.layout.fillMaxSize()
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(colors.ambient)
+                )
+        ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = Typography(
@@ -157,7 +212,26 @@ fun EmmausTheme(themeName: String, content: @Composable () -> Unit) {
             ),
             content = content
         )
+        }
     }
+}
+
+/**
+ * Frosted-glass card treatment: translucent surface, hairline highlight
+ * border, soft depth. Blur of content behind is not used (it costs battery
+ * and hurts reading contrast); translucency over the ambient gradient gives
+ * the glass feel with a graceful flat fallback on calm themes, where
+ * [EmmausColors.glassSurface] is simply the opaque surface.
+ */
+@Composable
+fun Modifier.glassCard(cornerRadius: androidx.compose.ui.unit.Dp = 16.dp): Modifier {
+    val c = Emmaus.colors
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(cornerRadius)
+    return this
+        .androidx.compose.ui.draw.shadow(6.dp, shape, clip = false)
+        .clip(shape)
+        .background(c.glassSurface)
+        .androidx.compose.foundation.border(0.8.dp, c.glassBorder, shape)
 }
 
 object Emmaus {

@@ -274,8 +274,8 @@ fun DesktopHomeScreen(
             Spacer(Modifier.height(16.dp))
         }
 
-        // Catch up (chapters not read in the last 30 days or never read)
-        val catchUp = store.chaptersNotReadSince(30, books, today)
+        // Catch up: stalled in-progress books only, capped, with reasons.
+        val catchUp = store.catchUp(books, today)
         if (catchUp.isNotEmpty()) {
             Column(
                 Modifier
@@ -285,37 +285,42 @@ fun DesktopHomeScreen(
                     .border(0.7.dp, c.border, RoundedCornerShape(DesktopMetrics.cardRadius))
                     .padding(18.dp)
             ) {
-                SectionLabel("Catch up")
+                SectionLabel(DesktopStrings.text(DesktopStringKeys.home_catch_up_title))
                 Spacer(Modifier.height(8.dp))
-                catchUp.groupBy { it.first }.forEach { (bookId, chapters) ->
-                    val book = bible.book(bookId)
+                catchUp.forEach { row ->
+                    val book = bible.book(row.book)
                     val bookName = book?.name ?: DesktopStrings.text(DesktopStringKeys.home_book_fallback)
-                    Text(bookName, color = c.ink, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .semantics { role = Role.Button }
+                            .clickable(role = Role.Button) { onContinue(row.book, row.chapter) }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        chapters.forEach { (_, chapter) ->
-                            val lastRead = store.lastReadAt(bookId, chapter)
-                            val label = if (lastRead == null) {
-                                "never read"
-                            } else {
-                                val days = ChronoUnit.DAYS.between(lastRead, today).toInt()
-                                "last read $days days ago"
-                            }
+                        Column(Modifier.weight(1f)) {
                             Text(
-                                "${book?.short ?: bookName} $chapter · $label",
-                                color = c.accent,
-                                fontSize = DesktopType.label,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(99.dp))
-                                    .background(c.accent.copy(alpha = 0.09f))
-                                    .semantics { role = Role.Button }
-                                    .clickable(role = Role.Button) { onContinue(bookId, chapter) }
-                                    .padding(horizontal = 12.dp, vertical = 7.dp)
+                                "$bookName ${row.chapter}",
+                                color = c.ink,
+                                fontSize = DesktopType.body,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                DesktopStrings.text(
+                                    DesktopStringKeys.home_catch_up_reason,
+                                    row.lastChapterRead,
+                                    row.daysSinceRead
+                                ),
+                                color = c.muted,
+                                fontSize = DesktopType.label
                             )
                         }
+                        Text(
+                            "${row.chaptersRead}/${row.chaptersTotal}",
+                            color = c.muted,
+                            fontSize = DesktopType.label
+                        )
                     }
                 }
             }

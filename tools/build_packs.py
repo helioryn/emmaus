@@ -81,6 +81,15 @@ def build_core(source: Path, target: Path, codes):
             )
         con.execute(row[0])
         con.execute(f"INSERT INTO {table} SELECT * FROM src.{table}")
+        if table in ("chapter_guides", "book_guides", "guide_sources"):
+            copied = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+            minimum = {"chapter_guides": 6000, "book_guides": 60, "guide_sources": 1}[table]
+            if copied < minimum:
+                raise SystemExit(
+                    f"{source.name} has only {copied} rows in {table} "
+                    f"(need {minimum}+); rebuild with tools/import_chapter_guides.py "
+                    "so chapter guides actually ship."
+                )
         for index in con.execute(
             "SELECT sql FROM src.sqlite_master WHERE type='index' AND tbl_name=? AND sql IS NOT NULL",
             (table,),
@@ -199,7 +208,22 @@ def main():
         manifest = json.loads((OUT / "manifest.json").read_text())
         core = sqlite3.connect(OUT / manifest["core"]["file"])
         total_verses = core.execute("SELECT COUNT(*) FROM verses").fetchone()[0]
+        guide_counts = {}
+        for table, minimum in (("chapter_guides", 6000), ("book_guides", 60), ("guide_sources", 1)):
+            try:
+                guide_counts[table] = core.execute(
+                    f"SELECT COUNT(*) FROM {table}"
+                ).fetchone()[0]
+            except sqlite3.Error:
+                guide_counts[table] = 0
+            if guide_counts[table] < minimum:
+                print(f"core: {table} has {guide_counts[table]} rows (need {minimum}+) GUIDE MISMATCH")
         core.close()
+        guides_ok = all(
+            guide_counts[t] >= m
+            for t, m in (("chapter_guides", 6000), ("book_guides", 60), ("guide_sources", 1))
+        )
+        print(f"core guides: {guide_counts}")
         print(f"core: {manifest['core']['verses']} verses")
         failed = False
         for pack in manifest["packs"]:
@@ -236,7 +260,7 @@ def main():
             total_verses += count
             print(f"{code:5} {count:6} verses {indexed:6} indexed {status}")
         print(f"total verses: {total_verses}")
-        raise SystemExit(0 if total_verses and not failed else 1)
+        raise SystemExit(0 if total_verses and not failed and guides_ok else 1)
 
     started = time.time()
     core_path = OUT / "core.db"

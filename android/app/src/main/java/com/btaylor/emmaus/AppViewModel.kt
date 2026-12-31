@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -67,7 +68,7 @@ import java.time.LocalDate
 
 enum class Screen {
     HOME, JOURNEY, FOLLOW, READ, SEARCH, LIBRARY, WORD, NOTEBOOK, PLANS, PACKS, SERMONS, SERMON_NOTES,
-    DICTIONARY, TOPICS, MEMORY, READING_LOG, STUDY, GUIDES
+    DICTIONARY, TOPICS, MEMORY, READING_LOG, STUDY, GUIDES, GUIDE
 }
 enum class SheetTab {
     STUDY, WORD, ORIGINAL, COMPARE, NOTES
@@ -123,6 +124,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     var selectedStrongs by mutableStateOf<StrongsEntry?>(null)
+    /** Exact surface text of the deliberately selected word, as tapped. */
+    var selectedWordSurface by mutableStateOf<String?>(null)
+        private set
+    /** Every Strong's ID attached to the tapped token (a token can carry several). */
+    var selectedWordIds by mutableStateOf<List<String>>(emptyList())
+        private set
+    /** Morphology codes of the tapped token occurrence itself. */
+    var selectedWordMorph by mutableStateOf<List<String>>(emptyList())
+        private set
     var crossRefs by mutableStateOf<List<CrossRef>>(emptyList())
     var commentary by mutableStateOf<List<CommentaryEntry>>(emptyList())
     var interlinear by mutableStateOf<List<InterlinearWord>>(emptyList())
@@ -179,12 +189,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val scope = PlanLibrary.parseScope(user.setting("customPlan.scope")) ?: return null
         val days = user.intSetting("customPlan.days", 0)
         if (days <= 0) return null
-        return PlanLibrary.customDefinition(scope, days)
+        return PlanLibrary.customDefinition(scope, days, user.setting("customPlan.name", ""))
     }
 
     /** Saves the scope and length, starts the plan from day one, and makes it active. */
-    fun createCustomPlan(scope: IntRange, days: Int) {
-        val definition = PlanLibrary.customDefinition(scope, days)
+    fun createCustomPlan(scope: IntRange, days: Int, name: String = "") {
+        val definition = PlanLibrary.customDefinition(scope, days, name)
+        user.setSetting("customPlan.name", definition.name)
         user.setSetting("customPlan.scope", "${definition.bookRange.first}-${definition.bookRange.last}")
         user.setSetting("customPlan.days", definition.days)
         user.clearPlanDays(PlanLibrary.CUSTOM_PLAN_ID)
@@ -567,9 +578,46 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 refreshPacks()
                 refreshMilestones()
                 toast = str(R.string.app_installed_pack, pack.code)
-                if (bible.isInstalled(translationCode)) loadChapter(record = false)
+                if (pendingDefaultPack == pack.code) {
+                    pendingDefaultPack = null
+                    changeTranslation(pack.code)
+                } else if (bible.isInstalled(translationCode)) loadChapter(record = false)
             } else {
                 toast = str(R.string.app_could_not_install, pack.code, installed.exceptionOrNull()?.message ?: "")
+            }
+        }
+    }
+
+    /** Translation matching the device language, offered on first run. */
+    fun suggestedTranslation(): com.btaylor.emmaus.data.Translation? =
+        com.btaylor.emmaus.data.FirstRunLanguage.suggest(
+            java.util.Locale.getDefault(), bible.translations
+        )
+
+    private var pendingDefaultPack: String? = null
+
+    /**
+     * User-action-only download of the suggested language pack; on success
+     * it becomes the reading translation. Nothing downloads without a tap.
+     */
+    fun downloadSuggestedPack(code: String) {
+        pendingDefaultPack = code
+        val pack = catalog.firstOrNull { it.code == code }
+        if (pack != null) {
+            downloadPack(pack)
+        } else {
+            loadCatalog()
+            viewModelScope.launch {
+                // Wait briefly for the manifest, then start the download.
+                repeat(50) {
+                    val found = catalog.firstOrNull { it.code == code }
+                    if (found != null) {
+                        downloadPack(found)
+                        return@launch
+                    }
+                    if (catalogError != null) return@launch
+                    kotlinx.coroutines.delay(200)
+                }
             }
         }
     }
@@ -654,38 +702,50 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         overviewOpen = false
     }
 
-    /** Set by next/previous so a chapter change starts at the top, not at an old mark. */
-    private var suppressResume = false
-
     /**
-     * Scroll position to restore when a chapter is opened, as a
-     * (firstVisibleItemIndex, offset) pair for the reader's LazyColumn.
-     * Returns (0, 0) (top) when suppressed or when nothing is saved.
+     * Navigation token for reader scroll restore. Bumped on every explicit
+     * navigation (open, next/previous, history, translation change) so the
+     * reader restores exactly once per navigation — including same-chapter
+     * verse jumps, where the loaded ChapterData compares equal and would
+     * otherwise not retrigger a scroll.
      */
-    fun resumeScrollPosition(): Pair<Int, Int> {
-        if (suppressResume) {
-            suppressResume = false
-            return 0 to 0
-        }
-        val data = chapterData ?: return 0 to 0
-        val verse = selectedVerse
-        if (verse != null) {
-            val index = data.verses.indexOfFirst { it.number == verse }
-            if (index >= 0) return (index + 1) to 0
-        }
-        return user.readingPosition(data.book, data.chapter) ?: (0 to 0)
+    var restoreSeq by mutableIntStateOf(0)
+        private set
+
+    /** Explicit verse target for the current navigation, if any. */
+    private var restoreTargetVerse: Int? = null
+
+    private fun beginNavigation(targetVerse: Int?) {
+        restoreTargetVerse = targetVerse
+        restoreSeq++
     }
 
-    /** Saves the current scroll position for the chapter on screen. */
-    fun saveReadingPosition(index: Int, offset: Int) {
-        val data = chapterData ?: return
-        user.setReadingPosition(data.book, data.chapter, index, offset)
+    /**
+     * Scroll position to restore for the current navigation, as a
+     * (firstVisibleItemIndex, offset) pair for the reader's LazyColumn.
+     * Every chapter remembers exactly where the reader left it; only an
+     * explicit verse target for this navigation outranks the saved mark.
+     * A lingering selectedVerse does not.
+     */
+    fun resumeScrollPosition(): Pair<Int, Int> {
+        val data = chapterData ?: return 0 to 0
+        val targetIndex = restoreTargetVerse?.let { verse ->
+            data.verses.indexOfFirst { it.number == verse }.takeIf { it >= 0 }
+        }
+        return com.btaylor.emmaus.data.ReadingPosition.resolve(
+            saved = user.readingPosition(data.book, data.chapter),
+            targetVerseIndex = targetIndex,
+            verseCount = data.verses.size
+        )
+    }
+
+    /** Saves a scroll position for an explicit chapter (captured at emission time). */
+    fun saveReadingPosition(book: Int, chapter: Int, index: Int, offset: Int) {
+        user.setReadingPosition(book, chapter, index, offset)
     }
 
     fun open(book: Int, chapter: Int, verse: Int? = null) {
-        // Clear any stale suppression from a prior navigation so each open starts
-        // clean; next/previous re-assert suppression after this returns.
-        suppressResume = false
+        beginNavigation(verse)
         overviewOpen = false
         bookId = book.coerceIn(1, 66)
         this.chapter = chapter.coerceAtLeast(1)
@@ -718,8 +778,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (entry.verse != null) user.setSetting("pos.${entry.book}.${entry.chapter}", entry.verse)
         sheetOpen = false
         screen = Screen.READ
-        // A verse-specific stop reopens at that verse; a chapter stop starts at the top.
-        suppressResume = entry.verse == null
+        // A verse-specific stop reopens at that verse; a chapter stop returns
+        // to the exact saved position in that chapter.
+        beginNavigation(entry.verse)
         loadChapter(record = true)
         syncPassageHistory()
     }
@@ -743,7 +804,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun readChapters(book: Int): Set<Int> = user.readChapters(book)
     fun lastChapter(book: Int): Int? = user.lastChapter(book)
     fun lastReadAt(book: Int, chapter: Int): java.time.LocalDate? = user.lastReadAt(book, chapter)
-    fun chaptersNotReadSince(days: Int): List<Pair<Int, Int>> = user.chaptersNotReadSince(days, bible.books)
+    fun catchUp(): List<com.btaylor.emmaus.data.CatchUp.Row> = user.catchUp(bible.books)
     fun chapterHasMarks(book: Int, chapter: Int): Boolean = user.chapterHasMarks(book, chapter)
     fun notesInBook(book: Int): List<BookNote> = user.notesInBook(book)
 
@@ -811,21 +872,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val book = activeBook ?: return
         if (chapter < book.chapters) {
             open(bookId, chapter + 1)
-            suppressResume = true
         } else if (bookId < 66) {
             open(bookId + 1, 1)
-            suppressResume = true
         }
     }
 
     fun previousChapter() {
         if (chapter > 1) {
             open(bookId, chapter - 1)
-            suppressResume = true
         } else if (bookId > 1) {
             val prev = bible.book(bookId - 1)
             open(bookId - 1, prev?.chapters ?: 1)
-            suppressResume = true
         }
     }
 
@@ -867,6 +924,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         translationCode = code
         selectedStrongs = null
         user.setSetting("translation", code)
+        // Restore the chapter's exact saved position in the new translation;
+        // a lingering verse selection must not yank the reader to verse-top.
+        beginNavigation(null)
         loadChapter()
     }
 
@@ -893,13 +953,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val cleaned = raw.trim { !it.isLetterOrDigit() }
         if (cleaned.isBlank()) return
         wordTextQuery = cleaned
+        selectedWordSurface = cleaned
+        selectedWordIds = emptyList()
+        selectedWordMorph = emptyList()
         selectedStrongs = null
         sheetTab = SheetTab.WORD
         sheetOpen = true
+        selectedVerse?.let { loadStudy(it) }
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching { bible.search(cleaned, translationCode, limit = 40) to bible.dictionarySearch(cleaned, limit = 6) }
             }
+            // Drop stale completions: a slower earlier lookup must not
+            // overwrite the word the reader most recently chose.
+            if (wordTextQuery != cleaned) return@launch
             result.getOrNull()?.let { (hits, dictionary) ->
                 wordTextHits = hits
                 wordTextDictionary = dictionary
@@ -914,6 +981,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         wordTextQuery = null
         wordTextHits = emptyList()
         wordTextDictionary = emptyList()
+        selectedWordSurface = null
+        selectedWordIds = emptyList()
+        selectedWordMorph = emptyList()
     }
 
     fun selectVerse(verse: Int) {
@@ -925,17 +995,36 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         sheetOpen = true
     }
 
-    fun selectWord(verse: Int, strongsId: String) {
+    /**
+     * Deliberate word selection: the panel shows exactly the tapped run —
+     * its surface text, its own morphology, and its Strong's entry. When a
+     * token carries several IDs the Word tab offers each one; none is
+     * silently dropped.
+     */
+    fun selectWord(verse: Int, run: com.btaylor.emmaus.data.WordRun) {
         clearWordLookup()
         selectedVerse = verse
-        selectedStrongs = bible.strongs(strongsId)
+        selectedWordSurface = run.text.trim { !it.isLetterOrDigit() }.ifBlank { run.text }
+        selectedWordIds = run.strongs
+        selectedWordMorph = run.morph
+        selectedStrongs = run.strongs.firstOrNull()?.let { bible.strongs(it) }
         loadStudy(verse)
         sheetTab = SheetTab.WORD
         sheetOpen = true
         user.bumpEvent("wordStudy")
     }
 
+    fun selectWord(verse: Int, strongsId: String) {
+        selectWord(
+            verse,
+            com.btaylor.emmaus.data.WordRun(text = strongsId, strongs = listOf(strongsId))
+        )
+    }
+
     fun openStrongs(id: String) {
+        // Keep the tapped surface/IDs when switching between a token's IDs;
+        // otherwise clear any stale text lookup so it cannot leak in.
+        if (id !in selectedWordIds) clearWordLookup()
         selectedStrongs = bible.strongs(id)
         sheetTab = SheetTab.WORD
         sheetOpen = true
@@ -950,6 +1039,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val entry = selectedStrongs ?: return null
         val verseNumber = selectedVerse ?: return null
         val target = bible.normalizeStrong(entry.id)
+
+        // The tapped occurrence's own morphology outranks any other
+        // occurrence of the same lemma in the verse.
+        val morphIndex = selectedWordIds.indexOfFirst { bible.normalizeStrong(it) == target }
+        val tappedCode = selectedWordMorph.getOrNull(morphIndex)
+            ?: selectedWordMorph.firstOrNull()
+        if (tappedCode != null) {
+            return Morphology.describe(if (entry.isHebrew) "he" else "grc", tappedCode) { value ->
+                bible.morphExpansion(value)
+            }
+        }
 
         val interlinearWord = interlinear.firstOrNull { candidate ->
             candidate.morph.isNotBlank() &&
@@ -978,15 +1078,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun loadStudy(verse: Int) {
         selectedVerse = verse
+        val b = bookId
+        val c = chapter
+        val dataAtLaunch = chapterData
         viewModelScope.launch {
-            val b = bookId
-            val c = chapter
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val refs = bible.crossReferences(b, c, verse, 30)
                     val comm = bible.commentary(b, c, verse)
                     val inter = bible.interlinear(b, c, verse)
-                    val v = chapterData?.verses?.firstOrNull { it.number == verse }
+                    val v = dataAtLaunch?.verses?.firstOrNull { it.number == verse }
                     val ids = v?.tokens?.flatMap { it.strongs }?.distinct() ?: emptyList()
                     val words = ids.mapNotNull { bible.strongs(it) }
                     Quad(refs, comm, inter, words)
@@ -995,6 +1096,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 toast = str(R.string.app_study_notes_failed)
                 return@launch
             }
+            // Generation guard: a slower load for a previous verse must not
+            // overwrite the study data of the verse now selected.
+            if (b != bookId || c != chapter || verse != selectedVerse) return@launch
             crossRefs = result.refs
             commentary = result.commentary
             interlinear = result.interlinear
@@ -1003,15 +1107,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val works = commentary.map { it.work }.distinct()
                 if (selectedWork !in works) selectedWork = preferredWork(works)
             }
-            if (selectedStrongs == null) studyWords.firstOrNull()?.let { selectedStrongs = it }
+            // No first-word auto-select: a word is selected only when the
+            // reader deliberately picks one.
         }
     }
 
     fun selectTab(tab: SheetTab) {
         sheetTab = tab
-        if (tab == SheetTab.WORD && selectedStrongs == null) {
-            selectedStrongs = studyWords.firstOrNull()
-        }
     }
 
     fun preferenceWork(work: String) {
@@ -1138,7 +1240,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (parseReference(q) != null && q.any { it.isDigit() }) {
             searching = false
-            openReference(q)
+            // Typed book+verse: that verse first, study panel open on it.
+            if (openReference(q)) {
+                selectedVerse?.let { selectVerse(it) }
+            }
             return
         }
         val translation = translationCode
@@ -1246,7 +1351,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun note(verse: Int): String = user.note(bookId, chapter, verse) ?: ""
     fun saveNote(verse: Int, text: String) = user.saveNote(bookId, chapter, verse, text)
     fun highlight(verse: Int): Int? = user.highlight(bookId, chapter, verse)
-    fun setHighlight(verse: Int, color: Int?) = user.setHighlight(bookId, chapter, verse, color)
+    fun setHighlight(verse: Int, color: Int?) {
+        user.setHighlight(bookId, chapter, verse, color)
+        toast = str(
+            if (color != null) R.string.desktop_highlight_saved_feedback
+            else R.string.desktop_highlight_removed_feedback
+        )
+    }
     fun isBookmarked(verse: Int): Boolean = user.isBookmarked(bookId, chapter, verse)
     fun toggleBookmark(verse: Int) {
         user.toggleBookmark(bookId, chapter, verse)
