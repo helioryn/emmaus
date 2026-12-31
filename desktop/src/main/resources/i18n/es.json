@@ -4755,6 +4755,99 @@
         "other": "{count} hilos"
       }
     },
+    "guide_guides_body": {
+      "text": "Cada capítulo tiene una guía: qué sucede, esquema, conexiones, preguntas y Cristo en el libro."
+    },
+    "guide_guides_title": {
+      "text": "Guías de capítulos"
+    },
+    "guide_journey_body": {
+      "text": "Tu lectura enciende faroles en el camino. Pulsa reproducir y camina hacia las barcas, donde Jesús llamó a sus primeros discípulos."
+    },
+    "guide_journey_title": {
+      "text": "Viaje"
+    },
+    "guide_listen_body": {
+      "text": "La lectura en voz alta usa hoy la voz de tu dispositivo, versículo a versículo. Un paquete de voz humana está planeado como descarga opcional."
+    },
+    "guide_listen_title": {
+      "text": "Escuchar"
+    },
+    "guide_memory_body": {
+      "text": "Guarda versículos para practicar y repásalos en la sección Memoria."
+    },
+    "guide_memory_title": {
+      "text": "Memorizar"
+    },
+    "guide_plans_body": {
+      "text": "Elige un plan por calendario, un plan temático sobre la vida real o crea el tuyo."
+    },
+    "guide_plans_title": {
+      "text": "Planes de lectura"
+    },
+    "guide_position_body": {
+      "text": "Emmaus recuerda tu posición exacta en cada capítulo. Vuelve días después y llegarás justo donde lo dejaste."
+    },
+    "guide_position_title": {
+      "text": "Tu lugar se guarda"
+    },
+    "guide_privacy_body": {
+      "text": "Emmaus es gratis, sin conexión y sin cuentas, anuncios, telemetría ni muro de pago. Tus notas quedan en tu dispositivo."
+    },
+    "guide_privacy_title": {
+      "text": "Gratis y privado"
+    },
+    "guide_reading_body": {
+      "text": "Abre cualquier libro desde la pestaña Leer. Desliza a izquierda o derecha para cambiar de capítulo. Toca un versículo para estudiarlo; mantén pulsada una palabra para ver esa palabra exacta."
+    },
+    "guide_reading_title": {
+      "text": "Lectura"
+    },
+    "guide_saved_body": {
+      "text": "Toca un versículo y usa los botones etiquetados. Todo lo guardado está en la pestaña Guardado, agrupado por libro y con búsqueda."
+    },
+    "guide_saved_title": {
+      "text": "Resaltados, marcadores, notas"
+    },
+    "guide_search_body": {
+      "text": "Busca palabras, frases o una referencia. Resultados de versículos, tus notas, comentario y diccionario, todo sin conexión."
+    },
+    "guide_search_title": {
+      "text": "Buscar"
+    },
+    "guide_study_body": {
+      "text": "Toca un versículo y se abre el panel: primero guardar, luego las palabras, referencias cruzadas, comentario y más. Escribe una referencia como Juan 3:16 y ese versículo aparece primero."
+    },
+    "guide_study_title": {
+      "text": "Panel de estudio"
+    },
+    "guide_subtitle": {
+      "text": "Todo lo que Emmaus puede hacer, en lenguaje sencillo."
+    },
+    "guide_themes_body": {
+      "text": "Elige Pergamino, Luz del día, Sepia, Noche, Noche de cristal o Cristal del alba en Ajustes."
+    },
+    "guide_themes_title": {
+      "text": "Temas"
+    },
+    "guide_title": {
+      "text": "Guía de funciones"
+    },
+    "guide_translations_body": {
+      "text": "Emmaus incluye traducciones centrales y ofrece muchas más gratuitas como paquetes. Descarga solo lo que quieras; todo funciona sin conexión después."
+    },
+    "guide_translations_title": {
+      "text": "Traducciones y paquetes"
+    },
+    "guide_word_body": {
+      "text": "Mantén pulsada una palabra para ver esa palabra exacta: idioma original, entrada de Strong y otros usos."
+    },
+    "guide_word_title": {
+      "text": "Estudio de palabras"
+    },
+    "guides_library_old_body": {
+      "text": "La biblioteca de esta instalación es demasiado antigua para las guías. Actualiza o reinstala Emmaus; tus notas y resaltados se conservan."
+    },
     "home_all_notes": {
       "text": "Todas las notas"
     },
@@ -4763,6 +4856,22 @@
     },
     "home_browse_books": {
       "text": "Explorar libros"
+    },
+    "home_catch_up_reason": {
+      "args": [
+        {
+          "name": "last",
+          "type": "int"
+        },
+        {
+          "name": "days",
+          "type": "int"
+        }
+      ],
+      "text": "Te quedaste en el capítulo {last}, hace {days} días"
+    },
+    "home_catch_up_title": {
+      "text": "Ponerte al día"
     },
     "home_chapters_in_book": {
       "args": [
@@ -4991,6 +5100,27 @@
       ],
       "text": "{title} · faltan {remaining}"
     },
+    "journey_movie_back": {
+      "text": "Volver al camino"
+    },
+    "journey_movie_caption": {
+      "text": "Jesús llama a sus primeros discípulos"
+    },
+    "journey_movie_caption_ref": {
+      "text": "Mateo 4:18–22"
+    },
+    "journey_movie_pause": {
+      "text": "Pausa"
+    },
+    "journey_movie_play": {
+      "text": "Reproducir el camino"
+    },
+    "journey_movie_replay": {
+      "text": "Repetir"
+    },
+    "journey_movie_skip": {
+      "text": "Saltar"
+    },
     "journey_next_mark": {
       "text": "Próxima marca"
     },
@@ -5114,6 +5244,12 @@
     },
     "library_plans_title": {
       "text": "Planes de lectura"
+    },
+    "library_saved_subtitle": {
+      "text": "Notas, resaltados y marcadores, agrupados por libro"
+    },
+    "library_saved_title": {
+      "text": "Guardado"
     },
     "library_sermons_subtitle": {
       "text": "Prepara un sermón desde el texto, las referencias cruzadas y el comentario"
@@ -5871,6 +6007,39 @@
     "onboarding_feature_study_title": {
       "text": "El escritorio de estudio a un toque"
     },
+    "onboarding_language_body": {
+      "text": "El idioma de tu dispositivo coincide con esta traducción. Descárgala ahora y Emmaus se abrirá en ella. Nada se descarga sin tu toque y funciona sin conexión después."
+    },
+    "onboarding_language_download": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "Descargar {code}"
+    },
+    "onboarding_language_downloading": {
+      "text": "Descargando…"
+    },
+    "onboarding_language_title": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "Lee en tu idioma: {name}"
+    },
+    "onboarding_language_use": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "Usar {code}"
+    },
     "onboarding_library_body": {
       "text": "La biblioteca básica viene con la aplicación: KJV con Strong, la Biblia hebrea, el Nuevo Testamento griego, referencias cruzadas, comentarios y los léxicos. Añade otras traducciones como paquetes cuando quieras, desde la pestaña Paquetes."
     },
@@ -6416,6 +6585,9 @@
     "plans_wisdom_30_subtitle": {
       "text": "Job, Salmos, Proverbios, Eclesiastés, Cantar de los Cantares"
     },
+    "reader_chapter_guide": {
+      "text": "Guía del capítulo"
+    },
     "reader_chapter_summary": {
       "args": [
         {
@@ -6515,6 +6687,9 @@
       ],
       "text": "{short} — {name}  ·  no instalada"
     },
+    "reader_verse_bookmarked": {
+      "text": "con marcador"
+    },
     "reader_verse_desc": {
       "args": [
         {
@@ -6548,6 +6723,12 @@
         }
       ],
       "text": "Versículo {number}, {text}. {code}: {parallel}"
+    },
+    "reader_verse_has_note": {
+      "text": "tiene una nota"
+    },
+    "reader_verse_highlighted": {
+      "text": "resaltado"
     },
     "reading_log_add_reading": {
       "text": "Añadir lectura…"
@@ -7489,8 +7670,14 @@
     "settings_support_project": {
       "text": "Apoyar el proyecto"
     },
+    "settings_theme_dawn": {
+      "text": "Cristal del alba"
+    },
     "settings_theme_daylight": {
       "text": "Luz de día"
+    },
+    "settings_theme_glass": {
+      "text": "Noche de cristal"
     },
     "settings_theme_night": {
       "text": "Noche"
@@ -7948,6 +8135,15 @@
     "study_no_interlinear": {
       "text": "No hay datos interlineales para este versículo."
     },
+    "study_no_lexicon_entry": {
+      "args": [
+        {
+          "name": "id",
+          "type": "string"
+        }
+      ],
+      "text": "Sin entrada de léxico para {id}."
+    },
     "study_not_tagged": {
       "text": "Esta traducción no está etiquetada con números de Strong. Abre la KJV para estudiar las palabras originales."
     },
@@ -8127,6 +8323,9 @@
     "verse_actions_copy_verse": {
       "text": "Copiar versículo"
     },
+    "verse_actions_edit_note": {
+      "text": "Editar nota"
+    },
     "verse_actions_highlight": {
       "text": "Resaltar"
     },
@@ -8135,9 +8334,6 @@
     },
     "verse_actions_remove_bookmark": {
       "text": "Quitar marcador"
-    },
-    "verse_actions_remove_highlight": {
-      "text": "Quitar resaltado"
     },
     "verse_actions_remove_memorise": {
       "text": "Quitar de la práctica de memoria"

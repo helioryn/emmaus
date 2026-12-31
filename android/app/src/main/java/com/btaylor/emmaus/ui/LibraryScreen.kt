@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CloudDownload
@@ -50,6 +51,12 @@ private data class LibraryEntry(
 )
 
 private val libraryEntries = listOf(
+    LibraryEntry(
+        Screen.NOTEBOOK,
+        R.string.library_saved_title,
+        R.string.library_saved_subtitle,
+        Icons.Outlined.BookmarkBorder
+    ),
     LibraryEntry(
         Screen.STUDY,
         R.string.desktop_nav_study,

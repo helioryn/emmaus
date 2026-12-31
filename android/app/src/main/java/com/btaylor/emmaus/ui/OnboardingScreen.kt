@@ -111,7 +111,7 @@ fun OnboardingScreen(vm: AppViewModel) {
                     vm.setRole(it)
                 }
                 OnboardingStep.APPEARANCE -> AppearanceStep(vm)
-                OnboardingStep.LIBRARY -> LibraryStep()
+                OnboardingStep.LIBRARY -> LibraryStep(vm)
                 OnboardingStep.REMINDERS -> RemindersStep(
                     remindersOn = remindersOn,
                     verseOn = verseOn,
@@ -313,7 +313,7 @@ private fun AppearanceStep(vm: AppViewModel) {
 }
 
 @Composable
-private fun LibraryStep() {
+private fun LibraryStep(vm: AppViewModel) {
     val c = Emmaus.colors
     StepHeading(
         stringResource(R.string.onboarding_library_title),
@@ -334,6 +334,47 @@ private fun LibraryStep() {
                 Text(code, color = c.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(74.dp))
                 Text(label, color = c.ink, fontSize = 11.sp)
             }
+        }
+    }
+    val suggested = vm.suggestedTranslation()
+    if (suggested != null && suggested.code != vm.translationCode) {
+        Spacer(Modifier.height(14.dp))
+        Column(
+            Modifier.fillMaxWidth().glassCard(14.dp).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                stringResource(R.string.onboarding_language_title, suggested.name),
+                color = c.ink,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                stringResource(R.string.onboarding_language_body),
+                color = c.muted,
+                fontSize = 11.sp,
+                lineHeight = 15.sp
+            )
+            val downloading = vm.downloadProgress.containsKey(suggested.code)
+            val installed = vm.isPackInstalled(suggested.code)
+            Text(
+                when {
+                    installed -> stringResource(R.string.onboarding_language_use, suggested.code)
+                    downloading -> stringResource(R.string.onboarding_language_downloading)
+                    else -> stringResource(R.string.onboarding_language_download, suggested.code)
+                },
+                color = c.background,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(c.accent)
+                    .clickable(enabled = !downloading) {
+                        if (installed) vm.changeTranslation(suggested.code)
+                        else vm.downloadSuggestedPack(suggested.code)
+                    }
+                    .padding(horizontal = 16.dp, vertical = 9.dp)
+            )
         }
     }
     Text(

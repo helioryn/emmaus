@@ -915,6 +915,39 @@ def validate(chapter_rows, book_rows, books, chapter_verses):
             raise ValueError(f"too many questions for {key}: {count}")
 
 
+# Coverage floors, just under the documented counts in
+# docs/chapter-guides-sources.md (what_happens 1,155 chapters, outline
+# 1,073, questions 260 NT chapters, christ 66 books, timeline 24 books).
+# A partial raw tree must fail loudly instead of producing a thin library
+# whose guides screen looks empty.
+COVERAGE_MINIMUMS = {
+    ("chapter", "what_happens"): 1100,
+    ("chapter", "outline"): 1000,
+    ("chapter", "question"): 250,
+    ("book", "christ"): 66,
+    ("book", "timeline"): 20,
+}
+
+
+def validate_coverage(chapter_rows, book_rows):
+    """Fail if guide coverage is below the floors (distinct chapters/books)."""
+    seen = {}
+    for _table, book, chapter, section, *_rest in chapter_rows:
+        seen.setdefault(("chapter", section), set()).add((book, chapter))
+    for _table, book, _chapter, section, *_rest in book_rows:
+        seen.setdefault(("book", section), set()).add(book)
+    problems = []
+    for key, minimum in COVERAGE_MINIMUMS.items():
+        count = len(seen.get(key, set()))
+        if count < minimum:
+            problems.append(f"{key[1]} covers {count}, need at least {minimum}")
+    if problems:
+        raise ValueError(
+            "chapter guide coverage too thin (partial raw data?): "
+            + "; ".join(problems)
+        )
+
+
 def write_db(db_path: Path, chapter_rows, book_rows):
     con = sqlite3.connect(db_path)
     cur = con.cursor()
@@ -990,6 +1023,7 @@ def main():
 
     chapter_rows, book_rows = build_rows(raw_dir, books, chapter_verses)
     validate(chapter_rows, book_rows, books, chapter_verses)
+    validate_coverage(chapter_rows, book_rows)
 
     counts = {}
     for row in chapter_rows + book_rows:

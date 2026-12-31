@@ -380,50 +380,6 @@ fun StudyDeskScreen(vm: AppViewModel) {
                 return@Column
             }
 
-            // Library: recently read + works grouped by era.
-            if (recent.isNotEmpty()) {
-                DeskCard {
-                    SectionLabel(stringResource(R.string.study_desk_recently_read))
-                    recent.forEach { item ->
-                        val label = StudyDesk.recentLabel(books, item)
-                        DeskListRow(
-                            title = StudyDesk.workName(item.work),
-                            subtitle = StudyDesk.referenceLabel(
-                                books, item.book, item.chapter, item.verse
-                            ),
-                            description = stringResource(R.string.study_desk_open_recent_a11y, label),
-                            selected = false
-                        ) {
-                            openWorkAt(item.work, item.book, item.chapter, item.verse)
-                        }
-                    }
-                }
-            }
-            DeskCard {
-                SectionLabel(stringResource(R.string.study_desk_library_label))
-                StudyDesk.groupedWorks(works).forEach { group ->
-                    Text(
-                        eraLabel(group.era),
-                        color = c.muted,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                    group.works.forEach { info ->
-                        StudyWorkRow(
-                            info = info,
-                            count = workCounts[info.id],
-                            selected = info.id == workId
-                        ) {
-                            if (info.id != workId) {
-                                workId = info.id
-                                searchResults = null
-                            }
-                        }
-                    }
-                }
-            }
-
             val results = searchResults
             if (results != null) {
                 StudySearchResults(
@@ -754,6 +710,53 @@ fun StudyDeskScreen(vm: AppViewModel) {
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                 )
             }
+
+            // Library last: what the reader typed or searched for comes
+            // first, then the reading pane, then browsing.
+            // Library: recently read + works grouped by era.
+            if (recent.isNotEmpty()) {
+                DeskCard {
+                    SectionLabel(stringResource(R.string.study_desk_recently_read))
+                    recent.forEach { item ->
+                        val label = StudyDesk.recentLabel(books, item)
+                        DeskListRow(
+                            title = StudyDesk.workName(item.work),
+                            subtitle = StudyDesk.referenceLabel(
+                                books, item.book, item.chapter, item.verse
+                            ),
+                            description = stringResource(R.string.study_desk_open_recent_a11y, label),
+                            selected = false
+                        ) {
+                            openWorkAt(item.work, item.book, item.chapter, item.verse)
+                        }
+                    }
+                }
+            }
+            DeskCard {
+                SectionLabel(stringResource(R.string.study_desk_library_label))
+                StudyDesk.groupedWorks(works).forEach { group ->
+                    Text(
+                        eraLabel(group.era),
+                        color = c.muted,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                    group.works.forEach { info ->
+                        StudyWorkRow(
+                            info = info,
+                            count = workCounts[info.id],
+                            selected = info.id == workId
+                        ) {
+                            if (info.id != workId) {
+                                workId = info.id
+                                searchResults = null
+                            }
+                        }
+                    }
+                }
+            }
+
         }
     }
 }

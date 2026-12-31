@@ -665,4 +665,59 @@ class JourneySceneTest {
         assertEquals(true, scene.parseOptionalFlag(" TRUE "))
         assertEquals(false, scene.parseOptionalFlag("0"))
     }
+
+    @Test
+    fun movieCameraWalksPathAndEndsOnBoats() {
+        val scene = JourneyScene
+        val start = scene.movieCamera(0f)
+        val end = scene.movieCamera(1f)
+        assertEquals(1.0f, start.zoom, 0.001f)
+        assertEquals(2.25f, end.zoom, 0.001f)
+        // Ends turned left toward the boats, not at the village.
+        assertTrue(end.focusX < start.focusX)
+        // Zoom never goes backwards during the walk.
+        var previous = 0f
+        for (i in 0..100) {
+            val zoom = scene.movieCamera(i / 100f).zoom
+            assertTrue("zoom decreased at $i", zoom >= previous - 0.0001f)
+            previous = zoom
+        }
+        // Out-of-range fractions clamp to the ends.
+        assertEquals(start, scene.movieCamera(-1f))
+        assertEquals(end, scene.movieCamera(2f))
+    }
+
+    @Test
+    fun movieViewportStaysInsideArtAndFramesBoats() {
+        val scene = JourneyScene
+        for ((w, h) in listOf(324f to 280f, 700f to 315f, 1080f to 520f)) {
+            for (i in 0..20) {
+                val band = scene.viewportForCamera(w, h, scene.movieCamera(i / 20f))
+                assertTrue(band.left >= 0f && band.top >= 0f)
+                assertTrue(band.right <= 1f && band.bottom <= 1f)
+                assertTrue(band.width > 0f && band.height > 0f)
+            }
+            // The nearest boats (about 0.40, 0.45) are in frame at the hold.
+            val endBand = scene.viewportForCamera(w, h, scene.movieCamera(1f))
+            assertTrue("boats out of frame at ${w}x$h", endBand.contains(0.40f, 0.45f))
+        }
+    }
+
+    @Test
+    fun lanternsLightAsCameraPasses() {
+        val scene = JourneyScene
+        assertEquals(0f, scene.lanternReveal(0, 0f), 0.001f)
+        assertEquals(1f, scene.lanternReveal(0, 1f), 0.001f)
+        assertEquals(1f, scene.lanternReveal(13, 1f), 0.001f)
+        // Foreground lanterns reveal before far ones.
+        assertTrue(scene.lanternReveal(0, 0.2f) > scene.lanternReveal(13, 0.2f))
+    }
+
+    @Test
+    fun walkBobSettlesAtBothEnds() {
+        val scene = JourneyScene
+        assertEquals(0f, scene.walkBob(0f, 1.3f), 0.0001f)
+        assertEquals(0f, scene.walkBob(1f, 1.3f), 0.0001f)
+        assertTrue(kotlin.math.abs(scene.walkBob(0.5f, 0.36f)) > 0f)
+    }
 }

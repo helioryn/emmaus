@@ -856,9 +856,42 @@ internal object DesktopStringKeys {
     const val follow_subtitle = "follow_subtitle"
     const val follow_threads = "follow_threads"
     const val follow_threads_count = "follow_threads_count"
+    const val guide_guides_body = "guide_guides_body"
+    const val guide_guides_title = "guide_guides_title"
+    const val guide_journey_body = "guide_journey_body"
+    const val guide_journey_title = "guide_journey_title"
+    const val guide_listen_body = "guide_listen_body"
+    const val guide_listen_title = "guide_listen_title"
+    const val guide_memory_body = "guide_memory_body"
+    const val guide_memory_title = "guide_memory_title"
+    const val guide_plans_body = "guide_plans_body"
+    const val guide_plans_title = "guide_plans_title"
+    const val guide_position_body = "guide_position_body"
+    const val guide_position_title = "guide_position_title"
+    const val guide_privacy_body = "guide_privacy_body"
+    const val guide_privacy_title = "guide_privacy_title"
+    const val guide_reading_body = "guide_reading_body"
+    const val guide_reading_title = "guide_reading_title"
+    const val guide_saved_body = "guide_saved_body"
+    const val guide_saved_title = "guide_saved_title"
+    const val guide_search_body = "guide_search_body"
+    const val guide_search_title = "guide_search_title"
+    const val guide_study_body = "guide_study_body"
+    const val guide_study_title = "guide_study_title"
+    const val guide_subtitle = "guide_subtitle"
+    const val guide_themes_body = "guide_themes_body"
+    const val guide_themes_title = "guide_themes_title"
+    const val guide_title = "guide_title"
+    const val guide_translations_body = "guide_translations_body"
+    const val guide_translations_title = "guide_translations_title"
+    const val guide_word_body = "guide_word_body"
+    const val guide_word_title = "guide_word_title"
+    const val guides_library_old_body = "guides_library_old_body"
     const val home_all_notes = "home_all_notes"
     const val home_book_fallback = "home_book_fallback"
     const val home_browse_books = "home_browse_books"
+    const val home_catch_up_reason = "home_catch_up_reason"
+    const val home_catch_up_title = "home_catch_up_title"
     const val home_chapters_in_book = "home_chapters_in_book"
     const val home_continue = "home_continue"
     const val home_continue_reading = "home_continue_reading"
@@ -901,6 +934,13 @@ internal object DesktopStringKeys {
     const val journey_earned = "journey_earned"
     const val journey_mark_progress = "journey_mark_progress"
     const val journey_milestone_remaining = "journey_milestone_remaining"
+    const val journey_movie_back = "journey_movie_back"
+    const val journey_movie_caption = "journey_movie_caption"
+    const val journey_movie_caption_ref = "journey_movie_caption_ref"
+    const val journey_movie_pause = "journey_movie_pause"
+    const val journey_movie_play = "journey_movie_play"
+    const val journey_movie_replay = "journey_movie_replay"
+    const val journey_movie_skip = "journey_movie_skip"
     const val journey_next_mark = "journey_next_mark"
     const val journey_reading_log_counts = "journey_reading_log_counts"
     const val journey_reading_log_hint = "journey_reading_log_hint"
@@ -924,6 +964,8 @@ internal object DesktopStringKeys {
     const val library_packs_title = "library_packs_title"
     const val library_plans_subtitle = "library_plans_subtitle"
     const val library_plans_title = "library_plans_title"
+    const val library_saved_subtitle = "library_saved_subtitle"
+    const val library_saved_title = "library_saved_title"
     const val library_sermons_subtitle = "library_sermons_subtitle"
     const val library_sermons_title = "library_sermons_title"
     const val library_study_desk_subtitle = "library_study_desk_subtitle"
@@ -1116,6 +1158,11 @@ internal object DesktopStringKeys {
     const val onboarding_feature_offline_title = "onboarding_feature_offline_title"
     const val onboarding_feature_study_body = "onboarding_feature_study_body"
     const val onboarding_feature_study_title = "onboarding_feature_study_title"
+    const val onboarding_language_body = "onboarding_language_body"
+    const val onboarding_language_download = "onboarding_language_download"
+    const val onboarding_language_downloading = "onboarding_language_downloading"
+    const val onboarding_language_title = "onboarding_language_title"
+    const val onboarding_language_use = "onboarding_language_use"
     const val onboarding_library_body = "onboarding_library_body"
     const val onboarding_library_bsb = "onboarding_library_bsb"
     const val onboarding_library_grk = "onboarding_library_grk"
@@ -1268,6 +1315,7 @@ internal object DesktopStringKeys {
     const val plans_title = "plans_title"
     const val plans_wisdom_30_name = "plans_wisdom_30_name"
     const val plans_wisdom_30_subtitle = "plans_wisdom_30_subtitle"
+    const val reader_chapter_guide = "reader_chapter_guide"
     const val reader_chapter_summary = "reader_chapter_summary"
     const val reader_chapter_unavailable = "reader_chapter_unavailable"
     const val reader_chapter_unavailable_body = "reader_chapter_unavailable_body"
@@ -1285,8 +1333,11 @@ internal object DesktopStringKeys {
     const val reader_tap_hint_strongs = "reader_tap_hint_strongs"
     const val reader_translation_entry = "reader_translation_entry"
     const val reader_translation_entry_not_installed = "reader_translation_entry_not_installed"
+    const val reader_verse_bookmarked = "reader_verse_bookmarked"
     const val reader_verse_desc = "reader_verse_desc"
     const val reader_verse_desc_parallel = "reader_verse_desc_parallel"
+    const val reader_verse_has_note = "reader_verse_has_note"
+    const val reader_verse_highlighted = "reader_verse_highlighted"
     const val reading_log_add_reading = "reading_log_add_reading"
     const val reading_log_added_notice = "reading_log_added_notice"
     const val reading_log_already_notice = "reading_log_already_notice"
@@ -1513,7 +1564,9 @@ internal object DesktopStringKeys {
     const val settings_study_text_size_hint = "settings_study_text_size_hint"
     const val settings_support_note = "settings_support_note"
     const val settings_support_project = "settings_support_project"
+    const val settings_theme_dawn = "settings_theme_dawn"
     const val settings_theme_daylight = "settings_theme_daylight"
+    const val settings_theme_glass = "settings_theme_glass"
     const val settings_theme_night = "settings_theme_night"
     const val settings_theme_parchment = "settings_theme_parchment"
     const val settings_theme_sepia = "settings_theme_sepia"
@@ -1614,6 +1667,7 @@ internal object DesktopStringKeys {
     const val study_macarthur_note = "study_macarthur_note"
     const val study_mentioned_in_notes = "study_mentioned_in_notes"
     const val study_no_interlinear = "study_no_interlinear"
+    const val study_no_lexicon_entry = "study_no_lexicon_entry"
     const val study_not_tagged = "study_not_tagged"
     const val study_note_placeholder = "study_note_placeholder"
     const val study_occurrences = "study_occurrences"
@@ -1657,10 +1711,10 @@ internal object DesktopStringKeys {
     const val update_download_install = "update_download_install"
     const val verse_actions_add_note = "verse_actions_add_note"
     const val verse_actions_copy_verse = "verse_actions_copy_verse"
+    const val verse_actions_edit_note = "verse_actions_edit_note"
     const val verse_actions_highlight = "verse_actions_highlight"
     const val verse_actions_memorise = "verse_actions_memorise"
     const val verse_actions_remove_bookmark = "verse_actions_remove_bookmark"
-    const val verse_actions_remove_highlight = "verse_actions_remove_highlight"
     const val verse_actions_remove_memorise = "verse_actions_remove_memorise"
     const val verse_actions_study = "verse_actions_study"
     const val verse_actions_verse_copied = "verse_actions_verse_copied"
@@ -1676,7 +1730,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1665)
+        val map = LinkedHashMap<String, DesktopString>(1719)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1697,7 +1751,7 @@ internal object DesktopStringsGenerated {
         map["app_study_notes_failed"] = DesktopString(text = "Study notes could not be loaded.")
         map["app_tab_home"] = DesktopString(text = "Home")
         map["app_tab_library"] = DesktopString(text = "Library")
-        map["app_tab_notes"] = DesktopString(text = "Notes")
+        map["app_tab_notes"] = DesktopString(text = "Saved")
         map["app_tab_read"] = DesktopString(text = "Read")
         map["app_tab_search"] = DesktopString(text = "Search")
         map["app_tagline"] = DesktopString(text = "Scripture, opened.")
@@ -2528,9 +2582,42 @@ internal object DesktopStringsGenerated {
         map["follow_subtitle"] = DesktopString(text = "Follow a thread through Scripture, or walk a guided path.")
         map["follow_threads"] = DesktopString(text = "Threads")
         map["follow_threads_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} thread", "other" to "{count} threads"))
+        map["guide_guides_body"] = DesktopString(text = "Every chapter has a guide: what happens, an outline, connections to other passages, study questions, and where Christ appears in the book. Open it from the Library or the Chapter guide button in the reader.")
+        map["guide_guides_title"] = DesktopString(text = "Chapter guides")
+        map["guide_journey_body"] = DesktopString(text = "Your reading lights lanterns along the path. Press play on the scene and walk the trail toward the boats, where Jesus called his first disciples.")
+        map["guide_journey_title"] = DesktopString(text = "Journey")
+        map["guide_listen_body"] = DesktopString(text = "Read aloud uses your device voice today, verse by verse with highlighting. A human-quality voice pack is planned as an optional download.")
+        map["guide_listen_title"] = DesktopString(text = "Listen")
+        map["guide_memory_body"] = DesktopString(text = "Save verses to memory practice from the verse actions, then review them in the Memory section until they stick.")
+        map["guide_memory_title"] = DesktopString(text = "Memorise")
+        map["guide_plans_body"] = DesktopString(text = "Choose a schedule plan, a thematic plan about real life (anxiety, money, grief, prayer), or build your own. Each day shows exactly what to read.")
+        map["guide_plans_title"] = DesktopString(text = "Reading plans")
+        map["guide_position_body"] = DesktopString(text = "Emmaus remembers your exact scroll position in every chapter. Swipe away, open another book, come back days later — you land right where you left off.")
+        map["guide_position_title"] = DesktopString(text = "Your place is kept")
+        map["guide_privacy_body"] = DesktopString(text = "Emmaus is free, offline, and has no accounts, ads, telemetry, or paywall. Your notes stay on your device. An optional donate link lives quietly in Settings and unlocks nothing.")
+        map["guide_privacy_title"] = DesktopString(text = "Free and private")
+        map["guide_reading_body"] = DesktopString(text = "Open any book from the Read tab. Swipe left or right to move between chapters. Tap a verse to study it; long-press a word to look at that exact word.")
+        map["guide_reading_title"] = DesktopString(text = "Reading")
+        map["guide_saved_body"] = DesktopString(text = "Tap a verse, then use the labelled Highlight, Bookmark, and Note buttons. Everything you save lives in the Saved tab, grouped by book, searchable by reference or verse text.")
+        map["guide_saved_title"] = DesktopString(text = "Highlights, bookmarks, notes")
+        map["guide_search_body"] = DesktopString(text = "Search words, phrases, or a reference. Results cover verses, your notes, commentary, and the dictionary, all offline.")
+        map["guide_search_title"] = DesktopString(text = "Search")
+        map["guide_study_body"] = DesktopString(text = "Tap a verse and the study panel opens: save actions first, then the words in the verse, cross references, commentary, and more. Type a reference like John 3:16 in Search or the Study Desk and that verse comes first.")
+        map["guide_study_title"] = DesktopString(text = "Study panel")
+        map["guide_subtitle"] = DesktopString(text = "Everything Emmaus can do, in plain language.")
+        map["guide_themes_body"] = DesktopString(text = "Pick Parchment, Daylight, Sepia, Night, Glass Night, or Dawn Glass in Settings. Glass themes add frosted depth; calm themes stay flat for long reading.")
+        map["guide_themes_title"] = DesktopString(text = "Themes")
+        map["guide_title"] = DesktopString(text = "Feature guide")
+        map["guide_translations_body"] = DesktopString(text = "Emmaus bundles core translations and offers many more free ones as packs. Download only what you want; everything works offline afterwards. First run offers the translation matching your device language.")
+        map["guide_translations_title"] = DesktopString(text = "Translations & packs")
+        map["guide_word_body"] = DesktopString(text = "Long-press any word to see that exact word: its original language, Strong's entry, and how it is used elsewhere. No guessing, no auto-selected words.")
+        map["guide_word_title"] = DesktopString(text = "Word study")
+        map["guides_library_old_body"] = DesktopString(text = "This install's Bible library is too old to contain chapter guides. Update Emmaus, or reinstall it, to refresh the library; your notes and highlights are kept.")
         map["home_all_notes"] = DesktopString(text = "All notes")
         map["home_book_fallback"] = DesktopString(text = "Book")
         map["home_browse_books"] = DesktopString(text = "Browse books")
+        map["home_catch_up_reason"] = DesktopString(args = listOf(DesktopArg("last", "int"), DesktopArg("days", "int")), text = "You left off at chapter {last}, {days} days ago")
+        map["home_catch_up_title"] = DesktopString(text = "Catch up")
         map["home_chapters_in_book"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} chapter in this book", "other" to "{count} chapters in this book"))
         map["home_continue"] = DesktopString(text = "Continue →")
         map["home_continue_reading"] = DesktopString(text = "CONTINUE READING")
@@ -2573,6 +2660,13 @@ internal object DesktopStringsGenerated {
         map["journey_earned"] = DesktopString(text = "Earned")
         map["journey_mark_progress"] = DesktopString(args = listOf(DesktopArg("current", "int"), DesktopArg("target", "int"), DesktopArg("remaining", "int")), text = "{current} of {target} · {remaining} to go")
         map["journey_milestone_remaining"] = DesktopString(args = listOf(DesktopArg("title", "string"), DesktopArg("remaining", "int")), text = "{title} · {remaining} to go")
+        map["journey_movie_back"] = DesktopString(text = "Back to the trail")
+        map["journey_movie_caption"] = DesktopString(text = "Jesus calls his first disciples")
+        map["journey_movie_caption_ref"] = DesktopString(text = "Matthew 4:18–22")
+        map["journey_movie_pause"] = DesktopString(text = "Pause the walk")
+        map["journey_movie_play"] = DesktopString(text = "Walk the path to the boats")
+        map["journey_movie_replay"] = DesktopString(text = "Walk it again")
+        map["journey_movie_skip"] = DesktopString(text = "Skip to the boats")
         map["journey_next_mark"] = DesktopString(text = "Next mark")
         map["journey_reading_log_counts"] = DesktopString(args = listOf(DesktopArg("chaptersRead", "int"), DesktopArg("totalChapters", "int"), DesktopArg("booksFinished", "int"), DesktopArg("booksTotal", "int")), text = "{chaptersRead} of {totalChapters} chapters · {booksFinished} of {booksTotal} books finished")
         map["journey_reading_log_hint"] = DesktopString(text = "Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did elsewhere too. Based on what is recorded on this device.")
@@ -2596,6 +2690,8 @@ internal object DesktopStringsGenerated {
         map["library_packs_title"] = DesktopString(text = "Translations & packs")
         map["library_plans_subtitle"] = DesktopString(text = "Structured readings with reminders and streaks")
         map["library_plans_title"] = DesktopString(text = "Reading plans")
+        map["library_saved_subtitle"] = DesktopString(text = "Your notes, highlights and bookmarks, grouped by book")
+        map["library_saved_title"] = DesktopString(text = "Saved")
         map["library_sermons_subtitle"] = DesktopString(text = "Prepare a sermon from the text, the cross-references and the commentary")
         map["library_sermons_title"] = DesktopString(text = "Sermons")
         map["library_study_desk_subtitle"] = DesktopString(text = "Commentaries by era, beside the text, with search and recently read")
@@ -2758,21 +2854,21 @@ internal object DesktopStringsGenerated {
         map["morph_title"] = DesktopString(text = "Parsing search")
         map["notebook_match_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} match", "other" to "{count} matches"))
         map["notebook_no_bookmarks"] = DesktopString(text = "No bookmarks")
-        map["notebook_no_bookmarks_body"] = DesktopString(text = "Bookmark a verse from the study sheet and it will appear here.")
+        map["notebook_no_bookmarks_body"] = DesktopString(text = "Tap a verse, then choose Bookmark. It will appear here.")
         map["notebook_no_highlights"] = DesktopString(text = "No highlights")
-        map["notebook_no_highlights_body"] = DesktopString(text = "Select a verse, open Notes, and choose a highlight color.")
+        map["notebook_no_highlights_body"] = DesktopString(text = "Tap a verse, then choose Highlight and a colour.")
         map["notebook_no_matches"] = DesktopString(text = "No matches")
         map["notebook_no_matches_notes"] = DesktopString(text = "Try another word or reference.")
         map["notebook_no_matches_ref"] = DesktopString(text = "Try another reference or clear the search.")
         map["notebook_no_notes"] = DesktopString(text = "No notes yet")
-        map["notebook_no_notes_body"] = DesktopString(text = "Open a verse, tap its number, and use the Notes tab.")
+        map["notebook_no_notes_body"] = DesktopString(text = "Tap a verse, then choose Add note.")
         map["notebook_open_reader"] = DesktopString(text = "Open the reader")
         map["notebook_search_hint"] = DesktopString(text = "Note text or a reference like John 1:1")
         map["notebook_search_placeholder"] = DesktopString(text = "Search notes or a reference…")
         map["notebook_summary"] = DesktopString(args = listOf(DesktopArg("notes", "int"), DesktopArg("highlights", "int"), DesktopArg("bookmarks", "int")), text = "{notes} notes · {highlights} highlights · {bookmarks} bookmarks")
         map["notebook_tab_bookmarks"] = DesktopString(text = "Bookmarks")
         map["notebook_tab_highlights"] = DesktopString(text = "Highlights")
-        map["notebook_title"] = DesktopString(text = "Notebook")
+        map["notebook_title"] = DesktopString(text = "Saved")
         map["onboarding_appearance_body"] = DesktopString(text = "Pick a reading theme and text size. Both can be changed later in Settings.")
         map["onboarding_appearance_title"] = DesktopString(text = "Make it yours.")
         map["onboarding_continue"] = DesktopString(text = "Continue")
@@ -2788,6 +2884,11 @@ internal object DesktopStringsGenerated {
         map["onboarding_feature_offline_title"] = DesktopString(text = "Works offline, always")
         map["onboarding_feature_study_body"] = DesktopString(text = "Tap a word for Strong's, morphology and every occurrence.")
         map["onboarding_feature_study_title"] = DesktopString(text = "The study desk is one tap away")
+        map["onboarding_language_body"] = DesktopString(text = "Your device language matches this translation. Download it now and Emmaus will open in it. Nothing downloads without your tap, and it works offline afterwards.")
+        map["onboarding_language_download"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Download {code}")
+        map["onboarding_language_downloading"] = DesktopString(text = "Downloading…")
+        map["onboarding_language_title"] = DesktopString(args = listOf(DesktopArg("name", "string")), text = "Read in your language: {name}")
+        map["onboarding_language_use"] = DesktopString(args = listOf(DesktopArg("code", "string")), text = "Use {code}")
         map["onboarding_library_body"] = DesktopString(text = "The core library ships with the app: KJV with Strong's, the Hebrew Bible, the Greek New Testament, cross-references, commentaries and the lexicons. Add other translations as packs when you want them, from the Packs tab.")
         map["onboarding_library_bsb"] = DesktopString(text = "Berean Standard Bible (default)")
         map["onboarding_library_grk"] = DesktopString(text = "Greek New Testament")
@@ -2940,6 +3041,7 @@ internal object DesktopStringsGenerated {
         map["plans_title"] = DesktopString(text = "Reading Plans")
         map["plans_wisdom_30_name"] = DesktopString(text = "Wisdom Literature in 30 Days")
         map["plans_wisdom_30_subtitle"] = DesktopString(text = "Job, Psalms, Proverbs, Ecclesiastes, Song")
+        map["reader_chapter_guide"] = DesktopString(text = "Chapter guide")
         map["reader_chapter_summary"] = DesktopString(args = listOf(DesktopArg("chapter", "int"), DesktopArg("translation", "string")), text = "Chapter {chapter} · {translation}  ›")
         map["reader_chapter_unavailable"] = DesktopString(text = "Chapter unavailable")
         map["reader_chapter_unavailable_body"] = DesktopString(text = "This chapter is not in the selected translation.")
@@ -2953,12 +3055,15 @@ internal object DesktopStringsGenerated {
         map["reader_previous"] = DesktopString(text = "Previous")
         map["reader_previous_chapter"] = DesktopString(args = listOf(DesktopArg("chapter", "int")), text = "← {chapter}")
         map["reader_select_verse"] = DesktopString(text = "Select verse")
-        map["reader_tap_hint"] = DesktopString(text = "Tap a verse for actions")
-        map["reader_tap_hint_strongs"] = DesktopString(text = "Tap a word for Strong's  ·  tap a verse for actions")
+        map["reader_tap_hint"] = DesktopString(text = "Tap a verse to study · long-press a word")
+        map["reader_tap_hint_strongs"] = DesktopString(text = "Tap a verse to study · long-press a word for Strong's")
         map["reader_translation_entry"] = DesktopString(args = listOf(DesktopArg("short", "string"), DesktopArg("name", "string")), text = "{short} — {name}")
         map["reader_translation_entry_not_installed"] = DesktopString(args = listOf(DesktopArg("short", "string"), DesktopArg("name", "string")), text = "{short} — {name}  · not installed")
+        map["reader_verse_bookmarked"] = DesktopString(text = "bookmarked")
         map["reader_verse_desc"] = DesktopString(args = listOf(DesktopArg("number", "int"), DesktopArg("text", "string")), text = "Verse {number}, {text}")
         map["reader_verse_desc_parallel"] = DesktopString(args = listOf(DesktopArg("number", "int"), DesktopArg("text", "string"), DesktopArg("code", "string"), DesktopArg("parallel", "string")), text = "Verse {number}, {text}. {code}: {parallel}")
+        map["reader_verse_has_note"] = DesktopString(text = "has a note")
+        map["reader_verse_highlighted"] = DesktopString(text = "highlighted")
         map["reading_log_add_reading"] = DesktopString(text = "Add reading…")
         map["reading_log_added_notice"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("date", "string")), text = "Added {reference} on {date}.")
         map["reading_log_already_notice"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("date", "string")), text = "{reference} is already in your log for {date}.")
@@ -3185,7 +3290,9 @@ internal object DesktopStringsGenerated {
         map["settings_study_text_size_hint"] = DesktopString(text = "Panels, commentary and notes")
         map["settings_support_note"] = DesktopString(text = "Emmaus is free, offline, and has no ads or accounts. If it helps you, you can support its work — nothing is locked behind it.")
         map["settings_support_project"] = DesktopString(text = "Support the project")
+        map["settings_theme_dawn"] = DesktopString(text = "Dawn Glass")
         map["settings_theme_daylight"] = DesktopString(text = "Daylight")
+        map["settings_theme_glass"] = DesktopString(text = "Glass Night")
         map["settings_theme_night"] = DesktopString(text = "Night")
         map["settings_theme_parchment"] = DesktopString(text = "Parchment")
         map["settings_theme_sepia"] = DesktopString(text = "Sepia")
@@ -3286,6 +3393,7 @@ internal object DesktopStringsGenerated {
         map["study_macarthur_note"] = DesktopString(text = "MacArthur's study notes are copyrighted and are linked, not bundled.")
         map["study_mentioned_in_notes"] = DesktopString(text = "Mentioned in your notes")
         map["study_no_interlinear"] = DesktopString(text = "No interlinear data for this verse.")
+        map["study_no_lexicon_entry"] = DesktopString(args = listOf(DesktopArg("id", "string")), text = "No lexicon entry for {id}.")
         map["study_not_tagged"] = DesktopString(text = "This translation is not tagged with Strong's numbers. Open KJV to study the original words.")
         map["study_note_placeholder"] = DesktopString(text = "What do you see?")
         map["study_occurrences"] = DesktopString(text = "Occurrences")
@@ -3296,8 +3404,8 @@ internal object DesktopStringsGenerated {
         map["study_saved_automatically"] = DesktopString(text = "Saved automatically on this device.")
         map["study_strongs_kjv_only"] = DesktopString(text = "Strong's numbers are available in KJV.")
         map["study_tags"] = DesktopString(text = "Tags")
-        map["study_tap_a_word"] = DesktopString(text = "Tap a word")
-        map["study_tap_a_word_body"] = DesktopString(text = "Select any word in the text to look it up in the dictionary and see where else it occurs.")
+        map["study_tap_a_word"] = DesktopString(text = "Pick a word")
+        map["study_tap_a_word_body"] = DesktopString(text = "Long-press any word in the text, or pick one from Words in this verse below, to look it up exactly.")
         map["study_theologian_bible_hub"] = DesktopString(text = "Parallel commentaries & lexicons")
         map["study_theologian_desiring_god"] = DesktopString(text = "John Piper sermons & articles")
         map["study_theologian_ligonier"] = DesktopString(text = "R.C. Sproul teaching")
@@ -3329,10 +3437,10 @@ internal object DesktopStringsGenerated {
         map["update_download_install"] = DesktopString(text = "Download & install")
         map["verse_actions_add_note"] = DesktopString(text = "Add a note")
         map["verse_actions_copy_verse"] = DesktopString(text = "Copy verse")
+        map["verse_actions_edit_note"] = DesktopString(text = "Edit note")
         map["verse_actions_highlight"] = DesktopString(text = "Highlight")
         map["verse_actions_memorise"] = DesktopString(text = "Memorise")
         map["verse_actions_remove_bookmark"] = DesktopString(text = "Remove bookmark")
-        map["verse_actions_remove_highlight"] = DesktopString(text = "Remove highlight")
         map["verse_actions_remove_memorise"] = DesktopString(text = "Remove from memory practice")
         map["verse_actions_study"] = DesktopString(text = "Study this verse")
         map["verse_actions_verse_copied"] = DesktopString(text = "Verse copied")

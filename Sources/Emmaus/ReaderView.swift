@@ -327,10 +327,7 @@ struct ReaderView: View {
             // Reopen where the chapter was left, not at verse 1.
             .task(id: "\(app.bookId)-\(app.chapter)") {
                 try? await Task.sleep(nanoseconds: 80_000_000)
-                if app.suppressResumeOnce {
-                    app.suppressResumeOnce = false
-                    proxy.scrollTo("top", anchor: .top)
-                } else if let verse = app.savedVerse(book: app.bookId, chapter: app.chapter) {
+                if let verse = app.savedVerse(book: app.bookId, chapter: app.chapter) {
                     proxy.scrollTo("verse-\(verse)", anchor: .top)
                 } else if let pos = user.readingPosition(book: app.bookId, chapter: app.chapter), pos.0 > 0 {
                     proxy.scrollTo("verse-\(pos.0)", anchor: .top)
@@ -544,9 +541,11 @@ struct VerseBlock: View {
                     serif: serif,
                     showStrongs: showStrongs,
                     showRedLetter: showRedLetter,
-                    onTap: {
-                        if run.isVerseNumber { onSelect() }
-                        else { onWord(run) }
+                    // Tap selects the verse; word selection is deliberate
+                    // (long-press), so a verse tap never auto-selects a word.
+                    onTap: { onSelect() },
+                    onLongPress: {
+                        if !run.isVerseNumber { onWord(run) }
                     }
                 )
             }
@@ -731,6 +730,7 @@ struct WordChip: View {
     let showStrongs: Bool
     let showRedLetter: Bool
     let onTap: () -> Void
+    var onLongPress: () -> Void = {}
 
     @State private var hovering = false
 
@@ -753,6 +753,7 @@ struct WordChip: View {
             )
             .onHover { hovering = $0 }
             .onTapGesture(perform: onTap)
+            .onLongPressGesture(perform: onLongPress)
             .help(run.strongs.isEmpty ? "" : run.strongs.joined(separator: " · "))
     }
 

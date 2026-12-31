@@ -108,7 +108,9 @@ fun SettingsSheet(vm: AppViewModel) {
         Triple("parchment", stringResource(R.string.settings_theme_parchment), Color(0xFFF4EFE5)),
         Triple("light", stringResource(R.string.settings_theme_daylight), Color(0xFFFBFBFD)),
         Triple("sepia", stringResource(R.string.settings_theme_sepia), Color(0xFFF0E5CC)),
-        Triple("night", stringResource(R.string.settings_theme_night), Color(0xFF14161A))
+        Triple("night", stringResource(R.string.settings_theme_night), Color(0xFF14161A)),
+        Triple("glass", stringResource(R.string.settings_theme_glass), Color(0xFF1B2745)),
+        Triple("dawn", stringResource(R.string.settings_theme_dawn), Color(0xFFF9EEDC))
     )
 
     ModalBottomSheet(
@@ -521,6 +523,16 @@ fun SettingsSheet(vm: AppViewModel) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.settings_export_data), fontSize = 11.sp)
+            }
+            Spacer(Modifier.height(6.dp))
+            OutlinedButton(
+                onClick = {
+                    vm.settingsOpen = false
+                    vm.screen = com.btaylor.emmaus.Screen.GUIDE
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.guide_title), fontSize = 11.sp)
             }
             Spacer(Modifier.height(6.dp))
             OutlinedButton(

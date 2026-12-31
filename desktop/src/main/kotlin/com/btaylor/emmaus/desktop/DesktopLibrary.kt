@@ -137,8 +137,12 @@ object DesktopLibrary {
             val file = File(raw).let { if (it.isAbsolute) it else File(workingDir, raw) }
             return Resolution(file, file.takeIf { isSqliteDatabase(it) })
         }
+        // A pre-guides library (no chapter_guides table) is stale: skipping
+        // it sends the user to first-run, which downloads the current
+        // library, instead of silently keeping empty chapter guides
+        // forever. Explicit paths above are respected as-is.
         val existing = candidates(home, resourcesDir, workingDir, osName, env)
-            .firstOrNull { isSqliteDatabase(it) }
+            .firstOrNull { isSqliteDatabase(it) && hasGuideTables(it) }
         return Resolution(null, existing)
     }
 
@@ -153,6 +157,20 @@ object DesktopLibrary {
             }
         }.getOrDefault(false)
     }
+
+    /** True when [file] contains chapter-guide rows (current library). */
+    fun hasGuideTables(file: File): Boolean = runCatching {
+        java.sql.DriverManager.getConnection(
+            "jdbc:sqlite:file:${file.absolutePath}?mode=ro"
+        ).use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery(
+                    "SELECT (SELECT COUNT(*) FROM chapter_guides) + " +
+                        "(SELECT COUNT(*) FROM book_guides)"
+                ).use { rs -> rs.next() && rs.getInt(1) > 0 }
+            }
+        }
+    }.getOrDefault(false)
 
     private fun formatMegabytes(bytes: Long): String =
         DesktopStrings.megabytes(bytes, fractionDigits = 0)

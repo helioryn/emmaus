@@ -4755,6 +4755,99 @@
         "other": "{count} fils"
       }
     },
+    "guide_guides_body": {
+      "text": "Chaque chapitre a un guide : ce qui se passe, plan, connexions, questions et le Christ dans le livre."
+    },
+    "guide_guides_title": {
+      "text": "Guides de chapitres"
+    },
+    "guide_journey_body": {
+      "text": "Ta lecture allume des lanternes le long du chemin. Appuie sur lecture et marche vers les barques, où Jésus a appelé ses premiers disciples."
+    },
+    "guide_journey_title": {
+      "text": "Voyage"
+    },
+    "guide_listen_body": {
+      "text": "La lecture à voix haute utilise aujourd'hui la voix de ton appareil, verset par verset. Un pack de voix humaine est prévu en téléchargement optionnel."
+    },
+    "guide_listen_title": {
+      "text": "Écouter"
+    },
+    "guide_memory_body": {
+      "text": "Enregistre des versets à pratiquer et révise-les dans la section Mémoire."
+    },
+    "guide_memory_title": {
+      "text": "Mémoriser"
+    },
+    "guide_plans_body": {
+      "text": "Choisis un plan calendrier, un plan thématique sur la vraie vie ou crée le tien."
+    },
+    "guide_plans_title": {
+      "text": "Plans de lecture"
+    },
+    "guide_position_body": {
+      "text": "Emmaus retient ta position exacte dans chaque chapitre. Reviens des jours plus tard, tu atterris exactement où tu t'étais arrêté."
+    },
+    "guide_position_title": {
+      "text": "Ta place est gardée"
+    },
+    "guide_privacy_body": {
+      "text": "Emmaus est gratuit, hors ligne, sans comptes, publicité, télémétrie ni paywall. Tes notes restent sur ton appareil."
+    },
+    "guide_privacy_title": {
+      "text": "Gratuit et privé"
+    },
+    "guide_reading_body": {
+      "text": "Ouvre un livre depuis l'onglet Lire. Balaye à gauche ou à droite pour changer de chapitre. Touche un verset pour l'étudier ; appuie longuement sur un mot pour voir ce mot exact."
+    },
+    "guide_reading_title": {
+      "text": "Lecture"
+    },
+    "guide_saved_body": {
+      "text": "Touche un verset et utilise les boutons étiquetés. Tout est dans l'onglet Enregistré, groupé par livre et cherchable."
+    },
+    "guide_saved_title": {
+      "text": "Surlignages, signets, notes"
+    },
+    "guide_search_body": {
+      "text": "Cherche des mots, des phrases ou une référence. Résultats : versets, tes notes, commentaire et dictionnaire, tout hors ligne."
+    },
+    "guide_search_title": {
+      "text": "Recherche"
+    },
+    "guide_study_body": {
+      "text": "Touche un verset et le panneau s'ouvre : d'abord enregistrer, puis les mots, références croisées, commentaire et plus. Tape une référence comme Jean 3:16 et ce verset vient en premier."
+    },
+    "guide_study_title": {
+      "text": "Panneau d'étude"
+    },
+    "guide_subtitle": {
+      "text": "Tout ce qu'Emmaus peut faire, en langage simple."
+    },
+    "guide_themes_body": {
+      "text": "Choisis Parchemin, Lumière du jour, Sépia, Nuit, Nuit de verre ou Verre de l'aube dans les Réglages."
+    },
+    "guide_themes_title": {
+      "text": "Thèmes"
+    },
+    "guide_title": {
+      "text": "Guide des fonctions"
+    },
+    "guide_translations_body": {
+      "text": "Emmaus inclut des traductions centrales et en offre beaucoup d'autres gratuites en packs. Télécharge seulement ce que tu veux ; tout fonctionne hors ligne ensuite."
+    },
+    "guide_translations_title": {
+      "text": "Traductions et packs"
+    },
+    "guide_word_body": {
+      "text": "Appuie longuement sur un mot pour voir ce mot exact : langue d'origine, entrée Strong et autres usages."
+    },
+    "guide_word_title": {
+      "text": "Étude de mot"
+    },
+    "guides_library_old_body": {
+      "text": "La bibliothèque de cette installation est trop ancienne pour les guides. Mets à jour ou réinstalle Emmaus ; tes notes et surlignages sont conservés."
+    },
     "home_all_notes": {
       "text": "Toutes les notes"
     },
@@ -4763,6 +4856,22 @@
     },
     "home_browse_books": {
       "text": "Parcourir les livres"
+    },
+    "home_catch_up_reason": {
+      "args": [
+        {
+          "name": "last",
+          "type": "int"
+        },
+        {
+          "name": "days",
+          "type": "int"
+        }
+      ],
+      "text": "Tu t'étais arrêté au chapitre {last}, il y a {days} jours"
+    },
+    "home_catch_up_title": {
+      "text": "Rattraper"
     },
     "home_chapters_in_book": {
       "args": [
@@ -4991,6 +5100,27 @@
       ],
       "text": "{title} · encore {remaining}"
     },
+    "journey_movie_back": {
+      "text": "Retour au chemin"
+    },
+    "journey_movie_caption": {
+      "text": "Jésus appelle ses premiers disciples"
+    },
+    "journey_movie_caption_ref": {
+      "text": "Matthieu 4:18–22"
+    },
+    "journey_movie_pause": {
+      "text": "Pause"
+    },
+    "journey_movie_play": {
+      "text": "Lire le chemin"
+    },
+    "journey_movie_replay": {
+      "text": "Rejouer"
+    },
+    "journey_movie_skip": {
+      "text": "Passer"
+    },
     "journey_next_mark": {
       "text": "Prochaine marque"
     },
@@ -5114,6 +5244,12 @@
     },
     "library_plans_title": {
       "text": "Plans de lecture"
+    },
+    "library_saved_subtitle": {
+      "text": "Notes, surlignages et signets, groupés par livre"
+    },
+    "library_saved_title": {
+      "text": "Enregistré"
     },
     "library_sermons_subtitle": {
       "text": "Préparez un sermon à partir du texte, des références croisées et du commentaire"
@@ -5871,6 +6007,39 @@
     "onboarding_feature_study_title": {
       "text": "Le bureau d’étude à un geste"
     },
+    "onboarding_language_body": {
+      "text": "La langue de ton appareil correspond à cette traduction. Télécharge-la maintenant et Emmaus s'ouvrira dedans. Rien ne se télécharge sans ton geste, et tout fonctionne hors ligne ensuite."
+    },
+    "onboarding_language_download": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "Télécharger {code}"
+    },
+    "onboarding_language_downloading": {
+      "text": "Téléchargement…"
+    },
+    "onboarding_language_title": {
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "text": "Lire dans ta langue : {name}"
+    },
+    "onboarding_language_use": {
+      "args": [
+        {
+          "name": "code",
+          "type": "string"
+        }
+      ],
+      "text": "Utiliser {code}"
+    },
     "onboarding_library_body": {
       "text": "La bibliothèque principale est livrée avec l’application : KJV avec Strong, la Bible hébraïque, le Nouveau Testament grec, les références croisées, les commentaires et les lexiques. Ajoutez d’autres traductions en packs quand vous voulez, depuis l’onglet Packs."
     },
@@ -6416,6 +6585,9 @@
     "plans_wisdom_30_subtitle": {
       "text": "Job, Psaumes, Proverbes, Ecclésiaste, Cantique des cantiques"
     },
+    "reader_chapter_guide": {
+      "text": "Guide du chapitre"
+    },
     "reader_chapter_summary": {
       "args": [
         {
@@ -6515,6 +6687,9 @@
       ],
       "text": "{short} — {name}  ·  non installée"
     },
+    "reader_verse_bookmarked": {
+      "text": "avec signet"
+    },
     "reader_verse_desc": {
       "args": [
         {
@@ -6548,6 +6723,12 @@
         }
       ],
       "text": "Verset {number}, {text}. {code} : {parallel}"
+    },
+    "reader_verse_has_note": {
+      "text": "a une note"
+    },
+    "reader_verse_highlighted": {
+      "text": "surligné"
     },
     "reading_log_add_reading": {
       "text": "Ajouter une lecture…"
@@ -7489,8 +7670,14 @@
     "settings_support_project": {
       "text": "Soutenir le projet"
     },
+    "settings_theme_dawn": {
+      "text": "Verre de l'aube"
+    },
     "settings_theme_daylight": {
       "text": "Lumière du jour"
+    },
+    "settings_theme_glass": {
+      "text": "Nuit de verre"
     },
     "settings_theme_night": {
       "text": "Nuit"
@@ -7948,6 +8135,15 @@
     "study_no_interlinear": {
       "text": "Aucune donnée interlinéaire pour ce verset."
     },
+    "study_no_lexicon_entry": {
+      "args": [
+        {
+          "name": "id",
+          "type": "string"
+        }
+      ],
+      "text": "Aucune entrée de lexique pour {id}."
+    },
     "study_not_tagged": {
       "text": "Cette traduction n’est pas étiquetée avec les numéros Strong. Ouvrez la KJV pour étudier les mots originaux."
     },
@@ -8127,6 +8323,9 @@
     "verse_actions_copy_verse": {
       "text": "Copier le verset"
     },
+    "verse_actions_edit_note": {
+      "text": "Modifier la note"
+    },
     "verse_actions_highlight": {
       "text": "Surligner"
     },
@@ -8135,9 +8334,6 @@
     },
     "verse_actions_remove_bookmark": {
       "text": "Retirer le marque-page"
-    },
-    "verse_actions_remove_highlight": {
-      "text": "Retirer le surlignage"
     },
     "verse_actions_remove_memorise": {
       "text": "Retirer de l'entraînement à la mémorisation"

@@ -182,6 +182,10 @@ data class TopicEntry(
 data class WordRun(
     val text: String,
     val strongs: List<String> = emptyList(),
+    /** Morphology codes aligned with [strongs], from the tapped token itself. */
+    val morph: List<String> = emptyList(),
+    /** Index of the source token in the verse; distinguishes repeated occurrences. */
+    val tokenIndex: Int = -1,
     val red: Boolean = false,
     val italic: Boolean = false,
     val heading: Boolean = false,

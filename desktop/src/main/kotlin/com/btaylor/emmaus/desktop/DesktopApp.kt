@@ -237,7 +237,6 @@ private fun DesktopMainContent(
     }
 
     var screen by remember { mutableStateOf(DesktopScreen.HOME) }
-    var suppressResume by remember { mutableStateOf(false) }
     var translationCode by remember { mutableStateOf(initialPosition.translationCode) }
     var bookId by remember { mutableStateOf(initialPosition.book) }
     var chapter by remember { mutableStateOf(initialPosition.chapter) }
@@ -333,7 +332,6 @@ private fun DesktopMainContent(
     }
 
     fun open(book: Int, ch: Int, verse: Int? = null) {
-        suppressResume = false
         navGeneration.value++
         bookId = book
         chapter = ch
@@ -383,7 +381,6 @@ private fun DesktopMainContent(
     }
 
     fun applyHistoryEntry(entry: PassageHistory.Entry) {
-        suppressResume = false
         bookId = entry.book
         chapter = entry.chapter
         selectedVerse = entry.verse
@@ -655,10 +652,7 @@ private fun DesktopMainContent(
                             canGoForward = canGoForward,
                             onBack = { passageHistory.back()?.let { applyHistoryEntry(it) } },
                             onForward = { passageHistory.forward()?.let { applyHistoryEntry(it) } },
-                            onToggleReadAloud = { toggleChapterSpeech() },
-                            suppressResume = suppressResume,
-                            onSuppressResume = { suppressResume = true },
-                            onConsumedSuppress = { suppressResume = false }
+                            onToggleReadAloud = { toggleChapterSpeech() }
                         )
                         DesktopScreen.STUDY -> androidx.compose.runtime.key(studyRequest) {
                             DesktopStudyScreen(
@@ -982,10 +976,7 @@ private fun Reader(
     canGoForward: Boolean,
     onBack: () -> Unit,
     onForward: () -> Unit,
-    onToggleReadAloud: () -> Unit,
-    suppressResume: Boolean = false,
-    onSuppressResume: () -> Unit = {},
-    onConsumedSuppress: () -> Unit = {}
+    onToggleReadAloud: () -> Unit
 ) {
     val c = Emmaus.colors
     var bookMenu by remember { mutableStateOf(false) }
@@ -1108,13 +1099,16 @@ private fun Reader(
             return@LaunchedEffect
         }
         restored = false
-        if (suppressResume) {
-            listState.scrollToItem(0)
-            onConsumedSuppress()
+        // Every chapter remembers exactly where the reader left it;
+        // next/previous returns to that mark instead of the top.
+        val pos = store.readingPosition(bookId, chapter)
+        if (pos != null) {
+            listState.scrollToItem(
+                pos.first.coerceIn(0, data.verses.size + 1),
+                pos.second.coerceAtLeast(0)
+            )
         } else {
-            val pos = store.readingPosition(bookId, chapter)
-            if (pos != null) listState.scrollToItem(pos.first, pos.second)
-            else listState.scrollToItem(0)
+            listState.scrollToItem(0)
         }
         restored = true
     }
@@ -1380,7 +1374,6 @@ private fun Reader(
             ) {
                 if (chapter > 1) onChapter(chapter - 1)
                 else if (bookId > 1) onOpen(bookId - 1, bible.book(bookId - 1)?.chapters ?: 1, null)
-                onSuppressResume()
             }
             ChapterStepButton(
                 glyph = "›",
@@ -1389,7 +1382,6 @@ private fun Reader(
             ) {
                 if (chapter < (book?.chapters ?: 1)) onChapter(chapter + 1)
                 else if (bookId < 66) onOpen(bookId + 1, 1, null)
-                onSuppressResume()
             }
         }
         SpeechStatusNotice(

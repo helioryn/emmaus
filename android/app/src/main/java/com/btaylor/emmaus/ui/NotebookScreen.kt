@@ -17,9 +17,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.IosShare
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
 import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
+import com.btaylor.emmaus.data.NotebookOrganizer
 import com.btaylor.emmaus.data.SermonNotes
 import com.btaylor.emmaus.data.refLabel
 
@@ -62,6 +65,7 @@ fun NotebookScreen(vm: AppViewModel) {
     var tab by remember { mutableStateOf(0) }
     var query by remember { mutableStateOf("") }
     var selectedTag by remember { mutableStateOf<String?>(null) }
+    var selectedColor by remember { mutableStateOf<Int?>(null) }
     val tabs = listOf(
         stringResource(R.string.common_notes),
         stringResource(R.string.notebook_tab_highlights),
@@ -69,7 +73,7 @@ fun NotebookScreen(vm: AppViewModel) {
     )
 
     val tags = vm.user.allTags
-    val filtering = query.isNotBlank() || selectedTag != null
+    val filtering = query.isNotBlank() || selectedTag != null || selectedColor != null
     val noteKeys = vm.user.noteKeys()
     val highlightKeys = vm.user.highlightKeys()
     val bookmarkKeys = vm.user.bookmarkKeys()
@@ -78,8 +82,11 @@ fun NotebookScreen(vm: AppViewModel) {
         val tagged = selectedTag == null || vm.user.tags(b, ch, v).contains(selectedTag)
         tagged && (query.isBlank() || noteMatches(vm, key, query))
     }
-    val visibleHighlights = if (filtering) highlightKeys.filter { refMatches(vm, it, query) } else highlightKeys
-    val visibleBookmarks = if (filtering) bookmarkKeys.filter { refMatches(vm, it, query) } else bookmarkKeys
+    val visibleHighlights = highlightKeys.filter { key ->
+        (selectedColor == null || vm.user.highlights[key] == selectedColor) &&
+            savedMatches(vm, key, query)
+    }
+    val visibleBookmarks = bookmarkKeys.filter { savedMatches(vm, it, query) }
     val matchCount = when (tab) {
         0 -> visibleNotes.size
         1 -> visibleHighlights.size
@@ -118,8 +125,13 @@ fun NotebookScreen(vm: AppViewModel) {
             containerColor = c.background,
             contentColor = c.accent
         ) {
+            val counts = listOf(noteKeys.size, highlightKeys.size, bookmarkKeys.size)
             tabs.forEachIndexed { index, title ->
-                Tab(selected = tab == index, onClick = { tab = index }, text = { Text(title, fontSize = 11.sp) })
+                Tab(
+                    selected = tab == index,
+                    onClick = { tab = index },
+                    text = { Text("$title (${counts[index]})", fontSize = 11.sp) }
+                )
             }
         }
 
@@ -158,7 +170,7 @@ fun NotebookScreen(vm: AppViewModel) {
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .clickable { query = "" }
+                            .clickable { query = ""; selectedTag = null; selectedColor = null }
                             .padding(horizontal = 6.dp, vertical = 4.dp)
                     )
                 }
@@ -177,6 +189,33 @@ fun NotebookScreen(vm: AppViewModel) {
                 tags.forEach { tag ->
                     TagChip(tag, selectedTag == tag) {
                         selectedTag = if (selectedTag == tag) null else tag
+                    }
+                }
+            }
+        }
+
+        if (tab == 1) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 14.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TagChip(stringResource(R.string.common_action_all), selectedColor == null) {
+                    selectedColor = null
+                }
+                val names = listOf(
+                    stringResource(R.string.study_color_amber),
+                    stringResource(R.string.study_color_rose),
+                    stringResource(R.string.study_color_sage),
+                    stringResource(R.string.study_color_sky),
+                    stringResource(R.string.study_color_lilac)
+                )
+                names.forEachIndexed { index, name ->
+                    TagChip(name, selectedColor == index) {
+                        selectedColor = if (selectedColor == index) null else index
                     }
                 }
             }
@@ -202,6 +241,15 @@ private fun refMatches(vm: AppViewModel, key: String, query: String): Boolean {
     val parsed = vm.parseReference(trimmed) ?: return false
     val (book, chapter, verse) = parsed
     return book == b && chapter == ch && (verse == null || verse == v)
+}
+
+/** Highlights/bookmarks are findable by reference and by the verse's own words. */
+private fun savedMatches(vm: AppViewModel, key: String, query: String): Boolean {
+    if (query.isBlank()) return true
+    if (refMatches(vm, key, query)) return true
+    val (b, ch, v) = vm.user.parseKey(key) ?: return false
+    val text = vm.bible.verseText(vm.translationCode, b, ch, v) ?: return false
+    return text.contains(query.trim(), ignoreCase = true)
 }
 
 private fun noteMatches(vm: AppViewModel, key: String, query: String): Boolean {
@@ -234,7 +282,9 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        items(keys) { key ->
+        NotebookOrganizer.groupByBook(keys).forEach { (book, bookKeys) ->
+            item(key = "book-$book") { BookGroupHeader(vm, book, bookKeys.size) }
+            items(bookKeys) { key ->
             val (b, ch, v) = vm.user.parseKey(key) ?: return@items
             val body = vm.user.notes[key] ?: return@items
             val sermonTitles = sermonBacklinks[key].orEmpty()
@@ -255,6 +305,15 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
                     Text(refLabel(vm.bible.book(b), ch, v), color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text(body, color = c.ink.copy(alpha = 0.9f), fontSize = 12.sp, fontFamily = ReadingFont, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    val rowTags = vm.user.tags(b, ch, v)
+                    if (rowTags.isNotEmpty()) {
+                        Text(
+                            rowTags.joinToString("  ") { "#$it" },
+                            color = c.muted,
+                            fontSize = 9.5.sp,
+                            modifier = Modifier.padding(top = 3.dp)
+                        )
+                    }
                     if (sermonTitles.isNotEmpty()) {
                         Text(
                             stringResource(R.string.sermon_notes_in_notebook, sermonTitles.joinToString(", ")),
@@ -272,7 +331,27 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
                     )
                 }
             }
+            }
         }
+    }
+}
+
+@Composable
+private fun BookGroupHeader(vm: AppViewModel, book: Int, count: Int) {
+    val c = Emmaus.colors
+    Row(
+        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            vm.bible.book(book)?.name ?: "",
+            color = c.ink,
+            fontFamily = ReadingFont,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(Modifier.width(6.dp))
+        Text("$count", color = c.muted, fontSize = 10.sp)
     }
 }
 
@@ -299,7 +378,9 @@ private fun HighlightsList(vm: AppViewModel, keys: List<String>, filtering: Bool
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        items(keys) { key ->
+        NotebookOrganizer.groupByBook(keys).forEach { (book, bookKeys) ->
+            item(key = "book-$book") { BookGroupHeader(vm, book, bookKeys.size) }
+            items(bookKeys) { key ->
             val (b, ch, v) = vm.user.parseKey(key) ?: return@items
             val colorIndex = vm.user.highlights[key] ?: return@items
             val text = vm.bible.verseText(vm.translationCode, b, ch, v) ?: ""
@@ -320,6 +401,16 @@ private fun HighlightsList(vm: AppViewModel, keys: List<String>, filtering: Bool
                     Text(refLabel(vm.bible.book(b), ch, v), color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
                     Text(text, color = c.ink.copy(alpha = 0.88f), fontSize = 12.sp, fontFamily = ReadingFont, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+                Text(
+                    stringResource(R.string.desktop_notebook_remove_action),
+                    color = c.muted,
+                    fontSize = 10.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { vm.user.setHighlight(b, ch, v, null) }
+                        .padding(horizontal = 6.dp, vertical = 6.dp)
+                )
+            }
             }
         }
     }
@@ -348,7 +439,9 @@ private fun BookmarksList(vm: AppViewModel, keys: List<String>, filtering: Boole
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        items(keys) { key ->
+        NotebookOrganizer.groupByBook(keys).forEach { (book, bookKeys) ->
+            item(key = "book-$book") { BookGroupHeader(vm, book, bookKeys.size) }
+            items(bookKeys) { key ->
             val (b, ch, v) = vm.user.parseKey(key) ?: return@items
             val text = vm.bible.verseText(vm.translationCode, b, ch, v) ?: ""
             Row(
@@ -360,12 +453,30 @@ private fun BookmarksList(vm: AppViewModel, keys: List<String>, filtering: Boole
                         vm.open(b, ch, v)
                         vm.screen = Screen.READ
                     }
-                    .padding(12.dp)
+                    .padding(12.dp),
+                verticalAlignment = Alignment.Top
             ) {
+                Icon(
+                    Icons.Filled.Bookmark,
+                    contentDescription = null,
+                    tint = c.accent,
+                    modifier = Modifier.width(16.dp).height(16.dp)
+                )
+                Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
                     Text(refLabel(vm.bible.book(b), ch, v), color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
                     Text(text, color = c.ink.copy(alpha = 0.88f), fontSize = 12.sp, fontFamily = ReadingFont, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+                Text(
+                    stringResource(R.string.desktop_notebook_remove_action),
+                    color = c.muted,
+                    fontSize = 10.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { vm.user.toggleBookmark(b, ch, v) }
+                        .padding(horizontal = 6.dp, vertical = 6.dp)
+                )
+            }
             }
         }
     }

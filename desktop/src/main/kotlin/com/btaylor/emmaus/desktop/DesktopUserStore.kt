@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.btaylor.emmaus.data.ActivityDay
 import com.btaylor.emmaus.data.Book
+import com.btaylor.emmaus.data.CatchUp
 import com.btaylor.emmaus.data.BookNote
 import com.btaylor.emmaus.data.GuidedPath
 import com.btaylor.emmaus.data.GuidedPaths
@@ -1067,40 +1068,13 @@ class DesktopUserStore(private val file: File = defaultFile()) {
     }
 
     /**
-     * Chapters that have not been read in the last [days] days (or never read),
-     * for catch-up. Includes history entries older than [days] days, plus unread
-     * chapters of books the reader has started (when [books] supplies chapter
-     * counts). [today] is injectable for tests.
+     * Bounded, meaningful "Catch up" rows: stalled in-progress books only.
+     * See [CatchUp] for the selection rules.
      */
-    fun chaptersNotReadSince(
-        days: Int,
+    fun catchUp(
         books: List<Book> = emptyList(),
         today: LocalDate = LocalDate.now()
-    ): List<Pair<Int, Int>> {
-        val cutoff = today.minusDays(days.toLong())
-        val out = linkedSetOf<Pair<Int, Int>>()
-        for ((key, ts) in history) {
-            val parts = key.split("-")
-            if (parts.size != 2) continue
-            val bookId = parts[0].toIntOrNull() ?: continue
-            val chapter = parts[1].toIntOrNull() ?: continue
-            val date = Instant.ofEpochMilli(ts).atZone(ZoneId.systemDefault()).toLocalDate()
-            if (date.isBefore(cutoff)) out += bookId to chapter
-        }
-        val readBooks = history.keys.mapNotNull { key ->
-            val parts = key.split("-")
-            if (parts.size != 2) null else parts[0].toIntOrNull()
-        }.toSet()
-        for (bookId in readBooks) {
-            val book = books.firstOrNull { it.id == bookId }
-            val total = book?.chapters ?: 0
-            val read = readChapters(bookId)
-            for (ch in 1..total) {
-                if (ch !in read) out += bookId to ch
-            }
-        }
-        return out.toList().sortedWith(compareBy({ it.first }, { it.second }))
-    }
+    ): List<CatchUp.Row> = CatchUp.select(history, books, today)
 
     private fun historyPairs(): List<Pair<Int, Int>> =
         history.keys.mapNotNull { key ->

@@ -81,6 +81,74 @@ OPEN_TRANS = [
         "© 2023-2025 İsmail Serinken and eBible.org, CC BY-ND. https://ebible.org/turytc/",
         "vpl",
     ),
+    # Indian Revised Version family (Bridge Connectivity Solutions),
+    # CC BY-SA 4.0, verified on each eBible.org details page 2026-12-31.
+    (
+        "HIN", "hin2017", "Hindi Indian Revised Version (IRV)", "IRV", "Hindi", "hi",
+        "2019", "CC BY-SA 4.0", "ltr", 151,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/hin2017/",
+        "usfm",
+    ),
+    (
+        "BEN", "benirv", "Bengali Indian Revised Version (IRV)", "IRV", "Bengali", "bn",
+        "2019", "CC BY-SA 4.0", "ltr", 152,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/benirv/",
+        "usfm",
+    ),
+    (
+        "TAM", "tam2017", "Tamil Indian Revised Version (IRV)", "IRV", "Tamil", "ta",
+        "2019", "CC BY-SA 4.0", "ltr", 153,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/tam2017/",
+        "usfm",
+    ),
+    (
+        "TEL", "tel2017", "Telugu Indian Revised Version (IRV)", "IRV", "Telugu", "te",
+        "2019", "CC BY-SA 4.0", "ltr", 154,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/tel2017/",
+        "usfm",
+    ),
+    (
+        "MAL", "mal", "Malayalam Indian Revised Version (IRV)", "IRV", "Malayalam", "ml",
+        "2019", "CC BY-SA 4.0", "ltr", 155,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/mal/",
+        "usfm",
+    ),
+    (
+        "KAN", "kanirv", "Kannada Indian Revised Version (IRV)", "IRV", "Kannada", "kn",
+        "2019", "CC BY-SA 4.0", "ltr", 156,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/kanirv/",
+        "usfm",
+    ),
+    (
+        "MAR", "mar", "Marathi Indian Revised Version (IRV)", "IRV", "Marathi", "mr",
+        "2019", "CC BY-SA 4.0", "ltr", 157,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/mar/",
+        "usfm",
+    ),
+    (
+        "GUJ", "guj2017", "Gujarati Indian Revised Version (IRV)", "IRV", "Gujarati", "gu",
+        "2019", "CC BY-SA 4.0", "ltr", 158,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/guj2017/",
+        "usfm",
+    ),
+    (
+        "PAN", "pan", "Punjabi Indian Revised Version (IRV)", "IRV", "Punjabi", "pa",
+        "2019", "CC BY-SA 4.0", "ltr", 159,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/pan/",
+        "usfm",
+    ),
+    (
+        "ORY", "ory", "Oriya Indian Revised Version (IRV)", "IRV", "Oriya", "or",
+        "2019", "CC BY-SA 4.0", "ltr", 160,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/ory/",
+        "usfm",
+    ),
+    (
+        "ASM", "asmfb", "Assamese Indian Revised Version (IRV)", "IRV", "Assamese", "as",
+        "2019", "CC BY-SA 4.0", "ltr", 161,
+        "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/asmfb/",
+        "usfm",
+    ),
 ]
 
 # VPL exports use a few different USFM book codes from the USFM zip.

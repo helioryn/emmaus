@@ -10,6 +10,7 @@ cd "$(dirname "$0")"
 
 DB="Resources/bible.db"
 DEST="android/app/src/main/assets/bible.db"
+STAMP="android/app/src/main/assets/bible.version"
 MODE="${1:-}"
 
 have_db() { [ -s "$DB" ] && return 0 || return 1; }
@@ -47,18 +48,26 @@ DB_BYTES=$(wc -c < "$DB" | tr -d ' ')
 DEST_BYTES=0
 [ -f "$DEST" ] && DEST_BYTES=$(wc -c < "$DEST" | tr -d ' ')
 
+# The stamp is the library's SHA-256. The app compares it with the stamp
+# recorded when the installed copy was unpacked and refreshes the library
+# when they differ, so content updates (chapter guides, commentaries)
+# reach existing installs instead of being masked by a stale copy.
+DB_SHA=$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$DB")
+DEST_SHA=""
+[ -f "$STAMP" ] && DEST_SHA=$(tr -d ' \n' < "$STAMP")
+
 if [ "$MODE" = "--check" ]; then
-  printf 'source  %s  %s bytes\n' "$DB" "$DB_BYTES"
-  if [ "$DB_BYTES" = "$DEST_BYTES" ]; then
+  printf 'source  %s  %s bytes  sha256 %s\n' "$DB" "$DB_BYTES" "$DB_SHA"
+  if [ "$DB_SHA" = "$DEST_SHA" ] && [ -f "$DEST" ]; then
     printf 'target  %s  up to date\n' "$DEST"
   else
-    printf 'target  %s  %s bytes (out of date)\n' "$DEST" "$DEST_BYTES"
+    printf 'target  %s  out of date (stamp %s)\n' "$DEST" "${DEST_SHA:-missing}"
     exit 1
   fi
   exit 0
 fi
 
-if [ "$DB_BYTES" = "$DEST_BYTES" ]; then
+if [ "$DB_SHA" = "$DEST_SHA" ] && [ -f "$DEST" ]; then
   echo "assets already up to date ($((DB_BYTES / 1048576)) MB)"
   exit 0
 fi
@@ -66,6 +75,8 @@ fi
 mkdir -p "$(dirname "$DEST")"
 echo "==> copying $DB -> $DEST"
 cp "$DB" "$DEST"
+printf '%s\n' "$DB_SHA" > "$STAMP"
+echo "==> wrote library stamp $STAMP"
 
 echo "==> verifying"
 python3 - "$DEST" <<'PY'
@@ -83,6 +94,9 @@ if size != __import__("os").path.getsize(path):
     sys.exit("error: database is truncated")
 print(f"    ok: {trs} translations, {verses:,} verses, {size / 1048576:.0f} MB")
 PY
+
+echo "==> verifying study library (chapter guides, commentaries)"
+python3 tools/verify_release_db.py "$DEST"
 
 echo
 echo "Next:"

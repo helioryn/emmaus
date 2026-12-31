@@ -2,6 +2,10 @@ package com.btaylor.emmaus.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +26,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
@@ -73,6 +79,7 @@ import com.btaylor.emmaus.Screen
 import com.btaylor.emmaus.data.Token
 import com.btaylor.emmaus.data.Verse
 import com.btaylor.emmaus.data.WordRun
+import com.btaylor.emmaus.data.WordRuns
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -122,10 +129,34 @@ fun ReaderScreen(vm: AppViewModel, listState: LazyListState) {
                     contentPadding = PaddingValues(horizontal = if (wide) 40.dp else 16.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     // Taps that miss a verse (the gaps and the space below) clear the selection.
+                    // Horizontal swipe changes chapter: swipe left for next,
+                    // right for previous (mirrored in RTL). Each chapter
+                    // restores its exact saved position, so swiping back and
+                    // forth returns to precisely where the reader left off.
                     modifier = Modifier.fillMaxSize().clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) { vm.clearSelection() }
+                        .pointerInput(vm.bookId, vm.chapter) {
+                            val threshold = 72.dp.toPx()
+                            var total = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { total = 0f },
+                                onHorizontalDrag = { change, dragAmount ->
+                                    total += dragAmount
+                                    if (kotlin.math.abs(total) > threshold) change.consume()
+                                },
+                                onDragEnd = {
+                                    val rtl = layoutDirection == LayoutDirection.Rtl
+                                    when {
+                                        total < -threshold -> if (rtl) vm.previousChapter() else vm.nextChapter()
+                                        total > threshold -> if (rtl) vm.nextChapter() else vm.previousChapter()
+                                    }
+                                    total = 0f
+                                },
+                                onDragCancel = { total = 0f }
+                            )
+                        }
                 ) {
                     item(key = "heading") { ChapterHeading(vm) }
                     items(data.verses, key = { "${data.book}-${data.chapter}-${it.number}" }) { verse ->
@@ -134,12 +165,16 @@ fun ReaderScreen(vm: AppViewModel, listState: LazyListState) {
                             verse = verse,
                             selected = vm.selectedVerse == verse.number,
                             highlight = vm.highlight(verse.number),
+                            bookmarked = vm.isBookmarked(verse.number),
+                            hasNote = vm.note(verse.number).isNotBlank(),
                             speaking = vm.tts.currentVerse == verse.number,
-                            onSelect = { vm.pickVerse(verse.number) },
+                            // Tap a verse: study panel for that verse.
+                            // Long-press a word: deliberate word selection.
+                            onSelect = { vm.selectVerse(verse.number) },
                             onWord = { run ->
                                 vm.selectedVerse = verse.number
-                                val id = run.strongs.firstOrNull()
-                                if (id == null) vm.lookupWord(run.text) else vm.selectWord(verse.number, id)
+                                if (run.strongs.isEmpty()) vm.lookupWord(run.text)
+                                else vm.selectWord(verse.number, run)
                             },
                             parallel = vm.parallelVerses[verse.number],
                             glosses = vm.chapterGlosses[verse.number].orEmpty()
@@ -330,6 +365,19 @@ private fun ChapterHeading(vm: AppViewModel) {
                     )
                 )
         )
+        // Chapter guide for the chapter on screen, where a reader wants it.
+        Text(
+            stringResource(R.string.reader_chapter_guide),
+            color = c.accent,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .clip(RoundedCornerShape(50))
+                .background(c.accent.copy(alpha = 0.10f))
+                .clickable { vm.openChapterGuides(vm.bookId, vm.chapter) }
+                .padding(horizontal = 14.dp, vertical = 8.dp)
+        )
     }
 }
 
@@ -340,6 +388,8 @@ private fun VerseRow(
     verse: Verse,
     selected: Boolean,
     highlight: Int?,
+    bookmarked: Boolean = false,
+    hasNote: Boolean = false,
     speaking: Boolean,
     onSelect: () -> Unit,
     onWord: (WordRun) -> Unit,
@@ -347,14 +397,16 @@ private fun VerseRow(
     glosses: List<String> = emptyList()
 ) {
     val c = Emmaus.colors
+    // Highlight stays visible while selected; selection is shown with a
+    // border instead of painting over the highlight colour.
     val background = when {
         speaking -> c.accent.copy(alpha = 0.16f)
-        selected -> c.selection
         highlight != null -> c.highlights.getOrNull(highlight) ?: Color.Transparent
+        selected -> c.selection
         else -> Color.Transparent
     }
     val runs = remember(verse, vm.showStrongs, vm.redLetter, vm.verseNumbers) {
-        buildRuns(verse).let { all -> if (vm.verseNumbers) all else all.filterNot { it.verseNumber } }
+        WordRuns.build(verse).let { all -> if (vm.verseNumbers) all else all.filterNot { it.verseNumber } }
     }
     val direction = if (vm.activeTranslation.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val wide = LocalConfiguration.current.screenWidthDp >= 720
@@ -383,6 +435,11 @@ private fun VerseRow(
     } else {
         stringResource(R.string.reader_verse_desc, verse.number, verse.text)
     }
+    val savedSuffix = buildString {
+        if (bookmarked) append(", ").append(stringResource(R.string.reader_verse_bookmarked))
+        if (highlight != null) append(", ").append(stringResource(R.string.reader_verse_highlighted))
+        if (hasNote) append(", ").append(stringResource(R.string.reader_verse_has_note))
+    }
     val selectLabel = stringResource(R.string.reader_select_verse)
 
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
@@ -390,10 +447,14 @@ private fun VerseRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(background)
+            .then(
+                if (selected) Modifier.border(1.5.dp, c.accent.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+                else Modifier
+            )
             .clickable(onClick = onSelect)
             // One TalkBack stop per verse; word study stays in the study sheet.
             .clearAndSetSemantics {
-                contentDescription = verseDescription
+                contentDescription = verseDescription + savedSuffix
                 this.selected = selected
                 onClick(label = selectLabel) {
                     onSelect()
@@ -403,6 +464,29 @@ private fun VerseRow(
             .padding(horizontal = 11.dp, vertical = 7.dp)
 
         Column(container) {
+            if (bookmarked || hasNote) {
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = 2.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    if (bookmarked) {
+                        Icon(
+                            Icons.Filled.Bookmark,
+                            contentDescription = null,
+                            tint = c.accent,
+                            modifier = Modifier.height(14.dp).width(14.dp)
+                        )
+                    }
+                    if (hasNote) {
+                        Icon(
+                            Icons.Outlined.Create,
+                            contentDescription = null,
+                            tint = c.accent,
+                            modifier = Modifier.height(14.dp).width(14.dp)
+                        )
+                    }
+                }
+            }
             when {
                 !showParallel -> Words(Modifier.fillMaxWidth())
                 wide -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -452,9 +536,12 @@ private fun WordChip(vm: AppViewModel, run: WordRun, onSelect: () -> Unit, onWor
         .then(if (isTagged) Modifier.dottedUnderline(c.accent.copy(alpha = 0.35f)) else Modifier)
     Text(
         text = run.text,
-        modifier = base.clickable {
-            if (run.verseNumber) onSelect() else onWord(run)
-        },
+        // Tap selects the verse; word selection is deliberate (long-press),
+        // so an ordinary tap can never auto-select a word.
+        modifier = base.combinedClickable(
+            onClick = onSelect,
+            onLongClick = { if (!run.verseNumber) onWord(run) }
+        ),
         style = TextStyle(
             color = color,
             fontFamily = if (vm.serif) ReadingFont else FontFamily.SansSerif,
@@ -466,30 +553,6 @@ private fun WordChip(vm: AppViewModel, run: WordRun, onSelect: () -> Unit, onWor
     )
 }
 
-private fun buildRuns(verse: Verse): List<WordRun> {
-    val out = mutableListOf<WordRun>()
-    out += WordRun("${verse.number}", verseNumber = true)
-    val tokens = verse.tokens ?: listOf(Token(verse.text))
-    for (token in tokens) {
-        val words = token.text.split(" ")
-        for (raw in words) {
-            if (raw.isEmpty()) continue
-            val punctuationOnly = raw.none { it.isLetterOrDigit() }
-            if (punctuationOnly && out.isNotEmpty() && !out.last().verseNumber) {
-                out[out.lastIndex] = out.last().copy(text = out.last().text + raw)
-                continue
-            }
-            out += WordRun(
-                text = raw,
-                strongs = token.strongs,
-                red = token.red,
-                italic = token.italic || token.heading,
-                heading = token.heading
-            )
-        }
-    }
-    return out
-}
 
 @Composable
 private fun ChapterFooter(vm: AppViewModel) {

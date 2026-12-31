@@ -1,6 +1,7 @@
 package com.btaylor.emmaus.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -203,10 +205,17 @@ private fun sheetTabLabel(tab: SheetTab): String = when (tab) {
 private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Context) {
     val c = Emmaus.colors
     Column(
-        Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
+        Modifier.fillMaxHeight()
+            .verticalScroll(remember(vm.bookId, vm.chapter, verse) { androidx.compose.foundation.ScrollState(0) })
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TrailSection(vm)
+        // Deep-study order: save actions for this verse, its words, cross
+        // references, commentary, then personal thread and external links.
+        VerseSaveActions(vm, verse)
+        if (vm.studyWords.isNotEmpty()) {
+            WordsInVerse(vm)
+        }
 
         if (vm.crossRefs.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -291,6 +300,8 @@ private fun StudyTab(vm: AppViewModel, verse: Int, context: android.content.Cont
                 }
             }
         }
+
+        TrailSection(vm)
 
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             SectionLabel(stringResource(R.string.study_theologians))
@@ -477,43 +488,206 @@ private fun CommentaryBlock(vm: AppViewModel, entry: CommentaryEntry, ink: Color
 private fun WordTab(vm: AppViewModel) {
     val c = Emmaus.colors
     val entry = vm.selectedStrongs
-    if (entry == null) {
-        val query = vm.wordTextQuery
-        if (query != null) WordTextLookup(vm, query) else WordHint(vm)
+    val query = vm.wordTextQuery
+    if (entry == null && query != null) {
+        WordTextLookup(vm, query)
         return
     }
-    if (entry != null) {
-        Column(Modifier.fillMaxHeight().verticalScroll(rememberScrollState())) {
+    Column(
+        Modifier.fillMaxHeight()
+            .verticalScroll(remember(vm.bookId, vm.chapter, vm.selectedVerse, entry?.id) {
+                androidx.compose.foundation.ScrollState(0)
+            })
+    ) {
+        // Exactly the word the reader deliberately picked, surface first.
+        vm.selectedWordSurface?.let { surface ->
+            Text(
+                "\u00ab$surface\u00bb",
+                color = c.ink,
+                fontSize = 20.sp,
+                fontFamily = ReadingFont,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
+        if (vm.selectedWordIds.size > 1) {
+            Row(
+                Modifier.padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                vm.selectedWordIds.forEach { id ->
+                    Text(
+                        id,
+                        color = if (entry?.id == id) Color.White else c.accent,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (entry?.id == id) c.accent else c.surfaceAlt)
+                            .clickable { vm.openStrongs(id) }
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+        if (entry != null) {
             StrongsDetail(vm, entry, vm.selectedWordParsing()) { b, ch, v ->
                 vm.open(b, ch, v)
                 vm.sheetOpen = false
             }
-            if (vm.studyWords.size > 1) {
-                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SectionLabel(stringResource(R.string.study_words_in_verse))
-                    vm.studyWords.forEach { w ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(7.dp))
-                                .background(if (w.id == entry.id) c.accent.copy(alpha = 0.10f) else c.surfaceAlt)
-                                .clickable { vm.openStrongs(w.id) }
-                                .padding(9.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(w.id, color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(40.dp))
-                            Text(w.lemma, color = c.ink, fontSize = 15.sp, fontFamily = ReadingFont)
-                            Spacer(Modifier.width(6.dp))
-                            Text(w.translit, color = c.muted, fontSize = 10.sp, fontFamily = ReadingFont, fontStyle = FontStyle.Italic)
-                            Spacer(Modifier.weight(1f))
-                            Text(w.gloss, color = c.muted, fontSize = 9.5.sp, maxLines = 1)
-                        }
-                    }
-                }
+        } else if (vm.selectedWordIds.isNotEmpty()) {
+            Text(
+                stringResource(
+                    R.string.study_no_lexicon_entry,
+                    vm.selectedWordIds.joinToString(", ")
+                ),
+                color = c.muted,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(16.dp)
+            )
+        } else {
+            WordHint(vm)
+        }
+        if (vm.studyWords.isNotEmpty()) {
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                WordsInVerse(vm)
+                Spacer(Modifier.height(24.dp))
             }
         }
     }
 }
+
+/** Deliberate word picker: every tagged word in the verse, by entry. */
+@Composable
+private fun WordsInVerse(vm: AppViewModel) {
+    val c = Emmaus.colors
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SectionLabel(stringResource(R.string.study_words_in_verse))
+        vm.studyWords.forEach { w ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(
+                        if (w.id == vm.selectedStrongs?.id) c.accent.copy(alpha = 0.10f)
+                        else c.surfaceAlt
+                    )
+                    .clickable { vm.openStrongs(w.id) }
+                    .padding(9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(w.id, color = c.accent, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(40.dp))
+                Text(w.lemma, color = c.ink, fontSize = 15.sp, fontFamily = ReadingFont)
+                Spacer(Modifier.width(6.dp))
+                Text(w.translit, color = c.muted, fontSize = 10.sp, fontFamily = ReadingFont, fontStyle = FontStyle.Italic)
+                Spacer(Modifier.weight(1f))
+                Text(w.gloss, color = c.muted, fontSize = 9.5.sp, maxLines = 1)
+            }
+        }
+    }
+}
+
+/**
+ * Labeled save actions at the top of the study panel: highlight colours,
+ * bookmark, and note, with visible state — no icon guessing.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VerseSaveActions(vm: AppViewModel, verse: Int) {
+    val c = Emmaus.colors
+    val current = vm.highlight(verse)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SaveChip(
+                label = stringResource(
+                    if (vm.isBookmarked(verse)) R.string.verse_actions_remove_bookmark
+                    else R.string.common_action_bookmark
+                ),
+                active = vm.isBookmarked(verse)
+            ) { vm.toggleBookmark(verse) }
+            SaveChip(
+                label = stringResource(
+                    if (vm.note(verse).isBlank()) R.string.verse_actions_add_note
+                    else R.string.verse_actions_edit_note
+                ),
+                active = vm.note(verse).isNotBlank()
+            ) { vm.selectTab(SheetTab.NOTES) }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(R.string.verse_actions_highlight),
+                color = c.muted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            c.highlights.forEachIndexed { index, color ->
+                val name = highlightColorName(index)
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(color)
+                        .then(
+                            if (current == index) Modifier.border(
+                                2.dp, c.accent, CircleShape
+                            ) else Modifier
+                        )
+                        .clickable { vm.setHighlight(verse, index) }
+                        .semantics {
+                            contentDescription = name
+                            selected = current == index
+                            role = Role.Button
+                        }
+                )
+            }
+            if (current != null) {
+                Text(
+                    stringResource(R.string.desktop_verse_no_highlight),
+                    color = c.accent,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable { vm.setHighlight(verse, null) }
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SaveChip(label: String, active: Boolean, onClick: () -> Unit) {
+    val c = Emmaus.colors
+    Text(
+        if (active) "$label \u2713" else label,
+        color = if (active) Color.White else c.accent,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (active) c.accent else c.surfaceAlt)
+            .clickable(role = Role.Button) { onClick() }
+            .padding(horizontal = 14.dp, vertical = 9.dp)
+    )
+}
+
+@Composable
+private fun highlightColorName(index: Int): String = stringResource(
+    when (index) {
+        0 -> R.string.study_color_amber
+        1 -> R.string.study_color_rose
+        2 -> R.string.study_color_sage
+        3 -> R.string.study_color_sky
+        else -> R.string.study_color_lilac
+    }
+)
 
 /** Any word, tagged or not: dictionary entries and where else it occurs in the text. */
 @Composable
@@ -535,7 +709,9 @@ private fun WordTextLookup(vm: AppViewModel, query: String) {
             fontSize = 10.sp
         )
         val matching = vm.wordTextDictionary.filter { it.headword.contains(query, ignoreCase = true) }
-        val dictionary = if (matching.isEmpty()) vm.wordTextDictionary.take(2) else matching
+        // Only entries that actually match the tapped word; never arbitrary
+        // dictionary entries presented under it.
+        val dictionary = matching
         if (dictionary.isNotEmpty()) {
             SectionLabel(stringResource(R.string.dictionary_title))
             dictionary.take(3).forEach { entry ->
@@ -727,15 +903,19 @@ private fun InterlinearRow(vm: AppViewModel, word: InterlinearWord) {
             Text(word.gloss, color = c.muted, fontSize = 10.5.sp)
         }
         Column(horizontalAlignment = Alignment.End) {
-            if (word.strongs.isNotBlank()) {
-                Text(
-                    word.strongs,
-                    color = c.accent,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable { vm.openStrongs(word.strongs) }
-                )
-            }
+            word.strongs.split(' ', ',', '/', ';').map { it.trim() }
+                .filter { it.isNotEmpty() }.forEach { id ->
+                    Text(
+                        id,
+                        color = c.accent,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable { vm.openStrongs(id) }
+                            .padding(horizontal = 4.dp, vertical = 3.dp)
+                    )
+                }
             Text(word.morph, color = c.muted.copy(alpha = 0.7f), fontSize = 8.sp)
         }
     }

@@ -78,24 +78,42 @@ fun EmmausApp(vm: AppViewModel) {
         val paneOpen = wide && vm.screen == Screen.READ && !vm.overviewOpen &&
             vm.sheetOpen && vm.selectedVerse != null
 
-        // Restore the reading position once the chapter is in memory, then keep it.
-        var restored by remember { mutableStateOf(false) }
-        LaunchedEffect(vm.chapterData) {
-            if (vm.chapterData != null) {
-                restored = false
+        // Restore the exact reading position once per navigation, then keep it.
+        // Keyed by the navigation token (not ChapterData equality) so
+        // same-chapter verse jumps scroll too. Programmatic landings are
+        // never saved back: only a position the user actually scrolled to
+        // may overwrite a chapter's saved mark, so peeking at a verse or
+        // landing at a restored mark cannot destroy it.
+        var restoredSeq by remember { mutableStateOf(-1) }
+        var userScrolled by remember { mutableStateOf(false) }
+        LaunchedEffect(vm.restoreSeq, vm.chapterData) {
+            val data = vm.chapterData
+            if (data != null && data.book == vm.bookId && data.chapter == vm.chapter &&
+                restoredSeq != vm.restoreSeq
+            ) {
                 val (index, offset) = vm.resumeScrollPosition()
                 listState.scrollToItem(index, offset)
-                restored = true
-            } else {
-                restored = false
+                userScrolled = false
+                restoredSeq = vm.restoreSeq
             }
+        }
+        // Undelayed: the debounced saver below would swallow the
+        // scroll-in-progress emissions and only see the final resting state.
+        LaunchedEffect(listState) {
+            snapshotFlow { listState.isScrollInProgress }
+                .collect { if (it) userScrolled = true }
         }
         LaunchedEffect(listState) {
             snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
                 .distinctUntilChanged()
                 .debounce(500)
                 .collect { (index, offset) ->
-                    if (restored) vm.saveReadingPosition(index, offset)
+                    val data = vm.chapterData
+                    if (userScrolled && restoredSeq == vm.restoreSeq && data != null &&
+                        data.book == vm.bookId && data.chapter == vm.chapter
+                    ) {
+                        vm.saveReadingPosition(data.book, data.chapter, index, offset)
+                    }
                 }
         }
         // Keyed to screen/chapter so the pending position is flushed whenever the
@@ -107,7 +125,7 @@ fun EmmausApp(vm: AppViewModel) {
             val data = vm.chapterData
             val wasReading = vm.screen == Screen.READ
             onDispose {
-                if (restored && wasReading && data != null) {
+                if (userScrolled && wasReading && data != null) {
                     vm.user.setReadingPosition(
                         data.book, data.chapter,
                         listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset
@@ -204,6 +222,7 @@ fun EmmausApp(vm: AppViewModel) {
                         Screen.READING_LOG -> ReadingLogScreen(vm)
                         Screen.STUDY -> key(vm.studyRequest) { StudyDeskScreen(vm) }
                         Screen.GUIDES -> key(vm.guidesRequest) { ChapterGuidesScreen(vm) }
+                        Screen.GUIDE -> GuideScreen(vm)
                     }
                 }
             }

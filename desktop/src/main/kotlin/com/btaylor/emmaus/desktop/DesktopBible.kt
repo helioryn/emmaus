@@ -48,7 +48,10 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
     private fun <T> catchSql(fallback: T, block: () -> T): T =
         try {
             block()
-        } catch (_: SQLException) {
+        } catch (e: SQLException) {
+            // Never silent: a missing table on an old library must be
+            // visible, not indistinguishable from genuine no-coverage.
+            System.err.println("Emmaus library query failed, using fallback: ${e.message}")
             fallback
         }
 
@@ -601,6 +604,18 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
             }
         }
         out
+    }
+
+    /** True when this library actually contains chapter-guide rows. */
+    fun guidesAvailable(): Boolean = catchSql(false) {
+        withCore { store ->
+            store.createStatement().use { statement ->
+                statement.executeQuery(
+                    "SELECT (SELECT COUNT(*) FROM chapter_guides) + " +
+                        "(SELECT COUNT(*) FROM book_guides)"
+                ).use { rs -> rs.next() && rs.getInt(1) > 0 }
+            }
+        }
     }
 
     /** Book-level guide rows (Christ in this book, Timeline). */

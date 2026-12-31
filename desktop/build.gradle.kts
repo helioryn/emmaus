@@ -54,7 +54,10 @@ val syncSharedData = tasks.register<Sync>("syncSharedData") {
             "com/btaylor/emmaus/data/PackCatalog.kt",
             "com/btaylor/emmaus/data/UrlPolicy.kt",
             "com/btaylor/emmaus/data/Threads.kt",
-            "com/btaylor/emmaus/data/PassageHistory.kt"
+            "com/btaylor/emmaus/data/PassageHistory.kt",
+            "com/btaylor/emmaus/data/CatchUp.kt",
+            "com/btaylor/emmaus/data/ThematicPlans.kt",
+            "com/btaylor/emmaus/data/FirstRunLanguage.kt"
         )
     }
     into(sharedDataDir)
