@@ -725,12 +725,20 @@ fn find_db(data_dir: str) -> str needs { std.sys.Env, std.sys.Fs } {
             return t.clone()
         }
     }
-    let candidates: Vec<str> = [
-        "Resources/bible.db",
-        "../Resources/bible.db",
-        "../../Resources/bible.db",
-        "${data_dir}/bible.db",
-    ]
+    let candidates: Vec<str> = Vec.new<str>()
+    candidates.push("Resources/bible.db")
+    candidates.push("../Resources/bible.db")
+    candidates.push("../../Resources/bible.db")
+    candidates.push("${data_dir}/bible.db")
+    if std.os.argv0_bytes() is .Some(raw) {
+        let exe = std.text.from_utf8_slice(raw.view_of()) ?? ""
+        let dir = std.path.parent(exe) ?? ""
+        if !dir.is_empty() {
+            candidates.push("${dir}/bible.db")
+            candidates.push("${dir}/../Resources/bible.db")
+            candidates.push("${dir}/../share/emmaus/bible.db")
+        }
+    }
     for c in candidates {
         let ok = std.sys.Fs.exists(c) catch { _ => false }
         if ok {

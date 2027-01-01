@@ -224,3 +224,114 @@ test "app user store writes and reloads personal data" {
         assert emmaus.user.find_memory(u2, "43-1-1") is .None
     }
 }
+
+test "app actions wire reader, notes, highlights, search, plan and memory" {
+    provide { std.sys.Host } {
+        if !app_has_db() { return }
+        let dir = std.r#test.TempDir.with_prefix("emmaus-app-flow") ?? fail NotFound {}
+        defer { dir.close() catch { _ => () } }
+        let home = dir.join("home") ?? ""
+        let _ = std.sys.Fs.make_dir_all(home) catch { _ => () }
+        let user_path = dir.join("user.db") ?? ""
+        assert emmaus.user.init_schema(user_path)
+        let state: emmaus.app.State = emmaus.app.empty_state(APP_TEST_DB.clone(), dir.join("packs") ?? "", move user_path, move home)
+        emmaus.app.open_ref(mut state, 43, 1, 1)
+        assert state.screen == .Read
+        assert state.reader.verses.len() == 51
+        assert state.reader.selected_verse == 1
+        assert state.study.xrefs.len() > 0
+        assert state.study.commentaries.len() > 0
+        assert state.study.interlinear.len() > 0
+        assert state.streak >= 0
+        assert state.user.history.len() >= 1
+        state.reader.note_draft = "In the beginning note"
+        emmaus.app.save_reader_note(mut state)
+        assert emmaus.user.find_note(state.user, 43, 1, 1) is .Some(_)
+        emmaus.app.set_highlight(mut state, 1)
+        assert emmaus.user.highlight_color(state.user, 43, 1, 1) == 1
+        emmaus.app.set_highlight(mut state, 1)
+        assert emmaus.user.highlight_color(state.user, 43, 1, 1) == -1
+        emmaus.app.set_highlight(mut state, 2)
+        emmaus.app.toggle_bookmark(mut state)
+        assert emmaus.user.is_bookmarked(state.user, 43, 1, 1)
+        emmaus.app.toggle_memory_verse(mut state, 43, 1, 1, "BSB")
+        assert emmaus.user.find_memory(state.user, "43-1-1") is .Some(_)
+        emmaus.app.grade_memory(mut state, 1)
+        let mem = emmaus.user.find_memory(state.user, "43-1-1") ?? fail NotFound {}
+        assert mem.reps == 1 && mem.interval_days == 1
+        assert state.memory.selected_key.is_empty()
+
+        state.search.query = "beginning was the Word"
+        state.search.translation = "BSB"
+        emmaus.app.run_search(mut state)
+        assert state.search.results.len() > 0
+        assert state.user.search_history.len() == 1
+        emmaus.app.clear_search(mut state)
+        assert state.search.results.len() == 0
+
+        emmaus.app.select_plan(mut state, "theme-anxiety")
+        assert state.plans.days.len() == 7
+        emmaus.app.toggle_plan_day(mut state, 1)
+        assert emmaus.user.is_plan_done(state.user, "theme-anxiety", 1)
+        emmaus.app.set_active_plan(mut state, "theme-anxiety")
+        assert emmaus.user.get_setting(state.user, "activePlan") is .Some("theme-anxiety")
+
+        emmaus.app.notebook_select(mut state, 43, 1, 1)
+        state.notebook.draft = "Edited in notebook"
+        emmaus.app.notebook_save(mut state)
+        assert (emmaus.user.find_note(state.user, 43, 1, 1) ?? fail NotFound {}).body == "Edited in notebook"
+        state.notebook.tag_draft = "creation"
+        emmaus.app.notebook_add_tag(mut state)
+        assert state.user.tags.len() == 1
+        emmaus.app.notebook_remove_tag(mut state, "creation")
+        assert state.user.tags.len() == 0
+
+        emmaus.app.export_notes_markdown(mut state)
+        assert state.notebook.export_path.ends_with("Emmaus-notes.md")
+        emmaus.app.export_backup(mut state)
+        assert state.notebook.export_path.ends_with("Emmaus-backup.json")
+
+        state.log.book = 43
+        state.log.chapter = 2
+        emmaus.app.log_add(mut state)
+        let logged = false
+        for r in state.user.reading_log {
+            if r.book == 43 && r.chapter == 2 { logged = true }
+        }
+        assert logged
+
+        emmaus.app.pick_study_word(mut state, "G3056")
+        assert state.study.strongs is .Some(_)
+        assert state.study.occurrence_count == 328
+        state.dict.query = "Aaron"
+        emmaus.app.run_dict(mut state)
+        assert state.dict.results.len() > 0
+        emmaus.app.pick_dict(mut state, state.dict.results[0].id)
+        assert state.dict.entry is .Some(_)
+    }
+}
+
+test "app imports a pack file and reads from it" {
+    provide { std.sys.Host } {
+        if !app_has_db() { return }
+        let pack_src = "../dist/packs/WEB.db"
+        let have_pack = std.sys.Fs.exists(pack_src) catch { _ => false }
+        if !have_pack { return }
+        let dir = std.r#test.TempDir.with_prefix("emmaus-app-pack") ?? fail NotFound {}
+        defer { dir.close() catch { _ => () } }
+        let packs_dir = dir.join("packs") ?? ""
+        let user_path = dir.join("user.db") ?? ""
+        assert emmaus.user.init_schema(user_path)
+        let state: emmaus.app.State = emmaus.app.empty_state(APP_TEST_DB.clone(), move packs_dir, move user_path, dir.join("home") ?? "")
+        assert !emmaus.app.translation_installed(state, "WEB")
+        emmaus.app.packs_import_file(mut state, pack_src)
+        assert emmaus.app.translation_installed(state, "WEB")
+        let (verses, err) = emmaus.lib.load_chapter(APP_TEST_DB, state.packs_dir, "WEB", 43, 1)
+        assert err.is_empty() && verses.len() == 51
+        assert verses[0].text.contains("In the beginning")
+        emmaus.app.packs_remove(mut state, "WEB")
+        assert !emmaus.app.translation_installed(state, "WEB")
+        emmaus.app.packs_remove(mut state, "BSB")
+        assert emmaus.app.translation_installed(state, "BSB")
+    }
+}

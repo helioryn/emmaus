@@ -44,4 +44,5 @@ marketing_videos/
 
 # Blood preview build output
 blood/target/
+blood/dist/
 blood/.forge/
