@@ -76,7 +76,7 @@ No account, no ads, no subscription, no telemetry. Free and offline-first.
 - Universal macOS build (arm64 + x86_64), Sparkle updates
 - Android: beta sideload, signed APK
 - Linux: .deb/.rpm/AppImage/tarball + 249 MiB core library
-- Windows: MSI (unsigned preview), no bundled bible.db
+- Windows: MSI (unsigned preview), bundles the 249 MB library
 - i18n complete first wave
 - Security hardening: pack path escapes, update fail-closed, bible.db pin, trusted_schema
 - CI: local Forge-0 checks; no GitHub Actions
