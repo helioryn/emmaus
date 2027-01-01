@@ -26,8 +26,9 @@ It looks for the library in this order:
 6. `/usr/share/emmaus/bible.db` (Linux only)
 7. `Resources/bible.db`, `../Resources/bible.db`, or the Android asset
 
-The rebuilt `Resources/bible.db` is the 249 MiB compact core for v1.3.0. Its
-`packs-v3` release asset is prepared but not published. The installed
+The rebuilt `Resources/bible.db` is the 249 MiB compact core for v1.3.0. The
+`packs-v3` release carries this library, its manifest and the 49 translation
+packs. The installed
 `emmaus` command and the desktop launcher accept `--db=` too:
 
 ```bash
@@ -95,15 +96,15 @@ or `libfuse2t64`) installed:
 
 ```bash
 cd desktop
-bash package_linux.sh 1.1.3
+bash package_linux.sh 1.3.0
 ```
 
 It writes these to `../dist` (or `EMMAUS_DIST`):
 
-- `emmaus_1.1.3_amd64.deb` — Debian, Ubuntu, Mint, Pop!_OS
-- `emmaus_1.1.3_x86_64.rpm` — Fedora, RHEL, openSUSE
-- `Emmaus-1.1.3-x86_64.AppImage` — portable, no install
-- `emmaus_1.1.3_amd64.tar.gz` — the unpacked app image, for any other distro
+- `emmaus_1.3.0_amd64.deb` — Debian, Ubuntu, Mint, Pop!_OS
+- `emmaus_1.3.0_x86_64.rpm` — Fedora, RHEL, openSUSE
+- `Emmaus-1.3.0-x86_64.AppImage` — portable, no install
+- `emmaus_1.3.0_amd64.tar.gz` — the unpacked app image, for any other distro
 
 The underlying Gradle tasks are `packageDeb`, `packageRpm` and
 `createDistributable`. The script repacks the `.deb` and `.rpm` so they install
@@ -184,8 +185,8 @@ What the Windows preview is:
   SmartScreen may warn on install; choose **More info → Run anyway**. The MSI
   installs and launches on Windows 10/11 in an early smoke test; expect early
   rough edges.
-- **Newer desktop code than the 1.1.3 Linux packages:** the 1.1.3 Windows MSI
-  was built from newer `desktop/` code, so it also includes reading plans (no OS
+- **Desktop features in the Windows preview:** the Windows MSI runs the same
+  Compose desktop codebase as Linux and includes reading plans (no OS
   reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON
   backup/import, share cards and Settings.
 
@@ -502,8 +503,8 @@ the same app with the Windows paths and the TTS difference noted above.
   reading; `Help` has the welcome tour, Check for updates (which opens
   Settings from another screen so the result is visible), Source repository
   and Licence. The window title includes the current screen, app name and
-  generated version (`Emmaus — Home — 1.1.3`, or `Emmaus — Library error —
-  1.1.3` if the library fails to open). Shortcuts use Ctrl, Alt or F1 and
+  generated version (`Emmaus — Home — 1.3.0`, or `Emmaus — Library error —
+  1.3.0` if the library fails to open). Shortcuts use Ctrl, Alt or F1 and
   never plain letters, so typing in text fields keeps working (Ctrl+C/V/X/A/Z
   are never intercepted): `Ctrl+1` Home, `Ctrl+2` Read, `Ctrl+F` Search,
   `Ctrl+3` Notebook, `Ctrl+4` Journey, `Ctrl+5` Follow, `Ctrl+6` Reading

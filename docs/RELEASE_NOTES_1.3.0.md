@@ -1,7 +1,6 @@
-# Emmaus v1.3.0 — Complete Feature List (draft for owner review)
+# Emmaus v1.3.0 — Complete Feature List
 
-> Draft for owner review. v1.3.0 has not been published.
-> Supersedes the v1.2.1 prep. Final wording/edits are owner-controlled before publish.
+> Published 2027-01-01: https://github.com/helioryn/emmaus/releases/tag/v1.3.0
 
 ## Platforms
 

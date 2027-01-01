@@ -106,10 +106,10 @@ and attribution.
 
 | Platform | Status | How |
 |---|---|---|
-| **macOS 14+** | Beta 1.1.3; 1.3.0 in preparation | Get the current [v1.1.3 release](../../releases/tag/v1.1.3), or build from source (below). |
-| **Android 8+** | Beta 1.1.3; 1.3.0 in preparation | Get the current [v1.1.3 release](../../releases/tag/v1.1.3), or build it (below). |
-| **Linux (preview)** | Preview 1.1.3; 1.3.0 in preparation | Get the current [v1.1.3 release](../../releases/tag/v1.1.3), or build locally. |
-| **Windows (preview)** | Preview 1.1.3; 1.3.0 in preparation | Get the current [v1.1.3 release](../../releases/tag/v1.1.3), or build locally with the steps in [desktop/README.md](desktop/README.md). |
+| **macOS 14+** | Beta 1.3.0 | Get the current [v1.3.0 release](../../releases/tag/v1.3.0), or build from source (below). |
+| **Android 8+** | Beta 1.3.0 | Get the current [v1.3.0 release](../../releases/tag/v1.3.0), or build it (below). |
+| **Linux (preview)** | Preview 1.3.0 | Get the current [v1.3.0 release](../../releases/tag/v1.3.0), or build locally. |
+| **Windows (preview)** | Preview 1.3.0 | Get the current [v1.3.0 release](../../releases/tag/v1.3.0), or build locally with the steps in [desktop/README.md](desktop/README.md). |
 
 All of them share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android, and Compose Multiplatform for the Linux and Windows previews.
@@ -217,10 +217,10 @@ full workflow, schema rules, glossary/tone and what is still hardcoded.
 
 | | |
 |---|---|
-| **macOS** | Beta 1.1.3. Reader, study desk, word study, notes, plans with reminders, search, packs, TTS, sermon desk, Sparkle updates. |
-| **Android** | Beta 1.1.3. Reader, study sheet, word study, notes, plans with reminders, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
-| **Linux** | Preview 1.1.3. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook from the same library, with red-letter words of Christ and verse share-card PNG export. On `main` for the next release: Settings, About/Support, persistent settings, Home cards (Verse for today, Jump Back In, quick actions), reading plans with Today's Reading, the sermon desk (templates, outline, Markdown export), notes Markdown export, chapter handouts (Markdown and PDF), JSON backup/import, read-aloud/TTS, an update check (manual or optional daily; opens GitHub Releases, never auto-installs), a welcome tour, Journey mark-card PNG export, and a menu bar with keyboard shortcuts and accessibility semantics (manual screen-reader check pending). |
-| **Windows** | Preview 1.1.3 (early, unsigned). `Emmaus-1.1.3.msi` is attached to the 1.1.3 release and built from newer desktop code than the 1.1.3 Linux packages: the shared Compose desktop app with reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings. Per-machine MSI install (`C:\Program Files\Emmaus`) with app data in `%LOCALAPPDATA%\Emmaus`; the Bible library is fetched or chosen on first run (not bundled); read-aloud/TTS is not available yet and there is no in-app update install. Unsigned, so SmartScreen warns. Installs and launches on Windows 10/11; expect early rough edges. |
+| **macOS** | Beta 1.3.0. Reader, study desk, word study, notes, plans with reminders, 53 translations, Journey v2, reading-position memory, chapter guides, search, packs, TTS, sermon desk, Sparkle updates. |
+| **Android** | Beta 1.3.0. Reader, study sheet, word study, notes, plans with reminders, 53 translations, Journey v2, reading-position memory, chapter guides, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
+| **Linux** | Preview 1.3.0. Compose Multiplatform desktop app sharing the Android models and library: Home, Journey v2 and Follow, reader with resume reading, reading plans, study panel, whole-library search with scopes, dictionary and topics, translation packs, notes, highlights, bookmarks and Notebook, sermon desk, Markdown/PDF exports, JSON backup/import, share cards, read-aloud/TTS, Settings/About and a welcome tour. Packages include the 249 MB core library. Manual screen-reader check pending. |
+| **Windows** | Preview 1.3.0 (early, unsigned). `Emmaus-1.3.0.msi` is attached to the 1.3.0 release: the shared Compose desktop app with reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings. Per-machine MSI install (`C:\Program Files\Emmaus`) with app data in `%LOCALAPPDATA%\Emmaus`; the 249 MB library is bundled. Read-aloud/TTS is not available yet and there is no in-app update install. Unsigned, so SmartScreen warns. Installs and launches on Windows 10/11; expect early rough edges. |
 | **iOS** | No iOS version, and none planned. An unsigned app cannot install on a real iPhone, and Emmaus is never store-signed. |
 | **Sync** | Not built (planned): cross-device sync of notes, highlights and bookmarks between desktop and mobile — opt-in, end-to-end encrypted, never a required account. |
 
