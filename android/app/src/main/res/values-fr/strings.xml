@@ -1388,9 +1388,11 @@
     <string name="plans_bible_year_subtitle">"Tous les chapitres, Ancien et Nouveau Testaments"</string>
     <string name="plans_build">"Créer un plan"</string>
     <string name="plans_build_subtitle">"Choisissez quoi lire et combien de jours vous voulez."</string>
+    <string name="plans_build_theme">"Créer un parcours thématique"</string>
     <string name="plans_create">"Créer"</string>
     <string name="plans_current_day">"Jour %1$d — %2$s"</string>
     <string name="plans_custom_name">"Votre plan"</string>
+    <string name="plans_custom_theme_subtitle">"Votre parcours thématique"</string>
     <string name="plans_day">"Jour %1$d"</string>
     <plurals name="plans_days_count">
         <item quantity="one">"%1$d jour"</item>
@@ -1422,6 +1424,13 @@
     <string name="plans_scope_wisdom">"Sagesse"</string>
     <string name="plans_selected">"Sélectionné"</string>
     <string name="plans_subtitle">"Choisissez un rythme, puis tenez la série. La progression est enregistrée sur cet appareil."</string>
+    <string name="plans_theme_add_day">"Ajouter un jour"</string>
+    <string name="plans_theme_error">"Ajoutez un nom et, pour chaque jour, un chapitre valide, un sujet et une action."</string>
+    <string name="plans_theme_focus">"Ce qu’il faut remarquer"</string>
+    <string name="plans_theme_help">"Choisissez pour chaque jour un chapitre, un sujet et une action concrète."</string>
+    <string name="plans_theme_prompt">"Une action pour aujourd’hui"</string>
+    <string name="plans_theme_reading">"Chapitre (par exemple, John 3)"</string>
+    <string name="plans_theme_remove_day">"Retirer le dernier jour"</string>
     <string name="plans_title">"Plans de lecture"</string>
     <string name="plans_wisdom_30_name">"La littérature de sagesse en 30 jours"</string>
     <string name="plans_wisdom_30_subtitle">"Job, Psaumes, Proverbes, Ecclésiaste, Cantique des cantiques"</string>

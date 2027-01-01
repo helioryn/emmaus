@@ -1,6 +1,21 @@
 import SwiftUI
 import AppKit
 
+private struct SavedSchedulePlan: Codable {
+    let id: String
+    let name: String
+    let scope: String
+    let days: Int
+    let themeDays: [SavedThemeDay]?
+}
+
+private struct SavedThemeDay: Codable {
+    let book: Int
+    let chapter: Int
+    let focus: String
+    let prompt: String
+}
+
 struct PlansView: View {
     @EnvironmentObject var app: AppState
     @EnvironmentObject var user: UserStore
@@ -9,6 +24,8 @@ struct PlansView: View {
     @State private var selectedID = "bible-year"
     @State private var selectedDay = 1
     @State private var showBuilder = false
+    @State private var showThemeBuilder = false
+    @State private var pendingDeleteID: String?
 
     private var selectedPlan: ReadingPlan? { plans.first { $0.id == selectedID } }
 
@@ -26,15 +43,33 @@ struct PlansView: View {
         }
         .background(t.bg)
         .sheet(isPresented: $showBuilder) {
-            PlanBuilderView { scope, days in
-                user.setSetting("customPlan.scope", scope)
-                user.setSetting("customPlan.days", days)
-                user.clearPlanProgress("custom")
+            PlanBuilderView { scope, days, name in
+                guard let range = PlanBuilderView.scopes.first(where: { $0.id == scope })?.range else { return }
+                let cleanName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+                let saved = SavedSchedulePlan(id: "custom-\(UUID().uuidString)",
+                                              name: cleanName.isEmpty ? "Your plan" : cleanName,
+                                              scope: "\(range.lowerBound)-\(range.upperBound)", days: days,
+                                              themeDays: nil)
+                saveCustomPlans(savedCustomPlans() + [saved])
                 plans = allPlans()
-                selectedID = "custom"
+                selectedID = saved.id
                 selectedDay = 1
             }
             .environmentObject(app)
+        }
+        .sheet(isPresented: $showThemeBuilder) {
+            ThematicPlanBuilderView { name, days in
+                guard let first = days.map(\.book).min(), let last = days.map(\.book).max() else { return }
+                let saved = SavedSchedulePlan(id: "custom-\(UUID().uuidString)", name: name,
+                                              scope: "\(first)-\(last)", days: days.count,
+                                              themeDays: days)
+                saveCustomPlans(savedCustomPlans() + [saved])
+                plans = allPlans()
+                selectedID = saved.id
+                selectedDay = 1
+            }
+            .environmentObject(app)
+            .environmentObject(user)
         }
         .onAppear {
             plans = allPlans()
@@ -42,15 +77,75 @@ struct PlansView: View {
                 selectedDay = nextDay(in: p)
             }
         }
+        .confirmationDialog("Delete this plan and its progress?",
+                            isPresented: Binding(get: { pendingDeleteID != nil },
+                                                 set: { if !$0 { pendingDeleteID = nil } })) {
+            Button("Delete plan", role: .destructive) {
+                guard let id = pendingDeleteID else { return }
+                if id == "custom" {
+                    user.setSetting("customPlan.scope", "")
+                    user.setSetting("customPlan.days", 0)
+                } else {
+                    saveCustomPlans(savedCustomPlans().filter { $0.id != id })
+                }
+                user.clearPlanProgress(id)
+                plans = allPlans()
+                selectedID = "bible-year"
+                selectedDay = 1
+                pendingDeleteID = nil
+            }
+        }
     }
 
-    /// Schedule and thematic plans, plus one the reader shaped themselves.
+    /// Schedule and thematic plans, plus the reader's saved plans.
     private func allPlans() -> [ReadingPlan] {
         var list = PlanLibrary.definitions.map { PlanLibrary.plan(for: $0, books: app.bible.books) }
+        for saved in savedCustomPlans().reversed() {
+            let numbers = saved.scope.split(separator: "-").compactMap { Int($0) }
+            guard numbers.count == 2, numbers[0] >= 1, numbers[1] <= 66,
+                  numbers[0] <= numbers[1],
+                  saved.id.hasPrefix("custom-") else { continue }
+            if let themeDays = saved.themeDays, !themeDays.isEmpty {
+                guard (1...14).contains(saved.days), themeDays.count == saved.days,
+                      themeDays.allSatisfy({ day in
+                          app.bible.books.contains { $0.id == day.book && day.chapter >= 1 && day.chapter <= $0.chapters }
+                          && !day.focus.isEmpty && !day.prompt.isEmpty
+                      }) else { continue }
+                let days = themeDays.enumerated().map { index, day in
+                    let reading = Location(book: day.book, chapter: day.chapter, verse: nil)
+                    return PlanDay(plan: saved.id, day: index + 1, readings: [reading],
+                                   label: PlanLibrary.label(for: [reading], books: app.bible.books),
+                                   focus: day.focus, prompt: day.prompt)
+                }
+                list.insert(ReadingPlan(id: saved.id, name: saved.name,
+                                        subtitle: L10n.text("plans_custom_theme_subtitle", locale: L10n.resolveLocale(setting: user.string("locale", "system"))),
+                                        days: days), at: 0)
+                continue
+            }
+            guard (7...730).contains(saved.days) else { continue }
+            let definition = PlanLibrary.Definition(id: saved.id, name: saved.name,
+                                                     subtitle: "\(rangeNameForNumbers(numbers)) in \(saved.days) days",
+                                                     days: saved.days, bookRange: numbers[0]...numbers[1])
+            list.insert(PlanLibrary.plan(for: definition, books: app.bible.books), at: 0)
+        }
         if let custom = customDefinition() {
             list.insert(PlanLibrary.plan(for: custom, books: app.bible.books), at: 0)
         }
         return list
+    }
+
+    private func savedCustomPlans() -> [SavedSchedulePlan] {
+        guard let data = user.string("customPlans").data(using: .utf8) else { return [] }
+        return (try? JSONDecoder().decode([SavedSchedulePlan].self, from: data)) ?? []
+    }
+
+    private func saveCustomPlans(_ saved: [SavedSchedulePlan]) {
+        guard let data = try? JSONEncoder().encode(saved), let text = String(data: data, encoding: .utf8) else { return }
+        user.setSetting("customPlans", text)
+    }
+
+    private func rangeNameForNumbers(_ numbers: [Int]) -> String {
+        PlanBuilderView.scopes.first { $0.range.lowerBound == numbers[0] && $0.range.upperBound == numbers[1] }?.name ?? "Scripture"
     }
 
     private func customDefinition() -> PlanLibrary.Definition? {
@@ -72,6 +167,11 @@ struct PlansView: View {
             VStack(alignment: .leading, spacing: 12) {
                 planListHeading
                 buildPlanButton
+                Button { showThemeBuilder = true } label: {
+                    Label(L10n.text("plans_build_theme", locale: L10n.resolveLocale(setting: user.string("locale", "system"))),
+                          systemImage: "sparkles")
+                }
+                .buttonStyle(SoftButtonStyle(theme: app.theme))
                 ForEach(plans) { plan in
                     planRow(plan)
                 }
@@ -178,6 +278,11 @@ struct PlansView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     overviewCard(plan)
+                    if plan.id == "custom" || plan.id.hasPrefix("custom-") {
+                        Button("Delete plan") { pendingDeleteID = plan.id }
+                            .buttonStyle(.plain)
+                            .foregroundColor(t.secondary)
+                    }
                     dayCard(plan: plan)
                     planMapHeading(theme: t)
                     planDayGrid(plan)
@@ -432,7 +537,8 @@ struct PlanBuilderView: View {
 
     @State private var scope = "bible"
     @State private var days = 90
-    let onCreate: (String, Int) -> Void
+    @State private var name = ""
+    let onCreate: (String, Int, String) -> Void
 
     private var chapterCount: Int {
         guard let range = Self.scopes.first(where: { $0.id == scope })?.range else { return 0 }
@@ -449,6 +555,9 @@ struct PlanBuilderView: View {
             Text("Choose what to read and how many days to take. Progress is kept on this Mac.")
                 .font(.system(size: 11.5))
                 .foregroundColor(t.secondary)
+
+            TextField("Plan name", text: $name)
+                .textFieldStyle(.roundedBorder)
 
             Picker("Scope", selection: $scope) {
                 ForEach(Self.scopes, id: \.id) { item in
@@ -478,7 +587,7 @@ struct PlanBuilderView: View {
                     .buttonStyle(.plain)
                     .foregroundColor(t.secondary)
                 Button("Create plan") {
-                    onCreate(scope, days)
+                    onCreate(scope, days, name.isEmpty ? "Your plan" : name)
                     dismiss()
                 }
                 .buttonStyle(PrimaryButtonStyle(theme: t))
@@ -487,5 +596,89 @@ struct PlanBuilderView: View {
         .padding(24)
         .frame(width: 420)
         .background(t.bg)
+    }
+}
+
+private struct ThematicPlanBuilderView: View {
+    private struct Draft: Identifiable {
+        let id = UUID()
+        var reference = ""
+        var focus = ""
+        var prompt = ""
+    }
+
+    @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var user: UserStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var drafts = [Draft()]
+    @State private var error = false
+    let onCreate: (String, [SavedThemeDay]) -> Void
+
+    private var locale: String { L10n.resolveLocale(setting: user.string("locale", "system")) }
+    private func label(_ key: String) -> String { L10n.text(key, locale: locale) }
+
+    var body: some View {
+        let t = app.theme
+        VStack(alignment: .leading, spacing: 12) {
+            Text(label("plans_build_theme"))
+                .font(Typography.reading(size: 24, serif: true, weight: .semibold))
+                .foregroundColor(t.ink)
+            Text(label("plans_theme_help"))
+                .font(.system(size: 11.5)).foregroundColor(t.secondary)
+            TextField(label("desktop_plans_plan_name"), text: $name)
+                .textFieldStyle(.roundedBorder)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach($drafts) { $draft in
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text("Day \((drafts.firstIndex(where: { $0.id == draft.id }) ?? 0) + 1)")
+                                .font(.system(size: 12, weight: .semibold)).foregroundColor(t.accent)
+                            TextField(label("plans_theme_reading"), text: $draft.reference)
+                            TextField(label("plans_theme_focus"), text: $draft.focus)
+                            TextField(label("plans_theme_prompt"), text: $draft.prompt)
+                        }
+                        .textFieldStyle(.roundedBorder)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(t.card))
+                    }
+                }
+            }
+            HStack {
+                Button(label("plans_theme_add_day")) { if drafts.count < 14 { drafts.append(Draft()) } }
+                if drafts.count > 1 {
+                    Button(label("plans_theme_remove_day")) { drafts.removeLast() }
+                }
+                Spacer()
+                Text("\(drafts.count)/14").foregroundColor(t.secondary)
+            }
+            if error { Text(label("plans_theme_error")).foregroundColor(t.accent) }
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }
+                Button("Create plan") { create() }
+                    .buttonStyle(PrimaryButtonStyle(theme: t))
+            }
+        }
+        .padding(24)
+        .frame(width: 520, height: 640)
+        .background(t.bg)
+    }
+
+    private func create() {
+        let cleanName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+        guard !cleanName.isEmpty else { error = true; return }
+        var days: [SavedThemeDay] = []
+        for draft in drafts {
+            let focus = String(draft.focus.trimmingCharacters(in: .whitespacesAndNewlines).prefix(120))
+            let prompt = String(draft.prompt.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300))
+            guard let ref = ReferenceParser.parse(draft.reference), ref.verse == nil,
+                  app.bible.books.contains(where: { $0.id == ref.book && ref.chapter <= $0.chapters }),
+                  !focus.isEmpty, !prompt.isEmpty else { error = true; return }
+            days.append(SavedThemeDay(book: ref.book, chapter: ref.chapter,
+                                      focus: focus, prompt: prompt))
+        }
+        onCreate(cleanName, days)
+        dismiss()
     }
 }

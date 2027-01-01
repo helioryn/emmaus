@@ -5,6 +5,9 @@ import com.btaylor.emmaus.data.PlanDay
 import com.btaylor.emmaus.data.PlanLibrary
 import com.btaylor.emmaus.data.ThematicPlans
 import com.btaylor.emmaus.data.ReadingPlan
+import com.btaylor.emmaus.data.SavedCustomPlan
+import com.btaylor.emmaus.data.SavedCustomPlans
+import com.btaylor.emmaus.data.SavedThemeDay
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -76,6 +79,7 @@ object DesktopPlans {
     const val KEY_CUSTOM_DAYS = "customPlan.days"
     const val KEY_CUSTOM_NAME = "customPlan.name"
     const val KEY_CUSTOM_ENTRIES = "customPlan.entries"
+    const val KEY_CUSTOM_PLANS = "customPlans"
     const val MAX_CUSTOM_DAYS = 730
 
     private val MAC_SCOPES = mapOf(
@@ -97,7 +101,8 @@ object DesktopPlans {
         KEY_CUSTOM_NAME,
         KEY_CUSTOM_DAYS,
         KEY_CUSTOM_SCOPE,
-        KEY_CUSTOM_ENTRIES
+        KEY_CUSTOM_ENTRIES,
+        KEY_CUSTOM_PLANS
     ).joinToString("\u0000") { store.setting(it) }
 
     // Plans and progress
@@ -108,10 +113,11 @@ object DesktopPlans {
         }
 
     fun allPlans(store: DesktopUserStore, books: List<Book>): List<PlanView> =
-        listOfNotNull(customPlan(store, books)) + builtInPlans(books)
+        savedSchedulePlans(store, books) + listOfNotNull(customPlan(store, books)) + builtInPlans(books)
 
     fun planById(store: DesktopUserStore, books: List<Book>, id: String): PlanView? {
         if (id == PlanLibrary.CUSTOM_PLAN_ID) return customPlan(store, books)
+        savedSchedulePlans(store, books).firstOrNull { it.id == id }?.let { return it }
         val definition = PlanLibrary.definition(id) ?: return null
         return fromLibraryPlan(PlanLibrary.plan(definition, books), custom = false, bookRange = definition.bookRange)
     }
@@ -168,6 +174,51 @@ object DesktopPlans {
         todayReading(activePlan(store, books), store)
 
     // Custom plan
+
+    fun savedSchedules(store: DesktopUserStore): List<SavedCustomPlan> =
+        SavedCustomPlans.decode(store.setting(KEY_CUSTOM_PLANS))
+
+    private fun savedSchedulePlans(store: DesktopUserStore, books: List<Book>): List<PlanView> =
+        savedSchedules(store).map { saved ->
+            if (saved.themeDays.isNotEmpty()) {
+                PlanView(
+                    id = saved.id, name = saved.name,
+                    subtitle = DesktopStrings.text(DesktopStringKeys.plans_custom_theme_subtitle),
+                    days = saved.themeDays.mapIndexed { index, day ->
+                        val reading = PlanReading(day.book, day.chapter)
+                        PlanDayView(index + 1, listOf(reading), readingsLabel(listOf(reading), books),
+                            day.focus, day.prompt)
+                    },
+                    custom = true, bookRange = saved.scope
+                )
+            } else {
+                val definition = PlanLibrary.customDefinition(saved.scope, saved.days, saved.name, saved.id)
+                fromLibraryPlan(PlanLibrary.plan(definition, books), custom = true, bookRange = saved.scope)
+            }
+        }
+
+    fun saveSchedule(store: DesktopUserStore, name: String, scope: IntRange, days: Int, editId: String? = null): String {
+        val id = editId ?: "custom-${java.util.UUID.randomUUID()}"
+        val clean = PlanLibrary.customDefinition(scope, days, name, id)
+        val current = savedSchedules(store).filterNot { it.id == id }
+        if (editId != null) store.clearPlanDays(id)
+        store.setSetting(KEY_CUSTOM_PLANS, SavedCustomPlans.encode(current +
+            SavedCustomPlan(id, clean.name, clean.bookRange, clean.days)))
+        if (editId == null) startPlan(store, id)
+        return id
+    }
+
+    fun saveThematic(store: DesktopUserStore, name: String, days: List<SavedThemeDay>, editId: String? = null): String {
+        require(name.isNotBlank() && days.isNotEmpty() && days.size <= 14)
+        val id = editId ?: "custom-${java.util.UUID.randomUUID()}"
+        val scope = days.minOf { it.book }..days.maxOf { it.book }
+        val current = savedSchedules(store).filterNot { it.id == id }
+        if (editId != null) store.clearPlanDays(id)
+        store.setSetting(KEY_CUSTOM_PLANS, SavedCustomPlans.encode(current +
+            SavedCustomPlan(id, name.trim().take(60), scope, days.size, days)))
+        if (editId == null) startPlan(store, id)
+        return id
+    }
 
     /** Reads the custom plan from Android/macOS scope+days keys or desktop's named entries. */
     fun customPlan(store: DesktopUserStore, books: List<Book>): PlanView? {
@@ -269,7 +320,13 @@ object DesktopPlans {
         return true
     }
 
-    fun deleteCustomPlan(store: DesktopUserStore) {
+    fun deleteCustomPlan(store: DesktopUserStore, id: String = PlanLibrary.CUSTOM_PLAN_ID) {
+        if (id != PlanLibrary.CUSTOM_PLAN_ID) {
+            store.setSetting(KEY_CUSTOM_PLANS, SavedCustomPlans.encode(savedSchedules(store).filterNot { it.id == id }))
+            store.clearPlanDays(id)
+            if (activePlanId(store) == id) stopPlan(store)
+            return
+        }
         val keys = mutableListOf(
             KEY_CUSTOM_NAME,
             KEY_CUSTOM_DAYS,

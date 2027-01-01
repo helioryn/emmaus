@@ -322,6 +322,16 @@ class UserStore(private val file: File) {
         changed()
     }
 
+    fun setHighlightRange(book: Int, chapter: Int, first: Int, last: Int, color: Int?) {
+        if (first < 1 || last < first) return
+        for (verse in first..last) {
+            val key = verseKey(book, chapter, verse)
+            if (color == null) highlights.remove(key) else highlights[key] = color
+        }
+        save()
+        changed()
+    }
+
     fun isBookmarked(book: Int, chapter: Int, verse: Int): Boolean =
         bookmarks[verseKey(book, chapter, verse)] == true
 

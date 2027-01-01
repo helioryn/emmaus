@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +57,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.PlanLibrary
+import com.btaylor.emmaus.data.SavedCustomPlan
+import com.btaylor.emmaus.data.SavedThemeDay
 
 @Composable
 fun DesktopPlansScreen(
@@ -67,12 +70,16 @@ fun DesktopPlansScreen(
     val books = remember { bible.books }
     var selectedPlanId by remember { mutableStateOf<String?>(null) }
     var building by remember { mutableStateOf(false) }
+    var scheduleBuilder by remember { mutableStateOf(false) }
+    var scheduleEditId by remember { mutableStateOf<String?>(null) }
+    var themeBuilder by remember { mutableStateOf(false) }
+    var themeEditId by remember { mutableStateOf<String?>(null) }
     var restartTarget by remember { mutableStateOf<PlanView?>(null) }
     var deleteConfirm by remember { mutableStateOf(false) }
     val customKey = DesktopPlans.customSignature(store)
     val plans = remember(books, customKey) { DesktopPlans.allPlans(store, books) }
     val activeId = DesktopPlans.activePlanId(store)
-    val custom = plans.firstOrNull { it.custom }
+    val custom = plans.firstOrNull { it.id == PlanLibrary.CUSTOM_PLAN_ID }
 
     if (building) {
         PlanBuilderView(
@@ -100,7 +107,12 @@ fun DesktopPlansScreen(
                     if (completed > 0) restartTarget = selected
                     else DesktopPlans.restartPlan(store, selected.id)
                 },
-                onEdit = { building = true },
+                onEdit = {
+                    if (selected.id == PlanLibrary.CUSTOM_PLAN_ID) building = true
+                    else if (DesktopPlans.savedSchedules(store).firstOrNull { it.id == selected.id }?.themeDays?.isNotEmpty() == true) {
+                        themeEditId = selected.id; themeBuilder = true
+                    } else { scheduleEditId = selected.id; scheduleBuilder = true }
+                },
                 onDelete = { deleteConfirm = true },
                 onOpen = onOpen
             )
@@ -110,7 +122,9 @@ fun DesktopPlansScreen(
                 plans = plans,
                 activeId = activeId,
                 onOpenPlan = { selectedPlanId = it },
-                onBuild = { building = true }
+                onBuild = { building = true },
+                onBuildSchedule = { scheduleEditId = null; scheduleBuilder = true },
+                onBuildTheme = { themeEditId = null; themeBuilder = true }
             )
         }
     }
@@ -188,10 +202,167 @@ fun DesktopPlansScreen(
                         DesktopStrings.text(DesktopStringKeys.common_action_delete),
                         primary = true
                     ) {
-                        DesktopPlans.deleteCustomPlan(store)
+                        selectedPlanId?.let { DesktopPlans.deleteCustomPlan(store, it) }
                         deleteConfirm = false
                         selectedPlanId = null
                     }
+                }
+            }
+        }
+    }
+    if (scheduleBuilder) {
+        SchedulePlanDialog(
+            existing = DesktopPlans.savedSchedules(store).firstOrNull { it.id == scheduleEditId },
+            onCancel = { scheduleBuilder = false },
+            onSave = { name, scope, days ->
+                selectedPlanId = DesktopPlans.saveSchedule(store, name, scope, days, scheduleEditId)
+                scheduleBuilder = false
+            }
+        )
+    }
+    if (themeBuilder) {
+        ThemePlanDialog(
+            books = books,
+            existing = DesktopPlans.savedSchedules(store).firstOrNull { it.id == themeEditId },
+            onCancel = { themeBuilder = false },
+            onSave = { name, days ->
+                selectedPlanId = DesktopPlans.saveThematic(store, name, days, themeEditId)
+                themeBuilder = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun SchedulePlanDialog(
+    existing: SavedCustomPlan?,
+    onCancel: () -> Unit,
+    onSave: (String, IntRange, Int) -> Unit
+) {
+    val c = Emmaus.colors
+    var name by remember(existing?.id) { mutableStateOf(existing?.name.orEmpty()) }
+    var scopeIndex by remember(existing?.id) {
+        mutableStateOf(PlanLibrary.scopes.indexOfFirst { it.bookRange == existing?.scope }.coerceAtLeast(0))
+    }
+    var daysText by remember(existing?.id) { mutableStateOf((existing?.days ?: 90).toString()) }
+    val days = daysText.toIntOrNull()
+    Dialog(onDismissRequest = onCancel) {
+        Column(
+            Modifier.widthIn(max = 440.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp)).background(c.surface)
+                .border(0.7.dp, c.border, RoundedCornerShape(18.dp))
+                .verticalScroll(rememberScrollState()).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Build a schedule", color = c.ink, fontFamily = ReadingFont,
+                fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            OutlinedTextField(
+                value = name, onValueChange = { name = it.take(60) },
+                label = { Text(DesktopStrings.text(DesktopStringKeys.desktop_plans_plan_name)) },
+                singleLine = true, modifier = Modifier.fillMaxWidth()
+            )
+            Text("What to read", color = c.muted, fontSize = DesktopType.body)
+            PlanLibrary.scopes.forEachIndexed { index, scope ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                        .background(if (index == scopeIndex) c.accent.copy(alpha = 0.12f) else c.surfaceAlt)
+                        .clickable(role = Role.Button) { scopeIndex = index }
+                        .padding(10.dp)
+                ) {
+                    Text(scope.label, color = c.ink, fontSize = DesktopType.body)
+                }
+            }
+            OutlinedTextField(
+                value = daysText, onValueChange = { daysText = it.filter(Char::isDigit).take(3) },
+                label = { Text(DesktopStrings.text(DesktopStringKeys.plans_days_label)) },
+                singleLine = true, modifier = Modifier.fillMaxWidth()
+            )
+            Text("7–730 days", color = c.muted, fontSize = DesktopType.caption)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.weight(1f))
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_cancel), onClick = onCancel)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_save), primary = true) {
+                    if (name.isNotBlank() && days != null && days in 7..730) {
+                        onSave(name.trim(), PlanLibrary.scopes[scopeIndex].bookRange, days)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class ThemeDraft(val reference: String = "", val focus: String = "", val prompt: String = "")
+
+@Composable
+private fun ThemePlanDialog(
+    books: List<Book>,
+    existing: SavedCustomPlan?,
+    onCancel: () -> Unit,
+    onSave: (String, List<SavedThemeDay>) -> Unit
+) {
+    val c = Emmaus.colors
+    var name by remember(existing?.id) { mutableStateOf(existing?.name.orEmpty()) }
+    val drafts = remember(existing?.id) {
+        mutableStateListOf<ThemeDraft>().apply {
+            existing?.themeDays?.forEach { day ->
+                val book = books.firstOrNull { it.id == day.book }?.name.orEmpty()
+                add(ThemeDraft("$book ${day.chapter}", day.focus, day.prompt))
+            }
+            if (isEmpty()) add(ThemeDraft())
+        }
+    }
+    var error by remember { mutableStateOf(false) }
+    Dialog(onDismissRequest = onCancel) {
+        Column(
+            Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 700.dp)
+                .clip(RoundedCornerShape(18.dp)).background(c.surface)
+                .border(0.7.dp, c.border, RoundedCornerShape(18.dp))
+                .verticalScroll(rememberScrollState()).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)
+        ) {
+            Text(DesktopStrings.text(DesktopStringKeys.plans_build_theme), color = c.ink,
+                fontFamily = ReadingFont, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Text(DesktopStrings.text(DesktopStringKeys.plans_theme_help), color = c.muted,
+                fontSize = DesktopType.body)
+            OutlinedTextField(name, { name = it.take(60) },
+                label = { Text(DesktopStrings.text(DesktopStringKeys.desktop_plans_plan_name)) },
+                singleLine = true, modifier = Modifier.fillMaxWidth())
+            drafts.forEachIndexed { index, draft ->
+                Text("${DesktopStrings.text(DesktopStringKeys.plans_day, index + 1)}",
+                    color = c.accent, fontSize = DesktopType.body)
+                OutlinedTextField(draft.reference, { drafts[index] = draft.copy(reference = it) },
+                    label = { Text(DesktopStrings.text(DesktopStringKeys.plans_theme_reading)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(draft.focus, { drafts[index] = draft.copy(focus = it.take(120)) },
+                    label = { Text(DesktopStrings.text(DesktopStringKeys.plans_theme_focus)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(draft.prompt, { drafts[index] = draft.copy(prompt = it.take(300)) },
+                    label = { Text(DesktopStrings.text(DesktopStringKeys.plans_theme_prompt)) },
+                    modifier = Modifier.fillMaxWidth())
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.plans_theme_add_day)) {
+                    if (drafts.size < 14) drafts.add(ThemeDraft())
+                }
+                if (drafts.size > 1) DesktopActionPill(
+                    DesktopStrings.text(DesktopStringKeys.plans_theme_remove_day)
+                ) { drafts.removeAt(drafts.lastIndex) }
+            }
+            if (error) Text(DesktopStrings.text(DesktopStringKeys.plans_theme_error),
+                color = c.accent, fontSize = DesktopType.caption)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(Modifier.weight(1f))
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.common_action_cancel), onClick = onCancel)
+                DesktopActionPill(DesktopStrings.text(DesktopStringKeys.plans_create), primary = true) {
+                    val days = drafts.map { draft ->
+                        val reading = DesktopPlans.parseReading(draft.reference, books)
+                        if (reading == null || reading.verse != null || reading.endChapter != null ||
+                            reading.endVerse != null || draft.focus.isBlank() || draft.prompt.isBlank()) null
+                        else SavedThemeDay(reading.book, reading.chapter,
+                            draft.focus.trim(), draft.prompt.trim())
+                    }
+                    if (name.isBlank() || days.any { it == null }) error = true
+                    else onSave(name.trim(), days.filterNotNull())
                 }
             }
         }
@@ -204,10 +375,12 @@ private fun PlanListView(
     plans: List<PlanView>,
     activeId: String?,
     onOpenPlan: (String) -> Unit,
-    onBuild: () -> Unit
+    onBuild: () -> Unit,
+    onBuildSchedule: () -> Unit,
+    onBuildTheme: () -> Unit
 ) {
     val c = Emmaus.colors
-    val custom = plans.firstOrNull { it.custom }
+    val custom = plans.firstOrNull { it.id == PlanLibrary.CUSTOM_PLAN_ID }
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(
             Modifier.fillMaxWidth().widthIn(max = 840.dp).align(Alignment.TopCenter)
@@ -243,6 +416,8 @@ private fun PlanListView(
                     primary = true,
                     onClick = onBuild
                 )
+                DesktopActionPill("Build a schedule", onClick = onBuildSchedule)
+                DesktopActionPill("Build a thematic plan", onClick = onBuildTheme)
                 Text(
                     DesktopStrings.text(DesktopStringKeys.desktop_plans_list_hint),
                     color = c.muted,

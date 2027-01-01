@@ -6,6 +6,8 @@ struct VerseActionsBar: View {
     @EnvironmentObject var app: AppState
     @EnvironmentObject var user: UserStore
     @EnvironmentObject var speech: SpeechService
+    @State private var showRangeHighlight = false
+    @State private var rangeEnd = 1
 
     var body: some View {
         let t = app.theme
@@ -31,20 +33,30 @@ struct VerseActionsBar: View {
         .padding(18)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Verse actions")
+        .popover(isPresented: $showRangeHighlight) {
+            rangeHighlightPicker
+        }
     }
 
     private func icon(_ name: String, _ label: String, action: @escaping () -> Void) -> some View {
         let t = app.theme
         return Button(action: action) {
-            Image(systemName: name)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(t.ink.opacity(0.85))
-                .frame(width: 30, height: 26)
-                .contentShape(Rectangle())
+            actionLabel(name, label, color: t.ink.opacity(0.85))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .help(label)
+    }
+
+    private func actionLabel(_ symbol: String, _ label: String, color: Color) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: symbol).font(.system(size: 12, weight: .medium))
+            Text(label).font(.system(size: 8, weight: .medium))
+                .lineLimit(1).minimumScaleFactor(0.75)
+        }
+        .foregroundColor(color)
+        .frame(width: 57, height: 37)
+        .contentShape(Rectangle())
     }
 
     private func highlightMenu(_ t: Theme) -> some View {
@@ -58,18 +70,56 @@ struct VerseActionsBar: View {
             }
             Divider()
             Button("Remove Highlight") { app.setHighlight(nil) }
+            if let start = app.selectedVerse,
+               let last = app.chapterData?.verses.last?.number,
+               last > start {
+                Divider()
+                Button("Highlight a range…") {
+                    rangeEnd = start
+                    showRangeHighlight = true
+                }
+            }
         } label: {
-            Image(systemName: "highlighter")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(t.ink.opacity(0.85))
-                .frame(width: 30, height: 26)
-                .contentShape(Rectangle())
+            actionLabel("highlighter", "Highlight", color: t.ink.opacity(0.85))
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel("Highlight")
         .help("Highlight")
+    }
+
+    private var rangeHighlightPicker: some View {
+        let t = app.theme
+        let start = app.selectedVerse ?? 1
+        let last = max(start, app.chapterData?.verses.last?.number ?? start)
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Highlight verses \(start)–\(rangeEnd)")
+                .font(.headline)
+                .foregroundColor(t.ink)
+            Stepper("Through verse \(rangeEnd)", value: $rangeEnd, in: start...last)
+            HStack(spacing: 9) {
+                ForEach(0..<Palette.highlightNames.count, id: \.self) { color in
+                    Button {
+                        user.setHighlightRange(book: app.bookId, chapter: app.chapter,
+                                               first: start, last: rangeEnd, color: color)
+                        showRangeHighlight = false
+                    } label: {
+                        Circle().fill(Palette.color(color, dark: t.isDark)).frame(width: 28, height: 28)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Highlight \(Palette.highlightNames[color])")
+                    .help(Palette.highlightNames[color])
+                }
+            }
+            Button("Remove highlights") {
+                user.setHighlightRange(book: app.bookId, chapter: app.chapter,
+                                       first: start, last: rangeEnd, color: nil)
+                showRangeHighlight = false
+            }
+        }
+        .padding(18)
+        .frame(width: 280)
     }
 
     /// The system share sheet has no X or Instagram entry, so the menu names the
@@ -84,11 +134,7 @@ struct VerseActionsBar: View {
             Divider()
             Button("Copy Text") { app.copyVerseText() }
         } label: {
-            Image(systemName: "square.and.arrow.up")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(t.ink.opacity(0.85))
-                .frame(width: 30, height: 26)
-                .contentShape(Rectangle())
+            actionLabel("square.and.arrow.up", "Share", color: t.ink.opacity(0.85))
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
@@ -104,11 +150,8 @@ struct VerseActionsBar: View {
             guard verse >= 1 else { return }
             app.toggleMemory(book: app.bookId, chapter: app.chapter, verse: verse)
         } label: {
-            Image(systemName: saved ? "graduationcap.fill" : "graduationcap")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(saved ? t.accent : t.ink.opacity(0.85))
-                .frame(width: 30, height: 26)
-                .contentShape(Rectangle())
+            actionLabel(saved ? "graduationcap.fill" : "graduationcap", "Memorise",
+                        color: saved ? t.accent : t.ink.opacity(0.85))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(saved ? "Remove from memory practice" : "Memorise")
@@ -121,11 +164,8 @@ struct VerseActionsBar: View {
         return Button {
             app.toggleBookmark()
         } label: {
-            Image(systemName: marked ? "bookmark.fill" : "bookmark")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(marked ? t.accent : t.ink.opacity(0.85))
-                .frame(width: 30, height: 26)
-                .contentShape(Rectangle())
+            actionLabel(marked ? "bookmark.fill" : "bookmark", "Bookmark",
+                        color: marked ? t.accent : t.ink.opacity(0.85))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(marked ? "Remove bookmark" : "Bookmark")

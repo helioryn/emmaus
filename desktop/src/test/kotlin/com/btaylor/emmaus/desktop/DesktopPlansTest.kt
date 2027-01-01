@@ -2,6 +2,7 @@ package com.btaylor.emmaus.desktop
 
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.PlanLibrary
+import com.btaylor.emmaus.data.SavedThemeDay
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -380,5 +381,22 @@ class DesktopPlansTest {
         val customMissing = DesktopUserStore(tempFile())
         customMissing.setSetting(DesktopPlans.KEY_ACTIVE_PLAN, PlanLibrary.CUSTOM_PLAN_ID)
         assertEquals(TodayReading.NoPlan, DesktopPlans.todayReading(customMissing, books))
+    }
+
+    @Test
+    fun multipleCustomPlansKeepSeparateProgressAndThematicPrompts() {
+        val store = DesktopUserStore(tempFile())
+        val first = DesktopPlans.saveSchedule(store, "Morning", 40..43, 30)
+        val second = DesktopPlans.saveSchedule(store, "Evening", 19..20, 31)
+        store.setPlanDay(first, 1, true)
+        val theme = DesktopPlans.saveThematic(store, "Practice prayer",
+            listOf(SavedThemeDay(19, 23, "Trust", "Pray for a neighbor")))
+        assertEquals(3, DesktopPlans.savedSchedules(store).size)
+        assertEquals("Trust", DesktopPlans.planById(store, books, theme)?.days?.first()?.focus)
+        assertEquals("Pray for a neighbor", DesktopPlans.planById(store, books, theme)?.days?.first()?.prompt)
+        DesktopPlans.deleteCustomPlan(store, second)
+        assertTrue(store.isPlanDayDone(first, 1))
+        assertNull(DesktopPlans.planById(store, books, second))
+        assertNotNull(DesktopPlans.planById(store, books, theme))
     }
 }

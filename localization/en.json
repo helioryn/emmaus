@@ -6106,6 +6106,15 @@
     "plans_build_subtitle": {
       "text": "Choose what to read and how many days you want."
     },
+    "plans_build_theme": {"text": "Build a thematic plan"},
+    "plans_theme_help": {"text": "Give each day a chapter, a focus, and one action to try."},
+    "plans_theme_reading": {"text": "Chapter (for example, John 3)"},
+    "plans_theme_focus": {"text": "What to notice"},
+    "plans_theme_prompt": {"text": "One action for today"},
+    "plans_theme_add_day": {"text": "Add day"},
+    "plans_theme_remove_day": {"text": "Remove last day"},
+    "plans_theme_error": {"text": "Add a name and a valid chapter, focus, and action for every day."},
+    "plans_custom_theme_subtitle": {"text": "Your thematic plan"},
     "plans_create": {
       "text": "Create"
     },

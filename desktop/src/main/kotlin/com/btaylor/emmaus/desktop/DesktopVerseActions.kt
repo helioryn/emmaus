@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import androidx.compose.ui.window.Dialog
 import com.btaylor.emmaus.data.refLabel
 import kotlinx.coroutines.delay
@@ -128,6 +130,10 @@ fun DesktopVerseActionBar(
 ) {
     val c = Emmaus.colors
     var choosingColor by remember(bookId, chapter, verse) { mutableStateOf(false) }
+    val lastVerse = remember(translationCode, bookId, chapter) {
+        bible.chapter(translationCode, bookId, chapter)?.verses?.lastOrNull()?.number ?: verse
+    }
+    var rangeEnd by remember(bookId, chapter, verse, lastVerse) { mutableStateOf(verse.toFloat()) }
     var editingNote by remember(bookId, chapter, verse) { mutableStateOf(false) }
     var showingCard by remember(bookId, chapter, verse) { mutableStateOf(false) }
     var feedback by remember(bookId, chapter, verse) { mutableStateOf<String?>(null) }
@@ -284,6 +290,19 @@ fun DesktopVerseActionBar(
             }
         }
         if (choosingColor) {
+            if (lastVerse > verse) {
+                Text(
+                    "${DesktopStrings.text(DesktopStringKeys.study_highlight)} $verse–${rangeEnd.roundToInt()}",
+                    color = c.muted,
+                    fontSize = DesktopType.caption
+                )
+                Slider(
+                    value = rangeEnd,
+                    onValueChange = { rangeEnd = it },
+                    valueRange = verse.toFloat()..lastVerse.toFloat(),
+                    steps = (lastVerse - verse - 1).coerceAtLeast(0)
+                )
+            }
             FlowRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -310,7 +329,7 @@ fun DesktopVerseActionBar(
                                 this.selected = selected
                             }
                             .clickable(role = Role.Button) {
-                                store.setHighlight(bookId, chapter, verse, index)
+                                store.setHighlightRange(bookId, chapter, verse, rangeEnd.roundToInt(), index)
                                 choosingColor = false
                                 feedback = DesktopStrings.text(DesktopStringKeys.desktop_highlight_saved_feedback)
                             }
@@ -320,7 +339,7 @@ fun DesktopVerseActionBar(
                     label = DesktopStrings.text(DesktopStringKeys.desktop_verse_no_highlight),
                     description = DesktopStrings.text(DesktopStringKeys.desktop_verse_remove_highlight_a11y, reference)
                 ) {
-                    store.setHighlight(bookId, chapter, verse, null)
+                    store.setHighlightRange(bookId, chapter, verse, rangeEnd.roundToInt(), null)
                     choosingColor = false
                     feedback = DesktopStrings.text(DesktopStringKeys.desktop_highlight_removed_feedback)
                 }

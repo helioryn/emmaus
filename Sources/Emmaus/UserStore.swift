@@ -962,6 +962,30 @@ final class UserStore: ObservableObject {
         changed()
     }
 
+    func setHighlightRange(book: Int, chapter: Int, first: Int, last: Int, color: Int?) {
+        guard first >= 1, last >= first else { return }
+        do {
+            try db.transaction {
+                for verse in first...last {
+                    if let color {
+                        try db.run("INSERT OR REPLACE INTO highlights(book,chapter,verse,color,created) VALUES(?,?,?,?,?)",
+                                   [book, chapter, verse, color, Date().timeIntervalSince1970])
+                    } else {
+                        try db.run("DELETE FROM highlights WHERE book=? AND chapter=? AND verse=?",
+                                   [book, chapter, verse])
+                    }
+                }
+            }
+            for verse in first...last {
+                let key = VerseKey(book: book, chapter: chapter, verse: verse)
+                if let color { highlights[key] = color } else { highlights.removeValue(forKey: key) }
+            }
+            changed()
+        } catch {
+            lastError = "Could not save your data: \(error.localizedDescription)"
+        }
+    }
+
     func isBookmarked(book: Int, chapter: Int, verse: Int) -> Bool {
         bookmarks.contains(VerseKey(book: book, chapter: chapter, verse: verse))
     }

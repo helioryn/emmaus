@@ -692,6 +692,16 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         refreshMilestonesIfPossible()
     }
 
+    fun setHighlightRange(book: Int, chapter: Int, first: Int, last: Int, color: Int?) {
+        if (first < 1 || last < first || (color != null && color !in 0 until DesktopHighlights.COUNT)) return
+        for (verse in first..last) {
+            val key = verseKey(book, chapter, verse)
+            if (color == null) highlights.remove(key) else highlights[key] = color
+        }
+        save()
+        refreshMilestonesIfPossible()
+    }
+
     fun isBookmarked(book: Int, chapter: Int, verse: Int): Boolean =
         bookmarks[verseKey(book, chapter, verse)] == true
 

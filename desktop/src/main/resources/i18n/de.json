@@ -6431,6 +6431,9 @@
     "plans_build_subtitle": {
       "text": "Wähle, was du liest und wie viele Tage du möchtest."
     },
+    "plans_build_theme": {
+      "text": "Thematischen Plan erstellen"
+    },
     "plans_create": {
       "text": "Erstellen"
     },
@@ -6449,6 +6452,9 @@
     },
     "plans_custom_name": {
       "text": "Dein Plan"
+    },
+    "plans_custom_theme_subtitle": {
+      "text": "Dein thematischer Plan"
     },
     "plans_day": {
       "args": [
@@ -6590,6 +6596,27 @@
     },
     "plans_subtitle": {
       "text": "Wähle ein Tempo und halte die Serie. Der Fortschritt wird auf diesem Gerät gespeichert."
+    },
+    "plans_theme_add_day": {
+      "text": "Tag hinzufügen"
+    },
+    "plans_theme_error": {
+      "text": "Gib einen Namen und für jeden Tag ein gültiges Kapitel, einen Schwerpunkt und eine Handlung ein."
+    },
+    "plans_theme_focus": {
+      "text": "Worauf du achten möchtest"
+    },
+    "plans_theme_help": {
+      "text": "Wähle für jeden Tag ein Kapitel, einen Schwerpunkt und eine konkrete Handlung."
+    },
+    "plans_theme_prompt": {
+      "text": "Eine Handlung für heute"
+    },
+    "plans_theme_reading": {
+      "text": "Kapitel (zum Beispiel John 3)"
+    },
+    "plans_theme_remove_day": {
+      "text": "Letzten Tag entfernen"
     },
     "plans_title": {
       "text": "Lespläne"

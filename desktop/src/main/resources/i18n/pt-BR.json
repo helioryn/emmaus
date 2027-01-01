@@ -6431,6 +6431,9 @@
     "plans_build_subtitle": {
       "text": "Escolha o que ler e quantos dias você quer."
     },
+    "plans_build_theme": {
+      "text": "Criar um plano temático"
+    },
     "plans_create": {
       "text": "Criar"
     },
@@ -6449,6 +6452,9 @@
     },
     "plans_custom_name": {
       "text": "Seu plano"
+    },
+    "plans_custom_theme_subtitle": {
+      "text": "Seu plano temático"
     },
     "plans_day": {
       "args": [
@@ -6590,6 +6596,27 @@
     },
     "plans_subtitle": {
       "text": "Escolha um ritmo e mantenha a sequência. O progresso é guardado neste dispositivo."
+    },
+    "plans_theme_add_day": {
+      "text": "Adicionar dia"
+    },
+    "plans_theme_error": {
+      "text": "Adicione um nome e, para cada dia, um capítulo válido, um foco e uma ação."
+    },
+    "plans_theme_focus": {
+      "text": "O que observar"
+    },
+    "plans_theme_help": {
+      "text": "Escolha para cada dia um capítulo, um foco e uma ação concreta."
+    },
+    "plans_theme_prompt": {
+      "text": "Uma ação para hoje"
+    },
+    "plans_theme_reading": {
+      "text": "Capítulo (por exemplo, John 3)"
+    },
+    "plans_theme_remove_day": {
+      "text": "Remover o último dia"
     },
     "plans_title": {
       "text": "Planos de leitura"

@@ -29,6 +29,8 @@ import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -38,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,6 +58,7 @@ import com.btaylor.emmaus.R
 import com.btaylor.emmaus.data.PlanDefinition
 import com.btaylor.emmaus.data.PlanLibrary
 import com.btaylor.emmaus.data.PlanDay
+import com.btaylor.emmaus.data.SavedThemeDay
 import kotlin.math.roundToInt
 
 @Composable
@@ -67,8 +71,8 @@ fun PlansScreen(vm: AppViewModel) {
 private fun PlanList(vm: AppViewModel) {
     val c = Emmaus.colors
     var buildOpen by remember { mutableStateOf(false) }
-    val custom = vm.customPlanDefinition()
-    val plans = listOfNotNull(custom) + com.btaylor.emmaus.data.ThematicPlans.definitions + PlanLibrary.definitions
+    var themeBuildOpen by remember { mutableStateOf(false) }
+    val plans = vm.customPlanDefinitions() + com.btaylor.emmaus.data.ThematicPlans.definitions + PlanLibrary.definitions
 
     Column(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 10.dp)) {
@@ -87,7 +91,16 @@ private fun PlanList(vm: AppViewModel) {
         ) {
             Icon(Icons.Outlined.Add, contentDescription = null, tint = c.accent, modifier = Modifier.width(16.dp))
             Spacer(Modifier.width(7.dp))
-            Text(if (custom == null) stringResource(R.string.plans_build) else stringResource(R.string.plans_edit), color = c.ink, fontSize = 11.5.sp)
+            Text(stringResource(R.string.plans_build), color = c.ink, fontSize = 11.5.sp)
+        }
+        OutlinedButton(
+            onClick = { themeBuildOpen = true },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+            shape = RoundedCornerShape(9.dp)
+        ) {
+            Icon(Icons.Outlined.Add, contentDescription = null, tint = c.accent, modifier = Modifier.width(16.dp))
+            Spacer(Modifier.width(7.dp))
+            Text(stringResource(R.string.plans_build_theme), color = c.ink, fontSize = 11.5.sp)
         }
         Spacer(Modifier.height(8.dp))
         LazyColumn(
@@ -101,20 +114,75 @@ private fun PlanList(vm: AppViewModel) {
     }
 
     if (buildOpen) BuildPlanDialog(vm, onDismiss = { buildOpen = false })
+    if (themeBuildOpen) BuildThemeDialog(vm, onDismiss = { themeBuildOpen = false })
+}
+
+private data class ThemeDraft(val reference: String = "", val focus: String = "", val prompt: String = "")
+
+@Composable
+private fun BuildThemeDialog(vm: AppViewModel, onDismiss: () -> Unit) {
+    val c = Emmaus.colors
+    var name by remember { mutableStateOf("") }
+    val drafts = remember { mutableStateListOf(ThemeDraft()) }
+    var error by remember { mutableStateOf(false) }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().heightIn(max = 650.dp).clip(RoundedCornerShape(16.dp))
+                .background(c.surface).verticalScroll(rememberScrollState()).padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(stringResource(R.string.plans_build_theme), color = c.ink,
+                fontFamily = ReadingFont, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.plans_theme_help), color = c.muted, fontSize = 11.sp)
+            OutlinedTextField(name, { name = it.take(60) },
+                label = { Text(stringResource(R.string.desktop_plans_plan_name)) },
+                singleLine = true, modifier = Modifier.fillMaxWidth())
+            drafts.forEachIndexed { index, draft ->
+                Text(stringResource(R.string.plans_day, index + 1), color = c.accent,
+                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(draft.reference, { drafts[index] = draft.copy(reference = it) },
+                    label = { Text(stringResource(R.string.plans_theme_reading)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(draft.focus, { drafts[index] = draft.copy(focus = it.take(120)) },
+                    label = { Text(stringResource(R.string.plans_theme_focus)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(draft.prompt, { drafts[index] = draft.copy(prompt = it.take(300)) },
+                    label = { Text(stringResource(R.string.plans_theme_prompt)) },
+                    modifier = Modifier.fillMaxWidth())
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { if (drafts.size < 14) drafts.add(ThemeDraft()) }) {
+                    Text(stringResource(R.string.plans_theme_add_day))
+                }
+                if (drafts.size > 1) TextButton(onClick = { drafts.removeAt(drafts.lastIndex) }) {
+                    Text(stringResource(R.string.plans_theme_remove_day))
+                }
+            }
+            if (error) Text(stringResource(R.string.plans_theme_error), color = c.accent, fontSize = 11.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) }
+                TextButton(onClick = {
+                    val days = drafts.map { draft ->
+                        val ref = vm.parseReference(draft.reference)
+                        if (ref == null || ref.third != null) null
+                        else SavedThemeDay(ref.first, ref.second, draft.focus.trim(), draft.prompt.trim())
+                    }
+                    if (days.any { it == null } || !vm.createCustomThematicPlan(name, days.filterNotNull())) {
+                        error = true
+                    } else onDismiss()
+                }) { Text(stringResource(R.string.plans_create)) }
+            }
+        }
+    }
 }
 
 @Composable
 private fun BuildPlanDialog(vm: AppViewModel, onDismiss: () -> Unit) {
     val c = Emmaus.colors
     val context = LocalContext.current
-    val existing = vm.customPlanDefinition()
-    var scopeIndex by remember {
-        mutableStateOf(
-            PlanLibrary.scopes.indexOfFirst { it.bookRange == existing?.bookRange }
-                .let { if (it >= 0) it else 0 }
-        )
-    }
-    var days by remember { mutableStateOf((existing?.days ?: 90).toFloat()) }
+    var scopeIndex by remember { mutableStateOf(0) }
+    var days by remember { mutableStateOf(90f) }
+    var name by remember { mutableStateOf("") }
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -130,6 +198,13 @@ private fun BuildPlanDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                 color = c.muted,
                 fontSize = 10.5.sp,
                 modifier = Modifier.padding(top = 2.dp)
+            )
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(60) },
+                label = { Text(stringResource(R.string.desktop_plans_plan_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
             )
             Spacer(Modifier.height(12.dp))
             Column(
@@ -186,11 +261,11 @@ private fun BuildPlanDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                     Text(stringResource(R.string.common_action_cancel), color = c.muted, fontSize = 12.sp)
                 }
                 TextButton(onClick = {
-                    vm.createCustomPlan(PlanLibrary.scopes[scopeIndex].bookRange, days.roundToInt())
+                    vm.createCustomPlan(PlanLibrary.scopes[scopeIndex].bookRange, days.roundToInt(), name)
                     onDismiss()
                 }) {
                     Text(
-                        if (existing == null) stringResource(R.string.plans_create) else stringResource(R.string.common_action_save),
+                        stringResource(R.string.plans_create),
                         color = c.accent,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
@@ -260,6 +335,7 @@ private fun PlanDetail(vm: AppViewModel, definition: PlanDefinition) {
     val completed = vm.planCompleted(definition)
     val current = vm.currentPlanDay(definition)
     val fraction = if (definition.days == 0) 0f else completed.toFloat() / definition.days
+    var confirmDelete by remember(definition.id) { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(c.background)) {
         Row(
@@ -272,6 +348,11 @@ private fun PlanDetail(vm: AppViewModel, definition: PlanDefinition) {
             Column(Modifier.weight(1f)) {
                 Text(planName(context, definition), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.plans_progress_days, completed, definition.days), color = c.muted, fontSize = 10.sp)
+            }
+            if (definition.id == PlanLibrary.CUSTOM_PLAN_ID || definition.id.startsWith("custom-")) {
+                TextButton(onClick = { confirmDelete = true }) {
+                    Text(stringResource(R.string.desktop_plans_action_delete), color = c.muted)
+                }
             }
         }
         LinearProgressIndicator(
@@ -299,6 +380,23 @@ private fun PlanDetail(vm: AppViewModel, definition: PlanDefinition) {
                 DayRow(vm, definition, day, current?.day == day.day)
             }
         }
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.desktop_plans_delete_title)) },
+            text = { Text(stringResource(R.string.desktop_plans_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = { vm.deleteCustomPlan(definition.id); confirmDelete = false }) {
+                    Text(stringResource(R.string.common_action_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.common_action_cancel))
+                }
+            }
+        )
     }
 }
 

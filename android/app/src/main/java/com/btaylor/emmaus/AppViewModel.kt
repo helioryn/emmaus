@@ -35,6 +35,9 @@ import com.btaylor.emmaus.data.PassageHistory
 import com.btaylor.emmaus.data.PlanDay
 import com.btaylor.emmaus.data.PlanDefinition
 import com.btaylor.emmaus.data.PlanLibrary
+import com.btaylor.emmaus.data.SavedCustomPlan
+import com.btaylor.emmaus.data.SavedCustomPlans
+import com.btaylor.emmaus.data.SavedThemeDay
 import com.btaylor.emmaus.data.ReadingLocation
 import com.btaylor.emmaus.data.ReadingPlan
 import com.btaylor.emmaus.data.ReferenceParser
@@ -183,7 +186,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The plan behind an id, including the user-built "custom" plan. */
     fun planDefinition(id: String): PlanDefinition? =
-        PlanLibrary.definition(id) ?: if (id == PlanLibrary.CUSTOM_PLAN_ID) customPlanDefinition() else null
+        PlanLibrary.definition(id) ?: customPlanDefinitions().firstOrNull { it.id == id }
+
+    fun customPlanDefinitions(): List<PlanDefinition> =
+        SavedCustomPlans.decode(user.setting("customPlans")).map { saved ->
+            if (saved.themeDays.isEmpty()) PlanLibrary.customDefinition(saved.scope, saved.days, saved.name, saved.id)
+            else PlanDefinition(saved.id, saved.name, str(R.string.plans_custom_theme_subtitle), saved.days, saved.scope)
+        } + listOfNotNull(customPlanDefinition())
 
     fun customPlanDefinition(): PlanDefinition? {
         val scope = PlanLibrary.parseScope(user.setting("customPlan.scope")) ?: return null
@@ -192,20 +201,60 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return PlanLibrary.customDefinition(scope, days, user.setting("customPlan.name", ""))
     }
 
-    /** Saves the scope and length, starts the plan from day one, and makes it active. */
+    /** Adds a named plan without replacing another plan's days or progress. */
     fun createCustomPlan(scope: IntRange, days: Int, name: String = "") {
-        val definition = PlanLibrary.customDefinition(scope, days, name)
-        user.setSetting("customPlan.name", definition.name)
-        user.setSetting("customPlan.scope", "${definition.bookRange.first}-${definition.bookRange.last}")
-        user.setSetting("customPlan.days", definition.days)
-        user.clearPlanDays(PlanLibrary.CUSTOM_PLAN_ID)
-        planCache.remove(PlanLibrary.CUSTOM_PLAN_ID)
+        val id = "custom-${java.util.UUID.randomUUID()}"
+        val definition = PlanLibrary.customDefinition(scope, days, name, id)
+        val saved = SavedCustomPlans.decode(user.setting("customPlans")) +
+            SavedCustomPlan(id, definition.name, definition.bookRange, definition.days)
+        user.setSetting("customPlans", SavedCustomPlans.encode(saved))
         selectPlan(definition)
         openPlanId = null
     }
 
+    fun deleteCustomPlan(id: String) {
+        if (id == PlanLibrary.CUSTOM_PLAN_ID) {
+            listOf("customPlan.name", "customPlan.scope", "customPlan.days").forEach(user::removeSetting)
+        } else {
+            val remaining = SavedCustomPlans.decode(user.setting("customPlans")).filterNot { it.id == id }
+            user.setSetting("customPlans", SavedCustomPlans.encode(remaining))
+        }
+        user.clearPlanDays(id)
+        planCache.remove(id)
+        if (activePlanId == id) {
+            activePlanId = "bible-year"
+            user.setSetting("activePlan", activePlanId)
+        }
+        openPlanId = null
+    }
+
+    fun createCustomThematicPlan(name: String, days: List<SavedThemeDay>): Boolean {
+        if (name.isBlank() || days.isEmpty() || days.size > 14 || days.any { day ->
+                day.book !in 1..66 || day.chapter !in 1..(bible.book(day.book)?.chapters ?: 0) ||
+                    day.focus.isBlank() || day.prompt.isBlank()
+            }) return false
+        val id = "custom-${java.util.UUID.randomUUID()}"
+        val scope = days.minOf { it.book }..days.maxOf { it.book }
+        val saved = SavedCustomPlans.decode(user.setting("customPlans")) +
+            SavedCustomPlan(id, name.trim().take(60), scope, days.size, days)
+        user.setSetting("customPlans", SavedCustomPlans.encode(saved))
+        selectPlan(PlanDefinition(id, name.trim().take(60), str(R.string.plans_custom_theme_subtitle), days.size, scope))
+        openPlanId = null
+        return true
+    }
+
     fun readingPlan(definition: PlanDefinition): ReadingPlan =
-        planCache.getOrPut(definition.id) { PlanLibrary.plan(definition, bible.books) }
+        planCache.getOrPut(definition.id) {
+            val themed = SavedCustomPlans.decode(user.setting("customPlans"))
+                .firstOrNull { it.id == definition.id }?.themeDays.orEmpty()
+            if (themed.isEmpty()) PlanLibrary.plan(definition, bible.books)
+            else ReadingPlan(definition.id, definition.name, definition.subtitle,
+                themed.mapIndexed { index, day ->
+                    val readings = listOf(com.btaylor.emmaus.data.ReadingLocation(day.book, day.chapter))
+                    PlanDay(definition.id, index + 1, readings,
+                        PlanLibrary.label(readings, bible.books), day.focus, day.prompt)
+                })
+        }
 
     fun planCompleted(definition: PlanDefinition): Int = user.completedPlanDays(definition.id)
 
@@ -1369,6 +1418,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun highlight(verse: Int): Int? = user.highlight(bookId, chapter, verse)
     fun setHighlight(verse: Int, color: Int?) {
         user.setHighlight(bookId, chapter, verse, color)
+        toast = str(
+            if (color != null) R.string.desktop_highlight_saved_feedback
+            else R.string.desktop_highlight_removed_feedback
+        )
+    }
+    fun setHighlightRange(first: Int, last: Int, color: Int?) {
+        val end = chapterData?.verses?.lastOrNull()?.number ?: return
+        if (first !in 1..end || last !in first..end) return
+        user.setHighlightRange(bookId, chapter, first, last, color)
         toast = str(
             if (color != null) R.string.desktop_highlight_saved_feedback
             else R.string.desktop_highlight_removed_feedback

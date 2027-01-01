@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.btaylor.emmaus.AppViewModel
 import com.btaylor.emmaus.R
 import com.btaylor.emmaus.SheetTab
+import kotlin.math.roundToInt
 
 /**
  * Floating actions for the selected verse. Each one reuses an existing view-model
@@ -62,6 +64,8 @@ fun VerseActionBar(vm: AppViewModel) {
     val context = LocalContext.current
     val verse = vm.selectedVerse ?: return
     var choosingColor by remember(verse) { mutableStateOf(false) }
+    val lastVerse = vm.chapterData?.verses?.lastOrNull()?.number ?: verse
+    var rangeEnd by remember(verse, lastVerse) { mutableStateOf(verse.toFloat()) }
     val text = vm.chapterData?.verses?.firstOrNull { it.number == verse }?.text.orEmpty()
     val reference = "${vm.bible.book(vm.bookId)?.name ?: ""} ${vm.chapter}:$verse"
     val copyText = stringResource(
@@ -88,6 +92,20 @@ fun VerseActionBar(vm: AppViewModel) {
             fontWeight = FontWeight.SemiBold
         )
         if (choosingColor) {
+            if (lastVerse > verse) {
+                Text(
+                    "${stringResource(R.string.study_highlight)} $verse–${rangeEnd.roundToInt()}",
+                    color = c.muted,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+                Slider(
+                    value = rangeEnd,
+                    onValueChange = { rangeEnd = it },
+                    valueRange = verse.toFloat()..lastVerse.toFloat(),
+                    steps = (lastVerse - verse - 1).coerceAtLeast(0)
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -114,7 +132,7 @@ fun VerseActionBar(vm: AppViewModel) {
                                 } else Modifier
                             )
                             .clickable {
-                                vm.setHighlight(verse, index)
+                                vm.setHighlightRange(verse, rangeEnd.roundToInt(), index)
                                 choosingColor = false
                             }
                             .semantics {
@@ -130,7 +148,7 @@ fun VerseActionBar(vm: AppViewModel) {
                 modifier = Modifier.padding(top = 6.dp)
             ) {
                 LabeledChip(stringResource(R.string.desktop_verse_no_highlight), active = false) {
-                    vm.setHighlight(verse, null)
+                    vm.setHighlightRange(verse, rangeEnd.roundToInt(), null)
                     choosingColor = false
                 }
                 LabeledChip(stringResource(R.string.common_action_close), active = false) {

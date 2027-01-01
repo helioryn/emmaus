@@ -1,5 +1,61 @@
 package com.btaylor.emmaus.data
 
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Portable saved schedule; each id keeps its own progress on every platform. */
+data class SavedThemeDay(val book: Int, val chapter: Int, val focus: String, val prompt: String)
+data class SavedCustomPlan(
+    val id: String,
+    val name: String,
+    val scope: IntRange,
+    val days: Int,
+    val themeDays: List<SavedThemeDay> = emptyList()
+)
+
+object SavedCustomPlans {
+    fun decode(raw: String): List<SavedCustomPlan> = runCatching {
+        val array = JSONArray(raw)
+        (0 until array.length()).mapNotNull { index ->
+            val item = array.optJSONObject(index) ?: return@mapNotNull null
+            val id = item.optString("id")
+            val name = item.optString("name").trim().take(60)
+            val scope = PlanLibrary.parseScope(item.optString("scope"))
+            val days = item.optInt("days")
+            val entries = item.optJSONArray("themeDays")
+            val themeDays = if (entries == null) emptyList() else (0 until entries.length()).mapNotNull { dayIndex ->
+                val day = entries.optJSONObject(dayIndex) ?: return@mapNotNull null
+                val book = day.optInt("book")
+                val chapter = day.optInt("chapter")
+                val focus = day.optString("focus").trim().take(120)
+                val prompt = day.optString("prompt").trim().take(300)
+                if (book !in 1..66 || chapter < 1 || focus.isBlank() || prompt.isBlank()) null
+                else SavedThemeDay(book, chapter, focus, prompt)
+            }
+            val validLength = if (entries != null) themeDays.size == days && days in 1..14
+                else days in 7..730
+            if (!id.startsWith("custom-") || name.isBlank() || scope == null || !validLength) null
+            else SavedCustomPlan(id, name, scope, days, themeDays)
+        }.distinctBy { it.id }
+    }.getOrDefault(emptyList())
+
+    fun encode(plans: List<SavedCustomPlan>): String = JSONArray().apply {
+        plans.forEach { plan ->
+            val item = JSONObject().put("id", plan.id).put("name", plan.name)
+                .put("scope", "${plan.scope.first}-${plan.scope.last}").put("days", plan.days)
+            if (plan.themeDays.isNotEmpty()) {
+                item.put("themeDays", JSONArray().apply {
+                    plan.themeDays.forEach { day ->
+                        put(JSONObject().put("book", day.book).put("chapter", day.chapter)
+                            .put("focus", day.focus).put("prompt", day.prompt))
+                    }
+                })
+            }
+            put(item)
+        }
+    }.toString()
+}
+
 /** A named reading plan: every chapter in a range, spread over a fixed number of days. */
 data class PlanDefinition(
     val id: String,
@@ -62,10 +118,10 @@ object PlanLibrary {
             ?: ThematicPlans.definitions.firstOrNull { it.id == id }
 
     /** The user-built plan, or null when they have not created one yet. */
-    fun customDefinition(scope: IntRange, days: Int, name: String = ""): PlanDefinition {
+    fun customDefinition(scope: IntRange, days: Int, name: String = "", id: String = CUSTOM_PLAN_ID): PlanDefinition {
         val cleanDays = days.coerceIn(7, 730)
         val cleanName = name.trim().take(60).ifBlank { "Your plan" }
-        return PlanDefinition(CUSTOM_PLAN_ID, cleanName, scopeLabel(scope), cleanDays, scope)
+        return PlanDefinition(id, cleanName, scopeLabel(scope), cleanDays, scope)
     }
 
     fun scopeLabel(scope: IntRange): String =

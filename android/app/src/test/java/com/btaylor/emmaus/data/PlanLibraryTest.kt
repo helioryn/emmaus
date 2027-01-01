@@ -96,6 +96,17 @@ class PlanLibraryTest {
         assertNull(PlanLibrary.parseScope("66-1"))
         assertNull(PlanLibrary.parseScope("0-66"))
     }
+
+    @Test
+    fun savedCustomPlansKeepDistinctSchedulesAndThematicDays() {
+        val plans = listOf(
+            SavedCustomPlan("custom-one", "Morning reading", 40..43, 30),
+            SavedCustomPlan("custom-two", "Prayer and action", 19..19, 1,
+                listOf(SavedThemeDay(19, 23, "Trust", "Pray for a neighbor")))
+        )
+        assertEquals(plans, SavedCustomPlans.decode(SavedCustomPlans.encode(plans)))
+        assertTrue(SavedCustomPlans.decode("not json").isEmpty())
+    }
 }
 
 class ThematicPlansTest {

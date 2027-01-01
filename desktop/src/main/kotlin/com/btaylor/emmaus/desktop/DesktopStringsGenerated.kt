@@ -1284,9 +1284,11 @@ internal object DesktopStringKeys {
     const val plans_bible_year_subtitle = "plans_bible_year_subtitle"
     const val plans_build = "plans_build"
     const val plans_build_subtitle = "plans_build_subtitle"
+    const val plans_build_theme = "plans_build_theme"
     const val plans_create = "plans_create"
     const val plans_current_day = "plans_current_day"
     const val plans_custom_name = "plans_custom_name"
+    const val plans_custom_theme_subtitle = "plans_custom_theme_subtitle"
     const val plans_day = "plans_day"
     const val plans_days_count = "plans_days_count"
     const val plans_days_label = "plans_days_label"
@@ -1315,6 +1317,13 @@ internal object DesktopStringKeys {
     const val plans_scope_wisdom = "plans_scope_wisdom"
     const val plans_selected = "plans_selected"
     const val plans_subtitle = "plans_subtitle"
+    const val plans_theme_add_day = "plans_theme_add_day"
+    const val plans_theme_error = "plans_theme_error"
+    const val plans_theme_focus = "plans_theme_focus"
+    const val plans_theme_help = "plans_theme_help"
+    const val plans_theme_prompt = "plans_theme_prompt"
+    const val plans_theme_reading = "plans_theme_reading"
+    const val plans_theme_remove_day = "plans_theme_remove_day"
     const val plans_title = "plans_title"
     const val plans_wisdom_30_name = "plans_wisdom_30_name"
     const val plans_wisdom_30_subtitle = "plans_wisdom_30_subtitle"
@@ -1733,7 +1742,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1722)
+        val map = LinkedHashMap<String, DesktopString>(1731)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -3013,9 +3022,11 @@ internal object DesktopStringsGenerated {
         map["plans_bible_year_subtitle"] = DesktopString(text = "Every chapter, Old and New Testaments")
         map["plans_build"] = DesktopString(text = "Build a plan")
         map["plans_build_subtitle"] = DesktopString(text = "Choose what to read and how many days you want.")
+        map["plans_build_theme"] = DesktopString(text = "Build a thematic plan")
         map["plans_create"] = DesktopString(text = "Create")
         map["plans_current_day"] = DesktopString(args = listOf(DesktopArg("day", "int"), DesktopArg("label", "string")), text = "Day {day} — {label}")
         map["plans_custom_name"] = DesktopString(text = "Your plan")
+        map["plans_custom_theme_subtitle"] = DesktopString(text = "Your thematic plan")
         map["plans_day"] = DesktopString(args = listOf(DesktopArg("day", "int")), text = "Day {day}")
         map["plans_days_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} day", "other" to "{count} days"))
         map["plans_days_label"] = DesktopString(text = "Days")
@@ -3044,6 +3055,13 @@ internal object DesktopStringsGenerated {
         map["plans_scope_wisdom"] = DesktopString(text = "Wisdom")
         map["plans_selected"] = DesktopString(text = "Selected")
         map["plans_subtitle"] = DesktopString(text = "Pick a pace, then keep the streak. Progress is stored on this device.")
+        map["plans_theme_add_day"] = DesktopString(text = "Add day")
+        map["plans_theme_error"] = DesktopString(text = "Add a name and a valid chapter, focus, and action for every day.")
+        map["plans_theme_focus"] = DesktopString(text = "What to notice")
+        map["plans_theme_help"] = DesktopString(text = "Give each day a chapter, a focus, and one action to try.")
+        map["plans_theme_prompt"] = DesktopString(text = "One action for today")
+        map["plans_theme_reading"] = DesktopString(text = "Chapter (for example, John 3)")
+        map["plans_theme_remove_day"] = DesktopString(text = "Remove last day")
         map["plans_title"] = DesktopString(text = "Reading Plans")
         map["plans_wisdom_30_name"] = DesktopString(text = "Wisdom Literature in 30 Days")
         map["plans_wisdom_30_subtitle"] = DesktopString(text = "Job, Psalms, Proverbs, Ecclesiastes, Song")
