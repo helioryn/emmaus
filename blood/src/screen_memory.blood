@@ -1,0 +1,182 @@
+/// Memory practice (spaced repetition) and the reading log.
+namespace emmaus.app
+
+fn draw_memory(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("mem-title", "Memory", h1(mut v, pal))
+    v.text("mem-sub", "Hide and reveal. Three gentle choices — none of them is a failure.", muted(mut v, pal, 13.5))
+    let total = s.user.memory_verses.len().to_i64()
+    v.row("mem-stats", ui.Box { gap: 12.0, align: .Center }) { mut v =>
+        let st = card(mut v, pal, 12.0)
+        v.col("mem-stat-total", ui.Box { style: st, gap: 0.0 }) { mut v =>
+            v.text("mem-stat-total-n", "${total}", v.style(ui.Style.plain().with_font(ui.Font.sized(22.0, ui.FACE_SEMIBOLD)).with_color(pal.ink)))
+            v.text("mem-stat-total-l", "verses in practice", muted(mut v, pal, 11.5))
+        }
+        action(mut v, "mem-add-hint", "Add from reader", .Nav(.Read), pal)
+        action(mut v, "mem-refresh", "Refresh", .Nav(.Memory), pal)
+    }
+    if s.user.memory_verses.len() == 0 {
+        let st = card(mut v, pal, 18.0)
+        v.col("mem-empty", ui.Box { style: st, gap: 6.0 }) { mut v =>
+            v.text("mem-empty-h", "Nothing to practice yet", h3(mut v, pal))
+            v.text("mem-empty-b", "Open a verse in the reader, select it, and choose Practice. Emmaus keeps a gentle spaced-repetition schedule: Again, Good or Easy.", muted(mut v, pal, 13.5))
+        }
+        return
+    }
+    // Current card
+    if memory_current(s) is .Some(m) {
+        let label = emmaus.user.memory_label(s.books, m)
+        let text = memory_text(s, m.key)
+        let card_st = v.style(ui.Style.plain()
+            .with_bg(pal.highlight)
+            .with_border(1.0, ui.Color.over_srgb(pal.border, pal.accent, 0.25))
+            .with_radius(16.0)
+            .with_pad(ui.Insets.all(20.0)))
+        v.col("mem-card", ui.Box { style: card_st, gap: 10.0 }) { mut v =>
+            draw_home_card_head(mut v, "mem-card-l", "PRACTICE", pal)
+            let h = v.style(ui.Style.plain().with_font(ui.Font.sized(26.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            v.text("mem-card-ref", label, h)
+            v.text("mem-card-meta", "${m.translation} · ${if m.reps == 0 { "new" } else { "${m.reps} review(s) · interval ${m.interval_days} day(s)" }}", muted(mut v, pal, 12.5))
+            if s.memory.revealed {
+                let ts = v.style(ui.Style.plain().with_font(ui.Font.sized(20.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                v.text("mem-card-text", if text.is_empty() { "Verse text unavailable." } else { text }, ts)
+                v.row("mem-grades", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                    action(mut v, "mem-again", "Again", .MemoryGrade(0), pal)
+                    primary_action(mut v, "mem-good", "Good", .MemoryGrade(1), pal)
+                    action(mut v, "mem-easy", "Easy", .MemoryGrade(2), pal)
+                }
+                v.row("mem-extra", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                    action(mut v, "mem-hide", "Hide verse", .MemoryReveal, pal)
+                    action(mut v, "mem-open", "Open in reader →", .OpenRef(m.book, m.chapter, m.verse), pal)
+                    action(mut v, "mem-remove", "Remove from practice", .MemoryDelete(m.key.clone()), pal)
+                }
+            } else {
+                let ps = muted(mut v, pal, 14.0)
+                v.text("mem-card-hidden", "Say it from memory first, then reveal to check yourself.", ps)
+                v.row("mem-reveal-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                    primary_action(mut v, "mem-reveal", "Show verse", .MemoryReveal, pal)
+                    action(mut v, "mem-open2", "Open in reader →", .OpenRef(m.book, m.chapter, m.verse), pal)
+                    action(mut v, "mem-remove2", "Remove", .MemoryDelete(m.key.clone()), pal)
+                }
+            }
+        }
+    }
+    // All verses
+    let h2st = h2(mut v, pal)
+    v.text("mem-all-h", "Your verses", h2st)
+    for i in 0..s.user.memory_verses.len() {
+        let m = s.user.memory_verses[i]
+        let selected = s.memory.selected_key == m.key
+        let st = v.style(ui.Style.plain()
+            .with_bg(if selected { pal.selection } else { pal.card })
+            .with_border(1.0, if selected { pal.accent } else { pal.border })
+            .with_radius(12.0)
+            .with_pad(ui.Insets.all(11.0))
+            .with_hover_bg(pal.selection))
+        v.row_ix(i, ui.Box { style: st, gap: 10.0, align: .Center }) { mut v =>
+            v.on_click(.MemorySelect(m.key.clone()))
+            let rs = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            v.text("ml-ref", emmaus.user.memory_label(s.books, m), rs)
+            let ms = muted(mut v, pal, 12.0)
+            v.text("ml-due", "due ${m.due} · ${m.translation} · ${m.interval_days}d", ms)
+            let is_due = emmaus.user.parse_date(m.due) <= s.today
+            if is_due {
+                pill(mut v, "ml-due-pill", "DUE", pal.accent, pal.accent_text)
+            }
+            v.spacer("grow", .Fill, .Hug)
+            action(mut v, "ml-del", "Remove", .MemoryDelete(m.key.clone()), pal)
+        }
+    }
+}
+
+fn log_dates(s: State) -> Vec<str> {
+    let out: Vec<str> = Vec.new<str>()
+    for r in s.user.reading_log {
+        let seen = false
+        for d in out {
+            if d == r.date {
+                seen = true
+            }
+        }
+        if !seen {
+            out.push(r.date.clone())
+        }
+    }
+    out
+}
+
+fn draw_reading_log(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("lg-title", "Reading log", h1(mut v, pal))
+    v.text("lg-sub", "Every chapter you open is logged here, and you can add reading done elsewhere.", muted(mut v, pal, 13.5))
+    // Stats row
+    v.row("lg-stats", ui.Box { gap: 12.0, align: .Start }) { mut v =>
+        let stats = [("Current streak", if s.streak == 1 { "1 day" } else { "${s.streak} days" }), ("Best streak", "${emmaus.user.best_streak(s.user)} days"), ("Chapters logged", "${s.user.reading_log.len()}"), ("Books started", "${books_started(s)}")]
+        for i in 0..4u64 {
+            let st = card(mut v, pal, 14.0)
+            let pair = stats[i]
+            v.col_ix(i, ui.Box { style: st, gap: 2.0, w: .Fill }) { mut v =>
+                let ns = v.style(ui.Style.plain().with_font(ui.Font.sized(24.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                let ls = muted(mut v, pal, 12.0)
+                v.text("ls-n", pair.1, ns)
+                v.text("ls-l", pair.0, ls)
+            }
+        }
+    }
+    // Add a chapter
+    let add_st = card(mut v, pal, 16.0)
+    v.col("lg-add", ui.Box { style: add_st, gap: 8.0 }) { mut v =>
+        draw_home_card_head(mut v, "lg-add-h", "LOG A CHAPTER READ ELSEWHERE", pal)
+        v.row("lg-add-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            action(mut v, "lg-book-minus", "‹ Book", .LogBook(std.num.max(1, s.log.book - 1)), pal)
+            let bs = v.style(ui.Style.plain().with_font(ui.Font.sized(16.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            v.text("lg-book", emmaus.lib.book_name(s.books, s.log.book), bs)
+            action(mut v, "lg-book-plus", "Book ›", .LogBook(std.num.min(66, s.log.book + 1)), pal)
+            action(mut v, "lg-ch-minus", "‹ Ch", .LogChapter(std.num.max(1, s.log.chapter - 1)), pal)
+            v.text("lg-ch", "${s.log.chapter}", bs)
+            action(mut v, "lg-ch-plus", "Ch ›", .LogChapter(std.num.min(book_chapter_count(s, s.log.book), s.log.chapter + 1)), pal)
+            primary_action(mut v, "lg-add-btn", "Log today", .LogAdd, pal)
+        }
+    }
+    if s.user.reading_log.len() == 0 {
+        let st = card(mut v, pal, 18.0)
+        v.text("lg-empty", "No chapters logged yet. Open a chapter in the reader or add one above.", muted(mut v, pal, 13.5))
+        return
+    }
+    let dates = log_dates(s)
+    let total = dates.len()
+    let start = if total > 30 { total - 30 } else { 0 }
+    let idx = total
+    while idx > start {
+        idx -= 1
+        let date = dates[idx].clone()
+        let day = emmaus.user.parse_date(date)
+        let st = card(mut v, pal, 14.0)
+        v.col("lg-day-${idx}", ui.Box { style: st, gap: 5.0 }) { mut v =>
+            let hs = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            let ds = v.style(ui.Style.plain().with_font(ui.Font.sized(11.5, ui.FACE_REGULAR)).with_color(pal.muted))
+            v.row("lg-day-head", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                v.text("lg-date", if day >= 0 { emmaus.user.pretty_date(day) } else { date.clone() }, hs)
+                v.text("lg-date-iso", date, ds)
+            }
+            for r in s.user.reading_log {
+                if r.date == date {
+                    let rs = v.style(ui.Style.plain()
+                        .with_font(ui.Font.sized(13.0, ui.FACE_REGULAR))
+                        .with_color(pal.ink)
+                        .with_pad(ui.Insets.xy(6.0, 4.0))
+                        .with_radius(8.0)
+                        .with_hover_bg(pal.selection))
+                    v.row("lg-entry-${r.book}-${r.chapter}", ui.Box { style: rs, gap: 8.0, align: .Center }) { mut v =>
+                        let link = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                        v.row("lg-link", ui.Box { style: link, pad: ui.Insets.xy(4.0, 2.0) }) { mut v =>
+                            v.on_click(.OpenRef(r.book, r.chapter, 0))
+                            v.text("l", "${emmaus.lib.book_name(s.books, r.book)} ${r.chapter}", link)
+                        }
+                        v.text("lg-src", if r.source == "reader" { "read in Emmaus" } else { "added by hand" }, muted(mut v, pal, 11.5))
+                        v.spacer("grow", .Fill, .Hug)
+                        action(mut v, "lg-rm", "Remove", .LogRemove(r.date.clone(), r.book, r.chapter), pal)
+                    }
+                }
+            }
+        }
+    }
+}

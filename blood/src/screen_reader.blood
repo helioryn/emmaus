@@ -1,0 +1,462 @@
+/// Reader and study panel — styled after the 1.3.0 reading desk.
+namespace emmaus.app
+
+pub fn clip_text(s: str, max: u64) -> str {
+    if s.len() <= max {
+        return s.clone()
+    }
+    let end = s.floor_char_boundary(max)
+    "${s[0..end]}…"
+}
+
+fn current_book(s: State) -> emmaus.lib.Book {
+    if emmaus.lib.book_by_id(s.books, s.reader.book) is .Some(b) {
+        return b
+    }
+    emmaus.lib.Book { id: s.reader.book, name: "Book ${s.reader.book}", short: "Book", osis: "", testament: "NT", genre: "", chapters: 1 }
+}
+
+fn next_translation(s: State) -> str {
+    let codes: Vec<str> = Vec.new<str>()
+    for t in s.translations {
+        if t.installed {
+            codes.push(t.code.clone())
+        }
+    }
+    if codes.len() == 0 {
+        return s.reader.translation.clone()
+    }
+    let idx = codes.len().to_i64()
+    for i in 0..codes.len() {
+        if codes[i] == s.reader.translation {
+            idx = i.to_i64()
+        }
+    }
+    if idx >= codes.len().to_i64() {
+        return codes[0].clone()
+    }
+    codes[((idx + 1) % codes.len().to_i64()).to_u64()].clone()
+}
+
+fn testament_label(b: emmaus.lib.Book) -> str {
+    if b.testament == "OT" { "OLD TESTAMENT" } else { "NEW TESTAMENT" }
+}
+
+fn selected_verse_row(s: State) -> Option<emmaus.lib.Verse> {
+    for v in s.reader.verses {
+        if v.number == s.reader.selected_verse {
+            return .Some(v.clone())
+        }
+    }
+    .None
+}
+
+fn draw_verse_actions(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let card_st = v.style(ui.Style.plain()
+        .with_bg(pal.card)
+        .with_border(1.0, pal.border)
+        .with_radius(12.0)
+        .with_pad(ui.Insets.all(12.0)))
+    let vnum = s.reader.selected_verse
+    let current = emmaus.user.highlight_color(s.user, s.reader.book, s.reader.chapter, vnum)
+    let marked = emmaus.user.is_bookmarked(s.user, s.reader.book, s.reader.chapter, vnum)
+    let mem_key = emmaus.user.memory_key(s.reader.book, s.reader.chapter, vnum, 0)
+    let in_memory = emmaus.user.find_memory(s.user, mem_key).is_some()
+    let has_note = emmaus.user.find_note(s.user, s.reader.book, s.reader.chapter, vnum).is_some()
+    v.col("verse-actions", ui.Box { style: card_st, gap: 8.0 }) { mut v =>
+        v.row("va-top", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            let lab = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+            v.text("va-lab", "HIGHLIGHT", lab)
+            for i in 0..5u64 {
+                let idx = i.to_i64()
+                let sw = v.style(ui.Style.plain()
+                    .with_bg(highlight_swatch(idx))
+                    .with_radius(99.0)
+                    .with_border(if current == idx { 2.0 } else { 1.0 }, if current == idx { pal.accent } else { pal.border }))
+                v.row_ix(i, ui.Box { w: .Fixed(22.0), h: .Fixed(22.0), style: sw }) { mut v =>
+                    v.on_click(.Highlight(idx))
+                }
+            }
+            chip(mut v, "va-mark", if marked { "Bookmarked" } else { "Bookmark" }, marked, .ToggleBookmark, pal)
+            chip(mut v, "va-mem", if in_memory { "In memory" } else { "Practice" }, in_memory, .ToggleMemory, pal)
+        }
+        v.row("va-note", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            let spec = input_spec(mut v, pal, .Fill)
+            v.field("va-field", "Write a note on ${emmaus.lib.book_short(s.books, s.reader.book)} ${s.reader.chapter}:${vnum}…", s.reader.note_draft, spec) { move t => .NoteDraft(t) }
+            primary_action(mut v, "va-save", "Save note", .SaveNote, pal)
+            if has_note {
+                action(mut v, "va-del", "Remove", .DeleteNote, pal)
+            }
+        }
+    }
+}
+
+fn draw_reader_toolbar(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.row("r-toolbar", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+        action(mut v, "r-prev", "‹", .PrevChapter, pal)
+        action(mut v, "r-next", "›", .NextChapter, pal)
+        action(mut v, "r-trans", "${s.reader.translation} ▾", .SetTranslation(next_translation(s)), pal)
+        if s.reader.panel == 0 {
+            chip(mut v, "r-open-study", "Study panel", false, .ReaderPanel(1), pal)
+        } else {
+            chip(mut v, "r-open-study", "Study panel", true, .ReaderPanel(0), pal)
+        }
+        v.spacer("r-grow", .Fill, .Hug)
+        chip(mut v, "r-smaller", "A−", false, .FontDelta(-1), pal)
+        chip(mut v, "r-larger", "A+", false, .FontDelta(1), pal)
+        chip(mut v, "r-search-btn", "Search", false, .Nav(.Search), pal)
+    }
+}
+
+fn draw_reader_header(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let b = current_book(s)
+    let eyebrow = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+    let genre = std.text.ascii_upper_str(b.genre.clone())
+    let line = if genre.is_empty() { testament_label(b) } else { "${genre}  ·  ${testament_label(b)}" }
+    v.col("r-head", ui.Box { gap: 2.0 }) { mut v =>
+        v.text("r-eyebrow", line, eyebrow)
+        v.row("r-title", ui.Box { gap: 10.0, align: .End }) { mut v =>
+            let big = v.style(ui.Style.plain().with_font(ui.Font.sized(44.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            let num = v.style(ui.Style.plain().with_font(ui.Font.sized(44.0, ui.FACE_LIGHT)).with_color(pal.accent))
+            v.text("r-book", b.name, big)
+            v.text("r-chap", "${s.reader.chapter}", num)
+        }
+        let hint = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(pal.muted))
+        v.text("r-hint", "Tap a verse for the study desk  ·  Tap a Strong's number in Word to open the lexicon", hint)
+    }
+}
+
+fn draw_reader_body(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let b = current_book(s)
+    let size = s.font_size + 5.0
+    if !s.reader.error.is_empty() {
+        let err = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_REGULAR)).with_color(pal.red))
+        v.text("r-error", s.reader.error, err)
+        return
+    }
+    if s.reader.verses.len() == 0 {
+        let st = muted(mut v, pal, 14.0)
+        v.text("r-empty", "No verses in this chapter for ${s.reader.translation}. Choose another translation or chapter.", st)
+        return
+    }
+    for i in 0..s.reader.verses.len() {
+        let vv = s.reader.verses[i]
+        let selected = vv.number == s.reader.selected_verse
+        let hl = emmaus.user.highlight_color(s.user, s.reader.book, s.reader.chapter, vv.number)
+        let bgc = if selected { pal.selection } else if hl >= 0 { highlight_row_bg(pal, hl) } else { pal.bg }
+        let row_st = v.style(ui.Style.plain()
+            .with_bg(bgc)
+            .with_border(if selected { 1.0 } else { 0.0 }, if selected { ui.Color.over_srgb(pal.border, pal.accent, 0.45) } else { pal.bg })
+            .with_radius(12.0)
+            .with_pad(ui.Insets.xy(14.0, 10.0))
+            .with_hover_bg(if selected { pal.selection } else { ui.Color.over_srgb(pal.bg, pal.ink, 0.035) }))
+        let num_st = v.style(ui.Style.plain()
+            .with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD))
+            .with_color(if selected { pal.accent } else { pal.muted }))
+        let color = if vv.has_red { pal.red } else { pal.ink }
+        let text_st = v.style(ui.Style.plain()
+            .with_font(ui.Font.sized(size, ui.FACE_REGULAR))
+            .with_color(color))
+        v.row_ix(i, ui.Box { style: row_st, gap: 12.0, align: .Start }) { mut v =>
+            v.on_click(.SelectVerse(vv.number))
+            v.text("vn", "${vv.number}", num_st)
+            v.text("vt", vv.text, text_st)
+        }
+        if selected {
+            v.col_ix(1000 + i, ui.Box { pad: ui.Insets.xy(14.0, 2.0) }) { mut v =>
+                draw_verse_actions(mut v, s, pal)
+            }
+        }
+    }
+}
+
+fn xref_label(s: State, x: emmaus.lib.CrossRef) -> str {
+    let name = emmaus.lib.book_name(s.books, x.to_book)
+    if x.to_verse_end > x.to_verse_start {
+        "${name} ${x.to_chapter}:${x.to_verse_start}-${x.to_verse_end}"
+    } else {
+        "${name} ${x.to_chapter}:${x.to_verse_start}"
+    }
+}
+
+/// Content of the current study panel tab. Shared by the reader panel and
+/// the full Study desk screen.
+pub fn draw_panel_content(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let tab = s.study.tab
+    let small_st = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(pal.muted))
+    if tab == 0 {
+        if s.study.xrefs.len() == 0 {
+            v.text("xr-empty", "No cross-references for this verse.", small_st)
+            return
+        }
+        for i in 0..s.study.xrefs.len() {
+            let x = s.study.xrefs[i]
+            let snippet = if i < s.study.xref_texts.len() { s.study.xref_texts[i].clone() } else { "" }
+            let st = v.style(ui.Style.plain()
+                .with_pad(ui.Insets.xy(0.0, 6.0))
+                .with_radius(8.0)
+                .with_hover_bg(ui.Color.over_srgb(pal.card, pal.ink, 0.04)))
+            v.col_ix(i, ui.Box { style: st, gap: 2.0 }) { mut v =>
+                v.on_click(.OpenRef(x.to_book, x.to_chapter, x.to_verse_start))
+                v.row("xr-head", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                    let ref_st = v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                    let vote_st = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_REGULAR)).with_color(pal.muted))
+                    v.text("xr-ref", xref_label(s, x), ref_st)
+                    v.text("xr-votes", "${x.votes}", vote_st)
+                }
+                if !snippet.is_empty() {
+                    v.text("xr-text", clip_text(snippet, 150), small_st)
+                }
+            }
+        }
+        return
+    }
+    if tab == 1 {
+        if s.study.tokens.len() == 0 {
+            v.text("w-empty", "This translation has no Strong's tagging. Switch to KJV (or a tagged translation) to tap words.", small_st)
+        } else {
+            v.col("w-tokens", ui.Box { gap: 4.0 }) { mut v =>
+                for i in 0..s.study.tokens.len() {
+                    let t = s.study.tokens[i]
+                    if !t.strongs.is_empty() {
+                        v.row_ix(i, ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                            let word_st = v.style(ui.Style.plain().with_font(ui.Font.sized(15.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                            v.text("w-text", t.text.trim(), word_st)
+                            let first = t.strongs.split(",")[0].trim().clone()
+                            let chip_st = v.style(ui.Style.plain()
+                                .with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD))
+                                .with_color(pal.accent)
+                                .with_bg(ui.Color.over_srgb(pal.card, pal.accent, 0.10))
+                                .with_radius(99.0)
+                                .with_pad(ui.Insets.xy(7.0, 2.0)))
+                            let chip_txt = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                            v.row_ix(i + 1000, ui.Box { style: chip_st, w: .Hug, align: .Center }) { mut v =>
+                                v.on_click(.StudyWord(first))
+                                v.text("l", t.strongs.clone(), chip_txt)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if s.study.strongs is .Some(e) {
+            let card_st = card(mut v, pal, 12.0)
+            v.col("w-entry", ui.Box { style: card_st, gap: 4.0 }) { mut v =>
+                let h = h2(mut v, pal)
+                v.text("w-id", "${e.id}  ${e.lemma}", h)
+                let st = body(mut v, pal, 13.0)
+                let mt = muted(mut v, pal, 12.0)
+                if !e.translit.is_empty() { v.text("w-tr", "${e.translit}${if e.pronounce.is_empty() { "" } else { " · ${e.pronounce}" }}", mt) }
+                if !e.gloss.is_empty() { v.text("w-gl", e.gloss, st) }
+                if !e.definition.is_empty() { v.text("w-def", clip_text(e.definition, 700), st) }
+                if !e.kjv_usage.is_empty() { v.text("w-kjv", "KJV usage: ${clip_text(e.kjv_usage, 300)}", mt) }
+                v.text("w-count", "${s.study.occurrence_count} occurrence(s)", mt)
+                for i in 0..s.study.occurrences.len() {
+                    let o = s.study.occurrences[i]
+                    let ref_st = v.style(ui.Style.plain()
+                        .with_font(ui.Font.sized(12.0, ui.FACE_REGULAR))
+                        .with_color(pal.accent)
+                        .with_pad(ui.Insets.xy(0.0, 2.0))
+                        .with_hover_bg(pal.selection))
+                    let ref_txt = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(pal.accent))
+                    v.row_ix(2000 + i, ui.Box { style: ref_st, w: .Hug }) { mut v =>
+                        v.on_click(.OpenRef(o.book, o.chapter, o.verse))
+                        v.text("l", "${emmaus.lib.book_name(s.books, o.book)} ${o.chapter}:${o.verse}  ${o.form}", ref_txt)
+                    }
+                }
+            }
+        }
+        return
+    }
+    if tab == 2 {
+        if s.study.interlinear.len() == 0 {
+            v.text("il-empty", "Original-language interlinear is available for Hebrew (HEB) in the Old Testament and Greek (GRK) in the New Testament. Pick that translation, then select this verse.", small_st)
+            return
+        }
+        for i in 0..s.study.interlinear.len() {
+            let w = s.study.interlinear[i]
+            let st = v.style(ui.Style.plain().with_pad(ui.Insets.xy(0.0, 5.0)).with_radius(8.0).with_hover_bg(ui.Color.over_srgb(pal.card, pal.ink, 0.04)))
+            v.row_ix(i, ui.Box { style: st, gap: 10.0, align: .Center }) { mut v =>
+                if !w.strongs.is_empty() {
+                    v.on_click(.StudyWord(w.strongs.clone()))
+                }
+                let orig = v.style(ui.Style.plain().with_font(ui.Font.sized(21.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                v.text("il-text", w.text, orig)
+                v.col("il-mid", ui.Box { gap: 0.0, w: .Fill }) { mut v =>
+                    let tr = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(pal.muted))
+                    let gl = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                    v.text("il-tr", w.translit, tr)
+                    v.text("il-gl", w.gloss, gl)
+                }
+                let code = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                v.text("il-s", w.strongs, code)
+                let m = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_REGULAR)).with_color(pal.muted))
+                v.text("il-m", w.morph, m)
+            }
+        }
+        return
+    }
+    if tab == 3 {
+        if s.reader.compare.len() == 0 {
+            v.text("cmp-empty", "Install another translation pack to compare this verse across versions.", small_st)
+            return
+        }
+        for i in 0..s.reader.compare.len() {
+            let c = s.reader.compare[i]
+            let st = v.style(ui.Style.plain()
+                .with_bg(pal.card)
+                .with_border(1.0, pal.border)
+                .with_radius(12.0)
+                .with_pad(ui.Insets.all(12.0)))
+            v.col_ix(i, ui.Box { style: st, gap: 4.0 }) { mut v =>
+                let code_st = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                v.text("cmp-code", c.code, code_st)
+                let st2 = v.style(ui.Style.plain().with_font(ui.Font.sized(s.font_size, ui.FACE_REGULAR)).with_color(pal.ink))
+                v.text("cmp-text", c.text, st2)
+            }
+        }
+        return
+    }
+    if tab == 4 {
+        if s.study.commentaries.len() == 0 {
+            v.text("cm-empty", "No bundled commentary for this verse.", small_st)
+            return
+        }
+        for i in 0..s.study.commentaries.len() {
+            let c = s.study.commentaries[i]
+            let st = v.style(ui.Style.plain()
+                .with_bg(pal.card)
+                .with_border(1.0, pal.border)
+                .with_radius(12.0)
+                .with_pad(ui.Insets.all(12.0)))
+            v.col_ix(i, ui.Box { style: st, gap: 5.0 }) { mut v =>
+                let work_st = v.style(ui.Style.plain().with_font(ui.Font.sized(15.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                let body_st = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                v.text("cm-work", work_title(c.work.clone()), work_st)
+                v.text("cm-body", clip_text(c.body.clone(), 1100), body_st)
+            }
+        }
+        return
+    }
+    if tab == 5 {
+        let vnum = if s.reader.selected_verse > 0 { s.reader.selected_verse } else { 1 }
+        let existing = emmaus.user.find_note(s.user, s.reader.book, s.reader.chapter, vnum)
+        let st = v.style(ui.Style.plain()
+            .with_bg(pal.card)
+            .with_border(1.0, pal.border)
+            .with_radius(12.0)
+            .with_pad(ui.Insets.all(12.0)))
+        v.col("nt-card", ui.Box { style: st, gap: 8.0 }) { mut v =>
+            let h = h3(mut v, pal)
+            v.text("nt-head", "Note on ${emmaus.lib.book_short(s.books, s.reader.book)} ${s.reader.chapter}:${vnum}", h)
+            let mt = muted(mut v, pal, 12.0)
+            if existing is .Some(n) {
+                let bt = body(mut v, pal, 14.0)
+                v.text("nt-body", n.body, bt)
+            } else {
+                v.text("nt-none", "No note on this verse yet.", mt)
+            }
+            let spec = input_spec(mut v, pal, .Fill)
+            v.field("nt-field", "Write a note…", s.reader.note_draft, spec) { move t => .NoteDraft(t) }
+            v.row("nt-btns", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                primary_action(mut v, "nt-save", "Save note", .SaveNote, pal)
+                if existing.is_some() {
+                    action(mut v, "nt-del", "Remove", .DeleteNote, pal)
+                }
+            }
+            v.text("nt-tip", "Notes, highlights and bookmarks are kept in your local user.db — no account, no sync.", mt)
+        }
+        return
+    }
+    // tab 6: chapter guide
+    if s.study.chapter_guide.len() == 0 {
+        v.text("cg-empty", "No chapter guide for this chapter yet.", small_st)
+        action(mut v, "cg-open", "Open chapter guides", .Nav(.Guides), pal)
+        return
+    }
+    for i in 0..s.study.chapter_guide.len() {
+        let g = s.study.chapter_guide[i]
+        let st = v.style(ui.Style.plain()
+            .with_bg(pal.card)
+            .with_border(1.0, pal.border)
+            .with_radius(12.0)
+            .with_pad(ui.Insets.all(12.0)))
+        v.col_ix(i, ui.Box { style: st, gap: 4.0 }) { mut v =>
+            let sec = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+            let bt = body(mut v, pal, 13.0)
+            let mt = muted(mut v, pal, 11.0)
+            v.text("cg-sec", std.text.ascii_upper_str(cg_section_label(g.section.clone())), sec)
+            v.text("cg-body", clip_text(g.body.clone(), 900), bt)
+            if !g.source.is_empty() {
+                v.text("cg-src", "Source: ${g.source}", mt)
+            }
+        }
+    }
+}
+
+pub fn cg_section_label(section: str) -> str {
+    if section == "outline" { return "Outline" }
+    if section == "christ" { return "Christ in this chapter" }
+    if section == "questions" { return "Questions" }
+    if section == "context" { return "Context" }
+    if section == " application" { return "Application" }
+    section.clone()
+}
+
+pub fn work_title(id: str) -> str {
+    if id == "geneva" { return "Geneva Bible Notes" }
+    if id == "jamieson-fausset-brown" { return "Jamieson-Fausset-Brown" }
+    if id == "john-gill" { return "John Gill's Exposition of the Bible" }
+    if id == "lightfoot" { return "John Lightfoot's Commentary" }
+    if id == "matthew-henry" { return "Matthew Henry's Commentary" }
+    if id == "scofield" { return "Scofield Reference Notes" }
+    if id == "tyndale" { return "Tyndale Open Study Notes" }
+    id.clone()
+}
+
+pub fn draw_reader_panel(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let panel_st = v.style(ui.Style.plain()
+        .with_bg(pal.panel)
+        .with_border(1.0, pal.border)
+        .with_radius(16.0)
+        .with_pad(ui.Insets.all(16.0)))
+    let b = current_book(s)
+    let vnum = if s.reader.selected_verse > 0 { s.reader.selected_verse } else { 1 }
+    v.col("r-panel", ui.Box { w: .Fixed(420.0), style: panel_st, gap: 8.0 }) { mut v =>
+        let eyebrow = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+        v.text("rp-eyebrow", "STUDY", eyebrow)
+        let h = v.style(ui.Style.plain().with_font(ui.Font.sized(24.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+        v.text("rp-title", "${b.name} ${s.reader.chapter}:${vnum}", h)
+        if selected_verse_row(s) is .Some(sv) {
+            let st = body(mut v, pal, 13.5)
+            v.text("rp-verse", sv.text, st)
+        }
+        v.row("rp-tabs1", ui.Box { gap: 4.0, align: .Center }) { mut v =>
+            chip(mut v, "tab-study", "Study", s.study.tab == 0, .StudyTab(0), pal)
+            chip(mut v, "tab-word", "Word", s.study.tab == 1, .StudyTab(1), pal)
+            chip(mut v, "tab-orig", "Original", s.study.tab == 2, .StudyTab(2), pal)
+            chip(mut v, "tab-cmp", "Compare", s.study.tab == 3, .StudyTab(3), pal)
+        }
+        v.row("rp-tabs2", ui.Box { gap: 4.0, align: .Center }) { mut v =>
+            chip(mut v, "tab-comm", "Commentary", s.study.tab == 4, .StudyTab(4), pal)
+            chip(mut v, "tab-notes", "Notes", s.study.tab == 5, .StudyTab(5), pal)
+            chip(mut v, "tab-guide", "Guide", s.study.tab == 6, .StudyTab(6), pal)
+        }
+        divider(mut v, "rp-div", pal)
+        draw_panel_content(mut v, s, pal)
+    }
+}
+
+pub fn draw_reader(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    draw_reader_toolbar(mut v, s, pal)
+    v.row("r-body", ui.Box { gap: 20.0, align: .Start }) { mut v =>
+        v.col("r-reading", ui.Box { w: .Fill, max_w: 740.0, gap: 12.0 }) { mut v =>
+            draw_reader_header(mut v, s, pal)
+            divider(mut v, "r-div", pal)
+            draw_reader_body(mut v, s, pal)
+        }
+        if s.reader.panel > 0 {
+            draw_reader_panel(mut v, s, pal)
+        }
+    }
+}

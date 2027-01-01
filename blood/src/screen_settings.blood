@@ -1,0 +1,132 @@
+/// Settings, About and the feature guide.
+namespace emmaus.app
+
+pub fn draw_settings(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("set-title", "Settings", h1(mut v, pal))
+    v.text("set-sub", "Reading preferences, themes and local data. Everything is stored on this device.", muted(mut v, pal, 13.5))
+
+    // Theme
+    let st = card(mut v, pal, 18.0)
+    v.col("set-theme", ui.Box { style: st, gap: 8.0 }) { mut v =>
+        draw_home_card_head(mut v, "set-theme-h", "THEME", pal)
+        v.text("set-theme-b", "The seven themes shared with macOS, Android and the desktop app. Parchment is the default.", muted(mut v, pal, 12.5))
+        v.row("set-theme-row", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+            let ids = theme_ids()
+            for i in 0..ids.len() {
+                let id = ids[i]
+                chip(mut v, "set-th-${i}", theme_label(id), s.theme == id, .SetTheme(id.clone()), pal)
+            }
+        }
+        v.text("set-theme-cur", "Current: ${theme_label(s.theme)}", muted(mut v, pal, 11.5))
+    }
+
+    // Reader type size
+    let st2 = card(mut v, pal, 18.0)
+    v.col("set-font", ui.Box { style: st2, gap: 8.0 }) { mut v =>
+        draw_home_card_head(mut v, "set-font-h", "READER TYPE", pal)
+        v.row("set-font-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            action(mut v, "set-smaller", "A−", .FontDelta(-1), pal)
+            let size_st = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            v.text("set-font-size", "${s.font_size.to_i64()} pt UI · ${((s.font_size + 5.0)).to_i64()} pt reader", size_st)
+            action(mut v, "set-larger", "A+", .FontDelta(1), pal)
+            v.text("set-font-preview", "In the beginning was the Word", v.style(ui.Style.plain().with_font(ui.Font.sized(s.font_size + 5.0, ui.FACE_REGULAR)).with_color(pal.ink)))
+        }
+        v.text("set-font-b", "Reader text sits five points larger than UI text, capped so lines stay readable.", muted(mut v, pal, 11.5))
+    }
+
+    // Reading + library
+    let st3 = card(mut v, pal, 18.0)
+    v.col("set-reading", ui.Box { style: st3, gap: 8.0 }) { mut v =>
+        draw_home_card_head(mut v, "set-reading-h", "LIBRARY AND READING", pal)
+        let inst = installed_count(s)
+        let n_t = s.translations.len().to_i64()
+        v.text("set-lib-info", "${inst} of ${n_t} translations installed · ${s.books.len()} books · ${s.user.notes.len()} notes · ${s.user.highlights.len()} highlights · ${s.user.bookmarks.len()} bookmarks", body(mut v, pal, 13.5))
+        v.row("set-lib-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            action(mut v, "set-packs", "Offline translations", .Nav(.Packs), pal)
+            action(mut v, "set-plans", "Reading plans", .Nav(.Plans), pal)
+            action(mut v, "set-memory", "Memory practice", .Nav(.Memory), pal)
+        }
+        v.text("set-reader-trans", "Reader translation: ${s.reader.translation} · default translation stored: ${setting_str(s, "translation", "BSB")}", muted(mut v, pal, 12.0))
+    }
+
+    // Data
+    let st4 = card(mut v, pal, 18.0)
+    v.col("set-data", ui.Box { style: st4, gap: 8.0 }) { mut v =>
+        draw_home_card_head(mut v, "set-data-h", "YOUR DATA", pal)
+        let ms = muted(mut v, pal, 12.5)
+        let pm = v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_MONO)).with_color(pal.ink))
+        v.text("set-data-note", "No account, no ads, no subscription, no telemetry. Everything lives in these local files:", ms)
+        v.text("set-path-db", "Library   ${s.db_path}", pm)
+        v.text("set-path-user", "Personal  ${s.user_path}", pm)
+        v.text("set-path-packs", "Packs     ${s.packs_dir}", pm)
+        v.row("set-data-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            action(mut v, "set-export-md", "Export notes (.md)", .NotebookExportMd, pal)
+            action(mut v, "set-export-json", "Backup (.json)", .NotebookExportBackup, pal)
+            action(mut v, "set-about", "About Emmaus", .Nav(.About), pal)
+            action(mut v, "set-guide", "Feature guide", .Nav(.Guide), pal)
+        }
+        v.text("set-data-tip", "Personal data uses the same SQLite schema as the macOS app (user.db); packs are plain SQLite files in the Packs folder.", ms)
+    }
+}
+
+pub fn draw_about(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("ab-title", "About Emmaus", h1(mut v, pal))
+    v.text("ab-sub", "Emmaus 1.3.0 · Blood port for macOS and Linux", muted(mut v, pal, 13.5))
+    let st = card(mut v, pal, 20.0)
+    v.col("ab-card", ui.Box { style: st, gap: 8.0 }) { mut v =>
+        let h = v.style(ui.Style.plain().with_font(ui.Font.sized(24.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+        v.text("ab-name", "Emmaus", h)
+        v.text("ab-tag", "Scripture, opened.", v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.accent)))
+        let bt = body(mut v, pal, 14.0)
+        v.text("ab-body", "A free, offline-first study Bible: 53 translations, the original languages, 344,000 cross-references, commentary, guides, plans, notes and a study desk — all on your own device. No account, no ads, no subscription, no telemetry.", bt)
+        v.text("ab-body2", "This build is the Blood-language port of the 1.3.0 desktop release. It uses the same bible.db library, the same user.db schema and the same seven themes as the macOS, Android and Linux apps, drawn natively with Blood's ui package.", bt)
+    }
+    let p = card(mut v, pal, 18.0)
+    v.col("ab-promise", ui.Box { style: p, gap: 5.0 }) { mut v =>
+        draw_home_card_head(mut v, "ab-promise-h", "THE PROMISE", pal)
+        let list = ["Free. Not free-trial, not freemium, not free-with-an-account.", "No paid tier. Every feature is in the free app.", "No accounts. Nothing to sign up for, nothing to log in to.", "No ads, ever.", "No telemetry. The app does not phone home.", "No AI rewriting scripture. The text is the text.", "No app stores. Emmaus is never store-signed."]
+        for i in 0..list.len() {
+            v.text("ab-p-${i}", "•  ${list[i]}", body(mut v, pal, 13.5))
+        }
+    }
+    let lic = card(mut v, pal, 18.0)
+    v.col("ab-licence", ui.Box { style: lic, gap: 5.0 }) { mut v =>
+        draw_home_card_head(mut v, "ab-licence-h", "LICENCE AND SOURCES", pal)
+        let bt = body(mut v, pal, 13.5)
+        v.text("ab-lic-1", "Emmaus is PolyForm Noncommercial 1.0.0. The bundled translations are public domain or openly licensed (see DATA-LICENSES.md); packs carry their own attribution. Commentary and guides are public domain or openly licensed; sources are credited in the chapter guides.", bt)
+        v.text("ab-lic-2", "Blood is early pre-alpha (pinned to 0.0.30 here); its crypto/TLS stack is unaudited. This port uses system curl only when you ask it to fetch a pack, and verifies the 1.3.0 SHA-256 catalogue before installing.", bt)
+        v.text("ab-links", "helioryn.com/emmaus  ·  github.com/helioryn/emmaus", v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(pal.accent)))
+    }
+}
+
+pub fn draw_feature_guide(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let _ = s
+    v.text("fg-title", "Feature guide", h1(mut v, pal))
+    v.text("fg-sub", "What each room of Emmaus is for, and the small habits that make it useful.", muted(mut v, pal, 13.5))
+    let items = [
+        ("Read", "Select any verse for the study panel. Five highlight colours (Amber, Rose, Sage, Sky, Lilac), bookmarks, notes and memory practice are one click away. A−/A+ changes the reading size; the translation chip cycles installed versions."),
+        ("Study desk", "Cross-references ranked by votes, Strong's-tagged words, the Hebrew/Greek interlinear with morphology, verse-by-verse comparison, seven commentary works, and chapter guides. Every reference opens in the reader."),
+        ("Search", "Search one translation or every installed translation, with All Scripture, Old Testament, New Testament or current-book scopes. A reference like John 3:16 is offered as a jump."),
+        ("Library", "All 66 books with chapter grids, read progress and book overviews from the public-domain guides."),
+        ("Reading plans", "Six whole-Bible schedules and eight thematic plans with a focus and prompt for each day. Progress is kept per plan; make one your active plan for Today's Reading on Home."),
+        ("Notebook", "Every note, highlight and bookmark, with tags, search and Markdown/JSON export to your data folder."),
+        ("Memory", "Hide and reveal verses with a gentle three-choice schedule: Again, Good or Easy. Nothing is scored and nothing leaves your device."),
+        ("Reading log", "Chapters opened in the reader are logged automatically; add reading done elsewhere and see streaks and books started."),
+        ("Journey", "Seven curated paths through Scripture. Mark each stop visited and open the passage; progress is stored per path."),
+        ("Chapter guides", "Chapter-by-chapter outlines, questions and Christ connections from public-domain sources with attribution."),
+        ("Dictionary and Topics", "Easton, Smith and Hitchcock dictionaries, Nave's Topical Bible, and the Strong's lexicon with every occurrence."),
+        ("Offline translations", "The install bundles KJV, BSB, Hebrew and Greek. Download any of the 49 free packs (SHA-256 verified) or import a local CODE.db file; remove packs you no longer need."),
+        ("Sermons and sermon notes", "An outline desk (context, observation, interpretation, fallen condition, Christ connection, audience, response) and a during-service notes pad."),
+        ("Settings", "Seven shared themes, reader type size, library summary, local file paths and exports."),
+    ]
+    for i in 0..items.len() {
+        let pair = items[i]
+        let st = card(mut v, pal, 14.0)
+        v.col_ix(i, ui.Box { style: st, gap: 3.0 }) { mut v =>
+            let h = h3(mut v, pal)
+            let bt = body(mut v, pal, 13.5)
+            v.text("fg-h", pair.0, h)
+            v.text("fg-b", pair.1, bt)
+        }
+    }
+}

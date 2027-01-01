@@ -1,0 +1,120 @@
+/// Reading plans: the six whole-Bible schedules and eight thematic plans.
+namespace emmaus.app
+
+fn plan_total_for_def(id: str) -> i64 {
+    for d in emmaus.plans.definitions() {
+        if d.id == id {
+            return d.days
+        }
+    }
+    0
+}
+
+fn draw_plan_row(mut v: ui.View<Msg>, s: State, pal: Palette, d: emmaus.plans.PlanDef, ix: u64) {
+    let active = s.plans.id == d.id
+    let done = emmaus.user.plan_done_count(s.user, d.id)
+    let st = v.style(ui.Style.plain()
+        .with_bg(if active { pal.selection } else { pal.card })
+        .with_border(1.0, if active { pal.accent } else { pal.border })
+        .with_radius(12.0)
+        .with_pad(ui.Insets.all(11.0))
+        .with_hover_bg(pal.selection))
+    v.col_ix(ix, ui.Box { style: st, gap: 2.0 }) { mut v =>
+        v.on_click(.PlanSelect(d.id.clone()))
+        let title = v.style(ui.Style.plain().with_font(ui.Font.sized(14.5, ui.FACE_SEMIBOLD)).with_color(if active { pal.accent } else { pal.ink }))
+        let sub = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(pal.muted))
+        let prog = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(if done > 0 { pal.accent } else { pal.muted }))
+        v.text("pr-name", d.name, title)
+        v.text("pr-sub", d.subtitle, sub)
+        v.text("pr-prog", "${done} / ${d.days} days", prog)
+    }
+}
+
+pub fn draw_plans(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("pl-title", "Reading plans", h1(mut v, pal))
+    v.text("pl-sub", "Pick a path through Scripture. Progress is kept locally for every plan; nothing is lost if you pause.", muted(mut v, pal, 13.5))
+
+    v.row("pl-body", ui.Box { gap: 20.0, align: .Start }) { mut v =>
+        // Plan list
+        v.col("pl-list", ui.Box { w: .Fixed(310.0), gap: 8.0 }) { mut v =>
+            v.row("pl-filter", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+                chip(mut v, "pl-f0", "All plans", s.plans.filter == 0, .PlanFilter(0), pal)
+                chip(mut v, "pl-f1", "Schedules", s.plans.filter == 1, .PlanFilter(1), pal)
+                chip(mut v, "pl-f2", "Thematic", s.plans.filter == 2, .PlanFilter(2), pal)
+            }
+            for i in 0..emmaus.plans.definitions().len() {
+                let d = emmaus.plans.definitions()[i]
+                let is_theme = d.thematic.len() > 0
+                if (s.plans.filter == 0) || (s.plans.filter == 1 && !is_theme) || (s.plans.filter == 2 && is_theme) {
+                    draw_plan_row(mut v, s, pal, d, i)
+                }
+            }
+        }
+        // Selected plan days
+        v.col("pl-detail", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>
+            if s.plans.id.is_empty() {
+                let st = card(mut v, pal, 18.0)
+                v.text("pl-none", "Choose a plan on the left to see its days.", muted(mut v, pal, 14.0))
+            } else {
+                let done = emmaus.user.plan_done_count(s.user, s.plans.id)
+                let total = s.plans.days.len().to_i64()
+                let active_id = setting_str(s, "activePlan", "")
+                let is_active = active_id == s.plans.id
+                let head_st = card(mut v, pal, 18.0)
+                v.col("pl-head", ui.Box { style: head_st, gap: 6.0 }) { mut v =>
+                    let h = v.style(ui.Style.plain().with_font(ui.Font.sized(26.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                    v.text("pl-name", s.plans.name, h)
+                    v.text("pl-desc", s.plans.subtitle, muted(mut v, pal, 13.5))
+                    v.text("pl-progress", "${done} of ${total} days complete", body(mut v, pal, 13.0))
+                    v.row("pl-actions", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                        if is_active {
+                            pill(mut v, "pl-active-pill", "ACTIVE PLAN", pal.accent, pal.accent_text)
+                        } else {
+                            primary_action(mut v, "pl-set-active", "Make this my active plan", .PlanSetActive(s.plans.id.clone()), pal)
+                        }
+                        if total > 0 && done < total {
+                            let nxt = emmaus.planlib.next_day(emmaus.planlib.PlanView { id: s.plans.id.clone(), name: s.plans.name.clone(), subtitle: s.plans.subtitle.clone(), days: s.plans.days.clone(), thematic: s.plans.thematic }, s.user)
+                            action(mut v, "pl-next", "Continue at day ${nxt} →", .PlanOpenDay(nxt), pal)
+                        }
+                    }
+                }
+                // Which days to show
+                let next_day = emmaus.planlib.next_day(emmaus.planlib.PlanView { id: s.plans.id.clone(), name: s.plans.name.clone(), subtitle: s.plans.subtitle.clone(), days: s.plans.days.clone(), thematic: s.plans.thematic }, s.user)
+                let first: i64 = if total <= 40 { 1 } else if next_day > 4 { next_day - 3 } else { 1 }
+                let last: i64 = if total <= 40 { total } else if first + 20 < total { first + 20 } else { total }
+                if first > 1 {
+                    v.text("pl-window", "Showing days ${first}–${last} of ${total} · you are on day ${next_day}", muted(mut v, pal, 12.0))
+                }
+                for d in s.plans.days {
+                    if d.day >= first && d.day <= last {
+                        let is_done = emmaus.user.is_plan_done(s.user, s.plans.id, d.day)
+                        let row_st = v.style(ui.Style.plain()
+                            .with_bg(if is_done { pal.bg2 } else { pal.card })
+                            .with_border(1.0, pal.border)
+                            .with_radius(12.0)
+                            .with_pad(ui.Insets.all(12.0)))
+                        v.col_ix(d.day.to_u64(), ui.Box { style: row_st, gap: 5.0 }) { mut v =>
+                            v.row("pd-head", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                                chip(mut v, "pd-check", if is_done { "✓ Done" } else { "Mark done" }, is_done, .PlanToggleDay(d.day), pal)
+                                let dh = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                                v.text("pd-day", "Day ${d.day}", dh)
+                                let dl = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)).with_color(pal.muted))
+                                v.text("pd-label", d.label, dl)
+                                v.spacer("grow", .Fill, .Hug)
+                                action(mut v, "pd-open", "Read →", .PlanOpenDay(d.day), pal)
+                            }
+                            if !d.focus.is_empty() {
+                                let fs = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                                v.text("pd-focus", d.focus, fs)
+                            }
+                            if !d.prompt.is_empty() {
+                                let ps = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                                v.text("pd-prompt", d.prompt, ps)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

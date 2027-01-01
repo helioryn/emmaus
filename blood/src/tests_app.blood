@@ -1,0 +1,226 @@
+/// Tests for the Blood desktop app data layer, plans, references and storage.
+namespace emmaus
+
+const APP_TEST_DB: str = "../Resources/bible.db"
+
+fn app_has_db() -> bool needs { std.sys.Fs } {
+    std.sys.Fs.exists(APP_TEST_DB) catch { std.sys.IoError { .. } => false }
+}
+
+test "app palette has seven themes and aliases" {
+    assert emmaus.app.theme_ids().len() == 7
+    assert emmaus.app.parse_theme("dark") == "night"
+    assert emmaus.app.parse_theme("daylight") == "light"
+    assert emmaus.app.parse_theme("") == "parchment"
+    assert emmaus.app.parse_theme("nonsense") == "parchment"
+    assert emmaus.app.theme_label("sepia") == "Sepia"
+    assert emmaus.app.highlight_name(0) == "Amber"
+    assert emmaus.app.highlight_name(4) == "Lilac"
+}
+
+test "app pack catalogue carries the 49 free packs" {
+    let cat = emmaus.packs.catalog()
+    assert cat.len() == 49
+    assert cat[0].code == "WEB"
+    assert cat[0].sha256.len() == 64
+    let total: i64 = 0
+    for p in cat {
+        total += p.bytes
+        assert p.sha256.len() == 64
+        assert p.file.ends_with(".db")
+    }
+    assert total == 417124352
+}
+
+test "app date helpers round trip" {
+    assert emmaus.user.days_from_civil(1970, 1, 1) == 0
+    assert emmaus.user.date_str(0) == "1970-01-01"
+    assert emmaus.user.parse_date("2027-01-01") == emmaus.user.days_from_civil(2027, 1, 1)
+    assert emmaus.user.date_str(emmaus.user.days_from_civil(2024, 2, 29)) == "2024-02-29"
+    assert emmaus.user.parse_date("not-a-date") == -1
+    let (y, m, d) = emmaus.user.civil_from_days(emmaus.user.days_from_civil(1967, 8, 4))
+    assert y == 1967 && m == 8 && d == 4
+    assert emmaus.user.weekday_monday0(0) == 3
+}
+
+test "app memory schedule matches the other apps" {
+    let (i1, r1, l1, d1) = emmaus.user.memory_next(0, 0, 0, 1, 100)
+    assert i1 == 1 && r1 == 1 && l1 == 0 && d1 == 101
+    let (i2, _, _, _) = emmaus.user.memory_next(1, 1, 0, 1, 100)
+    assert i2 == 3
+    let (i3, _, _, _) = emmaus.user.memory_next(3, 2, 0, 1, 100)
+    assert i3 == 6
+    let (i4, _, l4, d4) = emmaus.user.memory_next(6, 3, 0, 0, 100)
+    assert i4 == 0 && l4 == 1 && d4 == 100
+    let (i5, _, _, _) = emmaus.user.memory_next(0, 0, 0, 2, 100)
+    assert i5 == 4
+    let (i6, _, _, _) = emmaus.user.memory_next(365, 10, 0, 1, 100)
+    assert i6 == 365
+}
+
+test "app reference parser handles books, chapters and verses" {
+    provide { std.sys.Host } {
+        if !app_has_db() { return }
+        let books = emmaus.lib.load_books(APP_TEST_DB)
+        let r = emmaus.refparse.parse(books.clone(), "John 3:16") ?? fail NotFound {}
+        assert r.book == 43 && r.chapter == 3 && r.verse == 16
+        let r2 = emmaus.refparse.parse(books.clone(), "Ps 23") ?? fail NotFound {}
+        assert r2.book == 19 && r2.chapter == 23 && r2.verse == 0
+        let r3 = emmaus.refparse.parse(books.clone(), "1 John 2:1") ?? fail NotFound {}
+        assert r3.book == 62 && r3.chapter == 2 && r3.verse == 1
+        assert emmaus.refparse.parse(books.clone(), "not a reference") is .None
+        assert emmaus.refparse.parse(books, "John") is .Some(_)
+    }
+}
+
+test "app library reads chapters, search, study and guides" {
+    provide { std.sys.Host } {
+        if !app_has_db() { return }
+        let books = emmaus.lib.load_books(APP_TEST_DB)
+        assert books.len() == 66
+        let tr = emmaus.lib.load_translations(APP_TEST_DB, "/tmp/emmaus-no-packs")
+        assert tr.len() == 53
+        assert emmaus.lib.is_installed(tr.clone(), "BSB")
+        assert emmaus.lib.is_installed(tr.clone(), "KJV")
+        assert !emmaus.lib.is_installed(tr.clone(), "WEB")
+        assert emmaus.lib.source_path(APP_TEST_DB, "/tmp/emmaus-no-packs", "BSB") == APP_TEST_DB
+        assert emmaus.lib.source_path(APP_TEST_DB, "/tmp/emmaus-no-packs", "WEB") == ""
+
+        let (verses, err) = emmaus.lib.load_chapter(APP_TEST_DB, "/tmp/emmaus-no-packs", "BSB", 43, 1)
+        assert err.is_empty()
+        assert verses.len() == 51
+        assert verses[0].text.contains("In the beginning was the Word")
+
+        let (kv, kerr) = emmaus.lib.load_chapter(APP_TEST_DB, "/tmp/emmaus-no-packs", "KJV", 43, 1)
+        assert kerr.is_empty() && kv.len() == 51
+        assert kv[0].tokens.contains("G3056")
+        let toks = emmaus.lib.parse_tokens(kv[0].tokens)
+        assert toks.len() > 5
+        let found_g3056 = false
+        for t in toks {
+            if t.strongs == "G3056" { found_g3056 = true }
+        }
+        assert found_g3056
+
+        let hits = emmaus.lib.search(APP_TEST_DB, "/tmp/emmaus-no-packs", tr.clone(), "BSB", "beginning was the Word", 0, 0, 20)
+        assert hits.len() >= 2
+        let found_john = false
+        for h in hits {
+            if h.book == 43 && h.chapter == 1 && h.verse == 1 { found_john = true }
+        }
+        assert found_john
+        let nt_hits = emmaus.lib.search(APP_TEST_DB, "/tmp/emmaus-no-packs", tr.clone(), "BSB", "beginning was the Word", 2, 0, 20)
+        assert nt_hits.len() >= 1
+        let ot_hits = emmaus.lib.search(APP_TEST_DB, "/tmp/emmaus-no-packs", tr.clone(), "BSB", "beginning was the Word", 1, 0, 20)
+        assert ot_hits.len() >= 1
+        let no_hits = emmaus.lib.search(APP_TEST_DB, "/tmp/emmaus-no-packs", tr.clone(), "BSB", "zzzznotaword", 0, 0, 20)
+        assert no_hits.len() == 0
+
+        let xr = emmaus.lib.cross_refs(APP_TEST_DB, 43, 1, 1, 10)
+        assert xr.len() == 10
+        assert xr[0].votes > 0
+        let cm = emmaus.lib.commentaries(APP_TEST_DB, 43, 1, 1, 4)
+        assert cm.len() > 0
+        let works = emmaus.lib.commentary_work_counts(APP_TEST_DB)
+        assert works.len() == 7
+        let g = emmaus.lib.strongs_entry(APP_TEST_DB, "g3056") ?? fail NotFound {}
+        assert g.id == "G3056" && g.translit == "logos"
+        assert emmaus.lib.strongs_occurrence_count(APP_TEST_DB, "G3056") == 328
+        assert emmaus.lib.strongs_occurrences(APP_TEST_DB, "G3056", 10).len() == 10
+        assert emmaus.lib.strongs_search(APP_TEST_DB, "logos", 5).len() > 0
+        let il = emmaus.lib.interlinear(APP_TEST_DB, 43, 1, 1)
+        assert il.len() > 0
+        assert il[0].strongs.starts_with("G")
+        let de = emmaus.lib.dictionary_search(APP_TEST_DB, "Aaron", 10)
+        assert de.len() > 0
+        let e = emmaus.lib.dictionary_entry(APP_TEST_DB, de[0].id) ?? fail NotFound {}
+        assert std.text.ascii_lower_str(e.headword.clone()).contains("aaron")
+        let tp = emmaus.lib.topics_search(APP_TEST_DB, "grace", 10)
+        assert tp.len() > 0
+        assert emmaus.lib.chapter_guide(APP_TEST_DB, 43, 1).len() > 0
+        assert emmaus.lib.book_guide(APP_TEST_DB, 43).len() > 0
+        assert emmaus.lib.guide_sources(APP_TEST_DB).len() >= 5
+        assert emmaus.lib.verse_text(APP_TEST_DB, "/tmp/emmaus-no-packs", "BSB", 43, 1, 1).contains("In the beginning")
+        if emmaus.lib.daily_verse(books, APP_TEST_DB, "/tmp/emmaus-no-packs", 20000) is .Some(dv) {
+            assert !dv.label.is_empty() && !dv.text.is_empty()
+        } else {
+            assert false
+        }
+    }
+}
+
+test "app plans build canonical and thematic days" {
+    provide { std.sys.Host } {
+        if !app_has_db() { return }
+        let books = emmaus.lib.load_books(APP_TEST_DB)
+        let year = emmaus.planlib.plan_view("bible-year", books.clone()) ?? fail NotFound {}
+        assert year.days.len() == 365
+        assert year.days[0].readings.len() >= 1
+        assert year.days[0].readings[0].book == 1 && year.days[0].readings[0].chapter == 1
+        let last = year.days[364]
+        assert last.readings.len() >= 1
+        assert last.readings[last.readings.len() - 1].book == 66
+        let nt = emmaus.planlib.plan_view("nt-90", books.clone()) ?? fail NotFound {}
+        assert nt.days.len() == 90
+        assert nt.days[0].readings[0].book == 40
+        let anx = emmaus.planlib.plan_view("theme-anxiety", books.clone()) ?? fail NotFound {}
+        assert anx.days.len() == 7
+        assert anx.thematic
+        assert anx.days[0].focus == "God hears"
+        assert !anx.days[0].prompt.is_empty()
+        assert anx.days[0].readings.len() == 2
+        assert emmaus.planlib.plan_view("no-such-plan", books) is .None
+    }
+}
+
+test "app user store writes and reloads personal data" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("emmaus-app-user") ?? fail NotFound {}
+        defer { dir.close() catch { _ => () } }
+        let path = dir.join("user.db") ?? ""
+        assert emmaus.user.init_schema(path)
+        assert emmaus.user.write_setting(path, "theme", "sepia")
+        assert emmaus.user.write_note(path, 43, 1, 1, "In the beginning", 1000.0)
+        assert emmaus.user.write_highlight(path, 43, 1, 1, 2)
+        assert emmaus.user.write_bookmark(path, 43, 1, 1)
+        assert emmaus.user.write_tag(path, 43, 1, 1, "creation")
+        assert emmaus.user.record_history(path, 43, 1)
+        assert emmaus.user.write_plan_day(path, "bible-year", 1, true)
+        assert emmaus.user.write_activity(path, "2027-01-01")
+        assert emmaus.user.write_reading_log(path, "2027-01-01", 43, 1, "reader")
+        assert emmaus.user.write_path_stop(path, "emmaus-road", 0, true)
+        let today = emmaus.user.today_day()
+        let m = emmaus.user.MemoryRow {
+            key: "43-1-1", book: 43, chapter: 1, verse: 1, end_verse: 0, translation: "BSB",
+            added: 1000.0, due: emmaus.user.date_str(today), interval_days: 0, reps: 0, lapses: 0, last_reviewed: "",
+        }
+        assert emmaus.user.write_memory(path, m)
+        let s = emmaus.user.SermonNoteRow { id: "n1", title: "Sunday", series: "Advent", preacher: "Pastor", church: "Church", date_iso: "2027-01-01", body: "Grace", updated: 1000.0 }
+        assert emmaus.user.write_sermon_note(path, s)
+        let ser = emmaus.user.new_sermon(emmaus.user.empty_user(), 20000)
+        assert emmaus.user.write_sermon(path, ser)
+
+        let u = emmaus.user.load_user(path)
+        assert emmaus.user.get_setting(u, "theme") is .Some("sepia")
+        let n = emmaus.user.find_note(u, 43, 1, 1) ?? fail NotFound {}
+        assert n.body == "In the beginning"
+        assert emmaus.user.highlight_color(u, 43, 1, 1) == 2
+        assert emmaus.user.is_bookmarked(u, 43, 1, 1)
+        assert emmaus.user.is_plan_done(u, "bible-year", 1)
+        assert emmaus.user.has_activity(u, "2027-01-01")
+        assert emmaus.user.has_read_log_today(u, "2027-01-01", 43, 1)
+        assert emmaus.user.is_path_stop_done(u, "emmaus-road", 0)
+        assert emmaus.user.find_memory(u, "43-1-1") is .Some(_)
+        assert u.sermon_notes.len() == 1 && u.sermon_notes[0].title == "Sunday"
+        assert u.sermons.len() == 1
+        assert emmaus.user.current_streak(u, today) >= 0
+
+        assert emmaus.user.delete_note(path, 43, 1, 1)
+        assert emmaus.user.delete_highlight(path, 43, 1, 1)
+        assert emmaus.user.delete_memory(path, "43-1-1")
+        let u2 = emmaus.user.load_user(path)
+        assert emmaus.user.find_note(u2, 43, 1, 1) is .None
+        assert emmaus.user.highlight_color(u2, 43, 1, 1) == -1
+        assert emmaus.user.find_memory(u2, "43-1-1") is .None
+    }
+}

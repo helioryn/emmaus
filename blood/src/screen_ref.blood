@@ -1,0 +1,211 @@
+/// Dictionary, Topics (Nave's) and Word study (Strong's lexicon).
+namespace emmaus.app
+
+fn draw_dict_tabs(mut v: ui.View<Msg>, s: State, pal: Palette, active: i64) {
+    v.row("dict-tabs", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+        chip(mut v, "dict-t0", "Dictionary", active == 0, .DictTab(0), pal)
+        chip(mut v, "dict-t1", "Topics", active == 1, .DictTab(1), pal)
+        chip(mut v, "dict-t2", "Word study", active == 2, .DictTab(2), pal)
+    }
+}
+
+fn draw_dict_entry_card(mut v: ui.View<Msg>, e: emmaus.lib.DictionaryEntry, pal: Palette) {
+    let st = card(mut v, pal, 18.0)
+    v.col("dict-entry", ui.Box { style: st, gap: 6.0 }) { mut v =>
+        v.row("de-head", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+            let h = v.style(ui.Style.plain().with_font(ui.Font.sized(26.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            let src = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+            v.text("de-word", e.headword, h)
+            v.text("de-src", e.source, src)
+            v.spacer("grow", .Fill, .Hug)
+            action(mut v, "de-back", "← Back to results", .DictBack, pal)
+        }
+        let bt = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_REGULAR)).with_color(pal.ink))
+        v.text("de-body", clip_text(e.body.clone(), 3200), bt)
+    }
+}
+
+pub fn draw_dictionary(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("dic-title", "Dictionary", h1(mut v, pal))
+    v.text("dic-sub", "Easton, Smith and Hitchcock Bible dictionaries, Nave's topics, and the Strong's lexicon — all bundled offline.", muted(mut v, pal, 13.5))
+    draw_dict_tabs(mut v, s, pal, s.dict.tab)
+    if s.dict.tab == 0 {
+        let st = card(mut v, pal, 16.0)
+        v.col("dic-search-box", ui.Box { style: st, gap: 8.0 }) { mut v =>
+            v.row("dic-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                v.field("dic-field", "Search Easton, Smith or Hitchcock…", s.dict.query, input_spec(mut v, pal, .Fill)) { move t => .DictQuery(t) }
+                primary_action(mut v, "dic-go", "Search", .DictRun, pal)
+            }
+            let srcs = std.text.join(s.dict.dictionary_sources, " · ")
+            if !srcs.is_empty() {
+                v.text("dic-sources", "Sources: ${srcs}", muted(mut v, pal, 11.5))
+            }
+        }
+        if s.dict.entry is .Some(e) {
+            draw_dict_entry_card(mut v, e, pal)
+            return
+        }
+        if s.dict.results.len() == 0 {
+            let s2 = card(mut v, pal, 18.0)
+            v.text("dic-empty", if s.dict.query.is_empty() { "Start typing a word or name to search the dictionaries." } else { "No dictionary entry matched “${s.dict.query}”." }, muted(mut v, pal, 13.5))
+            return
+        }
+        let h = h2(mut v, pal)
+        v.text("dic-count", "${s.dict.results.len()} entr${if s.dict.results.len() == 1 { "y" } else { "ies" }}", h)
+        for i in 0..s.dict.results.len() {
+            let e = s.dict.results[i]
+            let st = v.style(ui.Style.plain()
+                .with_bg(pal.card)
+                .with_border(1.0, pal.border)
+                .with_radius(12.0)
+                .with_pad(ui.Insets.all(11.0))
+                .with_hover_bg(pal.selection))
+            v.col_ix(i, ui.Box { style: st, gap: 3.0 }) { mut v =>
+                v.on_click(.DictPick(e.id))
+                v.row("dic-hit-head", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                    let hs = v.style(ui.Style.plain().with_font(ui.Font.sized(15.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                    let ss = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                    v.text("dic-hit-word", e.headword, hs)
+                    v.text("dic-hit-src", e.source, ss)
+                }
+                v.text("dic-hit-body", clip_text(e.body.clone(), 160), muted(mut v, pal, 12.5))
+            }
+        }
+        return
+    }
+    if s.dict.tab == 2 {
+        let st = card(mut v, pal, 16.0)
+        v.col("ws-search-box", ui.Box { style: st, gap: 8.0 }) { mut v =>
+            v.row("ws-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                v.field("ws-field", "Strong's number, Hebrew/Greek word, transliteration or gloss (G3056, H430, logos…)", s.dict.strongs_query, input_spec(mut v, pal, .Fill)) { move t => .StrongsQuery(t) }
+                primary_action(mut v, "ws-go", "Look up", .StrongsRun, pal)
+            }
+            v.text("ws-tip", "Tap a Strong's chip in the reader's Word or Original tab to jump straight here.", muted(mut v, pal, 11.5))
+        }
+        if s.dict.strongs_entry is .Some(e) {
+            let st2 = card(mut v, pal, 18.0)
+            v.col("ws-entry", ui.Box { style: st2, gap: 6.0 }) { mut v =>
+                v.row("ws-head", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+                    let h = v.style(ui.Style.plain().with_font(ui.Font.sized(26.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                    v.text("ws-id", "${e.id}  ${e.lemma}", h)
+                    let lang = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                    v.text("ws-lang", if e.lang == "hbr" || e.lang == "he" { "Hebrew" } else { "Greek" }, lang)
+                    v.spacer("grow", .Fill, .Hug)
+                    action(mut v, "ws-back", "← Back to results", .StrongsBack, pal)
+                }
+                let bt = body(mut v, pal, 14.0)
+                let mt = muted(mut v, pal, 12.5)
+                if !e.translit.is_empty() {
+                    v.text("ws-tr", "${e.translit}${if e.pronounce.is_empty() { "" } else { " · ${e.pronounce}" }}", mt)
+                }
+                if !e.gloss.is_empty() { v.text("ws-gloss", e.gloss, v.style(ui.Style.plain().with_font(ui.Font.sized(15.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))) }
+                if !e.definition.is_empty() { v.text("ws-def", clip_text(e.definition, 1800), bt) }
+                if !e.derivation.is_empty() { v.text("ws-der", "Derivation: ${clip_text(e.derivation, 500)}", mt) }
+                if !e.kjv_usage.is_empty() { v.text("ws-kjv", "KJV usage: ${clip_text(e.kjv_usage, 500)}", mt) }
+                if !e.extended.is_empty() { v.text("ws-ext", clip_text(e.extended, 2200), bt) }
+                v.text("ws-count", "${s.dict.occurrence_count} occurrence(s) in the Bible", v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(pal.accent)))
+                for i in 0..s.dict.occurrences.len() {
+                    let o = s.dict.occurrences[i]
+                    let row_st = v.style(ui.Style.plain()
+                        .with_font(ui.Font.sized(12.5, ui.FACE_REGULAR))
+                        .with_color(pal.ink)
+                        .with_pad(ui.Insets.xy(6.0, 4.0))
+                        .with_radius(8.0)
+                        .with_hover_bg(pal.selection))
+                    v.row_ix(i, ui.Box { style: row_st, gap: 8.0, align: .Center }) { mut v =>
+                        v.on_click(.OpenRef(o.book, o.chapter, o.verse))
+                        let ref_st = v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                        v.text("ws-occ-ref", "${emmaus.lib.book_name(s.books, o.book)} ${o.chapter}:${o.verse}", ref_st)
+                        let form_st = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                        v.text("ws-occ-form", o.form, form_st)
+                        let morph_st = muted(mut v, pal, 11.0)
+                        v.text("ws-occ-morph", o.morph, morph_st)
+                    }
+                }
+            }
+            return
+        }
+        if s.dict.strongs_results.len() == 0 {
+            let s2 = card(mut v, pal, 18.0)
+            v.text("ws-empty", if s.dict.strongs_query.is_empty() { "Look up a Strong's number or word to see its lexicon entry and every occurrence." } else { "No Strong's entry matched “${s.dict.strongs_query}”." }, muted(mut v, pal, 13.5))
+            return
+        }
+        let h = h2(mut v, pal)
+        v.text("ws-count-res", "${s.dict.strongs_results.len()} entr${if s.dict.strongs_results.len() == 1 { "y" } else { "ies" }}", h)
+        for i in 0..s.dict.strongs_results.len() {
+            let e = s.dict.strongs_results[i]
+            let st = v.style(ui.Style.plain()
+                .with_bg(pal.card)
+                .with_border(1.0, pal.border)
+                .with_radius(12.0)
+                .with_pad(ui.Insets.all(11.0))
+                .with_hover_bg(pal.selection))
+            v.row_ix(i, ui.Box { style: st, gap: 10.0, align: .Center }) { mut v =>
+                v.on_click(.StrongsPick(e.id.clone()))
+                let id_st = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                let lem_st = v.style(ui.Style.plain().with_font(ui.Font.sized(16.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                let tr_st = muted(mut v, pal, 12.0)
+                v.text("ws-r-id", e.id, id_st)
+                v.text("ws-r-lemma", e.lemma, lem_st)
+                v.text("ws-r-translit", e.translit, tr_st)
+                v.text("ws-r-gloss", clip_text(e.gloss.clone(), 70), tr_st)
+            }
+        }
+        return
+    }
+    // Topics tab inside Dictionary
+    draw_topics_body(mut v, s, pal)
+}
+
+fn draw_topics_body(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let st = card(mut v, pal, 16.0)
+    v.col("top-search-box", ui.Box { style: st, gap: 8.0 }) { mut v =>
+        v.row("top-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            v.field("top-field", "Search Nave's topics — grace, shepherd, covenant…", s.dict.topic_query, input_spec(mut v, pal, .Fill)) { move t => .TopicQuery(t) }
+            primary_action(mut v, "top-go", "Search", .TopicRun, pal)
+        }
+        v.text("top-tip", "Nave's Topical Bible groups Scripture by subject — every reference is clickable.", muted(mut v, pal, 11.5))
+    }
+    if s.dict.topic_entry is .Some(e) {
+        let st2 = card(mut v, pal, 18.0)
+        v.col("top-entry", ui.Box { style: st2, gap: 6.0 }) { mut v =>
+            v.row("te-head", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+                let h = v.style(ui.Style.plain().with_font(ui.Font.sized(26.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                v.text("te-subject", e.subject, h)
+                v.spacer("grow", .Fill, .Hug)
+                action(mut v, "te-back", "← Back to topics", .TopicBack, pal)
+            }
+            let bt = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_REGULAR)).with_color(pal.ink))
+            v.text("te-body", clip_text(e.entry.clone(), 3200), bt)
+        }
+        return
+    }
+    if s.dict.topics.len() == 0 {
+        let s2 = card(mut v, pal, 18.0)
+        v.text("top-empty", if s.dict.topic_query.is_empty() { "Type a subject to search Nave's Topical Bible." } else { "No topic matched “${s.dict.topic_query}”." }, muted(mut v, pal, 13.5))
+        return
+    }
+    let h = h2(mut v, pal)
+    v.text("top-count", "${s.dict.topics.len()} topic(s)", h)
+    for i in 0..s.dict.topics.len() {
+        let t = s.dict.topics[i]
+        let st = v.style(ui.Style.plain()
+            .with_bg(pal.card)
+            .with_border(1.0, pal.border)
+            .with_radius(12.0)
+            .with_pad(ui.Insets.all(11.0))
+            .with_hover_bg(pal.selection))
+        v.col_ix(i, ui.Box { style: st, gap: 3.0 }) { mut v =>
+            v.on_click(.TopicPick(t.id))
+            let hs = v.style(ui.Style.plain().with_font(ui.Font.sized(15.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            v.text("top-hit-subject", t.subject, hs)
+            v.text("top-hit-entry", clip_text(t.entry.clone(), 180), muted(mut v, pal, 12.5))
+        }
+    }
+}
+
+pub fn draw_topics(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("tps-title", "Topics", h1(mut v, pal))
+    v.text("tps-sub", "Nave's Topical Bible: find what Scripture says about a subject, with every reference a link.", muted(mut v, pal, 13.5))
+    draw_topics_body(mut v, s, pal)
+}

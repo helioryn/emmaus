@@ -1,0 +1,178 @@
+/// Notebook: verse notes, highlights, bookmarks, tags, Markdown/JSON export.
+namespace emmaus.app
+
+fn note_matches(s: State, n: emmaus.user.NoteRow, query: str) -> bool {
+    let q = query.trim()
+    if q.is_empty() {
+        return true
+    }
+    let ql = std.text.ascii_lower_str(q.clone())
+    let body = std.text.ascii_lower_str(n.body.clone())
+    if body.contains(ql.clone()) {
+        return true
+    }
+    let ref = std.text.ascii_lower_str("${emmaus.lib.book_name(s.books, n.book)} ${n.chapter}:${n.verse}".clone())
+    ref.contains(ql)
+}
+
+fn ref_label(s: State, book: i64, chapter: i64, verse: i64) -> str {
+    let name = emmaus.lib.book_name(s.books, book)
+    if verse > 0 {
+        "${name} ${chapter}:${verse}"
+    } else {
+        "${name} ${chapter}"
+    }
+}
+
+fn draw_notebook(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("nb-title", "Notebook", h1(mut v, pal))
+    v.text("nb-sub", "Verse notes, highlights and bookmarks stay in your local user.db. Export them any time.", muted(mut v, pal, 13.5))
+    v.row("nb-tabs", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+        chip(mut v, "nb-t0", "Notes (${s.user.notes.len()})", s.notebook.tab == 0, .NotebookTab(0), pal)
+        chip(mut v, "nb-t1", "Highlights (${s.user.highlights.len()})", s.notebook.tab == 1, .NotebookTab(1), pal)
+        chip(mut v, "nb-t2", "Bookmarks (${s.user.bookmarks.len()})", s.notebook.tab == 2, .NotebookTab(2), pal)
+        v.spacer("grow", .Fill, .Hug)
+        action(mut v, "nb-export-md", "Export notes (.md)", .NotebookExportMd, pal)
+        action(mut v, "nb-export-json", "Backup (.json)", .NotebookExportBackup, pal)
+    }
+    if !s.notebook.export_path.is_empty() {
+        v.text("nb-export-path", "Exported to ${s.notebook.export_path}", muted(mut v, pal, 12.0))
+    }
+
+    if s.notebook.tab == 0 {
+        v.row("nb-body", ui.Box { gap: 20.0, align: .Start }) { mut v =>
+            // Notes list
+            v.col("nb-list", ui.Box { w: .Fixed(340.0), gap: 8.0 }) { mut v =>
+                v.field("nb-search", "Search your notes…", s.notebook.query, input_spec(mut v, pal, .Fill)) { move t => .NotebookQuery(t) }
+                if s.user.notes.len() == 0 {
+                    let st = card(mut v, pal, 14.0)
+                    v.text("nb-empty", "No notes yet. Select a verse in the reader and write one — it will appear here.", muted(mut v, pal, 13.0))
+                } else {
+                    for i in 0..s.user.notes.len() {
+                        let n = s.user.notes[i]
+                        if note_matches(s, n, s.notebook.query) {
+                            let active = s.notebook.sel_verse == n.verse && s.notebook.sel_chapter == n.chapter && s.notebook.sel_book == n.book
+                            let st = v.style(ui.Style.plain()
+                                .with_bg(if active { pal.selection } else { pal.card })
+                                .with_border(1.0, if active { pal.accent } else { pal.border })
+                                .with_radius(12.0)
+                                .with_pad(ui.Insets.all(11.0))
+                                .with_hover_bg(pal.selection))
+                            v.col_ix(i, ui.Box { style: st, gap: 3.0 }) { mut v =>
+                                v.on_click(.NotebookSelect(n.book, n.chapter, n.verse))
+                                v.row("nl-head", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                                    let rs = v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                                    v.text("nl-ref", ref_label(s, n.book, n.chapter, n.verse), rs)
+                                    v.spacer("grow", .Fill, .Hug)
+                                    let ts = v.style(ui.Style.plain().with_font(ui.Font.sized(10.5, ui.FACE_REGULAR)).with_color(pal.muted))
+                                    v.text("nl-date", emmaus.user.date_str((n.updated / 86400.0).to_i64()), ts)
+                                }
+                                let bs = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                                v.text("nl-body", clip_text(n.body.clone(), 120), bs)
+                            }
+                        }
+                    }
+                }
+            }
+            // Editor
+            v.col("nb-editor", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>
+                if s.notebook.sel_verse == 0 {
+                    let st = card(mut v, pal, 18.0)
+                    v.text("nb-pick", "Pick a note on the left to edit it, or select a verse in the reader.", muted(mut v, pal, 13.5))
+                } else {
+                    let book = s.notebook.sel_book
+                    let chapter = s.notebook.sel_chapter
+                    let verse = s.notebook.sel_verse
+                    let card_st = card(mut v, pal, 18.0)
+                    v.col("nb-edit", ui.Box { style: card_st, gap: 8.0 }) { mut v =>
+                        let h = v.style(ui.Style.plain().with_font(ui.Font.sized(24.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                        v.text("nb-ref", ref_label(s, book, chapter, verse), h)
+                        v.row("nb-open-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                            action(mut v, "nb-open-reader", "Open in reader →", .OpenRef(book, chapter, verse), pal)
+                        }
+                        let lbl = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+                        v.text("nb-note-l", "NOTE", lbl)
+                        let spec = input_spec(mut v, pal, .Fill)
+                        v.field("nb-note-field", "Write your note…", s.notebook.draft, spec) { move t => .NotebookDraft(t) }
+                        v.text("nb-note-tip", "Tip: notes are single-line in this Blood preview; long study notes are kept as one paragraph.", muted(mut v, pal, 11.0))
+                        v.row("nb-btns", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                            primary_action(mut v, "nb-save", "Save note", .NotebookSave, pal)
+                            action(mut v, "nb-delete", "Delete", .NotebookDelete, pal)
+                        }
+                    }
+                    let tag_st = card(mut v, pal, 16.0)
+                    v.col("nb-tags", ui.Box { style: tag_st, gap: 8.0 }) { mut v =>
+                        draw_home_card_head(mut v, "nb-tags-h", "TAGS", pal)
+                        v.row("nb-tag-list", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+                            let count: u64 = 0
+                            for t in s.user.tags {
+                                if t.book == book && t.chapter == chapter && t.verse == verse {
+                                    count += 1
+                                    chip(mut v, "nb-tag-${count}", "${t.tag} ×", true, .NotebookRemoveTag(t.tag.clone()), pal)
+                                }
+                            }
+                            if count == 0 {
+                                v.text("nb-tag-none", "No tags on this note yet.", muted(mut v, pal, 12.5))
+                            }
+                        }
+                        v.row("nb-tag-add", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                            v.field("nb-tag-field", "Add a tag (e.g. prayer)", s.notebook.tag_draft, input_spec(mut v, pal, .Fixed(220.0))) { move t => .NotebookTagDraft(t) }
+                            action(mut v, "nb-tag-btn", "Add tag", .NotebookAddTag, pal)
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+    if s.notebook.tab == 1 {
+        if s.user.highlights.len() == 0 {
+            let st = card(mut v, pal, 18.0)
+            v.text("nb-hl-empty", "No highlights yet. Select a verse in the reader and choose Amber, Rose, Sage, Sky or Lilac.", muted(mut v, pal, 13.5))
+            return
+        }
+        for i in 0..s.user.highlights.len() {
+            let h = s.user.highlights[i]
+            let bgc = highlight_row_bg(pal, h.color)
+            let st = v.style(ui.Style.plain()
+                .with_bg(bgc)
+                .with_border(1.0, pal.border)
+                .with_radius(12.0)
+                .with_pad(ui.Insets.all(12.0))
+                .with_hover_bg(ui.Color.over_srgb(bgc, pal.ink, 0.05)))
+            v.row_ix(i, ui.Box { style: st, gap: 10.0, align: .Center }) { mut v =>
+                v.on_click(.OpenRef(h.book, h.chapter, h.verse))
+                let rs = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                v.text("hl-ref", ref_label(s, h.book, h.chapter, h.verse), rs)
+                v.spacer("grow", .Fill, .Hug)
+                let name_st = v.style(ui.Style.plain().with_font(ui.Font.sized(11.5, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+                v.text("hl-color", highlight_name(h.color), name_st)
+                action(mut v, "hl-open", "Open →", .OpenRef(h.book, h.chapter, h.verse), pal)
+            }
+        }
+        return
+    }
+    if s.notebook.tab == 2 {
+        if s.user.bookmarks.len() == 0 {
+            let st = card(mut v, pal, 18.0)
+            v.text("nb-bm-empty", "No bookmarks yet. Select a verse in the reader and choose Bookmark.", muted(mut v, pal, 13.5))
+            return
+        }
+        for i in 0..s.user.bookmarks.len() {
+            let bm = s.user.bookmarks[i]
+            let st = v.style(ui.Style.plain()
+                .with_bg(pal.card)
+                .with_border(1.0, pal.border)
+                .with_radius(12.0)
+                .with_pad(ui.Insets.all(12.0))
+                .with_hover_bg(pal.selection))
+            v.row_ix(i, ui.Box { style: st, gap: 10.0, align: .Center }) { mut v =>
+                v.on_click(.OpenRef(bm.book, bm.chapter, bm.verse))
+                let rs = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                v.text("bm-ref", ref_label(s, bm.book, bm.chapter, bm.verse), rs)
+                v.spacer("grow", .Fill, .Hug)
+                action(mut v, "bm-open", "Open →", .OpenRef(bm.book, bm.chapter, bm.verse), pal)
+            }
+        }
+    }
+}

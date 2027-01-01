@@ -1,0 +1,77 @@
+/// Reference parsing for jump-to-passage ("John 3:16", "Ps 23", "1 John 2").
+namespace emmaus.refparse
+
+pub struct Ref {
+    pub book: i64,
+    pub chapter: i64,
+    pub verse: i64,
+}
+
+fn starts_with_book(input: str, name: str) -> bool {
+    if name.is_empty() || input.len() < name.len() {
+        return false
+    }
+    let head = input[0..name.len()]
+    if !std.text.eq_ignore_ascii_case(head.clone(), name) {
+        return false
+    }
+    if input.len() == name.len() {
+        return true
+    }
+    let next = input[name.len()..name.len() + 1].clone()
+    next == " " || next == ":" || next == "." || next == ","
+}
+
+/// Parse a chapter/verse reference against the book table. Ranges like
+/// "John 3:16-18" keep the starting verse. Returns .None when the input is not
+/// a reference, so callers can fall back to text search.
+pub fn parse(books: Vec<emmaus.lib.Book>, raw: str) -> Option<Ref> {
+    let input = raw.trim()
+    if input.is_empty() {
+        return .None
+    }
+    let best_book: i64 = 0
+    let best_len: u64 = 0
+    for b in books {
+        let names = [b.name.clone(), b.short.clone(), b.osis.clone()]
+        for n in names {
+            if starts_with_book(input, n) && n.len() > best_len {
+                best_book = b.id
+                best_len = n.len()
+            }
+        }
+        // Numbered books often typed without the space ("1John 3:16").
+        if b.name.contains(" ") {
+            let squeezed = b.name.replace(" ", "")
+            if starts_with_book(input, squeezed) && squeezed.len() > best_len {
+                best_book = b.id
+                best_len = squeezed.len()
+            }
+        }
+    }
+    if best_book == 0 {
+        return .None
+    }
+    let rest = input[best_len..].trim().clone()
+    if rest.is_empty() {
+        return .Some(Ref { book: best_book, chapter: 1, verse: 0 })
+    }
+    let chap_raw = rest.clone()
+    let verse: i64 = 0
+    if rest.contains(":") {
+        let parts = rest.split(":")
+        if parts.len() >= 2 {
+            chap_raw = parts[0].trim().clone()
+            let vpart = parts[1].trim()
+            let vend = if vpart.contains("-") { vpart.split("-")[0].trim().clone() } else { vpart.trim().clone() }
+            verse = std.num.parse_i64(vend) ?? 0
+        }
+    } else if rest.contains(" ") {
+        chap_raw = rest.split(" ")[0].trim().clone()
+    }
+    let chapter = std.num.parse_i64(chap_raw) ?? 0
+    if chapter < 1 {
+        return .None
+    }
+    .Some(Ref { book: best_book, chapter: chapter, verse: verse })
+}

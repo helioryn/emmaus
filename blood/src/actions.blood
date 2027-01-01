@@ -1,0 +1,1374 @@
+/// State constructors and state-changing actions for the Blood desktop app.
+namespace emmaus.app
+
+pub fn empty_reader() -> ReaderState {
+    ReaderState {
+        translation: "BSB",
+        book: 43,
+        chapter: 1,
+        verses: Vec.new<emmaus.lib.Verse>(),
+        selected_verse: 0,
+        panel: 0,
+        ref_input: "",
+        compare: Vec.new<CompareRow>(),
+        guide: Vec.new<emmaus.lib.GuideSection>(),
+        note_draft: "",
+        note_for: 0,
+        error: "",
+    }
+}
+
+pub fn empty_search() -> SearchState {
+    SearchState { query: "", translation: "ALL", scope: 0, results: Vec.new<emmaus.lib.SearchHit>(), ran: false }
+}
+
+pub fn empty_study() -> StudyState {
+    StudyState {
+        tab: 0,
+        verse: 0,
+        xrefs: Vec.new<emmaus.lib.CrossRef>(),
+        xref_texts: Vec.new<str>(),
+        commentaries: Vec.new<emmaus.lib.Commentary>(),
+        interlinear: Vec.new<emmaus.lib.InterlinearWord>(),
+        tokens: Vec.new<emmaus.lib.TokenWord>(),
+        chapter_guide: Vec.new<emmaus.lib.GuideSection>(),
+        book_guide: Vec.new<emmaus.lib.GuideSection>(),
+        strongs: .None,
+        strongs_query: "",
+        strongs_results: Vec.new<emmaus.lib.StrongsEntry>(),
+        occurrences: Vec.new<emmaus.lib.Occurrence>(),
+        occurrence_count: 0,
+        selected_word: "",
+        word_morph: "",
+    }
+}
+
+pub fn empty_notebook() -> NotebookState {
+    NotebookState { tab: 0, query: "", sel_book: 0, sel_chapter: 0, sel_verse: 0, draft: "", tag_draft: "", export_path: "" }
+}
+
+pub fn empty_memory() -> MemoryState {
+    MemoryState { revealed: false, selected_key: "" }
+}
+
+pub fn empty_log() -> LogState {
+    LogState { book: 43, chapter: 1 }
+}
+
+pub fn empty_plans() -> PlanState {
+    PlanState { id: "", name: "", subtitle: "", days: Vec.new<emmaus.planlib.PlanDay>(), thematic: false, filter: 0 }
+}
+
+pub fn empty_library() -> LibraryState {
+    LibraryState { book: 43, guide: Vec.new<emmaus.lib.GuideSection>(), chapters: Vec.new<LibraryChapterRow>() }
+}
+
+pub fn empty_journey() -> JourneyState {
+    JourneyState { path_id: "" }
+}
+
+pub fn empty_guides() -> GuidesState {
+    GuidesState { book: 43, chapter: 1, sections: Vec.new<emmaus.lib.GuideSection>(), book_sections: Vec.new<emmaus.lib.GuideSection>() }
+}
+
+pub fn empty_dict() -> DictionaryState {
+    DictionaryState {
+        tab: 0,
+        query: "",
+        results: Vec.new<emmaus.lib.DictionaryEntry>(),
+        entry: .None,
+        topic_query: "",
+        topics: Vec.new<emmaus.lib.TopicEntry>(),
+        topic_entry: .None,
+        strongs_query: "",
+        strongs_results: Vec.new<emmaus.lib.StrongsEntry>(),
+        strongs_entry: .None,
+        occurrences: Vec.new<emmaus.lib.Occurrence>(),
+        occurrence_count: 0,
+        dictionary_sources: Vec.new<str>(),
+        guide_sources: Vec.new<emmaus.lib.GuideSource>(),
+        commentary_works: Vec.new<(str, i64)>(),
+    }
+}
+
+pub fn empty_packs() -> PacksState {
+    PacksState { message: "", import_path: "", catalog: emmaus.packs.catalog(), busy: "" }
+}
+
+pub fn empty_sermons() -> SermonDeskState {
+    SermonDeskState { editing: false, draft: emmaus.user.new_sermon(emmaus.user.empty_user(), 0), list_msg: "" }
+}
+
+pub fn empty_sn() -> SermonNotesState {
+    SermonNotesState { editing: false, draft: emmaus.user.new_sermon_note(emmaus.user.empty_user(), 0), list_msg: "" }
+}
+
+pub fn empty_state(move db_path: str, move packs_dir: str, move user_path: str, move data_dir: str) -> State needs { std.sys.Fs } {
+    let books = emmaus.lib.load_books(db_path)
+    let translations = emmaus.lib.load_translations(db_path, packs_dir)
+    let user = emmaus.user.load_user(user_path)
+    let reader = empty_reader()
+    let dict = empty_dict()
+    let dict = DictionaryState {
+        tab: dict.tab,
+        query: dict.query,
+        results: dict.results,
+        entry: dict.entry,
+        topic_query: dict.topic_query,
+        topics: dict.topics,
+        topic_entry: dict.topic_entry,
+        strongs_query: dict.strongs_query,
+        strongs_results: dict.strongs_results,
+        strongs_entry: dict.strongs_entry,
+        occurrences: dict.occurrences,
+        occurrence_count: dict.occurrence_count,
+        dictionary_sources: emmaus.lib.dictionary_sources(db_path),
+        guide_sources: emmaus.lib.guide_sources(db_path),
+        commentary_works: emmaus.lib.commentary_work_counts(db_path),
+    }
+    State {
+        db_path: db_path,
+        packs_dir: packs_dir,
+        user_path: user_path,
+        data_dir: data_dir,
+        screen: .Home,
+        theme: "parchment",
+        font_size: 16.0,
+        status: "",
+        streak: 0,
+        today: 0,
+        daily_label: "",
+        daily_text: "",
+        memory_texts: Vec.new<(str, str)>(),
+        books: books,
+        translations: translations,
+        user: user,
+        reader: reader,
+        search: empty_search(),
+        study: empty_study(),
+        notebook: empty_notebook(),
+        memory: empty_memory(),
+        log: empty_log(),
+        plans: empty_plans(),
+        library: empty_library(),
+        journey: empty_journey(),
+        guides: empty_guides(),
+        dict: dict,
+        packs: empty_packs(),
+        sermons: empty_sermons(),
+        sermon_notes: empty_sn(),
+        paths: emmaus.paths.paths(),
+    }
+}
+
+pub fn set_status(mut s: State, text: str) needs { std.sys.Fs, std.sys.Clock } {
+    s.status = text.clone()
+}
+
+pub fn screen_key(sc: Screen) -> str {
+    match sc {
+        .Home => "home",
+        .Read => "read",
+        .Study => "study",
+        .Search => "search",
+        .Library => "library",
+        .Plans => "plans",
+        .Notebook => "notebook",
+        .Memory => "memory",
+        .ReadingLog => "log",
+        .Journey => "journey",
+        .Guides => "guides",
+        .Dictionary => "dictionary",
+        .Topics => "topics",
+        .Packs => "packs",
+        .Sermons => "sermons",
+        .SermonNotes => "sermon-notes",
+        .Settings => "settings",
+        .About => "about",
+        .Guide => "guide",
+    }
+}
+
+pub fn screen_title(sc: Screen) -> str {
+    match sc {
+        .Home => "Home",
+        .Read => "Read",
+        .Study => "Study desk",
+        .Search => "Search",
+        .Library => "Library",
+        .Plans => "Plans",
+        .Notebook => "Notebook",
+        .Memory => "Memory",
+        .ReadingLog => "Reading log",
+        .Journey => "Journey",
+        .Guides => "Chapter guides",
+        .Dictionary => "Dictionary",
+        .Topics => "Topics",
+        .Packs => "Offline translations",
+        .Sermons => "Sermons",
+        .SermonNotes => "Sermon notes",
+        .Settings => "Settings",
+        .About => "About",
+        .Guide => "Feature guide",
+    }
+}
+
+// ---------------------------------------------------------------- settings
+
+pub fn setting_bool(s: State, key: str, fallback: bool) -> bool {
+    if emmaus.user.get_setting(s.user, key) is .Some(v) {
+        return v == "1" || v == "true"
+    }
+    fallback
+}
+
+pub fn setting_str(s: State, key: str, fallback: str) -> str {
+    if emmaus.user.get_setting(s.user, key) is .Some(v) {
+        return v.clone()
+    }
+    fallback.clone()
+}
+
+pub fn put_setting(mut s: State, key: str, value: str) needs { std.sys.Fs, std.sys.Clock } {
+    let found = false
+    for i in 0..s.user.settings.len() {
+        if s.user.settings[i].key == key {
+            s.user.settings[i].value = value.clone()
+            found = true
+        }
+    }
+    if !found {
+        s.user.settings.push(emmaus.user.SettingRow { key: key.clone(), value: value.clone() })
+    }
+    let _ = emmaus.user.write_setting(s.user_path, key, value)
+}
+
+pub fn refresh_translations(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.translations = emmaus.lib.load_translations(s.db_path, s.packs_dir)
+}
+
+pub fn installed_count(s: State) -> i64 {
+    let n: i64 = 0
+    for t in s.translations {
+        if t.installed {
+            n += 1
+        }
+    }
+    n
+}
+
+pub fn translation_installed(s: State, code: str) -> bool {
+    emmaus.lib.is_installed(s.translations, code)
+}
+
+// ---------------------------------------------------------------- reader
+
+pub fn load_reader_chapter(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let (verses, err) = emmaus.lib.load_chapter(s.db_path, s.packs_dir, s.reader.translation, s.reader.book, s.reader.chapter)
+    s.reader.verses = verses
+    s.reader.error = err
+}
+
+pub fn load_study(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let verse = if s.reader.selected_verse > 0 { s.reader.selected_verse } else { 1 }
+    s.study.verse = verse
+    s.study.xrefs = emmaus.lib.cross_refs(s.db_path, s.reader.book, s.reader.chapter, verse, 25)
+    let texts: Vec<str> = Vec.new<str>()
+    for x in s.study.xrefs {
+        texts.push(emmaus.lib.verse_text(s.db_path, s.packs_dir, s.reader.translation, x.to_book, x.to_chapter, x.to_verse_start))
+    }
+    s.study.xref_texts = texts
+    s.study.commentaries = emmaus.lib.commentaries(s.db_path, s.reader.book, s.reader.chapter, verse, 4)
+    s.study.interlinear = emmaus.lib.interlinear(s.db_path, s.reader.book, s.reader.chapter, verse)
+    s.study.chapter_guide = emmaus.lib.chapter_guide(s.db_path, s.reader.book, s.reader.chapter)
+    s.study.book_guide = emmaus.lib.book_guide(s.db_path, s.reader.book)
+    let tokens: Vec<emmaus.lib.TokenWord> = Vec.new<emmaus.lib.TokenWord>()
+    for v in s.reader.verses {
+        if v.number == verse {
+            tokens = emmaus.lib.parse_tokens(v.tokens)
+        }
+    }
+    s.study.tokens = tokens
+}
+
+pub fn load_compare(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let out: Vec<CompareRow> = Vec.new<CompareRow>()
+    let verse = if s.reader.selected_verse > 0 { s.reader.selected_verse } else { 1 }
+    let n: i64 = 0
+    for t in s.translations {
+        if t.installed && n < 10 {
+            let text = emmaus.lib.verse_text(s.db_path, s.packs_dir, t.code, s.reader.book, s.reader.chapter, verse)
+            if !text.is_empty() {
+                out.push(CompareRow { code: t.code.clone(), text: text })
+                n += 1
+            }
+        }
+    }
+    s.reader.compare = out
+}
+
+pub fn load_reader_guide(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.reader.guide = emmaus.lib.chapter_guide(s.db_path, s.reader.book, s.reader.chapter)
+}
+
+pub fn load_extras(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    if s.reader.panel > 0 {
+        if s.study.tab == 3 {
+            load_compare(mut s)
+        } else {
+            load_study(mut s)
+        }
+    }
+}
+
+pub fn record_reading(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let today = emmaus.user.today_day()
+    let date = emmaus.user.date_str(today)
+    let now = emmaus.user.now_secs()
+    let book = s.reader.book
+    let chapter = s.reader.chapter
+    // history
+    let hfound = false
+    for i in 0..s.user.history.len() {
+        if s.user.history[i].book == book && s.user.history[i].chapter == chapter {
+            s.user.history[i].last_read = now
+            s.user.history[i].reads += 1
+            hfound = true
+        }
+    }
+    if !hfound {
+        s.user.history.push(emmaus.user.HistoryRow { book: book, chapter: chapter, last_read: now, reads: 1 })
+    }
+    let _ = emmaus.user.record_history(s.user_path, book, chapter)
+    // activity
+    if !emmaus.user.has_activity(s.user, date) {
+        s.user.activity_days.push(emmaus.user.ActivityRow { day: date.clone(), last: now })
+        let _ = emmaus.user.write_activity(s.user_path, date)
+    }
+    // reading log
+    if !emmaus.user.has_read_log_today(s.user, date, book, chapter) {
+        s.user.reading_log.push(emmaus.user.ReadingLogRow { date: date.clone(), book: book, chapter: chapter, source: "reader", added: now })
+        let _ = emmaus.user.write_reading_log(s.user_path, date, book, chapter, "reader")
+    }
+    // used translation
+    let ufound = false
+    for i in 0..s.user.used_translations.len() {
+        if s.user.used_translations[i].code == s.reader.translation {
+            s.user.used_translations[i].used = now
+            ufound = true
+        }
+    }
+    if !ufound {
+        s.user.used_translations.push(emmaus.user.UsedTranslationRow { code: s.reader.translation.clone(), used: now })
+    }
+    let _ = emmaus.user.write_used_translation(s.user_path, s.reader.translation)
+    s.streak = emmaus.user.current_streak(s.user, today)
+}
+
+pub fn book_chapter_count(s: State, book: i64) -> i64 {
+    for b in s.books {
+        if b.id == book {
+            return b.chapters
+        }
+    }
+    1
+}
+
+pub fn open_ref(mut s: State, book: i64, chapter: i64, verse: i64) needs { std.sys.Fs, std.sys.Clock } {
+    if book < 1 || book > 66 {
+        return
+    }
+    if book_by_id_missing(s, book) {
+        return
+    }
+    if !translation_installed(s, s.reader.translation) {
+        s.reader.translation = "BSB"
+    }
+    let total = book_chapter_count(s, book)
+    let ch = if chapter < 1 { 1 } else if chapter > total { total } else { chapter }
+    s.reader.book = book
+    s.reader.chapter = ch
+    s.reader.selected_verse = if verse > 0 { verse } else { 0 }
+    s.reader.panel = if verse > 0 { 1 } else { 0 }
+    s.study.tab = 0
+    s.reader.note_for = 0
+    s.reader.note_draft = ""
+    s.reader.error = ""
+    load_reader_chapter(mut s)
+    if verse > 0 {
+        refresh_note_draft(mut s)
+    }
+    load_extras(mut s)
+    record_reading(mut s)
+    s.screen = .Read
+}
+
+// Small helper so open_ref does not index a missing book.
+fn book_by_id_missing(s: State, id: i64) -> bool {
+    for b in s.books {
+        if b.id == id {
+            return false
+        }
+    }
+    true
+}
+
+pub fn set_translation(mut s: State, code: str) needs { std.sys.Fs, std.sys.Clock } {
+    if !translation_installed(s, code) {
+        set_status(mut s, "emmaus.lib.Translation ${code} is not installed")
+        return
+    }
+    s.reader.translation = code.clone()
+    let _ = emmaus.user.write_used_translation(s.user_path, code)
+    load_reader_chapter(mut s)
+    load_extras(mut s)
+    let _ = emmaus.user.write_setting(s.user_path, "translation", code)
+}
+
+pub fn go_prev(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    if s.reader.chapter > 1 {
+        open_ref(mut s, s.reader.book, s.reader.chapter - 1, 0)
+        return
+    }
+    let b = s.reader.book - 1
+    while b >= 1 {
+        if !book_by_id_missing(s, b) {
+            open_ref(mut s, b, book_chapter_count(s, b), 0)
+            return
+        }
+        b -= 1
+    }
+}
+
+pub fn go_next(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let total = book_chapter_count(s, s.reader.book)
+    if s.reader.chapter < total {
+        open_ref(mut s, s.reader.book, s.reader.chapter + 1, 0)
+        return
+    }
+    let b = s.reader.book + 1
+    while b <= 66 {
+        if !book_by_id_missing(s, b) {
+            open_ref(mut s, b, 1, 0)
+            return
+        }
+        b += 1
+    }
+}
+
+pub fn refresh_note_draft(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let v = s.reader.selected_verse
+    s.reader.note_for = v
+    if emmaus.user.find_note(s.user, s.reader.book, s.reader.chapter, v) is .Some(n) {
+        s.reader.note_draft = n.body.clone()
+    } else {
+        s.reader.note_draft = ""
+    }
+}
+
+pub fn select_verse(mut s: State, verse: i64) needs { std.sys.Fs, std.sys.Clock } {
+    if s.reader.selected_verse == verse {
+        // second click keeps selection but clears study panel
+        s.reader.panel = 0
+        return
+    }
+    s.reader.selected_verse = verse
+    s.reader.panel = 1
+    s.study.tab = 0
+    s.study.strongs = .None
+    s.study.occurrences = Vec.new<emmaus.lib.Occurrence>()
+    s.study.occurrence_count = 0
+    s.study.selected_word = ""
+    s.study.word_morph = ""
+    refresh_note_draft(mut s)
+    load_study(mut s)
+}
+
+pub fn set_panel(mut s: State, panel: i64) needs { std.sys.Fs, std.sys.Clock } {
+    s.reader.panel = if panel == 0 { 0 } else { 1 }
+    load_extras(mut s)
+}
+
+pub fn save_reader_note(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let v = s.reader.selected_verse
+    if v == 0 {
+        set_status(mut s, "Select a verse first")
+        return
+    }
+    let body = s.reader.note_draft.trim().clone()
+    let existing = emmaus.user.find_note(s.user, s.reader.book, s.reader.chapter, v)
+    if body.is_empty() {
+        if existing.is_some() {
+            remove_note_rows(mut s, s.reader.book, s.reader.chapter, v)
+            let _ = emmaus.user.delete_note(s.user_path, s.reader.book, s.reader.chapter, v)
+            set_status(mut s, "Note removed")
+        }
+        return
+    }
+    let now = emmaus.user.now_secs()
+    if existing is .Some(n) {
+        for i in 0..s.user.notes.len() {
+            if s.user.notes[i].book == s.reader.book && s.user.notes[i].chapter == s.reader.chapter && s.user.notes[i].verse == v {
+                s.user.notes[i].body = body.clone()
+                s.user.notes[i].updated = now
+            }
+        }
+        let created = n.created
+        let _ = emmaus.user.write_note(s.user_path, s.reader.book, s.reader.chapter, v, body, created)
+    } else {
+        s.user.notes.push(emmaus.user.NoteRow { book: s.reader.book, chapter: s.reader.chapter, verse: v, body: body.clone(), created: now, updated: now })
+        let _ = emmaus.user.write_note(s.user_path, s.reader.book, s.reader.chapter, v, body, now)
+    }
+    set_status(mut s, "Note saved")
+}
+
+fn remove_note_rows(mut s: State, book: i64, chapter: i64, verse: i64) {
+    let out: Vec<emmaus.user.NoteRow> = Vec.new<emmaus.user.NoteRow>()
+    for n in s.user.notes {
+        if !(n.book == book && n.chapter == chapter && n.verse == verse) {
+            out.push(n.clone())
+        }
+    }
+    s.user.notes = out
+}
+
+pub fn set_highlight(mut s: State, index: i64) needs { std.sys.Fs, std.sys.Clock } {
+    let v = s.reader.selected_verse
+    if v == 0 {
+        set_status(mut s, "Select a verse to highlight")
+        return
+    }
+    let current = emmaus.user.highlight_color(s.user, s.reader.book, s.reader.chapter, v)
+    let out: Vec<emmaus.user.HighlightRow> = Vec.new<emmaus.user.HighlightRow>()
+    for h in s.user.highlights {
+        if !(h.book == s.reader.book && h.chapter == s.reader.chapter && h.verse == v) {
+            out.push(h.clone())
+        }
+    }
+    s.user.highlights = out
+    if current == index {
+        let _ = emmaus.user.delete_highlight(s.user_path, s.reader.book, s.reader.chapter, v)
+        set_status(mut s, "Highlight cleared")
+        return
+    }
+    s.user.highlights.push(emmaus.user.HighlightRow { book: s.reader.book, chapter: s.reader.chapter, verse: v, color: index })
+    let _ = emmaus.user.write_highlight(s.user_path, s.reader.book, s.reader.chapter, v, index)
+    set_status(mut s, "Highlighted ${emmaus.app.highlight_name(index)}")
+}
+
+pub fn toggle_bookmark(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let v = s.reader.selected_verse
+    if v == 0 {
+        set_status(mut s, "Select a verse to bookmark")
+        return
+    }
+    let had = emmaus.user.is_bookmarked(s.user, s.reader.book, s.reader.chapter, v)
+    let out: Vec<emmaus.user.BookmarkRow> = Vec.new<emmaus.user.BookmarkRow>()
+    for b in s.user.bookmarks {
+        if !(b.book == s.reader.book && b.chapter == s.reader.chapter && b.verse == v) {
+            out.push(b.clone())
+        }
+    }
+    s.user.bookmarks = out
+    if had {
+        let _ = emmaus.user.delete_bookmark(s.user_path, s.reader.book, s.reader.chapter, v)
+        set_status(mut s, "Bookmark removed")
+    } else {
+        s.user.bookmarks.push(emmaus.user.BookmarkRow { book: s.reader.book, chapter: s.reader.chapter, verse: v, created: emmaus.user.now_secs() })
+        let _ = emmaus.user.write_bookmark(s.user_path, s.reader.book, s.reader.chapter, v)
+        set_status(mut s, "Bookmarked")
+    }
+}
+
+pub fn toggle_memory_verse(mut s: State, book: i64, chapter: i64, verse: i64, translation: str) needs { std.sys.Fs, std.sys.Clock } {
+    if verse == 0 {
+        set_status(mut s, "Select a verse first")
+        return
+    }
+    let key = emmaus.user.memory_key(book, chapter, verse, 0)
+    if emmaus.user.find_memory(s.user, key) is .Some(_) {
+        let out: Vec<emmaus.user.MemoryRow> = Vec.new<emmaus.user.MemoryRow>()
+        for m in s.user.memory_verses {
+            if m.key != key {
+                out.push(m.clone())
+            }
+        }
+        s.user.memory_verses = out
+        let _ = emmaus.user.delete_memory(s.user_path, key)
+        set_status(mut s, "Removed from memory practice")
+        return
+    }
+    let today = emmaus.user.today_day()
+    let row = emmaus.user.MemoryRow {
+        key: key.clone(), book: book, chapter: chapter, verse: verse, end_verse: 0, translation: translation.clone(),
+        added: emmaus.user.now_secs(), due: emmaus.user.date_str(today), interval_days: 0, reps: 0, lapses: 0, last_reviewed: "",
+    }
+    s.user.memory_verses.push(row.clone())
+    let _ = emmaus.user.write_memory(s.user_path, row)
+    let _ = emmaus.user.write_setting(s.user_path, "memorySelected", key)
+    load_memory_texts(mut s)
+    set_status(mut s, "Added to memory practice")
+}
+
+// ---------------------------------------------------------------- search
+
+pub fn run_search(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let query = s.search.query.trim().clone()
+    if query.is_empty() {
+        s.search.results = Vec.new<emmaus.lib.SearchHit>()
+        s.search.ran = false
+        return
+    }
+    let scope_book = s.reader.book
+    s.search.results = emmaus.lib.search(s.db_path, s.packs_dir, s.translations, s.search.translation, query, s.search.scope, scope_book, 80)
+    s.search.ran = true
+    let now = emmaus.user.now_secs()
+    let out: Vec<emmaus.user.SearchHistoryRow> = Vec.new<emmaus.user.SearchHistoryRow>()
+    for h in s.user.search_history {
+        if h.query != query && out.len() < 19 {
+            out.push(h.clone())
+        }
+    }
+    let found = false
+    for i in 0..out.len() {
+        if out[i].query == query {
+            out[i].last_used = now
+            found = true
+        }
+    }
+    if !found {
+        out.push(emmaus.user.SearchHistoryRow { query: query.clone(), last_used: now })
+    }
+    s.user.search_history = out
+    let _ = emmaus.user.write_search_history(s.user_path, query)
+    let _ = emmaus.user.trim_search_history(s.user_path)
+    set_status(mut s, "${s.search.results.len()} result(s)")
+}
+
+pub fn clear_search(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.search.query = ""
+    s.search.results = Vec.new<emmaus.lib.SearchHit>()
+    s.search.ran = false
+}
+
+// ---------------------------------------------------------------- plans
+
+pub fn select_plan(mut s: State, id: str) needs { std.sys.Fs, std.sys.Clock } {
+    match emmaus.planlib.plan_view(id, s.books) {
+        .Some(p) => {
+            s.plans.id = p.id.clone()
+            s.plans.name = p.name.clone()
+            s.plans.subtitle = p.subtitle.clone()
+            s.plans.days = p.days
+            s.plans.thematic = p.thematic
+        },
+        .None => {},
+    }
+}
+
+pub fn toggle_plan_day(mut s: State, day: i64) needs { std.sys.Fs, std.sys.Clock } {
+    if s.plans.id.is_empty() {
+        return
+    }
+    let done = emmaus.user.is_plan_done(s.user, s.plans.id, day)
+    if done {
+        let out: Vec<emmaus.user.PlanDoneRow> = Vec.new<emmaus.user.PlanDoneRow>()
+        for p in s.user.plan_progress {
+            if !(p.plan == s.plans.id && p.day == day) {
+                out.push(p.clone())
+            }
+        }
+        s.user.plan_progress = out
+        let _ = emmaus.user.write_plan_day(s.user_path, s.plans.id, day, false)
+        set_status(mut s, "Day ${day} marked not complete")
+    } else {
+        s.user.plan_progress.push(emmaus.user.PlanDoneRow { plan: s.plans.id.clone(), day: day, completed: emmaus.user.now_secs() })
+        let _ = emmaus.user.write_plan_day(s.user_path, s.plans.id, day, true)
+        set_status(mut s, "Day ${day} complete")
+    }
+}
+
+pub fn set_active_plan(mut s: State, id: str) needs { std.sys.Fs, std.sys.Clock } {
+    put_setting(mut s, "activePlan", id)
+    set_status(mut s, "Active plan set")
+}
+
+// ---------------------------------------------------------------- notebook
+
+pub fn notebook_select(mut s: State, book: i64, chapter: i64, verse: i64) needs { std.sys.Fs, std.sys.Clock } {
+    s.notebook.sel_book = book
+    s.notebook.sel_chapter = chapter
+    s.notebook.sel_verse = verse
+    if emmaus.user.find_note(s.user, book, chapter, verse) is .Some(n) {
+        s.notebook.draft = n.body.clone()
+    } else {
+        s.notebook.draft = ""
+    }
+    s.notebook.tag_draft = ""
+}
+
+pub fn notebook_save(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    if s.notebook.sel_verse == 0 {
+        set_status(mut s, "Pick a note first")
+        return
+    }
+    let body = s.notebook.draft.trim().clone()
+    let book = s.notebook.sel_book
+    let chapter = s.notebook.sel_chapter
+    let verse = s.notebook.sel_verse
+    let existing = emmaus.user.find_note(s.user, book, chapter, verse)
+    if body.is_empty() {
+        if existing.is_some() {
+            remove_note_rows(mut s, book, chapter, verse)
+            let _ = emmaus.user.delete_note(s.user_path, book, chapter, verse)
+            set_status(mut s, "Note removed")
+        }
+        return
+    }
+    let now = emmaus.user.now_secs()
+    if existing is .Some(n) {
+        for i in 0..s.user.notes.len() {
+            if s.user.notes[i].book == book && s.user.notes[i].chapter == chapter && s.user.notes[i].verse == verse {
+                s.user.notes[i].body = body.clone()
+                s.user.notes[i].updated = now
+            }
+        }
+        let _ = emmaus.user.write_note(s.user_path, book, chapter, verse, body, n.created)
+    } else {
+        s.user.notes.push(emmaus.user.NoteRow { book: book, chapter: chapter, verse: verse, body: body.clone(), created: now, updated: now })
+        let _ = emmaus.user.write_note(s.user_path, book, chapter, verse, body, now)
+    }
+    set_status(mut s, "Note saved")
+}
+
+pub fn notebook_delete(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    if s.notebook.sel_verse == 0 {
+        return
+    }
+    remove_note_rows(mut s, s.notebook.sel_book, s.notebook.sel_chapter, s.notebook.sel_verse)
+    let _ = emmaus.user.delete_note(s.user_path, s.notebook.sel_book, s.notebook.sel_chapter, s.notebook.sel_verse)
+    s.notebook.draft = ""
+    set_status(mut s, "Note removed")
+}
+
+pub fn notebook_add_tag(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    if s.notebook.sel_verse == 0 {
+        return
+    }
+    let tag = s.notebook.tag_draft.trim().clone()
+    if tag.is_empty() {
+        return
+    }
+    let book = s.notebook.sel_book
+    let chapter = s.notebook.sel_chapter
+    let verse = s.notebook.sel_verse
+    let exists = false
+    for t in s.user.tags {
+        if t.book == book && t.chapter == chapter && t.verse == verse && t.tag == tag {
+            exists = true
+        }
+    }
+    if !exists {
+        s.user.tags.push(emmaus.user.TagRow { book: book, chapter: chapter, verse: verse, tag: tag.clone() })
+        let _ = emmaus.user.write_tag(s.user_path, book, chapter, verse, tag)
+    }
+    s.notebook.tag_draft = ""
+}
+
+pub fn notebook_remove_tag(mut s: State, tag: str) needs { std.sys.Fs, std.sys.Clock } {
+    let book = s.notebook.sel_book
+    let chapter = s.notebook.sel_chapter
+    let verse = s.notebook.sel_verse
+    let out: Vec<emmaus.user.TagRow> = Vec.new<emmaus.user.TagRow>()
+    for t in s.user.tags {
+        if !(t.book == book && t.chapter == chapter && t.verse == verse && t.tag == tag) {
+            out.push(t.clone())
+        }
+    }
+    s.user.tags = out
+    let _ = emmaus.user.delete_tag(s.user_path, book, chapter, verse, tag)
+}
+
+pub fn json_escape(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    // Byte-wise escape is safe for UTF-8: structural characters are ASCII.
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b == 34u8 {
+            out.push_str("\\\"")
+        } else if b == 92u8 {
+            out.push_str("\\\\")
+        } else if b == 10u8 {
+            out.push_str("\\n")
+        } else if b == 13u8 {
+            out.push_str("\\r")
+        } else if b == 9u8 {
+            out.push_str("\\t")
+        } else {
+            out.push_byte(b)
+        }
+    }
+    out.to_str() ?? ""
+}
+
+pub fn export_notes_markdown(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let out = std.bytes.Bytes.new()
+    out.push_str("# Emmaus notes\n\n")
+    for b in s.books {
+        for n in s.user.notes {
+            if n.book == b.id {
+                out.push_str("## ${b.name} ${n.chapter}:${n.verse}\n\n")
+                out.push_str(n.body.clone())
+                out.push_str("\n\n")
+            }
+        }
+    }
+    let path = "${s.data_dir}/Emmaus-notes.md"
+    match try std.sys.write_text(path, out.to_str() ?? "") {
+        .Ok(_) => {
+            s.notebook.export_path = path.clone()
+            set_status(mut s, "Exported notes to ${path}")
+        },
+        .Err(_) => set_status(mut s, "Could not write ${path}"),
+    }
+}
+
+pub fn export_backup(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let out = std.bytes.Bytes.new()
+    out.push_str("{\"schema\":1,\"notes\":{")
+    let first = true
+    for n in s.user.notes {
+        if !first { out.push_str(",") }
+        first = false
+        out.push_str("\"${n.book}-${n.chapter}-${n.verse}\":\"${json_escape(n.body)}\"")
+    }
+    out.push_str("},\"highlights\":{")
+    first = true
+    for h in s.user.highlights {
+        if !first { out.push_str(",") }
+        first = false
+        out.push_str("\"${h.book}-${h.chapter}-${h.verse}\":${h.color}")
+    }
+    out.push_str("},\"bookmarks\":{")
+    first = true
+    for b in s.user.bookmarks {
+        if !first { out.push_str(",") }
+        first = false
+        out.push_str("\"${b.book}-${b.chapter}-${b.verse}\":true")
+    }
+    out.push_str("},\"settings\":{")
+    first = true
+    for st in s.user.settings {
+        if !first { out.push_str(",") }
+        first = false
+        out.push_str("\"${json_escape(st.key)}\":\"${json_escape(st.value)}\"")
+    }
+    out.push_str("}}")
+    let path = "${s.data_dir}/Emmaus-backup.json"
+    match try std.sys.write_text(path, out.to_str() ?? "") {
+        .Ok(_) => {
+            s.notebook.export_path = path.clone()
+            set_status(mut s, "Backup written to ${path}")
+        },
+        .Err(_) => set_status(mut s, "Could not write ${path}"),
+    }
+}
+
+// ---------------------------------------------------------------- memory
+
+pub fn memory_current(s: State) -> Option<emmaus.user.MemoryRow> {
+    let due = emmaus.user.due_memory(s.user, s.today)
+    if !s.memory.selected_key.is_empty() {
+        for m in due {
+            if m.key == s.memory.selected_key {
+                return .Some(m.clone())
+            }
+        }
+        if emmaus.user.find_memory(s.user, s.memory.selected_key) is .Some(m) {
+            return .Some(m)
+        }
+    }
+    if due.len() > 0 {
+        return .Some(due[0].clone())
+    }
+    .None
+}
+
+pub fn set_memory_key(mut s: State, key: str) needs { std.sys.Fs, std.sys.Clock } {
+    s.memory.selected_key = key.clone()
+    s.memory.revealed = false
+    let _ = emmaus.user.write_setting(s.user_path, "memorySelected", key)
+}
+
+pub fn grade_memory(mut s: State, grade: i64) needs { std.sys.Fs, std.sys.Clock } {
+    let today = emmaus.user.today_day()
+    let due = emmaus.user.due_memory(s.user, today)
+    if due.len() == 0 {
+        set_status(mut s, "Nothing due for review today")
+        return
+    }
+    let target = due[0].clone()
+    if !s.memory.selected_key.is_empty() {
+        for m in due {
+            if m.key == s.memory.selected_key {
+                target = m.clone()
+            }
+        }
+    }
+    let (interval, reps, lapses, due_day) = emmaus.user.memory_next(target.interval_days, target.reps, target.lapses, grade, today)
+    target.interval_days = interval
+    target.reps = reps
+    target.lapses = lapses
+    target.due = emmaus.user.date_str(due_day)
+    target.last_reviewed = emmaus.user.date_str(today)
+    for i in 0..s.user.memory_verses.len() {
+        if s.user.memory_verses[i].key == target.key {
+            s.user.memory_verses[i] = target.clone()
+        }
+    }
+    let _ = emmaus.user.write_memory(s.user_path, target)
+    let today_s = emmaus.user.date_str(today)
+    if !emmaus.user.has_review_day(s.user, today_s) {
+        s.user.memory_review_days.push(emmaus.user.ReviewDayRow { day: today_s.clone(), reviewed: emmaus.user.now_secs() })
+        let _ = emmaus.user.write_review_day(s.user_path, today_s)
+    }
+    s.memory.selected_key = ""
+    s.memory.revealed = false
+    load_memory_texts(mut s)
+    if grade == 0 {
+        set_status(mut s, "Kept for today — try again when ready")
+    } else {
+        set_status(mut s, "Next review ${emmaus.user.date_str(due_day)}")
+    }
+}
+
+pub fn delete_memory(mut s: State, key: str) needs { std.sys.Fs, std.sys.Clock } {
+    let out: Vec<emmaus.user.MemoryRow> = Vec.new<emmaus.user.MemoryRow>()
+    for m in s.user.memory_verses {
+        if m.key != key {
+            out.push(m.clone())
+        }
+    }
+    s.user.memory_verses = out
+    let _ = emmaus.user.delete_memory(s.user_path, key)
+    if s.memory.selected_key == key {
+        s.memory.selected_key = ""
+    }
+    load_memory_texts(mut s)
+    set_status(mut s, "Removed from memory practice")
+}
+
+// ---------------------------------------------------------------- reading log
+
+pub fn log_add(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let book = s.log.book
+    let chapter = s.log.chapter
+    if book < 1 || book > 66 || chapter < 1 || chapter > book_chapter_count(s, book) {
+        set_status(mut s, "Choose a valid book and chapter")
+        return
+    }
+    let date = emmaus.user.date_str(emmaus.user.today_day())
+    let now = emmaus.user.now_secs()
+    let found = false
+    for i in 0..s.user.reading_log.len() {
+        if s.user.reading_log[i].date == date && s.user.reading_log[i].book == book && s.user.reading_log[i].chapter == chapter {
+            found = true
+        }
+    }
+    if !found {
+        s.user.reading_log.push(emmaus.user.ReadingLogRow { date: date.clone(), book: book, chapter: chapter, source: "manual", added: now })
+    }
+    let _ = emmaus.user.write_reading_log(s.user_path, date, book, chapter, "manual")
+    set_status(mut s, "Logged ${emmaus.lib.book_name(s.books, book)} ${chapter}")
+}
+
+pub fn log_remove(mut s: State, date: str, book: i64, chapter: i64) needs { std.sys.Fs, std.sys.Clock } {
+    let out: Vec<emmaus.user.ReadingLogRow> = Vec.new<emmaus.user.ReadingLogRow>()
+    for r in s.user.reading_log {
+        if !(r.date == date && r.book == book && r.chapter == chapter) {
+            out.push(r.clone())
+        }
+    }
+    s.user.reading_log = out
+    let _ = emmaus.user.delete_reading_log(s.user_path, date, book, chapter)
+}
+
+// ---------------------------------------------------------------- path / guides
+
+pub fn toggle_path_stop(mut s: State, path_id: str, stop: i64, book: i64, chapter: i64, verse: i64) needs { std.sys.Fs, std.sys.Clock } {
+    let done = emmaus.user.is_path_stop_done(s.user, path_id, stop)
+    if done {
+        let out: Vec<emmaus.user.PathStopRow> = Vec.new<emmaus.user.PathStopRow>()
+        for p in s.user.path_progress {
+            if !(p.path == path_id && p.stop == stop) {
+                out.push(p.clone())
+            }
+        }
+        s.user.path_progress = out
+        let _ = emmaus.user.write_path_stop(s.user_path, path_id, stop, false)
+    } else {
+        s.user.path_progress.push(emmaus.user.PathStopRow { path: path_id.clone(), stop: stop, completed: emmaus.user.now_secs() })
+        let _ = emmaus.user.write_path_stop(s.user_path, path_id, stop, true)
+    }
+    let _ = (book, chapter, verse)
+}
+
+pub fn load_guides(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.guides.sections = emmaus.lib.chapter_guide(s.db_path, s.guides.book, s.guides.chapter)
+    s.guides.book_sections = emmaus.lib.book_guide(s.db_path, s.guides.book)
+}
+
+pub fn load_library(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.library.guide = emmaus.lib.book_guide(s.db_path, s.library.book)
+}
+
+// ---------------------------------------------------------------- dictionary / topics / words
+
+pub fn run_dict(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.dict.results = emmaus.lib.dictionary_search(s.db_path, s.dict.query, 60)
+}
+
+pub fn pick_dict(mut s: State, id: i64) needs { std.sys.Fs, std.sys.Clock } {
+    s.dict.entry = emmaus.lib.dictionary_entry(s.db_path, id)
+}
+
+pub fn run_topics(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.dict.topics = emmaus.lib.topics_search(s.db_path, s.dict.topic_query, 60)
+}
+
+pub fn pick_topic(mut s: State, id: i64) needs { std.sys.Fs, std.sys.Clock } {
+    for t in s.dict.topics {
+        if t.id == id {
+            s.dict.topic_entry = .Some(t.clone())
+        }
+    }
+}
+
+pub fn run_strongs(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.dict.strongs_results = emmaus.lib.strongs_search(s.db_path, s.dict.strongs_query, 40)
+}
+
+pub fn pick_strongs(mut s: State, id: str) needs { std.sys.Fs, std.sys.Clock } {
+    s.dict.strongs_entry = emmaus.lib.strongs_entry(s.db_path, id)
+    s.dict.occurrence_count = emmaus.lib.strongs_occurrence_count(s.db_path, emmaus.lib.normalize_strongs(id))
+    s.dict.occurrences = emmaus.lib.strongs_occurrences(s.db_path, emmaus.lib.normalize_strongs(id), 60)
+}
+
+pub fn pick_study_word(mut s: State, id: str) needs { std.sys.Fs, std.sys.Clock } {
+    let clean = emmaus.lib.normalize_strongs(id)
+    s.study.selected_word = clean.clone()
+    s.study.strongs = emmaus.lib.strongs_entry(s.db_path, clean)
+    s.study.occurrence_count = emmaus.lib.strongs_occurrence_count(s.db_path, clean)
+    s.study.occurrences = emmaus.lib.strongs_occurrences(s.db_path, clean, 60)
+    s.study.word_morph = ""
+}
+
+// ---------------------------------------------------------------- packs
+
+pub fn packs_remove(mut s: State, code: str) needs { std.sys.Fs, std.sys.Clock } {
+    if !translation_installed(s, code) {
+        set_status(mut s, "${code} is not installed")
+        return
+    }
+    // Bundled translations cannot be removed.
+    let bundled = false
+    for t in s.translations {
+        if t.code == code && t.in_core {
+            bundled = true
+        }
+    }
+    if bundled {
+        set_status(mut s, "${code} is bundled with the app and cannot be removed")
+        return
+    }
+    let path = emmaus.lib.installed_pack_path(s.packs_dir, code)
+    match try std.sys.Fs.remove(path) {
+        .Ok(_) => {
+            refresh_translations(mut s)
+            if s.reader.translation == code {
+                s.reader.translation = "BSB"
+                load_reader_chapter(mut s)
+            }
+            set_status(mut s, "Removed ${code}")
+        },
+        .Err(_) => set_status(mut s, "Could not remove ${code}"),
+    }
+}
+
+pub fn packs_import(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let src = s.packs.import_path.trim().clone()
+    packs_import_file(mut s, src)
+}
+
+fn ascii_upper(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b >= 97u8 && b <= 122u8 {
+            out.push_byte(b - 32u8)
+        } else {
+            out.push_byte(b)
+        }
+    }
+    out.to_str() ?? ""
+}
+
+pub fn packs_import_file(mut s: State, path: str) needs { std.sys.Fs, std.sys.Clock } {
+    let src = path.trim().clone()
+    if src.is_empty() || !src.ends_with(".db") {
+        set_status(mut s, "Choose a pack file named CODE.db")
+        return
+    }
+    let exists = std.sys.Fs.exists(src) catch { _ => false }
+    if !exists {
+        set_status(mut s, "File not found: ${src}")
+        return
+    }
+    // Extract the file name after the last '/'.
+    let slash: i64 = -1
+    for i in 0..src.len() {
+        if src.byte(i) == 47u8 {
+            slash = i.to_i64()
+        }
+    }
+    let file = if slash >= 0 { src[slash.to_u64() + 1..].clone() } else { src.clone() }
+    let stem = file[0..file.len() - 3].clone()
+    let code = ascii_upper(stem).trim().clone()
+    let _ = std.sys.Fs.make_dir_all(s.packs_dir) catch { _ => () }
+    let dest = emmaus.lib.installed_pack_path(s.packs_dir, code)
+    match try std.sys.Fs.copy_file(src, dest) {
+        .Ok(_) => {
+            refresh_translations(mut s)
+            if translation_installed(s, code) {
+                set_status(mut s, "Imported ${code}")
+            } else {
+                set_status(mut s, "Copied ${file}, but its code does not match the library catalogue")
+            }
+        },
+        .Err(_) => set_status(mut s, "Could not copy ${file}"),
+    }
+}
+
+pub fn packs_install(mut s: State, code: str) needs { std.sys.Fs, std.sys.Clock, std.sys.Process } {
+    if translation_installed(s, code) {
+        set_status(mut s, "${code} is already installed")
+        return
+    }
+    let entry: Option<emmaus.packs.PackEntry> = .None
+    for e in s.packs.catalog {
+        if e.code == code {
+            entry = .Some(e.clone())
+        }
+    }
+    if entry is .None {
+        set_status(mut s, "Unknown pack ${code}")
+        return
+    }
+    let .Some(e) = entry else {
+        set_status(mut s, "Unknown pack ${code}")
+        return
+    }
+    let _ = std.sys.Fs.make_dir_all(s.packs_dir) catch { _ => () }
+    s.packs.busy = code.clone()
+    let dest = emmaus.lib.installed_pack_path(s.packs_dir, code)
+    let part = "${dest}.part"
+    let url = "${emmaus.packs.PACK_BASE_URL}${e.file}"
+    let cmd = std.sys.command("curl")
+    cmd.args.push("-fsSL")
+    cmd.args.push("--retry")
+    cmd.args.push("2")
+    cmd.args.push("-o")
+    cmd.args.push(part.clone())
+    cmd.args.push(url)
+    let ran: Option<std.sys.Output> = try std.sys.Process.run(cmd)
+    if ran is .None {
+        s.packs.busy = ""
+        set_status(mut s, "Download failed for ${code} (is curl installed and online?)")
+        return
+    }
+    let bytes = std.sys.Fs.read(part) catch { _ => Vec.new<u8>() }
+    let hash = std.crypto.sha256(bytes.view_of())
+    let hex = std.enc.hex_32(hash)
+    if hex != e.sha256 {
+        let _ = try std.sys.Fs.remove(part)
+        s.packs.busy = ""
+        s.packs.message = "Checksum mismatch for ${code}; the download was discarded"
+        set_status(mut s, s.packs.message)
+        return
+    }
+    match try std.sys.Fs.rename(part, dest) {
+        .Ok(_) => {
+            refresh_translations(mut s)
+            s.packs.busy = ""
+            set_status(mut s, "Installed ${code} — ${e.verses} verses")
+        },
+        .Err(_) => {
+            s.packs.busy = ""
+            set_status(mut s, "Could not save ${code}")
+        },
+    }
+}
+
+// ---------------------------------------------------------------- sermons
+
+pub fn set_sermon_field(mut s: State, field: i64, value: str) needs { std.sys.Fs, std.sys.Clock } {
+    let v = value.clone()
+    if field == 0 { s.sermons.draft.title = v }
+    else if field == 1 { s.sermons.draft.series = v }
+    else if field == 2 { s.sermons.draft.date_iso = v }
+    else if field == 3 { s.sermons.draft.reference = v }
+    else if field == 4 { s.sermons.draft.big_idea = v }
+    else if field == 5 { s.sermons.draft.introduction = v }
+    else if field == 6 { s.sermons.draft.points = v }
+    else if field == 7 { s.sermons.draft.illustration = v }
+    else if field == 8 { s.sermons.draft.application = v }
+    else if field == 9 { s.sermons.draft.conclusion = v }
+    else if field == 10 { s.sermons.draft.prayer = v }
+    else if field == 11 { s.sermons.draft.notes = v }
+    else if field == 12 { s.sermons.draft.status = v }
+    else if field == 13 { s.sermons.draft.context = v }
+    else if field == 14 { s.sermons.draft.observation = v }
+    else if field == 15 { s.sermons.draft.interpretation = v }
+    else if field == 16 { s.sermons.draft.fallen_condition = v }
+    else if field == 17 { s.sermons.draft.christ_connection = v }
+    else if field == 18 { s.sermons.draft.audience = v }
+    else if field == 19 { s.sermons.draft.response = v }
+}
+
+pub fn new_sermon_draft(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let today = emmaus.user.today_day()
+    s.sermons.draft = emmaus.user.new_sermon(s.user, today)
+    s.sermons.editing = true
+    set_status(mut s, "New sermon outline")
+}
+
+pub fn select_sermon(mut s: State, id: str) needs { std.sys.Fs, std.sys.Clock } {
+    for x in s.user.sermons {
+        if x.id == id {
+            s.sermons.draft = x.clone()
+            s.sermons.editing = true
+        }
+    }
+}
+
+pub fn save_sermon(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.sermons.draft.updated = emmaus.user.now_secs()
+    let id = s.sermons.draft.id.clone()
+    let found = false
+    for i in 0..s.user.sermons.len() {
+        if s.user.sermons[i].id == id {
+            s.user.sermons[i] = s.sermons.draft.clone()
+            found = true
+        }
+    }
+    if !found {
+        s.user.sermons.push(s.sermons.draft.clone())
+    }
+    let _ = emmaus.user.write_sermon(s.user_path, s.sermons.draft.clone())
+    set_status(mut s, "Sermon saved")
+}
+
+pub fn delete_sermon(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let id = s.sermons.draft.id.clone()
+    let out: Vec<emmaus.user.SermonRow> = Vec.new<emmaus.user.SermonRow>()
+    for x in s.user.sermons {
+        if x.id != id {
+            out.push(x.clone())
+        }
+    }
+    s.user.sermons = out
+    let _ = emmaus.user.delete_sermon(s.user_path, id)
+    s.sermons.editing = false
+    set_status(mut s, "Sermon deleted")
+}
+
+pub fn set_sn_field(mut s: State, field: i64, value: str) needs { std.sys.Fs, std.sys.Clock } {
+    let v = value.clone()
+    if field == 0 { s.sermon_notes.draft.title = v }
+    else if field == 1 { s.sermon_notes.draft.series = v }
+    else if field == 2 { s.sermon_notes.draft.preacher = v }
+    else if field == 3 { s.sermon_notes.draft.church = v }
+    else if field == 4 { s.sermon_notes.draft.date_iso = v }
+    else if field == 5 { s.sermon_notes.draft.body = v }
+}
+
+pub fn new_sn_draft(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let today = emmaus.user.today_day()
+    s.sermon_notes.draft = emmaus.user.new_sermon_note(s.user, today)
+    s.sermon_notes.editing = true
+    set_status(mut s, "New sermon note")
+}
+
+pub fn select_sn(mut s: State, id: str) needs { std.sys.Fs, std.sys.Clock } {
+    for x in s.user.sermon_notes {
+        if x.id == id {
+            s.sermon_notes.draft = x.clone()
+            s.sermon_notes.editing = true
+        }
+    }
+}
+
+pub fn save_sn(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.sermon_notes.draft.updated = emmaus.user.now_secs()
+    let id = s.sermon_notes.draft.id.clone()
+    let found = false
+    for i in 0..s.user.sermon_notes.len() {
+        if s.user.sermon_notes[i].id == id {
+            s.user.sermon_notes[i] = s.sermon_notes.draft.clone()
+            found = true
+        }
+    }
+    if !found {
+        s.user.sermon_notes.push(s.sermon_notes.draft.clone())
+    }
+    let _ = emmaus.user.write_sermon_note(s.user_path, s.sermon_notes.draft.clone())
+    set_status(mut s, "Sermon note saved")
+}
+
+pub fn delete_sn(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let id = s.sermon_notes.draft.id.clone()
+    let out: Vec<emmaus.user.SermonNoteRow> = Vec.new<emmaus.user.SermonNoteRow>()
+    for x in s.user.sermon_notes {
+        if x.id != id {
+            out.push(x.clone())
+        }
+    }
+    s.user.sermon_notes = out
+    let _ = emmaus.user.delete_sermon_note(s.user_path, id)
+    s.sermon_notes.editing = false
+    set_status(mut s, "Sermon note deleted")
+}
+
+pub fn bump_status(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    s.status = ""
+}
+
+pub fn set_theme(mut s: State, id: str) needs { std.sys.Fs, std.sys.Clock } {
+    let clean = parse_theme(id)
+    s.theme = clean.clone()
+    put_setting(mut s, "theme", clean)
+}
+
+pub fn font_delta(mut s: State, delta: i64) needs { std.sys.Fs, std.sys.Clock } {
+    let next = s.font_size + delta.to_f32()
+    s.font_size = std.num.clamp(next, 13.0, 24.0)
+    put_setting(mut s, "fontSize", "${s.font_size.to_i64()}")
+}
+
+pub fn load_memory_texts(mut s: State) needs { std.sys.Fs, std.sys.Clock } {
+    let out: Vec<(str, str)> = Vec.new<(str, str)>()
+    for m in s.user.memory_verses {
+        let text = emmaus.lib.verse_text(s.db_path, s.packs_dir, m.translation, m.book, m.chapter, m.verse)
+        out.push((m.key.clone(), text))
+    }
+    s.memory_texts = out
+}
+
+pub fn memory_text(s: State, key: str) -> str {
+    for pair in s.memory_texts {
+        if pair.0 == key {
+            return pair.1.clone()
+        }
+    }
+    ""
+}

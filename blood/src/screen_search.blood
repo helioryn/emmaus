@@ -1,0 +1,96 @@
+/// Full-text search across one or every installed translation, with scopes.
+namespace emmaus.app
+
+fn scope_label(s: State, sc: i64) -> str {
+    if sc == 1 { return "Old Testament" }
+    if sc == 2 { return "New Testament" }
+    if sc == 3 { return emmaus.lib.book_name(s.books, s.reader.book) }
+    "All Scripture"
+}
+
+fn draw_search(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("se-title", "Search", h1(mut v, pal))
+    v.text("se-sub", "Find any word or phrase in the translations you have installed.", muted(mut v, pal, 13.5))
+
+    let st = card(mut v, pal, 16.0)
+    v.col("se-box", ui.Box { style: st, gap: 10.0 }) { mut v =>
+        v.row("se-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            v.field("se-field", "Search words, a phrase, or a reference like John 3:16…", s.search.query, input_spec(mut v, pal, .Fill)) { move t => .SearchQuery(t) }
+            primary_action(mut v, "se-go", "Search", .SearchRun, pal)
+            if !s.search.query.is_empty() {
+                action(mut v, "se-clear", "Clear", .SearchClear, pal)
+            }
+        }
+        if emmaus.refparse.parse(s.books, s.search.query) is .Some(r) {
+            let ref_st = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+            v.row("se-ref-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                v.text("se-ref-label", "Reference: ${emmaus.lib.book_name(s.books, r.book)} ${r.chapter}${if r.verse > 0 { ":${r.verse}" } else { "" }}", ref_st)
+                action(mut v, "se-ref-go", "Go to passage →", .OpenRef(r.book, r.chapter, r.verse), pal)
+            }
+        }
+        v.row("se-trans", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+            let lab = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+            v.text("se-trans-l", "TRANSLATION", lab)
+            chip(mut v, "se-t-all", "All installed", s.search.translation == "ALL", .SearchTranslation("ALL".clone()), pal)
+            chip(mut v, "se-t-cur", s.reader.translation, s.search.translation == s.reader.translation, .SearchTranslation(s.reader.translation.clone()), pal)
+            chip(mut v, "se-t-bsb", "BSB", s.search.translation == "BSB", .SearchTranslation("BSB".clone()), pal)
+            chip(mut v, "se-t-kjv", "KJV", s.search.translation == "KJV", .SearchTranslation("KJV".clone()), pal)
+            chip(mut v, "se-t-heb", "HEB", s.search.translation == "HEB", .SearchTranslation("HEB".clone()), pal)
+            chip(mut v, "se-t-grk", "GRK", s.search.translation == "GRK", .SearchTranslation("GRK".clone()), pal)
+        }
+        v.row("se-scope", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+            let lab = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+            v.text("se-scope-l", "SCOPE", lab)
+            chip(mut v, "se-s0", "All Scripture", s.search.scope == 0, .SearchScope(0), pal)
+            chip(mut v, "se-s1", "Old Testament", s.search.scope == 1, .SearchScope(1), pal)
+            chip(mut v, "se-s2", "New Testament", s.search.scope == 2, .SearchScope(2), pal)
+            chip(mut v, "se-s3", "${emmaus.lib.book_short(s.books, s.reader.book)} only", s.search.scope == 3, .SearchScope(3), pal)
+        }
+        if s.user.search_history.len() > 0 {
+            v.row("se-hist", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+                let lab = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+                v.text("se-hist-l", "RECENT", lab)
+                let n: u64 = 0
+                for h in s.user.search_history {
+                    if n < 6 {
+                        n += 1
+                        action(mut v, "se-h-${n}", h.query, .SearchHistoryPick(h.query.clone()), pal)
+                    }
+                }
+            }
+        }
+    }
+
+    if s.search.ran {
+        let ico = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)).with_color(pal.muted))
+        v.text("se-count", "${s.search.results.len()} result(s) for “${s.search.query}” · ${scope_label(s, s.search.scope)}", ico)
+    }
+    if s.search.ran && s.search.results.len() == 0 {
+        let st2 = card(mut v, pal, 18.0)
+        v.col("se-none", ui.Box { style: st2, gap: 4.0 }) { mut v =>
+            v.text("se-none-h", "No matches", h3(mut v, pal))
+            let mt = muted(mut v, pal, 13.0)
+            v.text("se-none-b", "Try fewer words, another translation, or a wider scope. Phrases match word for word in order. Install a translation pack to search more versions.", mt)
+        }
+    }
+    for i in 0..s.search.results.len() {
+        let hit = s.search.results[i]
+        let st = v.style(ui.Style.plain()
+            .with_bg(pal.card)
+            .with_border(1.0, pal.border)
+            .with_radius(12.0)
+            .with_pad(ui.Insets.all(12.0))
+            .with_hover_bg(pal.selection))
+        v.col_ix(i, ui.Box { style: st, gap: 4.0 }) { mut v =>
+            v.on_click(.OpenHit(hit.translation.clone(), hit.book, hit.chapter, hit.verse))
+            v.row("se-hit-head", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                let ref_st = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                let code_st = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+                v.text("se-hit-ref", "${emmaus.lib.book_name(s.books, hit.book)} ${hit.chapter}:${hit.verse}", ref_st)
+                v.text("se-hit-code", hit.translation, code_st)
+            }
+            let bt = v.style(ui.Style.plain().with_font(ui.Font.sized(15.0, ui.FACE_REGULAR)).with_color(pal.ink))
+            v.text("se-hit-text", clip_text(hit.text.clone(), 360), bt)
+        }
+    }
+}

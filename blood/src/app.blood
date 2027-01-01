@@ -1,227 +1,516 @@
 /// Emmaus 1.3.0 — Blood desktop app (macOS and Linux).
 ///
-/// A native window over the same Emmaus SQLite library (`bible.db`) the
-/// SwiftUI, Android and Compose apps use. The first slice is the reader.
+/// A native window over the same Emmaus library and personal data the SwiftUI,
+/// Android and Compose apps use. All 1.3.0 surfaces are here: reader, study
+/// desk, search, library, plans, notebook, memory, reading log, journey,
+/// guides, dictionary, topics, packs, sermons, sermon notes, settings and the
+/// feature guide.
 namespace emmaus.app
 
-pub struct BookRow {
-    pub id: i64,
-    pub name: str,
-    pub short: str,
-    pub testament: str,
-    pub chapters: i64,
+@derive(Copy, Eq)
+pub enum Screen {
+    Home, Read, Study, Search, Library, Plans, Notebook, Memory, ReadingLog,
+    Journey, Guides, Dictionary, Topics, Packs, Sermons, SermonNotes,
+    Settings, About, Guide,
 }
 
-pub struct VerseRow {
-    pub number: i64,
+pub struct CompareRow {
+    pub code: str,
     pub text: str,
-    pub has_red: bool,
+}
+
+pub struct ReaderState {
+    pub translation: str,
+    pub book: i64,
+    pub chapter: i64,
+    pub verses: Vec<emmaus.lib.Verse>,
+    pub selected_verse: i64,
+    pub panel: i64,
+    pub ref_input: str,
+    pub compare: Vec<CompareRow>,
+    pub guide: Vec<emmaus.lib.GuideSection>,
+    pub note_draft: str,
+    pub note_for: i64,
+    pub error: str,
+}
+
+pub struct SearchState {
+    pub query: str,
+    pub translation: str,
+    pub scope: i64,
+    pub results: Vec<emmaus.lib.SearchHit>,
+    pub ran: bool,
+}
+
+pub struct StudyState {
+    pub tab: i64,
+    pub verse: i64,
+    pub xrefs: Vec<emmaus.lib.CrossRef>,
+    pub xref_texts: Vec<str>,
+    pub commentaries: Vec<emmaus.lib.Commentary>,
+    pub interlinear: Vec<emmaus.lib.InterlinearWord>,
+    pub tokens: Vec<emmaus.lib.TokenWord>,
+    pub chapter_guide: Vec<emmaus.lib.GuideSection>,
+    pub book_guide: Vec<emmaus.lib.GuideSection>,
+    pub strongs: Option<emmaus.lib.StrongsEntry>,
+    pub strongs_query: str,
+    pub strongs_results: Vec<emmaus.lib.StrongsEntry>,
+    pub occurrences: Vec<emmaus.lib.Occurrence>,
+    pub occurrence_count: i64,
+    pub selected_word: str,
+    pub word_morph: str,
+}
+
+pub struct NotebookState {
+    pub tab: i64,
+    pub query: str,
+    pub sel_book: i64,
+    pub sel_chapter: i64,
+    pub sel_verse: i64,
+    pub draft: str,
+    pub tag_draft: str,
+    pub export_path: str,
+}
+
+pub struct MemoryState {
+    pub revealed: bool,
+    pub selected_key: str,
+}
+
+pub struct LogState {
+    pub book: i64,
+    pub chapter: i64,
+}
+
+pub struct PlanState {
+    pub id: str,
+    pub name: str,
+    pub subtitle: str,
+    pub days: Vec<emmaus.planlib.PlanDay>,
+    pub thematic: bool,
+    pub filter: i64,
+}
+
+pub struct LibraryState {
+    pub book: i64,
+    pub guide: Vec<emmaus.lib.GuideSection>,
+    pub chapters: Vec<LibraryChapterRow>,
+}
+
+pub struct LibraryChapterRow {
+    pub chapter: i64,
+    pub read: bool,
+}
+
+pub struct JourneyState {
+    pub path_id: str,
+}
+
+pub struct GuidesState {
+    pub book: i64,
+    pub chapter: i64,
+    pub sections: Vec<emmaus.lib.GuideSection>,
+    pub book_sections: Vec<emmaus.lib.GuideSection>,
+}
+
+pub struct DictionaryState {
+    pub tab: i64,
+    pub query: str,
+    pub results: Vec<emmaus.lib.DictionaryEntry>,
+    pub entry: Option<emmaus.lib.DictionaryEntry>,
+    pub topic_query: str,
+    pub topics: Vec<emmaus.lib.TopicEntry>,
+    pub topic_entry: Option<emmaus.lib.TopicEntry>,
+    pub strongs_query: str,
+    pub strongs_results: Vec<emmaus.lib.StrongsEntry>,
+    pub strongs_entry: Option<emmaus.lib.StrongsEntry>,
+    pub occurrences: Vec<emmaus.lib.Occurrence>,
+    pub occurrence_count: i64,
+    pub dictionary_sources: Vec<str>,
+    pub guide_sources: Vec<emmaus.lib.GuideSource>,
+    pub commentary_works: Vec<(str, i64)>,
+}
+
+pub struct PacksState {
+    pub message: str,
+    pub import_path: str,
+    pub catalog: Vec<emmaus.packs.PackEntry>,
+    pub busy: str,
+}
+
+pub struct SermonDeskState {
+    pub editing: bool,
+    pub draft: emmaus.user.SermonRow,
+    pub list_msg: str,
+}
+
+pub struct SermonNotesState {
+    pub editing: bool,
+    pub draft: emmaus.user.SermonNoteRow,
+    pub list_msg: str,
 }
 
 pub struct State {
     pub db_path: str,
-    pub translation: str,
-    pub book: i64,
-    pub chapter: i64,
-    pub book_name: str,
-    pub books: Vec<BookRow>,
-    pub verses: Vec<VerseRow>,
-    pub error: str,
+    pub packs_dir: str,
+    pub user_path: str,
+    pub data_dir: str,
+    pub screen: Screen,
+    pub theme: str,
+    pub font_size: f32,
+    pub status: str,
+    pub streak: i64,
+    pub today: i64,
+    pub daily_label: str,
+    pub daily_text: str,
+    pub memory_texts: Vec<(str, str)>,
+    pub books: Vec<emmaus.lib.Book>,
+    pub translations: Vec<emmaus.lib.Translation>,
+    pub user: emmaus.user.UserState,
+    pub reader: ReaderState,
+    pub search: SearchState,
+    pub study: StudyState,
+    pub notebook: NotebookState,
+    pub memory: MemoryState,
+    pub log: LogState,
+    pub plans: PlanState,
+    pub library: LibraryState,
+    pub journey: JourneyState,
+    pub guides: GuidesState,
+    pub dict: DictionaryState,
+    pub packs: PacksState,
+    pub sermons: SermonDeskState,
+    pub sermon_notes: SermonNotesState,
+    pub paths: Vec<emmaus.paths.GuidedPathSeed>,
 }
 
 pub enum Msg {
-    OpenBook(i64),
-    NextChapter,
-    PrevChapter,
-    SetTranslation(str),
+    Nav(Screen),
     Quit,
+    ToggleTheme,
+    SetTheme(str),
+    FontDelta(i64),
+    DismissStatus,
+    // reader
+    OpenBook(i64),
+    OpenRef(i64, i64, i64),
+    OpenHit(str, i64, i64, i64),
+    PrevChapter,
+    NextChapter,
+    SetTranslation(str),
+    SelectVerse(i64),
+    ReaderPanel(i64),
+    ReaderRefInput(str),
+    ReaderJump,
+    Highlight(i64),
+    ToggleBookmark,
+    ToggleMemory,
+    NoteDraft(str),
+    SaveNote,
+    DeleteNote,
+    StudyTab(i64),
+    StudyWord(str),
+    // search
+    SearchQuery(str),
+    SearchTranslation(str),
+    SearchScope(i64),
+    SearchRun,
+    SearchHistoryPick(str),
+    SearchClear,
+    // plans
+    PlanSelect(str),
+    PlanFilter(i64),
+    PlanToggleDay(i64),
+    PlanSetActive(str),
+    PlanOpenDay(i64),
+    // notebook
+    NotebookTab(i64),
+    NotebookQuery(str),
+    NotebookSelect(i64, i64, i64),
+    NotebookDraft(str),
+    NotebookSave,
+    NotebookDelete,
+    NotebookTagDraft(str),
+    NotebookAddTag,
+    NotebookRemoveTag(str),
+    NotebookExportMd,
+    NotebookExportBackup,
+    // memory
+    MemoryGrade(i64),
+    MemoryReveal,
+    MemorySelect(str),
+    MemoryDelete(str),
+    // reading log
+    LogBook(i64),
+    LogChapter(i64),
+    LogAdd,
+    LogRemove(str, i64, i64),
+    // library
+    LibraryBook(i64),
+    LibraryChapter(i64, i64),
+    // journey
+    PathSelect(str),
+    PathToggleStop(str, i64, i64, i64, i64),
+    PathOpen(i64, i64, i64),
+    // guides
+    GuidesBook(i64),
+    GuidesChapter(i64),
+    GuidesOpen(i64, i64),
+    GuideOpenChapter(i64, i64, i64),
+    // dictionary / topics / words
+    DictTab(i64),
+    DictQuery(str),
+    DictRun,
+    DictPick(i64),
+    DictBack,
+    TopicQuery(str),
+    TopicRun,
+    TopicPick(i64),
+    TopicBack,
+    StrongsQuery(str),
+    StrongsRun,
+    StrongsPick(str),
+    StrongsBack,
+    // packs
+    PackImportPath(str),
+    PackImport,
+    PackInstall(str),
+    PackRemove(str),
+    // sermons
+    SermonNew,
+    SermonSelect(str),
+    SermonField(i64, str),
+    SermonSave,
+    SermonDelete,
+    SermonList,
+    // sermon notes
+    SnNew,
+    SnSelect(str),
+    SnField(i64, str),
+    SnSave,
+    SnDelete,
+    SnList,
 }
 
-fn load_books(path: str, mut out: Vec<BookRow>) -> str needs { std.sys.Fs } {
-    let db = bsqlite.Database.open(path) catch {
-        _ => return "Could not open the Bible library"
+pub fn sidebar_item(mut v: ui.View<Msg>, key: str, label: str, active: bool, move msg: Msg, pal: Palette) {
+    let st = if active {
+        v.style(ui.Style.plain()
+            .with_bg(pal.selection)
+            .with_radius(8.0)
+            .with_pad(ui.Insets.xy(12.0, 7.0))
+            .with_hover_bg(pal.selection))
+    } else {
+        v.style(ui.Style.plain()
+            .with_radius(8.0)
+            .with_pad(ui.Insets.xy(12.0, 7.0))
+            .with_hover_bg(pal.selection))
     }
-    defer bsqlite.Database.close(move db)
-    let rows = db.query_params("SELECT id, name, short, testament, chapters FROM books ORDER BY sort", Vec.new<bsqlite.OwnedVal>().view_of()) catch {
-        _ => return "Could not read the book list"
+    let txt = if active {
+        v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+    } else {
+        v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)).with_color(pal.ink))
     }
-    for i in 0..rows.len() {
-        out.push(BookRow {
-            id: emmaus.cell_int(rows, i, 0),
-            name: emmaus.cell_text(rows, i, 1),
-            short: emmaus.cell_text(rows, i, 2),
-            testament: emmaus.cell_text(rows, i, 3),
-            chapters: emmaus.cell_int(rows, i, 4),
-        })
+    v.row(key, ui.Box { style: st, w: .Hug, align: .Center }) { mut v =>
+        v.on_click(move msg)
+        v.text("l", label, txt)
     }
-    ""
 }
 
-fn load_chapter(path: str, translation: str, book: i64, chapter: i64) -> (Vec<VerseRow>, str) needs { std.sys.Fs } {
-    let verses: Vec<VerseRow> = Vec.new<VerseRow>()
-    let db = bsqlite.Database.open(path) catch {
-        _ => return (verses, "Could not open the Bible library")
+fn book_row(mut v: ui.View<Msg>, s: State, pal: Palette, b: emmaus.lib.Book) {
+    let active = s.screen == .Read && s.reader.book == b.id
+    let key = "book-${b.id}"
+    let st = if active {
+        v.style(ui.Style.plain()
+            .with_bg(pal.selection)
+            .with_color(pal.accent)
+            .with_radius(7.0)
+            .with_pad(ui.Insets.xy(10.0, 5.0)))
+    } else {
+        v.style(ui.Style.plain()
+            .with_color(pal.ink)
+            .with_radius(7.0)
+            .with_pad(ui.Insets.xy(10.0, 5.0))
+            .with_hover_bg(pal.selection))
     }
-    defer bsqlite.Database.close(move db)
-    let params: Vec<bsqlite.OwnedVal> = [
-        emmaus.text_param(translation),
-        emmaus.int_param(book),
-        emmaus.int_param(chapter),
-    ]
-    let rows = db.query_params("SELECT verse, text, has_red FROM verses WHERE translation = ? AND book = ? AND chapter = ? ORDER BY verse", params.view_of()) catch {
-        _ => return (verses, "Could not read this chapter")
+    let num_st = v.style(ui.Style.plain()
+        .with_font(ui.Font.sized(11.0, ui.FACE_REGULAR))
+        .with_color(pal.muted))
+    let name_st = if active {
+        v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+    } else {
+        v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)).with_color(pal.ink))
     }
-    for i in 0..rows.len() {
-        verses.push(VerseRow {
-            number: emmaus.cell_int(rows, i, 0),
-            text: emmaus.cell_text(rows, i, 1),
-            has_red: emmaus.cell_int(rows, i, 2) == 1,
-        })
+    v.row(key, ui.Box { style: st, align: .Center, gap: 6.0 }) { mut v =>
+        v.on_click(.OpenBook(b.id))
+        v.text("name", b.name, name_st)
+        v.spacer("grow", .Fill, .Hug)
+        v.text("ch", "${b.chapters}", num_st)
     }
-    (verses, "")
 }
 
-fn chapter_count(s: State) -> i64 {
-    for b in s.books {
-        if b.id == s.book {
-            return b.chapters
+fn footer_link(mut v: ui.View<Msg>, key: str, label: str, active: bool, move msg: Msg, pal: Palette) {
+    let st = v.style(ui.Style.plain()
+        .with_bg(if active { pal.selection } else { pal.panel })
+        .with_radius(7.0)
+        .with_pad(ui.Insets.xy(7.0, 5.0))
+        .with_hover_bg(pal.selection))
+    let txt = v.style(ui.Style.plain()
+        .with_font(ui.Font.sized(11.5, ui.FACE_MEDIUM))
+        .with_color(if active { pal.accent } else { pal.muted }))
+    v.row(key, ui.Box { style: st, w: .Hug, align: .Center }) { mut v =>
+        v.on_click(move msg)
+        v.text("l", label, txt)
+    }
+}
+
+fn draw_sidebar(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let panel = v.style(ui.Style.plain().with_bg(pal.panel))
+    v.col("sidebar", ui.Box { w: .Fixed(248.0), h: .Fill, style: panel }) { mut v =>
+        // Brand: rounded accent tile with an open-book glyph, then wordmark.
+        v.row("brand", ui.Box { pad: ui.Insets.xy(16.0, 10.0), gap: 10.0, align: .Center }) { mut v =>
+            let mark = v.style(ui.Style.plain()
+                .with_bg(pal.accent)
+                .with_radius(8.0)
+                .with_pad(ui.Insets.xy(7.0, 3.0)))
+            let mark_txt = v.style(ui.Style.plain()
+                .with_color(pal.accent_text)
+                .with_font(ui.Font.sized(17.0, ui.FACE_SEMIBOLD)))
+            v.row("mark", ui.Box { style: mark, w: .Hug, align: .Center }) { mut v =>
+                v.text("glyph", "▤", mark_txt)
+            }
+            v.col("wordmark", ui.Box { gap: 0.0 }) { mut v =>
+                let title = v.style(ui.Style.plain().with_font(ui.Font.sized(21.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                let tag = v.style(ui.Style.plain().with_font(ui.Font.sized(10.0, ui.FACE_MEDIUM)).with_color(pal.muted))
+                v.text("name", "Emmaus", title)
+                v.text("tag", "Scripture, opened.", tag)
+            }
+        }
+        // Jump to reference (⌘K equivalent).
+        v.col("jump", ui.Box { pad: ui.Insets.xy(14.0, 0.0), gap: 6.0 }) { mut v =>
+            let js = v.style(ui.Style.plain()
+                .with_bg(pal.card)
+                .with_border(1.0, pal.border)
+                .with_radius(9.0)
+                .with_pad(ui.Insets.xy(4.0, 4.0)))
+            v.row("jump-row", ui.Box { style: js, align: .Center, gap: 4.0 }) { mut v =>
+                v.field("jump-field", "Jump to reference…", s.reader.ref_input, input_spec(mut v, pal, .Fill)) { move t => .ReaderRefInput(t) }
+                if !s.reader.ref_input.trim().is_empty() {
+                    let go = v.style(ui.Style.plain()
+                        .with_bg(pal.accent)
+                        .with_radius(7.0)
+                        .with_pad(ui.Insets.xy(10.0, 5.0)))
+                    let go_txt = v.style(ui.Style.plain()
+                        .with_color(pal.accent_text)
+                        .with_font(ui.Font.sized(12.0, ui.FACE_SEMIBOLD)))
+                    v.row("jump-go", ui.Box { style: go, w: .Hug, align: .Center }) { mut v =>
+                        v.on_click(.ReaderJump)
+                        v.text("l", "Go", go_txt)
+                    }
+                }
+            }
+        }
+        divider(mut v, "side-div", pal)
+        v.scroll("nav", ui.Box { h: .Fill, gap: 2.0, pad: ui.Insets.xy(10.0, 10.0) }) { mut v =>
+            sidebar_item(mut v, "nav-home", "Home", s.screen == .Home, .Nav(.Home), pal)
+            sidebar_item(mut v, "nav-read", "Read", s.screen == .Read, .Nav(.Read), pal)
+            sidebar_item(mut v, "nav-study", "Study desk", s.screen == .Study, .Nav(.Study), pal)
+            sidebar_item(mut v, "nav-search", "Search", s.screen == .Search, .Nav(.Search), pal)
+            sidebar_item(mut v, "nav-library", "Library", s.screen == .Library, .Nav(.Library), pal)
+            sidebar_item(mut v, "nav-plans", "Reading plans", s.screen == .Plans, .Nav(.Plans), pal)
+            sidebar_item(mut v, "nav-notebook", "Notebook", s.screen == .Notebook, .Nav(.Notebook), pal)
+            sidebar_item(mut v, "nav-memory", "Memory", s.screen == .Memory, .Nav(.Memory), pal)
+            sidebar_item(mut v, "nav-log", "Reading log", s.screen == .ReadingLog, .Nav(.ReadingLog), pal)
+            sidebar_item(mut v, "nav-journey", "Journey", s.screen == .Journey, .Nav(.Journey), pal)
+            sidebar_item(mut v, "nav-guides", "Chapter guides", s.screen == .Guides, .Nav(.Guides), pal)
+            sidebar_item(mut v, "nav-dict", "Dictionary", s.screen == .Dictionary, .Nav(.Dictionary), pal)
+            sidebar_item(mut v, "nav-topics", "Topics", s.screen == .Topics, .Nav(.Topics), pal)
+            sidebar_item(mut v, "nav-packs", "Offline translations", s.screen == .Packs, .Nav(.Packs), pal)
+            sidebar_item(mut v, "nav-sermons", "Sermons", s.screen == .Sermons, .Nav(.Sermons), pal)
+            sidebar_item(mut v, "nav-snotes", "Sermon notes", s.screen == .SermonNotes, .Nav(.SermonNotes), pal)
+            sidebar_item(mut v, "nav-guide", "Feature guide", s.screen == .Guide, .Nav(.Guide), pal)
+            sidebar_item(mut v, "nav-about-nav", "About", s.screen == .About, .Nav(.About), pal)
+            divider(mut v, "lib-div", pal)
+            let sl = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+            v.row("lib-head", ui.Box { pad: ui.Insets.xy(10.0, 5.0), align: .Center }) { mut v =>
+                v.text("lib-label", "LIBRARY", sl)
+                v.spacer("grow", .Fill, .Hug)
+                v.text("lib-count", "${s.books.len()} books", sl)
+            }
+            v.text("ot-label", "Old Testament · 39", sl)
+            for b in s.books {
+                if b.testament == "OT" {
+                    book_row(mut v, s, pal, b)
+                }
+            }
+            v.text("nt-label", "New Testament · 27", sl)
+            for b in s.books {
+                if b.testament != "OT" {
+                    book_row(mut v, s, pal, b)
+                }
+            }
+        }
+        divider(mut v, "side-div3", pal)
+        // Pinned footer: reading streak + Settings.
+        v.row("side-foot", ui.Box { pad: ui.Insets.xy(14.0, 10.0), gap: 6.0, align: .Center }) { mut v =>
+            let streak_st = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            let sub_st = v.style(ui.Style.plain().with_font(ui.Font.sized(10.0, ui.FACE_REGULAR)).with_color(pal.muted))
+            let label = if s.streak == 1 { "1 day" } else { "${s.streak} days" }
+            v.col("streak", ui.Box { gap: 0.0 }) { mut v =>
+                v.text("streak-n", label, streak_st)
+                v.text("streak-l", "reading streak", sub_st)
+            }
+            v.spacer("grow", .Fill, .Hug)
+            footer_link(mut v, "foot-settings", "Settings", s.screen == .Settings, .Nav(.Settings), pal)
         }
     }
-    1
-}
-
-fn book_title(s: State) -> str {
-    for b in s.books {
-        if b.id == s.book {
-            return b.name.clone()
-        }
-    }
-    s.book_name.clone()
-}
-
-fn go_chapter(mut s: State, chapter: i64) needs { std.sys.Fs } {
-    let total = chapter_count(s)
-    if chapter < 1 || chapter > total {
-        return
-    }
-    s.chapter = chapter
-    let (verses, err) = load_chapter(s.db_path, s.translation, s.book, s.chapter)
-    s.verses = verses
-    s.error = err
-}
-
-fn go_book(mut s: State, book: i64) needs { std.sys.Fs } {
-    s.book = book
-    for b in s.books {
-        if b.id == book {
-            s.book_name = b.name.clone()
-        }
-    }
-    s.chapter = 1
-    let (verses, err) = load_chapter(s.db_path, s.translation, s.book, s.chapter)
-    s.verses = verses
-    s.error = err
 }
 
 fn draw(s: State, mut v: ui.View<Msg>) {
-    let t = ui.Theme.dark()
-    let heading = v.style(ui.Style.plain().with_font(ui.Font.sized(24.0, ui.FACE_SEMIBOLD)).with_color(t.text))
-    let muted = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(t.muted))
-    let nav = v.style(ui.Style.plain()
-        .with_pad(ui.Insets.xy(10.0, 6.0))
-        .with_color(t.text)
-        .with_hover_bg(ui.Color.over_srgb(t.surface, t.text, 0.08)))
-    let verse_style = v.style(ui.Style.plain()
-        .with_pad(ui.Insets.xy(10.0, 8.0))
-        .with_hover_bg(ui.Color.over_srgb(t.bg, t.text, 0.05)))
-    let num_style = v.style(ui.Style.plain()
-        .with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD))
-        .with_color(t.accent))
-    let root_bg = v.style(ui.Style.plain().with_bg(t.bg))
+    let pal = palette(s.theme)
+    draw_shell(mut v, s, pal)
+}
 
-    v.col("root", ui.Box { h: .Fill, gap: 0.0, style: root_bg }) { mut v =>
+fn draw_shell(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let root = v.style(ui.Style.plain().with_bg(pal.bg))
+    v.col("root", ui.Box { h: .Fill, gap: 0.0, style: root }) { mut v =>
         v.row("body", ui.Box { h: .Fill, gap: 0.0 }) { mut v =>
-            v.scroll("sidebar", ui.Box {
-                w: .Fixed(230.0)
-                h: .Fill
-                gap: 2.0
-                pad: ui.Insets.all(10.0)
-                style: v.style(ui.Style.plain().with_bg(t.surface))
-            }) { mut v =>
-                v.text("brand", "Emmaus", heading)
-                v.text("sub", "${s.translation} · Blood", muted)
-                v.space()
-                v.text("ot", "Old Testament", muted)
-                for i in 0..s.books.len() {
-                    let b = s.books[i]
-                    if b.testament == "OT" {
-                        let selected = b.id == s.book
-                        if selected {
-                            let st = v.style(ui.Style.plain()
-                                .with_bg(t.accent)
-                                .with_color(t.bg)
-                                .with_pad(ui.Insets.xy(10.0, 6.0))
-                                .with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)))
-                            v.row_ix(i, ui.Box { pad: ui.Insets.xy(10.0, 6.0), style: st }) { mut v =>
-                                v.on_click(.OpenBook(b.id))
-                                v.label(b.name)
-                            }
-                        } else {
-                            v.row_ix(i, ui.Box { pad: ui.Insets.xy(10.0, 6.0), style: nav }) { mut v =>
-                                v.on_click(.OpenBook(b.id))
-                                v.label(b.name)
-                            }
-                        }
+            emmaus.app.draw_sidebar(mut v, s, pal)
+            v.col("main", ui.Box { h: .Fill, w: .Fill, gap: 0.0 }) { mut v =>
+                if !s.status.is_empty() {
+                    let bar = v.style(ui.Style.plain()
+                        .with_bg(pal.gold_tint)
+                        .with_pad(ui.Insets.xy(18.0, 8.0))
+                        .with_hover_bg(ui.Color.over_srgb(pal.gold_tint, pal.text, 0.06)))
+                    v.row("status", ui.Box { style: bar, align: .Center, gap: 10.0 }) { mut v =>
+                        v.on_click(.DismissStatus)
+                        let st = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(pal.text))
+                        v.text("status-text", s.status, st)
+                        v.spacer("grow", .Fill, .Hug)
+                        v.text("status-x", "dismiss", st)
                     }
                 }
-                v.space()
-                v.text("nt", "New Testament", muted)
-                for i in 0..s.books.len() {
-                    let b = s.books[i]
-                    if b.testament != "OT" {
-                        let selected = b.id == s.book
-                        if selected {
-                            let st = v.style(ui.Style.plain()
-                                .with_bg(t.accent)
-                                .with_color(t.bg)
-                                .with_pad(ui.Insets.xy(10.0, 6.0))
-                                .with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)))
-                            v.row_ix(100 + i, ui.Box { pad: ui.Insets.xy(10.0, 6.0), style: st }) { mut v =>
-                                v.on_click(.OpenBook(b.id))
-                                v.label(b.name)
-                            }
-                        } else {
-                            v.row_ix(100 + i, ui.Box { pad: ui.Insets.xy(10.0, 6.0), style: nav }) { mut v =>
-                                v.on_click(.OpenBook(b.id))
-                                v.label(b.name)
-                            }
-                        }
-                    }
-                }
-            }
-            v.col("main", ui.Box { h: .Fill, gap: 10.0, pad: ui.Insets.all(24.0) }) { mut v =>
-                v.row("top", ui.Box { gap: 10.0, align: .Center }) { mut v =>
-                    v.button("prev", "Previous", .PrevChapter)
-                    v.button("next", "Next", .NextChapter)
-                    v.spacer("grow", .Fill, .Hug)
-                    v.text("title", "${book_title(s)} ${s.chapter}", heading)
-                    v.spacer("grow2", .Fill, .Hug)
-                    v.button("quit", "Quit", .Quit)
-                }
-                if !s.error.is_empty() {
-                    v.text("error", s.error, muted)
-                }
-                v.scroll("reader", ui.Box { h: .Fill, gap: 2.0 }) { mut v =>
-                    for i in 0..s.verses.len() {
-                        let verse = s.verses[i]
-                        v.row_ix(i, ui.Box { gap: 10.0, pad: ui.Insets.xy(10.0, 8.0), style: verse_style }) { mut v =>
-                            v.text("n", "${verse.number}", num_style)
-                            let color = if verse.has_red { ui.Color.from_rgb(0xc0392bu32, 1.0) } else { t.text }
-                            let vs = v.style(ui.Style.plain()
-                                .with_font(ui.Font.sized(16.0, ui.FACE_REGULAR))
-                                .with_color(color))
-                            v.text("t", verse.text, vs)
-                        }
+                let key = "screen-${screen_key(s.screen)}"
+                v.scroll(key, ui.Box { h: .Fill, gap: 14.0, pad: ui.Insets.all(26.0) }) { mut v =>
+                    match s.screen {
+                        .Home => draw_home(mut v, s, pal),
+                        .Read => draw_reader(mut v, s, pal),
+                        .Study => draw_study(mut v, s, pal),
+                        .Search => draw_search(mut v, s, pal),
+                        .Library => draw_library(mut v, s, pal),
+                        .Plans => draw_plans(mut v, s, pal),
+                        .Notebook => draw_notebook(mut v, s, pal),
+                        .Memory => draw_memory(mut v, s, pal),
+                        .ReadingLog => draw_reading_log(mut v, s, pal),
+                        .Journey => draw_journey(mut v, s, pal),
+                        .Guides => draw_guides(mut v, s, pal),
+                        .Dictionary => draw_dictionary(mut v, s, pal),
+                        .Topics => draw_topics(mut v, s, pal),
+                        .Packs => draw_packs(mut v, s, pal),
+                        .Sermons => draw_sermons(mut v, s, pal),
+                        .SermonNotes => draw_sermon_notes(mut v, s, pal),
+                        .Settings => draw_settings(mut v, s, pal),
+                        .About => draw_about(mut v, s, pal),
+                        .Guide => draw_feature_guide(mut v, s, pal),
                     }
                 }
             }
@@ -229,53 +518,306 @@ fn draw(s: State, mut v: ui.View<Msg>) {
     }
 }
 
-fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.Fs } {
+pub fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.Fs, std.sys.Clock, std.sys.Process } {
     match move msg {
-        .OpenBook(id) => go_book(mut s, id),
-        .NextChapter => go_chapter(mut s, s.chapter + 1),
-        .PrevChapter => go_chapter(mut s, s.chapter - 1),
-        .SetTranslation(code) => {
-            s.translation = code
-            let (verses, err) = load_chapter(s.db_path, s.translation, s.book, s.chapter)
-            s.verses = verses
-            s.error = err
+        .Nav(sc) => {
+            s.screen = sc
+            if sc == .Plans && s.plans.id.is_empty() {
+                select_plan(mut s, "bible-year")
+            }
+            if sc == .Library {
+                load_library(mut s)
+            }
+            if sc == .Guides {
+                s.guides.book = s.reader.book
+                s.guides.chapter = s.reader.chapter
+                load_guides(mut s)
+            }
+            if sc == .Dictionary && s.dict.results.len() == 0 && s.dict.query.is_empty() {
+                run_dict(mut s)
+            }
+            if sc == .Topics && s.dict.topics.len() == 0 && s.dict.topic_query.is_empty() {
+                run_topics(mut s)
+            }
+            if sc == .Study && s.study.verse == 0 {
+                s.study.verse = if s.reader.selected_verse > 0 { s.reader.selected_verse } else { 1 }
+                load_study(mut s)
+            }
+            if sc == .Notebook && s.notebook.sel_verse == 0 && s.user.notes.len() > 0 {
+                let n = s.user.notes[0].clone()
+                notebook_select(mut s, n.book, n.chapter, n.verse)
+            }
+            if sc == .ReadingLog {
+                s.log.book = s.reader.book
+                s.log.chapter = s.reader.chapter
+            }
+            if sc == .Memory {
+                load_memory_texts(mut s)
+            }
         },
         .Quit => cmds.quit(),
+        .ToggleTheme => set_theme(mut s, if s.theme == "parchment" { "night" } else { "parchment" }),
+        .SetTheme(id) => set_theme(mut s, id),
+        .FontDelta(d) => font_delta(mut s, d),
+        .DismissStatus => bump_status(mut s),
+        .OpenBook(b) => open_ref(mut s, b, 1, 0),
+        .OpenRef(b, c, ver) => open_ref(mut s, b, c, ver),
+        .OpenHit(code, b, c, ver) => {
+            if translation_installed(s, code) {
+                s.reader.translation = code
+            }
+            open_ref(mut s, b, c, ver)
+        },
+        .PrevChapter => go_prev(mut s),
+        .NextChapter => go_next(mut s),
+        .SetTranslation(code) => set_translation(mut s, code),
+        .SelectVerse(v) => select_verse(mut s, v),
+        .ReaderPanel(p) => set_panel(mut s, p),
+        .ReaderRefInput(t) => s.reader.ref_input = t,
+        .ReaderJump => {
+            let raw = s.reader.ref_input.trim().clone()
+            if raw.is_empty() {
+                return
+            }
+            match emmaus.refparse.parse(s.books, raw) {
+                .Some(r) => {
+                    s.reader.ref_input = ""
+                    open_ref(mut s, r.book, r.chapter, r.verse)
+                },
+                .None => set_status(mut s, "Not a reference like \"John 3:16\" — try Search"),
+            }
+        },
+        .Highlight(i) => set_highlight(mut s, i),
+        .ToggleBookmark => toggle_bookmark(mut s),
+        .ToggleMemory => toggle_memory_verse(mut s, s.reader.book, s.reader.chapter, s.reader.selected_verse, s.reader.translation),
+        .NoteDraft(t) => s.reader.note_draft = t,
+        .SaveNote => save_reader_note(mut s),
+        .DeleteNote => {
+            s.reader.note_draft = ""
+            save_reader_note(mut s)
+        },
+        .StudyTab(t) => s.study.tab = t,
+        .StudyWord(id) => pick_study_word(mut s, id),
+        .SearchQuery(q) => {
+            s.search.query = q
+        },
+        .SearchTranslation(code) => {
+            s.search.translation = code
+            if s.search.ran {
+                run_search(mut s)
+            }
+        },
+        .SearchScope(sc) => {
+            s.search.scope = sc
+            if s.search.ran {
+                run_search(mut s)
+            }
+        },
+        .SearchRun => run_search(mut s),
+        .SearchHistoryPick(q) => {
+            s.search.query = q
+            run_search(mut s)
+        },
+        .SearchClear => clear_search(mut s),
+        .PlanSelect(id) => {
+            select_plan(mut s, id)
+            s.screen = .Plans
+        },
+        .PlanFilter(f) => s.plans.filter = f,
+        .PlanToggleDay(day) => toggle_plan_day(mut s, day),
+        .PlanSetActive(id) => set_active_plan(mut s, id),
+        .PlanOpenDay(day) => {
+            for d in s.plans.days {
+                if d.day == day && d.readings.len() > 0 {
+                    let r = d.readings[0]
+                    open_ref(mut s, r.book, r.chapter, 0)
+                    return
+                }
+            }
+        },
+        .NotebookTab(t) => s.notebook.tab = t,
+        .NotebookQuery(q) => s.notebook.query = q,
+        .NotebookSelect(b, c, v) => notebook_select(mut s, b, c, v),
+        .NotebookDraft(t) => s.notebook.draft = t,
+        .NotebookSave => notebook_save(mut s),
+        .NotebookDelete => notebook_delete(mut s),
+        .NotebookTagDraft(t) => s.notebook.tag_draft = t,
+        .NotebookAddTag => notebook_add_tag(mut s),
+        .NotebookRemoveTag(t) => notebook_remove_tag(mut s, t),
+        .NotebookExportMd => export_notes_markdown(mut s),
+        .NotebookExportBackup => export_backup(mut s),
+        .MemoryGrade(g) => grade_memory(mut s, g),
+        .MemoryReveal => s.memory.revealed = !s.memory.revealed,
+        .MemorySelect(k) => set_memory_key(mut s, k),
+        .MemoryDelete(k) => delete_memory(mut s, k),
+        .LogBook(b) => {
+            s.log.book = b
+            s.log.chapter = 1
+        },
+        .LogChapter(c) => s.log.chapter = c,
+        .LogAdd => log_add(mut s),
+        .LogRemove(d, b, c) => log_remove(mut s, d, b, c),
+        .LibraryBook(b) => {
+            s.library.book = b
+            load_library(mut s)
+        },
+        .LibraryChapter(b, c) => open_ref(mut s, b, c, 0),
+        .PathSelect(id) => s.journey.path_id = id,
+        .PathToggleStop(pid, stop, b, c, v) => toggle_path_stop(mut s, pid, stop, b, c, v),
+        .PathOpen(b, c, v) => open_ref(mut s, b, c, v),
+        .GuidesBook(b) => {
+            s.guides.book = b
+            s.guides.chapter = 1
+            load_guides(mut s)
+            s.screen = .Guides
+        },
+        .GuidesChapter(c) => {
+            s.guides.chapter = c
+            load_guides(mut s)
+        },
+        .GuidesOpen(b, c) => open_ref(mut s, b, c, 0),
+        .GuideOpenChapter(b, c, v) => open_ref(mut s, b, c, v),
+        .DictTab(t) => s.dict.tab = t,
+        .DictQuery(q) => {
+            s.dict.query = q
+            run_dict(mut s)
+        },
+        .DictRun => run_dict(mut s),
+        .DictPick(id) => pick_dict(mut s, id),
+        .DictBack => s.dict.entry = .None,
+        .TopicQuery(q) => {
+            s.dict.topic_query = q
+            run_topics(mut s)
+        },
+        .TopicRun => run_topics(mut s),
+        .TopicPick(id) => pick_topic(mut s, id),
+        .TopicBack => s.dict.topic_entry = .None,
+        .StrongsQuery(q) => {
+            s.dict.strongs_query = q
+            run_strongs(mut s)
+        },
+        .StrongsRun => run_strongs(mut s),
+        .StrongsPick(id) => pick_strongs(mut s, id),
+        .StrongsBack => s.dict.strongs_entry = .None,
+        .PackImportPath(p) => s.packs.import_path = p,
+        .PackImport => packs_import(mut s),
+        .PackInstall(code) => packs_install(mut s, code),
+        .PackRemove(code) => packs_remove(mut s, code),
+        .SermonNew => new_sermon_draft(mut s),
+        .SermonSelect(id) => select_sermon(mut s, id),
+        .SermonField(f, v) => set_sermon_field(mut s, f, v),
+        .SermonSave => save_sermon(mut s),
+        .SermonDelete => delete_sermon(mut s),
+        .SermonList => s.sermons.editing = false,
+        .SnNew => new_sn_draft(mut s),
+        .SnSelect(id) => select_sn(mut s, id),
+        .SnField(f, v) => set_sn_field(mut s, f, v),
+        .SnSave => save_sn(mut s),
+        .SnDelete => delete_sn(mut s),
+        .SnList => s.sermon_notes.editing = false,
     }
 }
 
-fn choose_db() -> str needs { std.sys.Env, std.sys.Fs } {
+fn find_db(data_dir: str) -> str needs { std.sys.Env, std.sys.Fs } {
     if std.sys.Env.var("EMMAUS_DB") is .Some(p) {
         let t = p.trim()
         if !t.is_empty() {
             return t.clone()
         }
     }
-    let candidates: Vec<str> = ["Resources/bible.db", "../Resources/bible.db", "../../Resources/bible.db"]
+    let candidates: Vec<str> = [
+        "Resources/bible.db",
+        "../Resources/bible.db",
+        "../../Resources/bible.db",
+        "${data_dir}/bible.db",
+    ]
     for c in candidates {
-        if std.sys.Fs.exists(c) catch { _ => false } {
+        let ok = std.sys.Fs.exists(c) catch { _ => false }
+        if ok {
             return c.clone()
         }
     }
-    "../Resources/bible.db"
+    "${data_dir}/bible.db"
 }
 
-pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
-    let db_path = choose_db()
-    let books: Vec<BookRow> = Vec.new<BookRow>()
-    let book_err = load_books(db_path, mut books)
-    let state: State = State {
-        db_path: db_path,
-        translation: "BSB",
-        book: 43,
-        chapter: 1,
-        book_name: "John",
-        books: books,
-        verses: Vec.new<VerseRow>(),
-        error: book_err,
+fn env_or(key: str, fallback: str) -> str needs { std.sys.Env } {
+    if std.sys.Env.var(key) is .Some(v) {
+        let t = v.trim()
+        if !t.is_empty() {
+            return t.clone()
+        }
     }
-    let (verses, err) = load_chapter(state.db_path, state.translation, state.book, state.chapter)
-    state.verses = verses
-    state.error = err
-    provide { ui.WindowHost } { ui.app.run("Emmaus 1.3.0 — Blood", 1200.0, 820.0, state, draw, on) }
+    fallback.clone()
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Clock, std.sys.Process } {
+    let data_dir = emmaus.user.default_data_dir()
+    let _ = std.sys.Fs.make_dir_all(data_dir) catch { _ => () }
+    let user_path = env_or("EMMAUS_USER_DB", "${data_dir}/user.db")
+    let packs_dir = env_or("EMMAUS_PACKS", "${data_dir}/packs")
+    let _ = std.sys.Fs.make_dir_all(packs_dir) catch { _ => () }
+    let _ = emmaus.user.init_schema(user_path)
+    let db_path = find_db(data_dir)
+    let state = empty_state(db_path, packs_dir, user_path, data_dir)
+
+    // Restore saved preferences and last position.
+    state.theme = parse_theme(setting_str(state, "theme", "parchment"))
+    let saved_size = setting_str(state, "fontSize", "")
+    if !saved_size.is_empty() {
+        let fs = std.num.parse_i64(saved_size) ?? 16
+        state.font_size = std.num.clamp(fs.to_f32(), 13.0, 24.0)
+    }
+    let saved_translation = setting_str(state, "translation", "BSB")
+    if translation_installed(state, saved_translation) {
+        state.reader.translation = saved_translation
+    }
+    let saved_book = std.num.parse_i64(setting_str(state, "lastBook", "")) ?? 43
+    let saved_chapter = std.num.parse_i64(setting_str(state, "lastChapter", "")) ?? 1
+    if saved_book >= 1 && saved_book <= 66 {
+        state.reader.book = saved_book
+        state.reader.chapter = if saved_chapter < 1 { 1 } else { saved_chapter }
+    }
+    load_reader_chapter(mut state)
+    let active_plan = setting_str(state, "activePlan", "")
+    if !active_plan.is_empty() {
+        select_plan(mut state, active_plan)
+    }
+    let saved_mem = setting_str(state, "memorySelected", "")
+    state.memory.selected_key = saved_mem
+    state.today = emmaus.user.today_day()
+    state.streak = emmaus.user.current_streak(state.user, state.today)
+    if emmaus.lib.daily_verse(state.books, state.db_path, state.packs_dir, state.today) is .Some(d) {
+        state.daily_label = d.label.clone()
+        state.daily_text = d.text.clone()
+    }
+    if std.sys.Env.var("EMMAUS_BLOOD_START") is .Some(start) {
+        let sc = start.trim().clone()
+        if sc == "read" { state.screen = .Read }
+        else if sc == "read-study" {
+            state.screen = .Read
+            select_verse(mut state, 1)
+        }
+        else if sc == "study" { state.screen = .Study; load_study(mut state) }
+        else if sc == "search" {
+            state.screen = .Search
+            state.search.query = "beginning was the Word"
+            run_search(mut state)
+        }
+        else if sc == "library" { state.screen = .Library; load_library(mut state) }
+        else if sc == "plans" { state.screen = .Plans; select_plan(mut state, "bible-year") }
+        else if sc == "notebook" { state.screen = .Notebook }
+        else if sc == "memory" { state.screen = .Memory; load_memory_texts(mut state) }
+        else if sc == "log" { state.screen = .ReadingLog }
+        else if sc == "journey" { state.screen = .Journey }
+        else if sc == "guides" { state.screen = .Guides; load_guides(mut state) }
+        else if sc == "dictionary" { state.screen = .Dictionary; run_dict(mut state) }
+        else if sc == "topics" { state.screen = .Topics; run_topics(mut state) }
+        else if sc == "packs" { state.screen = .Packs }
+        else if sc == "sermons" { state.screen = .Sermons }
+        else if sc == "snotes" { state.screen = .SermonNotes }
+        else if sc == "settings" { state.screen = .Settings }
+        else if sc == "about" { state.screen = .About }
+        else if sc == "guide" { state.screen = .Guide }
+    }
+    provide { ui.WindowHost } { ui.app.run("Emmaus 1.3.0 — Blood", 1320.0, 860.0, state, draw, on) }
 }

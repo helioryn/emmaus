@@ -1,0 +1,317 @@
+/// Shared visual vocabulary for the Emmaus Blood desktop app.
+namespace emmaus.app
+
+pub struct Palette {
+    pub bg: ui.Color,
+    pub bg2: ui.Color,
+    pub panel: ui.Color,
+    pub card: ui.Color,
+    pub ink: ui.Color,
+    pub secondary: ui.Color,
+    pub accent: ui.Color,
+    pub accent_text: ui.Color,
+    pub red: ui.Color,
+    pub border: ui.Color,
+    pub selection: ui.Color,
+    pub highlight: ui.Color,
+    pub is_dark: bool,
+    // Common aliases used across screens.
+    pub text: ui.Color,
+    pub muted: ui.Color,
+    pub surface: ui.Color,
+    pub surface2: ui.Color,
+    pub gold: ui.Color,
+    pub gold_tint: ui.Color,
+    pub green: ui.Color,
+    pub blue: ui.Color,
+    pub purple: ui.Color,
+}
+
+fn col(hex: u32) -> ui.Color {
+    ui.Color.from_rgb(hex, 1.0)
+}
+
+fn make_palette(bg: u32, bg2: u32, panel: u32, card: u32, ink: u32, secondary: u32, accent: u32, red: u32, border: u32, selection: u32, highlight: u32, is_dark: bool) -> Palette {
+    let text = col(ink)
+    let accent_c = col(accent)
+    Palette {
+        bg: col(bg), bg2: col(bg2), panel: col(panel), card: col(card), ink: text, secondary: col(secondary),
+        accent: accent_c, accent_text: col(bg), red: col(red), border: col(border), selection: col(selection),
+        highlight: col(highlight), is_dark: is_dark,
+        text: text, muted: col(secondary), surface: col(panel), surface2: col(bg2),
+        gold: accent_c, gold_tint: col(highlight),
+        green: if is_dark { col(0x7fb685u32) } else { col(0x3f7a45u32) },
+        blue: if is_dark { col(0x7aa7d9u32) } else { col(0x2f5f96u32) },
+        purple: if is_dark { col(0xb190d9u32) } else { col(0x6d4b96u32) },
+    }
+}
+
+/// The seven themes shared with macOS, Android and the Compose desktop app.
+pub fn theme_ids() -> Vec<str> {
+    let out: Vec<str> = Vec.new<str>()
+    out.push("parchment")
+    out.push("light")
+    out.push("sepia")
+    out.push("night")
+    out.push("slate")
+    out.push("glass")
+    out.push("dawn")
+    out
+}
+
+pub fn theme_label(id: str) -> str {
+    if id == "light" { return "Daylight" }
+    if id == "sepia" { return "Sepia" }
+    if id == "night" { return "Night" }
+    if id == "slate" { return "Slate" }
+    if id == "glass" { return "Glass Night" }
+    if id == "dawn" { return "Dawn Glass" }
+    "Parchment"
+}
+
+/// Accept stored ids and aliases, falling back to Parchment like the other apps.
+pub fn parse_theme(name: str) -> str {
+    let id = std.text.ascii_lower_str(name.trim())
+    if id == "light" || id == "daylight" { return "light" }
+    if id == "sepia" { return "sepia" }
+    if id == "night" || id == "dark" { return "night" }
+    if id == "slate" { return "slate" }
+    if id == "glass" { return "glass" }
+    if id == "dawn" { return "dawn" }
+    "parchment"
+}
+
+pub fn palette(theme: str) -> Palette {
+    let id = parse_theme(theme)
+    if id == "light" {
+        return make_palette(0xFBFBFDu32, 0xF3F3F7u32, 0xF7F7FAu32, 0xFFFFFFu32, 0x1C1C1Eu32, 0x6E6E73u32, 0x3E5F8Au32, 0xB3261Eu32, 0xE3E3E9u32, 0xEAF0F9u32, 0xFFF3C9u32, false)
+    }
+    if id == "sepia" {
+        return make_palette(0xF0E5CCu32, 0xE8DABBu32, 0xF5EBD7u32, 0xFAF2E1u32, 0x3B2E1Bu32, 0x7B6848u32, 0x8A5A24u32, 0x9C2B20u32, 0xD9C6A3u32, 0xEBD9B8u32, 0xF3DFA9u32, false)
+    }
+    if id == "night" {
+        return make_palette(0x14161Au32, 0x191C21u32, 0x1B1E24u32, 0x22262Eu32, 0xE9E3D7u32, 0x9B958Au32, 0xD4A85Cu32, 0xE07163u32, 0x30353Fu32, 0x2B313Bu32, 0x4A3E24u32, true)
+    }
+    if id == "slate" {
+        return make_palette(0x1D232Bu32, 0x222A34u32, 0x242C36u32, 0x2A333Eu32, 0xE7ECF3u32, 0x9AA8B8u32, 0x7FA9D6u32, 0xE08070u32, 0x38434Fu32, 0x31404Fu32, 0x3D4A3Au32, true)
+    }
+    if id == "glass" {
+        return make_palette(0x10141Fu32, 0x0C1018u32, 0x171E2Eu32, 0x283350u32, 0xF0EBDDu32, 0xA8AFC2u32, 0xE3B96Bu32, 0xE88A7Au32, 0x46536Eu32, 0x2A3550u32, 0x6A5320u32, true)
+    }
+    if id == "dawn" {
+        return make_palette(0xF6F1E7u32, 0xEFE3D2u32, 0xFFFCF5u32, 0xFFFCF5u32, 0x2E2620u32, 0x74665Au32, 0x9A6428u32, 0xA22B2Bu32, 0xE8DDD0u32, 0xF3E4C4u32, 0xF5DF9Bu32, false)
+    }
+    // Parchment (default)
+    make_palette(0xF4EFE5u32, 0xEDE6D8u32, 0xF8F4ECu32, 0xFCF9F3u32, 0x2B241Bu32, 0x6E6252u32, 0x8A5A2Bu32, 0xA22B2Bu32, 0xDCD1BFu32, 0xEFE2CBu32, 0xF7E7C8u32, false)
+}
+
+/// Five highlight colours shared with the other apps: Amber, Rose, Sage, Sky, Lilac.
+pub fn highlight_swatch(index: i64) -> ui.Color {
+    if index == 0 { return ui.Color.from_rgb(0xF5DF9Bu32, 1.0) }
+    if index == 1 { return ui.Color.from_rgb(0xF4C9C9u32, 1.0) }
+    if index == 2 { return ui.Color.from_rgb(0xCFE6C9u32, 1.0) }
+    if index == 3 { return ui.Color.from_rgb(0xC9E1F2u32, 1.0) }
+    ui.Color.from_rgb(0xDED0F2u32, 1.0)
+}
+
+pub fn highlight_row_bg(pal: Palette, index: i64) -> ui.Color {
+    if index < 0 {
+        return pal.card
+    }
+    if pal.is_dark {
+        let darkc = if index == 0 { 0x6A5320u32 } else if index == 1 { 0x6B3034u32 } else if index == 2 { 0x2F5138u32 } else if index == 3 { 0x26465Cu32 } else { 0x463A60u32 }
+        return ui.Color.from_rgb(darkc, 1.0)
+    }
+    highlight_swatch(index)
+}
+
+pub fn highlight_name(index: i64) -> str {
+    if index == 0 { return "Amber" }
+    if index == 1 { return "Rose" }
+    if index == 2 { return "Sage" }
+    if index == 3 { return "Sky" }
+    "Lilac"
+}
+
+/// Highlight colour palette (five choices, index 0-4).
+pub fn tstyle(mut v: ui.View<Msg>, size: f32, face: u8, color: ui.Color) -> ui.StyleId {
+    v.style(ui.Style.plain().with_font(ui.Font.sized(size, face)).with_color(color))
+}
+
+pub fn h1(mut v: ui.View<Msg>, pal: Palette) -> ui.StyleId {
+    v.style(ui.Style.plain().with_font(ui.Font.sized(26.0, ui.FACE_SEMIBOLD)).with_color(pal.text))
+}
+
+pub fn h2(mut v: ui.View<Msg>, pal: Palette) -> ui.StyleId {
+    v.style(ui.Style.plain().with_font(ui.Font.sized(19.0, ui.FACE_SEMIBOLD)).with_color(pal.text))
+}
+
+pub fn h3(mut v: ui.View<Msg>, pal: Palette) -> ui.StyleId {
+    v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.text))
+}
+
+pub fn body(mut v: ui.View<Msg>, pal: Palette, size: f32) -> ui.StyleId {
+    v.style(ui.Style.plain().with_font(ui.Font.sized(size, ui.FACE_REGULAR)).with_color(pal.text))
+}
+
+pub fn muted(mut v: ui.View<Msg>, pal: Palette, size: f32) -> ui.StyleId {
+    v.style(ui.Style.plain().with_font(ui.Font.sized(size, ui.FACE_REGULAR)).with_color(pal.muted))
+}
+
+pub fn small(mut v: ui.View<Msg>, pal: Palette) -> ui.StyleId {
+    v.style(ui.Style.plain().with_font(ui.Font.sized(11.5, ui.FACE_REGULAR)).with_color(pal.muted))
+}
+
+pub fn card(mut v: ui.View<Msg>, pal: Palette, pad: f32) -> ui.StyleId {
+    v.style(ui.Style.plain()
+        .with_bg(pal.card)
+        .with_border(1.0, pal.border)
+        .with_radius(16.0)
+        .with_pad(ui.Insets.all(pad)))
+}
+
+pub fn button_style(mut v: ui.View<Msg>, pal: Palette) -> ui.StyleId {
+    v.style(ui.Style.plain()
+        .with_bg(pal.card)
+        .with_border(1.0, pal.border)
+        .with_color(pal.text)
+        .with_radius(10.0)
+        .with_pad(ui.Insets.xy(14.0, 8.0))
+        .with_font(ui.Font.sized(13.0, ui.FACE_MEDIUM))
+        .with_hover_bg(pal.selection))
+}
+
+pub fn primary_style(mut v: ui.View<Msg>, pal: Palette) -> ui.StyleId {
+    v.style(ui.Style.plain()
+        .with_bg(pal.accent)
+        .with_color(pal.accent_text)
+        .with_radius(10.0)
+        .with_pad(ui.Insets.xy(14.0, 8.0))
+        .with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD))
+        .with_hover_bg(ui.Color.over_srgb(pal.accent, pal.text, 0.08)))
+}
+
+pub fn chip_style(mut v: ui.View<Msg>, pal: Palette, active: bool) -> ui.StyleId {
+    if active {
+        v.style(ui.Style.plain()
+            .with_bg(ui.Color.over_srgb(pal.card, pal.accent, 0.16))
+            .with_color(pal.accent)
+            .with_border(1.0, ui.Color.over_srgb(pal.border, pal.accent, 0.35))
+            .with_radius(99.0)
+            .with_pad(ui.Insets.xy(12.0, 5.0))
+            .with_font(ui.Font.sized(12.0, ui.FACE_SEMIBOLD)))
+    } else {
+        v.style(ui.Style.plain()
+            .with_bg(pal.card)
+            .with_color(pal.text)
+            .with_border(1.0, pal.border)
+            .with_radius(99.0)
+            .with_pad(ui.Insets.xy(12.0, 5.0))
+            .with_font(ui.Font.sized(12.0, ui.FACE_REGULAR))
+            .with_hover_bg(pal.selection))
+    }
+}
+
+pub fn action(mut v: ui.View<Msg>, key: str, label: str, move msg: Msg, pal: Palette) {
+    let st = v.style(ui.Style.plain()
+        .with_bg(pal.card)
+        .with_border(1.0, pal.border)
+        .with_radius(10.0)
+        .with_pad(ui.Insets.xy(14.0, 8.0))
+        .with_hover_bg(pal.selection))
+    let txt = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_MEDIUM)).with_color(pal.ink))
+    v.row(key, ui.Box { style: st, w: .Hug, align: .Center }) { mut v =>
+        v.on_click(move msg)
+        v.text("l", label, txt)
+    }
+}
+
+/// Styled single-line field spec matching the active theme.
+pub fn input_spec(mut v: ui.View<Msg>, pal: Palette, w: ui.Sizing) -> ui.FieldSpec {
+    let st = v.style(ui.Style.plain()
+        .with_bg(pal.card)
+        .with_border(1.0, pal.border)
+        .with_color(pal.ink)
+        .with_radius(9.0)
+        .with_pad(ui.Insets.xy(8.0, 4.0)))
+    ui.FieldSpec { w: w, h: .Fixed(36.0), font: .Some(ui.Font.sized(13.5, ui.FACE_REGULAR)), style: st }
+}
+
+pub fn primary_action(mut v: ui.View<Msg>, key: str, label: str, move msg: Msg, pal: Palette) {
+    let st = v.style(ui.Style.plain()
+        .with_bg(pal.accent)
+        .with_radius(10.0)
+        .with_pad(ui.Insets.xy(14.0, 8.0))
+        .with_hover_bg(ui.Color.over_srgb(pal.accent, pal.text, 0.08)))
+    let txt = v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)).with_color(pal.accent_text))
+    v.row(key, ui.Box { style: st, w: .Hug, align: .Center }) { mut v =>
+        v.on_click(move msg)
+        v.text("l", label, txt)
+    }
+}
+
+pub fn chip(mut v: ui.View<Msg>, key: str, label: str, active: bool, move msg: Msg, pal: Palette) {
+    let st = if active {
+        v.style(ui.Style.plain()
+            .with_bg(ui.Color.over_srgb(pal.card, pal.accent, 0.16))
+            .with_border(1.0, ui.Color.over_srgb(pal.border, pal.accent, 0.35))
+            .with_radius(99.0)
+            .with_pad(ui.Insets.xy(12.0, 5.0)))
+    } else {
+        v.style(ui.Style.plain()
+            .with_bg(pal.card)
+            .with_border(1.0, pal.border)
+            .with_radius(99.0)
+            .with_pad(ui.Insets.xy(12.0, 5.0))
+            .with_hover_bg(pal.selection))
+    }
+    let txt = if active {
+        v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+    } else {
+        v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(pal.ink))
+    }
+    v.row(key, ui.Box { style: st, w: .Hug, align: .Center }) { mut v =>
+        v.on_click(move msg)
+        v.text("l", label, txt)
+    }
+}
+
+pub fn divider(mut v: ui.View<Msg>, key: str, pal: Palette) {
+    let st = v.style(ui.Style.plain().with_bg(pal.border))
+    v.rect(key, ui.Box { h: .Fixed(1.0), style: st })
+}
+
+pub fn section_label(mut v: ui.View<Msg>, key: str, text: str, pal: Palette) {
+    let st = v.style(ui.Style.plain()
+        .with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD))
+        .with_color(pal.accent))
+    v.text(key, text, st)
+}
+
+pub fn pill(mut v: ui.View<Msg>, key: str, text: str, bg: ui.Color, fg: ui.Color) {
+    let st = v.style(ui.Style.plain()
+        .with_bg(bg)
+        .with_radius(99.0)
+        .with_pad(ui.Insets.xy(8.0, 3.0)))
+    let txt = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(fg))
+    v.row(key, ui.Box { style: st, w: .Hug, align: .Center }) { mut v =>
+        v.text("l", text, txt)
+    }
+}
+
+pub fn empty_note(mut v: ui.View<Msg>, key: str, text: str, pal: Palette) {
+    let st = v.style(ui.Style.plain()
+        .with_pad(ui.Insets.all(18.0))
+        .with_color(pal.muted)
+        .with_font(ui.Font.sized(13.0, ui.FACE_REGULAR)))
+    v.text(key, text, st)
+}
+
+/// Wrap long text as a non-editable block that honours the app font size.
+pub fn paragraph(mut v: ui.View<Msg>, key: str, text: str, pal: Palette, size: f32, color: ui.Color) {
+    let st = v.style(ui.Style.plain()
+        .with_font(ui.Font.sized(size, ui.FACE_REGULAR))
+        .with_color(color)
+        .with_pad(ui.Insets.xy(0.0, 2.0)))
+    v.text(key, text, st)
+}

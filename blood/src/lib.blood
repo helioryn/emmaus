@@ -1,0 +1,872 @@
+/// App-facing data access over the shared Emmaus SQLite library.
+///
+/// Every function opens the read-only library for the duration of one query
+/// and closes it again. Chapter/verse text may live either in the core
+/// `bible.db` (KJV, BSB, HEB, GRK) or in an installed pack file
+/// `<packs>/<CODE>.db`; the core always holds `books`, `translations`, the
+/// lexical library and the study tables.
+namespace emmaus.lib
+
+pub struct Book {
+    pub id: i64,
+    pub name: str,
+    pub short: str,
+    pub osis: str,
+    pub testament: str,
+    pub genre: str,
+    pub chapters: i64,
+}
+
+pub struct Translation {
+    pub code: str,
+    pub name: str,
+    pub short: str,
+    pub language: str,
+    pub lang_code: str,
+    pub year: str,
+    pub license: str,
+    pub attribution: str,
+    pub has_strongs: bool,
+    pub has_red: bool,
+    pub has_interlinear: bool,
+    pub direction: str,
+    pub source: str,
+    pub in_core: bool,
+    pub installed: bool,
+}
+
+pub struct Verse {
+    pub number: i64,
+    pub text: str,
+    pub tokens: str,
+    pub has_red: bool,
+}
+
+pub struct SearchHit {
+    pub translation: str,
+    pub book: i64,
+    pub chapter: i64,
+    pub verse: i64,
+    pub text: str,
+}
+
+pub struct CrossRef {
+    pub to_book: i64,
+    pub to_chapter: i64,
+    pub to_verse_start: i64,
+    pub to_verse_end: i64,
+    pub votes: i64,
+}
+
+pub struct Commentary {
+    pub work: str,
+    pub book: i64,
+    pub chapter: i64,
+    pub verse_start: i64,
+    pub verse_end: i64,
+    pub body: str,
+}
+
+pub struct StrongsEntry {
+    pub id: str,
+    pub lang: str,
+    pub lemma: str,
+    pub translit: str,
+    pub pronounce: str,
+    pub derivation: str,
+    pub definition: str,
+    pub kjv_usage: str,
+    pub gloss: str,
+    pub morph: str,
+    pub extended: str,
+}
+
+pub struct Occurrence {
+    pub book: i64,
+    pub chapter: i64,
+    pub verse: i64,
+    pub form: str,
+    pub morph: str,
+}
+
+pub struct InterlinearWord {
+    pub seq: i64,
+    pub lang: str,
+    pub text: str,
+    pub translit: str,
+    pub gloss: str,
+    pub strongs: str,
+    pub morph: str,
+}
+
+pub struct DictionaryEntry {
+    pub id: i64,
+    pub source: str,
+    pub headword: str,
+    pub body: str,
+}
+
+pub struct TopicEntry {
+    pub id: i64,
+    pub section: str,
+    pub subject: str,
+    pub entry: str,
+}
+
+pub struct GuideSection {
+    pub section: str,
+    pub position: i64,
+    pub body: str,
+    pub detail: str,
+    pub source: str,
+}
+
+pub struct GuideSource {
+    pub id: str,
+    pub title: str,
+    pub author: str,
+    pub edition: str,
+    pub licence: str,
+    pub attribution: str,
+    pub url: str,
+}
+
+pub struct MorphCode {
+    pub codes: str,
+    pub lang: str,
+    pub expansion: str,
+}
+
+pub fn like_pattern(q: str) -> str {
+    let escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    "%${escaped}%"
+}
+
+pub fn resolve_book(books: Vec<Book>, query: str) -> Option<i64> {
+    let q = query.trim()
+    if q.is_empty() {
+        return .None
+    }
+    let n = std.num.parse_i64(q) ?? 0
+    if n >= 1 && n <= 66 {
+        return .Some(n)
+    }
+    for b in books {
+        if std.text.eq_ignore_ascii_case(b.name, q) || std.text.eq_ignore_ascii_case(b.short, q) || std.text.eq_ignore_ascii_case(b.osis, q) {
+            return .Some(b.id)
+        }
+    }
+    .None
+}
+
+pub fn book_by_id(books: Vec<Book>, id: i64) -> Option<Book> {
+    for b in books {
+        if b.id == id {
+            return .Some(b.clone())
+        }
+    }
+    .None
+}
+
+pub fn book_name(books: Vec<Book>, id: i64) -> str {
+    for b in books {
+        if b.id == id {
+            return b.name.clone()
+        }
+    }
+    "Book ${id}"
+}
+
+pub fn book_short(books: Vec<Book>, id: i64) -> str {
+    for b in books {
+        if b.id == id {
+            return b.short.clone()
+        }
+    }
+    "${id}"
+}
+
+pub fn load_books(core_path: str) -> Vec<Book> needs { std.sys.Fs } {
+    let out: Vec<Book> = Vec.new<Book>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let rows = db.query_params("SELECT id, name, short, osis, testament, genre, chapters FROM books ORDER BY sort", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(Book {
+            id: emmaus.cell_int(rows, i, 0),
+            name: emmaus.cell_text(rows, i, 1),
+            short: emmaus.cell_text(rows, i, 2),
+            osis: emmaus.cell_text(rows, i, 3),
+            testament: emmaus.cell_text(rows, i, 4),
+            genre: emmaus.cell_text(rows, i, 5),
+            chapters: emmaus.cell_int(rows, i, 6),
+        })
+    }
+    out
+}
+
+fn core_codes_in(mut db: bsqlite.Database) -> Vec<str> needs { std.sys.Fs } {
+    let out: Vec<str> = Vec.new<str>()
+    let rows = db.query_params("SELECT DISTINCT translation FROM verses", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(emmaus.cell_text(rows, i, 0))
+    }
+    out
+}
+
+pub fn installed_pack_path(packs_dir: str, code: str) -> str {
+    "${packs_dir}/${code}.db"
+}
+
+pub fn load_translations(core_path: str, packs_dir: str) -> Vec<Translation> needs { std.sys.Fs } {
+    let out: Vec<Translation> = Vec.new<Translation>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let codes = core_codes_in(mut db)
+    let rows = db.query_params("SELECT code, name, short, language, lang_code, year, license, attribution, has_strongs, has_red, has_interlinear, direction, source FROM translations WHERE source != 'api' ORDER BY sort, code", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        let code = emmaus.cell_text(rows, i, 0)
+        let in_core = false
+        for c in codes {
+            if c == code {
+                in_core = true
+            }
+        }
+        let pack_path = installed_pack_path(packs_dir, code)
+        let has_pack = std.sys.Fs.exists(pack_path) catch { _ => false }
+        out.push(Translation {
+            code: code,
+            name: emmaus.cell_text(rows, i, 1),
+            short: emmaus.cell_text(rows, i, 2),
+            language: emmaus.cell_text(rows, i, 3),
+            lang_code: emmaus.cell_text(rows, i, 4),
+            year: emmaus.cell_text(rows, i, 5),
+            license: emmaus.cell_text(rows, i, 6),
+            attribution: emmaus.cell_text(rows, i, 7),
+            has_strongs: emmaus.cell_int(rows, i, 8) == 1,
+            has_red: emmaus.cell_int(rows, i, 9) == 1,
+            has_interlinear: emmaus.cell_int(rows, i, 10) == 1,
+            direction: emmaus.cell_text(rows, i, 11),
+            source: emmaus.cell_text(rows, i, 12),
+            in_core: in_core,
+            installed: in_core || has_pack,
+        })
+    }
+    out
+}
+
+pub fn is_installed(translations: Vec<Translation>, code: str) -> bool {
+    for t in translations {
+        if t.code == code {
+            return t.installed
+        }
+    }
+    false
+}
+
+pub fn core_has_translation(core_path: str, code: str) -> bool needs { std.sys.Fs } {
+    let db = bsqlite.Database.open(core_path) catch { _ => return false }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(code)]
+    let rows = db.query_params("SELECT 1 FROM verses WHERE translation = ? LIMIT 1", p.view_of()) catch { _ => return false }
+    rows.len() > 0
+}
+
+/// Path of the database that holds verses for `code`, or "" when not installed.
+pub fn source_path(core_path: str, packs_dir: str, code: str) -> str needs { std.sys.Fs } {
+    if core_has_translation(core_path, code) {
+        return core_path.clone()
+    }
+    let pack = installed_pack_path(packs_dir, code)
+    let exists = std.sys.Fs.exists(pack) catch { _ => false }
+    if exists {
+        pack
+    } else {
+        ""
+    }
+}
+
+/// Verses of one chapter in a translation, or an empty list with an error message.
+pub fn load_chapter(core_path: str, packs_dir: str, code: str, book: i64, chapter: i64) -> (Vec<Verse>, str) needs { std.sys.Fs } {
+    let out: Vec<Verse> = Vec.new<Verse>()
+    let path = source_path(core_path, packs_dir, code)
+    if path.is_empty() {
+        return (out, "Translation ${code} is not installed")
+    }
+    let db = bsqlite.Database.open(path) catch { _ => return (out, "Could not open the Bible library") }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(code), emmaus.int_param(book), emmaus.int_param(chapter)]
+    let rows = db.query_params("SELECT verse, text, tokens, has_red FROM verses WHERE translation = ? AND book = ? AND chapter = ? ORDER BY verse", p.view_of()) catch { _ => return (out, "Could not read this chapter") }
+    for i in 0..rows.len() {
+        out.push(Verse {
+            number: emmaus.cell_int(rows, i, 0),
+            text: emmaus.cell_text(rows, i, 1),
+            tokens: emmaus.cell_text(rows, i, 2),
+            has_red: emmaus.cell_int(rows, i, 3) == 1,
+        })
+    }
+    (out, "")
+}
+
+pub fn verse_text(core_path: str, packs_dir: str, code: str, book: i64, chapter: i64, verse: i64) -> str needs { std.sys.Fs } {
+    let path = source_path(core_path, packs_dir, code)
+    if path.is_empty() {
+        return ""
+    }
+    let db = bsqlite.Database.open(path) catch { _ => return "" }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(code), emmaus.int_param(book), emmaus.int_param(chapter), emmaus.int_param(verse)]
+    let rows = db.query_params("SELECT text FROM verses WHERE translation = ? AND book = ? AND chapter = ? AND verse = ? LIMIT 1", p.view_of()) catch { _ => return "" }
+    if rows.len() == 0 {
+        return ""
+    }
+    emmaus.cell_text(rows, 0, 0)
+}
+
+fn search_one(path: str, code: str, terms: Vec<str>, scope: i64, scope_book: i64, limit: u64) -> Vec<SearchHit> needs { std.sys.Fs } {
+    let out: Vec<SearchHit> = Vec.new<SearchHit>()
+    let db = bsqlite.Database.open(path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let sql = "SELECT book, chapter, verse, text FROM verses WHERE 1 = 1"
+    let params: Vec<bsqlite.OwnedVal> = Vec.new<bsqlite.OwnedVal>()
+    if code != "ALL" && !code.is_empty() {
+        sql = "${sql} AND translation = ?"
+        params.push(emmaus.text_param(code))
+    }
+    if scope == 1 {
+        sql = "${sql} AND book BETWEEN 1 AND 39"
+    } else if scope == 2 {
+        sql = "${sql} AND book BETWEEN 40 AND 66"
+    } else if scope == 3 {
+        sql = "${sql} AND book = ?"
+        params.push(emmaus.int_param(scope_book))
+    }
+    for term in terms {
+        sql = "${sql} AND text LIKE ? ESCAPE '\\'"
+        params.push(emmaus.text_param(like_pattern(term)))
+    }
+    sql = "${sql} ORDER BY book, chapter, verse LIMIT ?"
+    params.push(emmaus.int_param(limit.to_i64()))
+    let rows = db.query_params(sql, params.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(SearchHit {
+            translation: code.clone(),
+            book: emmaus.cell_int(rows, i, 0),
+            chapter: emmaus.cell_int(rows, i, 1),
+            verse: emmaus.cell_int(rows, i, 2),
+            text: emmaus.cell_text(rows, i, 3),
+        })
+    }
+    out
+}
+
+pub fn split_terms(query: str) -> Vec<str> {
+    let out: Vec<str> = Vec.new<str>()
+    let trimmed = query.trim()
+    if trimmed.is_empty() {
+        return out
+    }
+    for part in trimmed.split(" ") {
+        let t = part.trim()
+        if !t.is_empty() {
+            out.push(t.clone())
+        }
+    }
+    out
+}
+
+/// Search one installed translation (or every installed translation when
+/// `code == "ALL"`). Scope: 0 all, 1 Old Testament, 2 New Testament, 3 one book.
+pub fn search(core_path: str, packs_dir: str, translations: Vec<Translation>, code: str, query: str, scope: i64, scope_book: i64, limit: u64) -> Vec<SearchHit> needs { std.sys.Fs } {
+    let out: Vec<SearchHit> = Vec.new<SearchHit>()
+    let terms = split_terms(query)
+    if terms.is_empty() {
+        return out
+    }
+    if code == "ALL" {
+        let per = if limit < 20 { 5 } else { (limit / 5) + 1 }
+        for t in translations {
+            if t.installed {
+                let path = source_path(core_path, packs_dir, t.code)
+                if !path.is_empty() {
+                    let hits = search_one(path, t.code, terms, scope, scope_book, per)
+                    for h in hits {
+                        if out.len() >= limit {
+                            break
+                        }
+                        out.push(h.clone())
+                    }
+                }
+            }
+            if out.len() >= limit {
+                break
+            }
+        }
+        return out
+    }
+    let path = source_path(core_path, packs_dir, code)
+    if path.is_empty() {
+        return out
+    }
+    search_one(path, code, terms, scope, scope_book, limit)
+}
+
+pub fn cross_refs(core_path: str, book: i64, chapter: i64, verse: i64, limit: u64) -> Vec<CrossRef> needs { std.sys.Fs } {
+    let out: Vec<CrossRef> = Vec.new<CrossRef>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.int_param(book), emmaus.int_param(chapter), emmaus.int_param(verse), emmaus.int_param(limit.to_i64())]
+    let rows = db.query_params("SELECT to_book, to_chapter, to_verse_start, to_verse_end, votes FROM cross_refs WHERE from_book = ? AND from_chapter = ? AND from_verse = ? ORDER BY votes DESC, to_book, to_chapter, to_verse_start LIMIT ?", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(CrossRef {
+            to_book: emmaus.cell_int(rows, i, 0),
+            to_chapter: emmaus.cell_int(rows, i, 1),
+            to_verse_start: emmaus.cell_int(rows, i, 2),
+            to_verse_end: emmaus.cell_int(rows, i, 3),
+            votes: emmaus.cell_int(rows, i, 4),
+        })
+    }
+    out
+}
+
+pub fn commentaries(core_path: str, book: i64, chapter: i64, verse: i64, limit: u64) -> Vec<Commentary> needs { std.sys.Fs } {
+    let out: Vec<Commentary> = Vec.new<Commentary>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.int_param(book), emmaus.int_param(chapter), emmaus.int_param(verse), emmaus.int_param(verse), emmaus.int_param(limit.to_i64())]
+    let rows = db.query_params("SELECT work, book, chapter, verse_start, verse_end, body FROM commentaries WHERE book = ? AND chapter = ? AND verse_start <= ? AND verse_end >= ? ORDER BY id LIMIT ?", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(Commentary {
+            work: emmaus.cell_text(rows, i, 0),
+            book: emmaus.cell_int(rows, i, 1),
+            chapter: emmaus.cell_int(rows, i, 2),
+            verse_start: emmaus.cell_int(rows, i, 3),
+            verse_end: emmaus.cell_int(rows, i, 4),
+            body: emmaus.cell_text(rows, i, 5),
+        })
+    }
+    out
+}
+
+pub fn chapter_commentaries(core_path: str, book: i64, chapter: i64, limit: u64) -> Vec<Commentary> needs { std.sys.Fs } {
+    let out: Vec<Commentary> = Vec.new<Commentary>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.int_param(book), emmaus.int_param(chapter), emmaus.int_param(limit.to_i64())]
+    let rows = db.query_params("SELECT work, book, chapter, verse_start, verse_end, body FROM commentaries WHERE book = ? AND chapter = ? ORDER BY verse_start, id LIMIT ?", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(Commentary {
+            work: emmaus.cell_text(rows, i, 0),
+            book: emmaus.cell_int(rows, i, 1),
+            chapter: emmaus.cell_int(rows, i, 2),
+            verse_start: emmaus.cell_int(rows, i, 3),
+            verse_end: emmaus.cell_int(rows, i, 4),
+            body: emmaus.cell_text(rows, i, 5),
+        })
+    }
+    out
+}
+
+pub fn normalize_strongs(raw: str) -> str {
+    let t = raw.trim()
+    if t.len() < 2 {
+        return t.clone()
+    }
+    let head = t[0..1]
+    let rest = t[1..]
+    if head == "h" || head == "H" {
+        return "H${rest}"
+    }
+    if head == "g" || head == "G" {
+        return "G${rest}"
+    }
+    t.clone()
+}
+
+pub fn strongs_entry(core_path: str, raw_id: str) -> Option<StrongsEntry> needs { std.sys.Fs } {
+    let id = normalize_strongs(raw_id)
+    let db = bsqlite.Database.open(core_path) catch { _ => return .None }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(id)]
+    let rows = db.query_params("SELECT id, lang, lemma, translit, pronounce, derivation, definition, kjv_usage, gloss, morph, extended FROM strongs WHERE id = ? LIMIT 1", p.view_of()) catch { _ => return .None }
+    if rows.len() == 0 {
+        return .None
+    }
+    .Some(StrongsEntry {
+        id: emmaus.cell_text(rows, 0, 0),
+        lang: emmaus.cell_text(rows, 0, 1),
+        lemma: emmaus.cell_text(rows, 0, 2),
+        translit: emmaus.cell_text(rows, 0, 3),
+        pronounce: emmaus.cell_text(rows, 0, 4),
+        derivation: emmaus.cell_text(rows, 0, 5),
+        definition: emmaus.cell_text(rows, 0, 6),
+        kjv_usage: emmaus.cell_text(rows, 0, 7),
+        gloss: emmaus.cell_text(rows, 0, 8),
+        morph: emmaus.cell_text(rows, 0, 9),
+        extended: emmaus.cell_text(rows, 0, 10),
+    })
+}
+
+pub fn strongs_occurrence_count(core_path: str, id: str) -> i64 needs { std.sys.Fs } {
+    let db = bsqlite.Database.open(core_path) catch { _ => return 0 }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(id)]
+    let rows = db.query_params("SELECT count(*) FROM occurrences WHERE strongs = ?", p.view_of()) catch { _ => return 0 }
+    if rows.len() == 0 {
+        return 0
+    }
+    emmaus.cell_int(rows, 0, 0)
+}
+
+pub fn strongs_occurrences(core_path: str, id: str, limit: u64) -> Vec<Occurrence> needs { std.sys.Fs } {
+    let out: Vec<Occurrence> = Vec.new<Occurrence>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(id), emmaus.int_param(limit.to_i64())]
+    let rows = db.query_params("SELECT book, chapter, verse, form, morph FROM occurrences WHERE strongs = ? ORDER BY book, chapter, verse LIMIT ?", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(Occurrence {
+            book: emmaus.cell_int(rows, i, 0),
+            chapter: emmaus.cell_int(rows, i, 1),
+            verse: emmaus.cell_int(rows, i, 2),
+            form: emmaus.cell_text(rows, i, 3),
+            morph: emmaus.cell_text(rows, i, 4),
+        })
+    }
+    out
+}
+
+/// Find Strong's entries by number, lemma, transliteration, gloss or definition.
+pub fn strongs_search(core_path: str, query: str, limit: u64) -> Vec<StrongsEntry> needs { std.sys.Fs } {
+    let out: Vec<StrongsEntry> = Vec.new<StrongsEntry>()
+    let q = query.trim()
+    if q.is_empty() {
+        return out
+    }
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let id = normalize_strongs(q)
+    let pat = like_pattern(q)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(id), emmaus.text_param(pat), emmaus.text_param(pat), emmaus.text_param(pat), emmaus.int_param(limit.to_i64())]
+    let rows = db.query_params("SELECT id, lang, lemma, translit, pronounce, derivation, definition, kjv_usage, gloss, morph, extended FROM strongs WHERE id = ? OR lemma LIKE ? ESCAPE '\\' OR translit LIKE ? ESCAPE '\\' OR gloss LIKE ? ESCAPE '\\' ORDER BY id LIMIT ?", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(StrongsEntry {
+            id: emmaus.cell_text(rows, i, 0),
+            lang: emmaus.cell_text(rows, i, 1),
+            lemma: emmaus.cell_text(rows, i, 2),
+            translit: emmaus.cell_text(rows, i, 3),
+            pronounce: emmaus.cell_text(rows, i, 4),
+            derivation: emmaus.cell_text(rows, i, 5),
+            definition: emmaus.cell_text(rows, i, 6),
+            kjv_usage: emmaus.cell_text(rows, i, 7),
+            gloss: emmaus.cell_text(rows, i, 8),
+            morph: emmaus.cell_text(rows, i, 9),
+            extended: emmaus.cell_text(rows, i, 10),
+        })
+    }
+    out
+}
+
+pub fn interlinear(core_path: str, book: i64, chapter: i64, verse: i64) -> Vec<InterlinearWord> needs { std.sys.Fs } {
+    let out: Vec<InterlinearWord> = Vec.new<InterlinearWord>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.int_param(book), emmaus.int_param(chapter), emmaus.int_param(verse)]
+    let rows = db.query_params("SELECT seq, lang, text, translit, gloss, strongs, morph FROM interlinear WHERE book = ? AND chapter = ? AND verse = ? ORDER BY seq", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(InterlinearWord {
+            seq: emmaus.cell_int(rows, i, 0),
+            lang: emmaus.cell_text(rows, i, 1),
+            text: emmaus.cell_text(rows, i, 2),
+            translit: emmaus.cell_text(rows, i, 3),
+            gloss: emmaus.cell_text(rows, i, 4),
+            strongs: emmaus.cell_text(rows, i, 5),
+            morph: emmaus.cell_text(rows, i, 6),
+        })
+    }
+    out
+}
+
+pub fn morph_expansion(core_path: str, codes: str) -> str needs { std.sys.Fs } {
+    let db = bsqlite.Database.open(core_path) catch { _ => return "" }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(codes)]
+    let rows = db.query_params("SELECT expansion FROM morph WHERE codes = ? LIMIT 1", p.view_of()) catch { _ => return "" }
+    if rows.len() == 0 {
+        return ""
+    }
+    emmaus.cell_text(rows, 0, 0)
+}
+
+pub fn dictionary_search(core_path: str, query: str, limit: u64) -> Vec<DictionaryEntry> needs { std.sys.Fs } {
+    let out: Vec<DictionaryEntry> = Vec.new<DictionaryEntry>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let q = query.trim()
+    if q.is_empty() {
+        let p: Vec<bsqlite.OwnedVal> = [emmaus.int_param(limit.to_i64())]
+        let rows = db.query_params("SELECT id, source, headword, body FROM dictionary ORDER BY headword COLLATE NOCASE, source LIMIT ?", p.view_of()) catch { _ => return out }
+        for i in 0..rows.len() {
+            out.push(DictionaryEntry {
+                id: emmaus.cell_int(rows, i, 0),
+                source: emmaus.cell_text(rows, i, 1),
+                headword: emmaus.cell_text(rows, i, 2),
+                body: emmaus.cell_text(rows, i, 3),
+            })
+        }
+        return out
+    }
+    let pat = like_pattern(q)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(pat), emmaus.int_param(limit.to_i64())]
+    let rows = db.query_params("SELECT id, source, headword, body FROM dictionary WHERE headword LIKE ? ESCAPE '\\' ORDER BY headword COLLATE NOCASE, source LIMIT ?", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(DictionaryEntry {
+            id: emmaus.cell_int(rows, i, 0),
+            source: emmaus.cell_text(rows, i, 1),
+            headword: emmaus.cell_text(rows, i, 2),
+            body: emmaus.cell_text(rows, i, 3),
+        })
+    }
+    out
+}
+
+pub fn dictionary_entry(core_path: str, id: i64) -> Option<DictionaryEntry> needs { std.sys.Fs } {
+    let db = bsqlite.Database.open(core_path) catch { _ => return .None }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.int_param(id)]
+    let rows = db.query_params("SELECT id, source, headword, body FROM dictionary WHERE id = ? LIMIT 1", p.view_of()) catch { _ => return .None }
+    if rows.len() == 0 {
+        return .None
+    }
+    .Some(DictionaryEntry {
+        id: emmaus.cell_int(rows, 0, 0),
+        source: emmaus.cell_text(rows, 0, 1),
+        headword: emmaus.cell_text(rows, 0, 2),
+        body: emmaus.cell_text(rows, 0, 3),
+    })
+}
+
+pub fn topics_search(core_path: str, query: str, limit: u64) -> Vec<TopicEntry> needs { std.sys.Fs } {
+    let out: Vec<TopicEntry> = Vec.new<TopicEntry>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let q = query.trim()
+    if q.is_empty() {
+        let p: Vec<bsqlite.OwnedVal> = [emmaus.int_param(limit.to_i64())]
+        let rows = db.query_params("SELECT id, section, subject, entry FROM topics ORDER BY subject COLLATE NOCASE, id LIMIT ?", p.view_of()) catch { _ => return out }
+        for i in 0..rows.len() {
+            out.push(TopicEntry {
+                id: emmaus.cell_int(rows, i, 0),
+                section: emmaus.cell_text(rows, i, 1),
+                subject: emmaus.cell_text(rows, i, 2),
+                entry: emmaus.cell_text(rows, i, 3),
+            })
+        }
+        return out
+    }
+    let pat = like_pattern(q)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.text_param(pat), emmaus.text_param(pat), emmaus.int_param(limit.to_i64())]
+    let rows = db.query_params("SELECT id, section, subject, entry FROM topics WHERE subject LIKE ? ESCAPE '\\' OR entry LIKE ? ESCAPE '\\' ORDER BY subject COLLATE NOCASE, id LIMIT ?", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(TopicEntry {
+            id: emmaus.cell_int(rows, i, 0),
+            section: emmaus.cell_text(rows, i, 1),
+            subject: emmaus.cell_text(rows, i, 2),
+            entry: emmaus.cell_text(rows, i, 3),
+        })
+    }
+    out
+}
+
+pub fn chapter_guide(core_path: str, book: i64, chapter: i64) -> Vec<GuideSection> needs { std.sys.Fs } {
+    let out: Vec<GuideSection> = Vec.new<GuideSection>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.int_param(book), emmaus.int_param(chapter)]
+    let rows = db.query_params("SELECT section, position, body, detail, source FROM chapter_guides WHERE book = ? AND chapter = ? ORDER BY section, position", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(GuideSection {
+            section: emmaus.cell_text(rows, i, 0),
+            position: emmaus.cell_int(rows, i, 1),
+            body: emmaus.cell_text(rows, i, 2),
+            detail: emmaus.cell_text(rows, i, 3),
+            source: emmaus.cell_text(rows, i, 4),
+        })
+    }
+    out
+}
+
+pub fn book_guide(core_path: str, book: i64) -> Vec<GuideSection> needs { std.sys.Fs } {
+    let out: Vec<GuideSection> = Vec.new<GuideSection>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let p: Vec<bsqlite.OwnedVal> = [emmaus.int_param(book)]
+    let rows = db.query_params("SELECT section, position, body, detail, source FROM book_guides WHERE book = ? ORDER BY section, position", p.view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(GuideSection {
+            section: emmaus.cell_text(rows, i, 0),
+            position: emmaus.cell_int(rows, i, 1),
+            body: emmaus.cell_text(rows, i, 2),
+            detail: emmaus.cell_text(rows, i, 3),
+            source: emmaus.cell_text(rows, i, 4),
+        })
+    }
+    out
+}
+
+pub fn guide_sources(core_path: str) -> Vec<GuideSource> needs { std.sys.Fs } {
+    let out: Vec<GuideSource> = Vec.new<GuideSource>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let rows = db.query_params("SELECT id, title, author, edition, licence, attribution, url FROM guide_sources ORDER BY id", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(GuideSource {
+            id: emmaus.cell_text(rows, i, 0),
+            title: emmaus.cell_text(rows, i, 1),
+            author: emmaus.cell_text(rows, i, 2),
+            edition: emmaus.cell_text(rows, i, 3),
+            licence: emmaus.cell_text(rows, i, 4),
+            attribution: emmaus.cell_text(rows, i, 5),
+            url: emmaus.cell_text(rows, i, 6),
+        })
+    }
+    out
+}
+
+pub fn commentary_works(core_path: str) -> Vec<str> needs { std.sys.Fs } {
+    let out: Vec<str> = Vec.new<str>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let rows = db.query_params("SELECT DISTINCT work FROM commentaries ORDER BY work", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(emmaus.cell_text(rows, i, 0))
+    }
+    out
+}
+
+pub fn dictionary_sources(core_path: str) -> Vec<str> needs { std.sys.Fs } {
+    let out: Vec<str> = Vec.new<str>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let rows = db.query_params("SELECT DISTINCT source FROM dictionary ORDER BY source", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push(emmaus.cell_text(rows, i, 0))
+    }
+    out
+}
+
+pub struct TokenWord {
+    pub text: str,
+    pub strongs: str,
+}
+
+/// Parse the KJV word-token JSON (`[{"t":"In","s":["G1722"]},...]`) into
+/// display words with their Strong's numbers. Tolerant of malformed input.
+pub fn parse_tokens(raw: str) -> Vec<TokenWord> needs { std.sys.Fs } {
+    let out: Vec<TokenWord> = Vec.new<TokenWord>()
+    let s = raw.trim()
+    if s.len() < 4 {
+        return out
+    }
+    let i: u64 = 0
+    while i < s.len() {
+        let tpos = find_from(s, r#""t":"#, i)
+        if tpos < 0 {
+            break
+        }
+        let tstart = tpos.to_u64() + 5
+        let tq = find_from(s, r#"""#, tstart)
+        if tq < 0 {
+            break
+        }
+        let tend = find_from(s, r#"""#, tq.to_u64() + 1)
+        if tend < 0 {
+            break
+        }
+        let text = s[tstart..tq.to_u64()].clone()
+        let strongs = ""
+        let after = tend.to_u64() + 1
+        let next_t = find_from(s, r#""t":"#, after)
+        let next_brace = find_from(s, "}", after)
+        let limit = s.len()
+        if next_t >= 0 && next_t.to_u64() < limit {
+            limit = next_t.to_u64()
+        }
+        if next_brace >= 0 && next_brace.to_u64() < limit {
+            limit = next_brace.to_u64()
+        }
+        let spos = find_from(s, r#""s":"#, after)
+        if spos >= 0 && spos.to_u64() < limit {
+            let bracket = find_from(s, "[", spos.to_u64())
+            if bracket >= 0 {
+                let close = find_from(s, "]", bracket.to_u64() + 1)
+                if close >= 0 {
+                    let body = s[bracket.to_u64() + 1..close.to_u64()].clone()
+                    let cleaned = body.replace(r#"""#, "").replace(" ", "")
+                    strongs = cleaned.clone()
+                }
+            }
+        }
+        if !text.is_empty() {
+            out.push(TokenWord { text: text, strongs: strongs })
+        }
+        i = tend.to_u64() + 1
+    }
+    out
+}
+
+
+fn find_from(s: str, needle: str, from: u64) -> i64 {
+    if from >= s.len() {
+        return -1
+    }
+    let tail = s[from..]
+    let idx = tail.find(needle) catch { NotFound {} => return -1 }
+    (from + idx).to_i64()
+}
+
+/// Render a word-token list as plain text (used when comparing transcripts).
+pub fn token_text(tokens: Vec<TokenWord>) -> str {
+    let out = std.bytes.Bytes.new()
+    for t in tokens {
+        out.push_str(t.text)
+    }
+    out.to_str() ?? ""
+}
+
+pub struct DailyVerse {
+    pub label: str,
+    pub text: str,
+}
+
+/// A stable verse for the calendar day, from the BSB (or fallback KJV).
+pub fn daily_verse(books: Vec<Book>, core_path: str, packs_dir: str, day_number: i64) -> Option<DailyVerse> needs { std.sys.Fs } {
+    if books.is_empty() {
+        return .None
+    }
+    // 66 books x 33k BSB verses; choose among famous/chapter starts with a
+    // deterministic walk over the books using the day number.
+    let idx = ((day_number % books.len().to_i64()) + books.len().to_i64()) % books.len().to_i64()
+    let book = books[idx.to_u64()].id
+    let ps = [23i64, 27, 34, 46, 62, 91, 103, 121, 139]
+    let ch = if book == 19 { ps[((day_number % 9 + 9) % 9).to_u64()] } else { 1 }
+    let code = if is_installed(load_translations(core_path, packs_dir), "BSB") { "BSB" } else { "KJV" }
+    let text = verse_text(core_path, packs_dir, code, book, ch, 1)
+    if text.is_empty() {
+        return .None
+    }
+    let name = book_name(books, book)
+    .Some(DailyVerse { label: "${name} ${ch}:1", text: text })
+}
+
+/// Commentary work ids with their row counts, ordered by id.
+pub fn commentary_work_counts(core_path: str) -> Vec<(str, i64)> needs { std.sys.Fs } {
+    let out: Vec<(str, i64)> = Vec.new<(str, i64)>()
+    let db = bsqlite.Database.open(core_path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+    let rows = db.query_params("SELECT work, count(*) FROM commentaries GROUP BY work ORDER BY work", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.push((emmaus.cell_text(rows, i, 0), emmaus.cell_int(rows, i, 1)))
+    }
+    out
+}

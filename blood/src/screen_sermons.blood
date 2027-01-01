@@ -1,0 +1,190 @@
+/// Sermon desk (outline builder) and during-service sermon notes.
+namespace emmaus.app
+
+fn sermon_field_labels() -> Vec<str> {
+    let out: Vec<str> = Vec.new<str>()
+    out.push("Title")
+    out.push("Series")
+    out.push("Date")
+    out.push("Reference")
+    out.push("Big idea")
+    out.push("Introduction")
+    out.push("Points")
+    out.push("Illustration")
+    out.push("Application")
+    out.push("Conclusion")
+    out.push("Prayer")
+    out.push("Notes")
+    out.push("Status")
+    out.push("Context")
+    out.push("Observation")
+    out.push("Interpretation")
+    out.push("Fallen condition")
+    out.push("Christ connection")
+    out.push("Audience")
+    out.push("Response")
+    out
+}
+
+fn sermon_field_value(d: emmaus.user.SermonRow, idx: i64) -> str {
+    if idx == 0 { return d.title.clone() }
+    if idx == 1 { return d.series.clone() }
+    if idx == 2 { return d.date_iso.clone() }
+    if idx == 3 { return d.reference.clone() }
+    if idx == 4 { return d.big_idea.clone() }
+    if idx == 5 { return d.introduction.clone() }
+    if idx == 6 { return d.points.clone() }
+    if idx == 7 { return d.illustration.clone() }
+    if idx == 8 { return d.application.clone() }
+    if idx == 9 { return d.conclusion.clone() }
+    if idx == 10 { return d.prayer.clone() }
+    if idx == 11 { return d.notes.clone() }
+    if idx == 12 { return d.status.clone() }
+    if idx == 13 { return d.context.clone() }
+    if idx == 14 { return d.observation.clone() }
+    if idx == 15 { return d.interpretation.clone() }
+    if idx == 16 { return d.fallen_condition.clone() }
+    if idx == 17 { return d.christ_connection.clone() }
+    if idx == 18 { return d.audience.clone() }
+    d.response.clone()
+}
+
+pub fn draw_sermons(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("sm-title", "Sermons", h1(mut v, pal))
+    v.text("sm-sub", "A study desk for preparing sermons: context, observation, interpretation and application, with your outline kept locally.", muted(mut v, pal, 13.5))
+    if s.sermons.editing {
+        v.row("sm-tools", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            primary_action(mut v, "sm-save", "Save sermon", .SermonSave, pal)
+            action(mut v, "sm-back", "← All sermons", .SermonList, pal)
+            action(mut v, "sm-delete", "Delete", .SermonDelete, pal)
+        }
+        let labels = sermon_field_labels()
+        let card_st = card(mut v, pal, 18.0)
+        v.col("sm-editor", ui.Box { style: card_st, gap: 10.0 }) { mut v =>
+            let cur = if s.sermons.draft.title.is_empty() { "Untitled sermon" } else { s.sermons.draft.title.clone() }
+            v.text("sm-editing-title", cur, h2(mut v, pal))
+            for i in 0..labels.len() {
+                let label = labels[i]
+                let l_st = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+                v.col("sm-field-${i}", ui.Box { gap: 3.0 }) { mut v =>
+                    v.text("l", label, l_st)
+                    v.field("sm-f-${i}", label, sermon_field_value(s.sermons.draft, i.to_i64()), input_spec(mut v, pal, .Fill)) { move t => .SermonField(i.to_i64(), t) }
+                }
+            }
+            v.text("sm-tip", "Fields are kept as plain text here; the outline, notes and study fields are all saved together in your local user.db.", muted(mut v, pal, 11.5))
+        }
+        return
+    }
+    v.row("sm-list-tools", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+        primary_action(mut v, "sm-new", "New sermon", .SermonNew, pal)
+        action(mut v, "sm-open-reader", "Open reader", .Nav(.Read), pal)
+    }
+    if s.user.sermons.len() == 0 {
+        let st = card(mut v, pal, 18.0)
+        v.col("sm-empty", ui.Box { style: st, gap: 6.0 }) { mut v =>
+            v.text("sm-empty-h", "No sermons yet", h3(mut v, pal))
+            v.text("sm-empty-b", "Start from a blank outline and work through the passage: context, observation, interpretation, fallen condition, Christ connection, audience and response — plus the big idea and application.", muted(mut v, pal, 13.5))
+        }
+        return
+    }
+    for i in 0..s.user.sermons.len() {
+        let x = s.user.sermons[i]
+        let st = v.style(ui.Style.plain()
+            .with_bg(pal.card)
+            .with_border(1.0, pal.border)
+            .with_radius(12.0)
+            .with_pad(ui.Insets.all(13.0))
+            .with_hover_bg(pal.selection))
+        v.col_ix(i, ui.Box { style: st, gap: 4.0 }) { mut v =>
+            v.on_click(.SermonSelect(x.id.clone()))
+            v.row("sm-row-head", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                let ts = v.style(ui.Style.plain().with_font(ui.Font.sized(16.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                v.text("sm-row-title", if x.title.is_empty() { "Untitled sermon" } else { x.title.clone() }, ts)
+                if !x.reference.is_empty() {
+                    v.text("sm-row-ref", x.reference.clone(), v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(pal.accent)))
+                }
+                v.spacer("grow", .Fill, .Hug)
+                pill(mut v, "sm-row-status", std.text.ascii_upper_str(if x.status.is_empty() { "draft".clone() } else { x.status.clone() }), pal.selection, pal.accent)
+            }
+            v.text("sm-row-meta", "${x.series}${if x.series.is_empty() { "" } else { " · " }}${x.date_iso}${if x.big_idea.is_empty() { "" } else { " · ${clip_text(x.big_idea.clone(), 100)}" }}", muted(mut v, pal, 12.5))
+            action(mut v, "sm-row-open", "Open outline →", .SermonSelect(x.id.clone()), pal)
+        }
+    }
+}
+
+fn sn_field_labels() -> Vec<str> {
+    let out: Vec<str> = Vec.new<str>()
+    out.push("Title")
+    out.push("Series")
+    out.push("Preacher")
+    out.push("Church")
+    out.push("Date")
+    out.push("Notes")
+    out
+}
+
+fn sn_field_value(d: emmaus.user.SermonNoteRow, idx: i64) -> str {
+    if idx == 0 { return d.title.clone() }
+    if idx == 1 { return d.series.clone() }
+    if idx == 2 { return d.preacher.clone() }
+    if idx == 3 { return d.church.clone() }
+    if idx == 4 { return d.date_iso.clone() }
+    d.body.clone()
+}
+
+pub fn draw_sermon_notes(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("sn-title", "Sermon notes", h1(mut v, pal))
+    v.text("sn-sub", "Notes taken while you listen: title, preacher, series and the message — kept on this device.", muted(mut v, pal, 13.5))
+    if s.sermon_notes.editing {
+        v.row("sn-tools", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            primary_action(mut v, "sn-save", "Save note", .SnSave, pal)
+            action(mut v, "sn-back", "← All notes", .SnList, pal)
+            action(mut v, "sn-delete", "Delete", .SnDelete, pal)
+        }
+        let labels = sn_field_labels()
+        let card_st = card(mut v, pal, 18.0)
+        v.col("sn-editor", ui.Box { style: card_st, gap: 10.0 }) { mut v =>
+            let cur = if s.sermon_notes.draft.title.is_empty() { "Untitled sermon note" } else { s.sermon_notes.draft.title.clone() }
+            v.text("sn-editing-title", cur, h2(mut v, pal))
+            for i in 0..labels.len() {
+                let label = labels[i]
+                let l_st = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+                v.col("sn-field-${i}", ui.Box { gap: 3.0 }) { mut v =>
+                    v.text("l", label, l_st)
+                    v.field("sn-f-${i}", label, sn_field_value(s.sermon_notes.draft, i.to_i64()), input_spec(mut v, pal, .Fill)) { move t => .SnField(i.to_i64(), t) }
+                }
+            }
+            v.text("sn-tip", "Tip: notes are kept locally in user.db; nothing is uploaded or shared.", muted(mut v, pal, 11.5))
+        }
+        return
+    }
+    v.row("sn-list-tools", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+        primary_action(mut v, "sn-new", "New sermon note", .SnNew, pal)
+        action(mut v, "sn-open-reader", "Open reader", .Nav(.Read), pal)
+    }
+    if s.user.sermon_notes.len() == 0 {
+        let st = card(mut v, pal, 18.0)
+        v.col("sn-empty", ui.Box { style: st, gap: 6.0 }) { mut v =>
+            v.text("sn-empty-h", "No sermon notes yet", h3(mut v, pal))
+            v.text("sn-empty-b", "Start a note before the service begins; fill in the preacher and series, then write what you hear. Notes stay in your local user.db.", muted(mut v, pal, 13.5))
+        }
+        return
+    }
+    for i in 0..s.user.sermon_notes.len() {
+        let x = s.user.sermon_notes[i]
+        let st = v.style(ui.Style.plain()
+            .with_bg(pal.card)
+            .with_border(1.0, pal.border)
+            .with_radius(12.0)
+            .with_pad(ui.Insets.all(13.0))
+            .with_hover_bg(pal.selection))
+        v.col_ix(i, ui.Box { style: st, gap: 4.0 }) { mut v =>
+            v.on_click(.SnSelect(x.id.clone()))
+            let ts = v.style(ui.Style.plain().with_font(ui.Font.sized(16.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            v.text("sn-row-title", if x.title.is_empty() { "Untitled sermon note" } else { x.title.clone() }, ts)
+            v.text("sn-row-meta", "${x.preacher}${if x.church.is_empty() { "" } else { " · ${x.church}" }} · ${x.date_iso}", muted(mut v, pal, 12.5))
+            v.text("sn-row-body", clip_text(x.body.clone(), 220), body(mut v, pal, 13.5))
+            action(mut v, "sn-row-open", "Open note →", .SnSelect(x.id.clone()), pal)
+        }
+    }
+}

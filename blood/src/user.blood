@@ -1,0 +1,886 @@
+/// Local personal data for the Blood desktop app.
+///
+/// Uses the same SQLite schema and file location as the macOS app
+/// (`~/Library/Application Support/Emmaus/user.db` on macOS,
+/// `~/.local/share/Emmaus/user.db` on Linux), so notes, highlights,
+/// bookmarks, history, plan progress, memory verses and the reading log carry
+/// straight across. Sermon desk tables are Blood-only additions
+/// (`blood_sermons`, `blood_sermon_notes`). Nothing leaves the machine.
+namespace emmaus.user
+
+pub struct NoteRow {
+    pub book: i64,
+    pub chapter: i64,
+    pub verse: i64,
+    pub body: str,
+    pub created: f64,
+    pub updated: f64,
+}
+
+pub struct HighlightRow {
+    pub book: i64,
+    pub chapter: i64,
+    pub verse: i64,
+    pub color: i64,
+}
+
+pub struct BookmarkRow {
+    pub book: i64,
+    pub chapter: i64,
+    pub verse: i64,
+    pub created: f64,
+}
+
+pub struct HistoryRow {
+    pub book: i64,
+    pub chapter: i64,
+    pub last_read: f64,
+    pub reads: i64,
+}
+
+pub struct TagRow {
+    pub book: i64,
+    pub chapter: i64,
+    pub verse: i64,
+    pub tag: str,
+}
+
+pub struct SettingRow {
+    pub key: str,
+    pub value: str,
+}
+
+pub struct PlanDoneRow {
+    pub plan: str,
+    pub day: i64,
+    pub completed: f64,
+}
+
+pub struct ActivityRow {
+    pub day: str,
+    pub last: f64,
+}
+
+pub struct SearchHistoryRow {
+    pub query: str,
+    pub last_used: f64,
+}
+
+pub struct MemoryRow {
+    pub key: str,
+    pub book: i64,
+    pub chapter: i64,
+    pub verse: i64,
+    pub end_verse: i64,
+    pub translation: str,
+    pub added: f64,
+    pub due: str,
+    pub interval_days: i64,
+    pub reps: i64,
+    pub lapses: i64,
+    pub last_reviewed: str,
+}
+
+pub struct ReviewDayRow {
+    pub day: str,
+    pub reviewed: f64,
+}
+
+pub struct ReadingLogRow {
+    pub date: str,
+    pub book: i64,
+    pub chapter: i64,
+    pub source: str,
+    pub added: f64,
+}
+
+pub struct PathStopRow {
+    pub path: str,
+    pub stop: i64,
+    pub completed: f64,
+}
+
+pub struct MilestoneRow {
+    pub id: str,
+    pub earned_at: f64,
+    pub seen: bool,
+}
+
+pub struct UsedTranslationRow {
+    pub code: str,
+    pub used: f64,
+}
+
+pub struct EventRow {
+    pub name: str,
+    pub count: i64,
+}
+
+pub struct SermonRow {
+    pub id: str,
+    pub title: str,
+    pub series: str,
+    pub date_iso: str,
+    pub reference: str,
+    pub big_idea: str,
+    pub introduction: str,
+    pub points: str,
+    pub illustration: str,
+    pub application: str,
+    pub conclusion: str,
+    pub prayer: str,
+    pub notes: str,
+    pub status: str,
+    pub updated: f64,
+    pub context: str,
+    pub observation: str,
+    pub interpretation: str,
+    pub fallen_condition: str,
+    pub christ_connection: str,
+    pub audience: str,
+    pub response: str,
+}
+
+pub struct SermonNoteRow {
+    pub id: str,
+    pub title: str,
+    pub series: str,
+    pub preacher: str,
+    pub church: str,
+    pub date_iso: str,
+    pub body: str,
+    pub updated: f64,
+}
+
+pub struct UserState {
+    pub notes: Vec<NoteRow>,
+    pub highlights: Vec<HighlightRow>,
+    pub bookmarks: Vec<BookmarkRow>,
+    pub history: Vec<HistoryRow>,
+    pub tags: Vec<TagRow>,
+    pub settings: Vec<SettingRow>,
+    pub plan_progress: Vec<PlanDoneRow>,
+    pub activity_days: Vec<ActivityRow>,
+    pub search_history: Vec<SearchHistoryRow>,
+    pub memory_verses: Vec<MemoryRow>,
+    pub memory_review_days: Vec<ReviewDayRow>,
+    pub reading_log: Vec<ReadingLogRow>,
+    pub path_progress: Vec<PathStopRow>,
+    pub milestones: Vec<MilestoneRow>,
+    pub used_translations: Vec<UsedTranslationRow>,
+    pub events: Vec<EventRow>,
+    pub sermons: Vec<SermonRow>,
+    pub sermon_notes: Vec<SermonNoteRow>,
+}
+
+pub fn empty_user() -> UserState {
+    UserState {
+        notes: Vec.new<NoteRow>(),
+        highlights: Vec.new<HighlightRow>(),
+        bookmarks: Vec.new<BookmarkRow>(),
+        history: Vec.new<HistoryRow>(),
+        tags: Vec.new<TagRow>(),
+        settings: Vec.new<SettingRow>(),
+        plan_progress: Vec.new<PlanDoneRow>(),
+        activity_days: Vec.new<ActivityRow>(),
+        search_history: Vec.new<SearchHistoryRow>(),
+        memory_verses: Vec.new<MemoryRow>(),
+        memory_review_days: Vec.new<ReviewDayRow>(),
+        reading_log: Vec.new<ReadingLogRow>(),
+        path_progress: Vec.new<PathStopRow>(),
+        milestones: Vec.new<MilestoneRow>(),
+        used_translations: Vec.new<UsedTranslationRow>(),
+        events: Vec.new<EventRow>(),
+        sermons: Vec.new<SermonRow>(),
+        sermon_notes: Vec.new<SermonNoteRow>(),
+    }
+}
+
+// ---------------------------------------------------------------- time helpers
+
+pub fn real_param(x: f64) -> bsqlite.OwnedVal {
+    bsqlite.OwnedVal.Real(x)
+}
+
+pub fn now_secs() -> f64 needs { std.sys.Clock } {
+    (std.time.wall_ns() / 1000000i64).to_f64() / 1000.0
+}
+
+pub fn today_day() -> i64 needs { std.sys.Clock } {
+    let ns = std.time.wall_ns()
+    if ns >= 0 {
+        ns / 86400000000000i64
+    } else {
+        (ns - 86399999999999i64) / 86400000000000i64
+    }
+}
+
+/// Days since 1970-01-01 for a civil date (Howard Hinnant's algorithm).
+pub fn days_from_civil(wy: i64, wm: i64, wd: i64) -> i64 {
+    let y = if wm <= 2 { wy - 1 } else { wy }
+    let era = if y >= 0 { y } else { y - 399 } / 400
+    let yoe = y - era * 400
+    let mp = if wm > 2 { wm - 3 } else { wm + 9 }
+    let doy = (153 * mp + 2) / 5 + wd - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    era * 146097 + doe - 719468
+}
+
+pub fn civil_from_days(z: i64) -> (i64, i64, i64) {
+    let z2 = z + 719468
+    let era = if z2 >= 0 { z2 } else { z2 - 146096 } / 146097
+    let doe = z2 - era * 146097
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+    let y = yoe + era * 400
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+    let mp = (5 * doy + 2) / 153
+    let d = doy - (153 * mp + 2) / 5 + 1
+    let m = if mp < 10 { mp + 3 } else { mp - 9 }
+    (if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+fn pad2(n: i64) -> str {
+    if n < 10 { "0${n}" } else { "${n}" }
+}
+
+pub fn date_str(day: i64) -> str {
+    let (y, m, d) = civil_from_days(day)
+    let ys = if y < 0 { "-${-y}" } else { "${y}" }
+    "${ys}-${pad2(m)}-${pad2(d)}"
+}
+
+pub fn parse_date(raw: str) -> i64 {
+    let s = raw.trim()
+    if s.len() != 10 {
+        return -1
+    }
+    let y = std.num.parse_i64(s[0..4]) ?? -99999
+    let m = std.num.parse_i64(s[5..7]) ?? -1
+    let d = std.num.parse_i64(s[8..10]) ?? -1
+    if y == -99999 || m < 1 || m > 12 || d < 1 || d > 31 {
+        return -1
+    }
+    days_from_civil(y, m, d)
+}
+
+/// 0 = Monday ... 6 = Sunday.
+pub fn weekday_monday0(day: i64) -> i64 {
+    ((day + 3) % 7 + 7) % 7
+}
+
+/// "Fri 1 Jan 2027" style short label.
+pub fn pretty_date(day: i64) -> str {
+    let names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    let (y, m, d) = civil_from_days(day)
+    let w = weekday_monday0(day)
+    "${names[w.to_u64()]} ${d} ${months[(m - 1).to_u64()]} ${y}"
+}
+
+// ---------------------------------------------------------------- schema
+
+fn schema_statements() -> Vec<str> {
+    let out: Vec<str> = Vec.new<str>()
+    out.push("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT, book INT, chapter INT, verse INT, body TEXT, created REAL, updated REAL, UNIQUE(book, chapter, verse))")
+    out.push("CREATE TABLE IF NOT EXISTS highlights(book INT, chapter INT, verse INT, color INT, created REAL, PRIMARY KEY(book, chapter, verse))")
+    out.push("CREATE TABLE IF NOT EXISTS bookmarks(book INT, chapter INT, verse INT, created REAL, PRIMARY KEY(book, chapter, verse))")
+    out.push("CREATE TABLE IF NOT EXISTS history(book INT, chapter INT, last_read REAL, reads INT, PRIMARY KEY(book, chapter))")
+    out.push("CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT)")
+    out.push("CREATE TABLE IF NOT EXISTS plan_progress(plan TEXT, day INT, completed REAL, PRIMARY KEY(plan, day))")
+    out.push("CREATE TABLE IF NOT EXISTS activity_days(day TEXT PRIMARY KEY, last REAL)")
+    out.push("CREATE TABLE IF NOT EXISTS search_history(query TEXT PRIMARY KEY, last_used REAL)")
+    out.push("CREATE TABLE IF NOT EXISTS note_tags(book INT, chapter INT, verse INT, tag TEXT, PRIMARY KEY(book, chapter, verse, tag))")
+    out.push("CREATE TABLE IF NOT EXISTS milestones(id TEXT PRIMARY KEY, earned_at REAL, seen INT DEFAULT 0)")
+    out.push("CREATE TABLE IF NOT EXISTS path_progress(path TEXT, stop INT, completed REAL, PRIMARY KEY(path, stop))")
+    out.push("CREATE TABLE IF NOT EXISTS used_translations(code TEXT PRIMARY KEY, used REAL)")
+    out.push("CREATE TABLE IF NOT EXISTS events(name TEXT PRIMARY KEY, count INT)")
+    out.push("CREATE TABLE IF NOT EXISTS memory_verses(key TEXT PRIMARY KEY, book INT, chapter INT, verse INT, end_verse INT, translation TEXT, added REAL, due TEXT, interval_days INT, reps INT, lapses INT, last_reviewed TEXT)")
+    out.push("CREATE TABLE IF NOT EXISTS memory_review_days(day TEXT PRIMARY KEY, reviewed REAL)")
+    out.push("CREATE TABLE IF NOT EXISTS reading_log(date TEXT, book INT, chapter INT, source TEXT, added REAL, PRIMARY KEY(date, book, chapter))")
+    out.push("CREATE TABLE IF NOT EXISTS blood_sermons(id TEXT PRIMARY KEY, title TEXT, series TEXT, date_iso TEXT, reference TEXT, big_idea TEXT, introduction TEXT, points TEXT, illustration TEXT, application TEXT, conclusion TEXT, prayer TEXT, notes TEXT, status TEXT, updated REAL, context TEXT, observation TEXT, interpretation TEXT, fallen_condition TEXT, christ_connection TEXT, audience TEXT, response TEXT)")
+    out.push("CREATE TABLE IF NOT EXISTS blood_sermon_notes(id TEXT PRIMARY KEY, title TEXT, series TEXT, preacher TEXT, church TEXT, date_iso TEXT, body TEXT, updated REAL)")
+    out
+}
+
+pub fn init_schema(path: str) -> bool needs { std.sys.Fs } {
+    let db = bsqlite.Database.open_rw(path) catch { _ => return false }
+    defer bsqlite.Database.close(move db)
+    let stmts = schema_statements()
+    for stmt in stmts {
+        let _ = db.exec(stmt) catch { _ => return false }
+    }
+    true
+}
+
+pub fn default_data_dir() -> str needs { std.sys.Env, std.sys.Fs } {
+    if std.sys.Env.var("EMMAUS_HOME") is .Some(p) {
+        let t = p.trim()
+        if !t.is_empty() {
+            return t.clone()
+        }
+    }
+    let home = std.sys.Env.var("HOME") ?? ""
+    let mac = "${home}/Library/Application Support/Emmaus"
+    if std.sys.Fs.exists(mac) catch { _ => false } {
+        return mac
+    }
+    if std.sys.Env.var("XDG_DATA_HOME") is .Some(xdg) {
+        let t = xdg.trim()
+        if !t.is_empty() {
+            return "${t}/Emmaus"
+        }
+    }
+    if std.sys.Fs.exists("${home}/Library") catch { _ => false } {
+        mac
+    } else {
+        "${home}/.local/share/Emmaus"
+    }
+}
+
+// ---------------------------------------------------------------- load
+
+fn cell_text(rows: bsqlite.RowSet, row: u64, col: u64) -> str {
+    emmaus.cell_text(rows, row, col)
+}
+
+fn cell_int(rows: bsqlite.RowSet, row: u64, col: u64) -> i64 {
+    emmaus.cell_int(rows, row, col)
+}
+
+fn cell_f64(rows: bsqlite.RowSet, row: u64, col: u64) -> f64 {
+    if rows.cell(row, col) is .Some(v) {
+        if v is .Real(x) {
+            return x
+        }
+        if v is .Int(n) {
+            return n.to_f64()
+        }
+    }
+    0.0
+}
+
+pub fn load_user(path: str) -> UserState needs { std.sys.Fs } {
+    let out = empty_user()
+    let db = bsqlite.Database.open_rw(path) catch { _ => return out }
+    defer bsqlite.Database.close(move db)
+
+    let rows = db.query_params("SELECT book, chapter, verse, body, created, updated FROM notes ORDER BY updated DESC", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.notes.push(NoteRow {
+            book: cell_int(rows, i, 0), chapter: cell_int(rows, i, 1), verse: cell_int(rows, i, 2),
+            body: cell_text(rows, i, 3), created: cell_f64(rows, i, 4), updated: cell_f64(rows, i, 5),
+        })
+    }
+
+    let rows = db.query_params("SELECT book, chapter, verse, color FROM highlights ORDER BY book, chapter, verse", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.highlights.push(HighlightRow { book: cell_int(rows, i, 0), chapter: cell_int(rows, i, 1), verse: cell_int(rows, i, 2), color: cell_int(rows, i, 3) })
+    }
+
+    let rows = db.query_params("SELECT book, chapter, verse, created FROM bookmarks ORDER BY book, chapter, verse", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.bookmarks.push(BookmarkRow { book: cell_int(rows, i, 0), chapter: cell_int(rows, i, 1), verse: cell_int(rows, i, 2), created: cell_f64(rows, i, 3) })
+    }
+
+    let rows = db.query_params("SELECT book, chapter, last_read, reads FROM history ORDER BY last_read DESC", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.history.push(HistoryRow { book: cell_int(rows, i, 0), chapter: cell_int(rows, i, 1), last_read: cell_f64(rows, i, 2), reads: cell_int(rows, i, 3) })
+    }
+
+    let rows = db.query_params("SELECT book, chapter, verse, tag FROM note_tags ORDER BY tag", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.tags.push(TagRow { book: cell_int(rows, i, 0), chapter: cell_int(rows, i, 1), verse: cell_int(rows, i, 2), tag: cell_text(rows, i, 3) })
+    }
+
+    let rows = db.query_params("SELECT key, value FROM settings", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.settings.push(SettingRow { key: cell_text(rows, i, 0), value: cell_text(rows, i, 1) })
+    }
+
+    let rows = db.query_params("SELECT plan, day, completed FROM plan_progress", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.plan_progress.push(PlanDoneRow { plan: cell_text(rows, i, 0), day: cell_int(rows, i, 1), completed: cell_f64(rows, i, 2) })
+    }
+
+    let rows = db.query_params("SELECT day, last FROM activity_days ORDER BY day", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.activity_days.push(ActivityRow { day: cell_text(rows, i, 0), last: cell_f64(rows, i, 1) })
+    }
+
+    let rows = db.query_params("SELECT query, last_used FROM search_history ORDER BY last_used DESC", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.search_history.push(SearchHistoryRow { query: cell_text(rows, i, 0), last_used: cell_f64(rows, i, 1) })
+    }
+
+    let rows = db.query_params("SELECT key, book, chapter, verse, end_verse, translation, added, due, interval_days, reps, lapses, last_reviewed FROM memory_verses ORDER BY due, book, chapter, verse", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.memory_verses.push(MemoryRow {
+            key: cell_text(rows, i, 0), book: cell_int(rows, i, 1), chapter: cell_int(rows, i, 2), verse: cell_int(rows, i, 3),
+            end_verse: cell_int(rows, i, 4), translation: cell_text(rows, i, 5), added: cell_f64(rows, i, 6), due: cell_text(rows, i, 7),
+            interval_days: cell_int(rows, i, 8), reps: cell_int(rows, i, 9), lapses: cell_int(rows, i, 10), last_reviewed: cell_text(rows, i, 11),
+        })
+    }
+
+    let rows = db.query_params("SELECT day, reviewed FROM memory_review_days ORDER BY day", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.memory_review_days.push(ReviewDayRow { day: cell_text(rows, i, 0), reviewed: cell_f64(rows, i, 1) })
+    }
+
+    let rows = db.query_params("SELECT date, book, chapter, source, added FROM reading_log ORDER BY date, book, chapter", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.reading_log.push(ReadingLogRow { date: cell_text(rows, i, 0), book: cell_int(rows, i, 1), chapter: cell_int(rows, i, 2), source: cell_text(rows, i, 3), added: cell_f64(rows, i, 4) })
+    }
+
+    let rows = db.query_params("SELECT path, stop, completed FROM path_progress", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.path_progress.push(PathStopRow { path: cell_text(rows, i, 0), stop: cell_int(rows, i, 1), completed: cell_f64(rows, i, 2) })
+    }
+
+    let rows = db.query_params("SELECT id, earned_at, seen FROM milestones", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.milestones.push(MilestoneRow { id: cell_text(rows, i, 0), earned_at: cell_f64(rows, i, 1), seen: cell_int(rows, i, 2) == 1 })
+    }
+
+    let rows = db.query_params("SELECT code, used FROM used_translations", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.used_translations.push(UsedTranslationRow { code: cell_text(rows, i, 0), used: cell_f64(rows, i, 1) })
+    }
+
+    let rows = db.query_params("SELECT name, count FROM events", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.events.push(EventRow { name: cell_text(rows, i, 0), count: cell_int(rows, i, 1) })
+    }
+
+    let rows = db.query_params("SELECT id, title, series, date_iso, reference, big_idea, introduction, points, illustration, application, conclusion, prayer, notes, status, updated, context, observation, interpretation, fallen_condition, christ_connection, audience, response FROM blood_sermons ORDER BY updated DESC", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.sermons.push(SermonRow {
+            id: cell_text(rows, i, 0), title: cell_text(rows, i, 1), series: cell_text(rows, i, 2), date_iso: cell_text(rows, i, 3),
+            reference: cell_text(rows, i, 4), big_idea: cell_text(rows, i, 5), introduction: cell_text(rows, i, 6), points: cell_text(rows, i, 7),
+            illustration: cell_text(rows, i, 8), application: cell_text(rows, i, 9), conclusion: cell_text(rows, i, 10), prayer: cell_text(rows, i, 11),
+            notes: cell_text(rows, i, 12), status: cell_text(rows, i, 13), updated: cell_f64(rows, i, 14), context: cell_text(rows, i, 15),
+            observation: cell_text(rows, i, 16), interpretation: cell_text(rows, i, 17), fallen_condition: cell_text(rows, i, 18),
+            christ_connection: cell_text(rows, i, 19), audience: cell_text(rows, i, 20), response: cell_text(rows, i, 21),
+        })
+    }
+
+    let rows = db.query_params("SELECT id, title, series, preacher, church, date_iso, body, updated FROM blood_sermon_notes ORDER BY updated DESC", Vec.new<bsqlite.OwnedVal>().view_of()) catch { _ => return out }
+    for i in 0..rows.len() {
+        out.sermon_notes.push(SermonNoteRow {
+            id: cell_text(rows, i, 0), title: cell_text(rows, i, 1), series: cell_text(rows, i, 2), preacher: cell_text(rows, i, 3),
+            church: cell_text(rows, i, 4), date_iso: cell_text(rows, i, 5), body: cell_text(rows, i, 6), updated: cell_f64(rows, i, 7),
+        })
+    }
+    out
+}
+
+// ---------------------------------------------------------------- direct lookups
+
+pub fn get_setting(user: UserState, key: str) -> Option<str> {
+    for r in user.settings {
+        if r.key == key {
+            return .Some(r.value.clone())
+        }
+    }
+    .None
+}
+
+pub fn find_note(user: UserState, book: i64, chapter: i64, verse: i64) -> Option<NoteRow> {
+    for n in user.notes {
+        if n.book == book && n.chapter == chapter && n.verse == verse {
+            return .Some(n.clone())
+        }
+    }
+    .None
+}
+
+pub fn highlight_color(user: UserState, book: i64, chapter: i64, verse: i64) -> i64 {
+    for h in user.highlights {
+        if h.book == book && h.chapter == chapter && h.verse == verse {
+            return h.color
+        }
+    }
+    -1
+}
+
+pub fn is_bookmarked(user: UserState, book: i64, chapter: i64, verse: i64) -> bool {
+    for b in user.bookmarks {
+        if b.book == book && b.chapter == chapter && b.verse == verse {
+            return true
+        }
+    }
+    false
+}
+
+pub fn is_plan_done(user: UserState, plan: str, day: i64) -> bool {
+    for p in user.plan_progress {
+        if p.plan == plan && p.day == day {
+            return true
+        }
+    }
+    false
+}
+
+pub fn plan_done_count(user: UserState, plan: str) -> i64 {
+    let n: i64 = 0
+    for p in user.plan_progress {
+        if p.plan == plan {
+            n += 1
+        }
+    }
+    n
+}
+
+pub fn has_activity(user: UserState, day: str) -> bool {
+    for a in user.activity_days {
+        if a.day == day {
+            return true
+        }
+    }
+    false
+}
+
+pub fn has_read_log_today(user: UserState, date: str, book: i64, chapter: i64) -> bool {
+    for r in user.reading_log {
+        if r.date == date && r.book == book && r.chapter == chapter {
+            return true
+        }
+    }
+    false
+}
+
+pub fn has_review_day(user: UserState, day: str) -> bool {
+    for r in user.memory_review_days {
+        if r.day == day {
+            return true
+        }
+    }
+    false
+}
+
+pub fn is_path_stop_done(user: UserState, path: str, stop: i64) -> bool {
+    for p in user.path_progress {
+        if p.path == path && p.stop == stop {
+            return true
+        }
+    }
+    false
+}
+
+pub fn path_done_count(user: UserState, path: str) -> i64 {
+    let n: i64 = 0
+    for p in user.path_progress {
+        if p.path == path {
+            n += 1
+        }
+    }
+    n
+}
+
+pub fn find_memory(user: UserState, key: str) -> Option<MemoryRow> {
+    for m in user.memory_verses {
+        if m.key == key {
+            return .Some(m.clone())
+        }
+    }
+    .None
+}
+
+/// Current reading streak ending today (or yesterday) from activity days.
+pub fn current_streak(user: UserState, today: i64) -> i64 {
+    let streak: i64 = 0
+    let day = today
+    if !has_activity(user, date_str(day)) {
+        day -= 1
+    }
+    while has_activity(user, date_str(day)) {
+        streak += 1
+        day -= 1
+    }
+    streak
+}
+
+pub fn best_streak(user: UserState) -> i64 {
+    let days: Vec<i64> = Vec.new<i64>()
+    for a in user.activity_days {
+        let d = parse_date(a.day)
+        if d >= 0 {
+            days.push(d)
+        }
+    }
+    days.sort()
+    let best: i64 = 0
+    let run: i64 = 0
+    let prev: i64 = -999999
+    for d in days {
+        if d == prev {
+            continue
+        }
+        if d == prev + 1 {
+            run += 1
+        } else {
+            run = 1
+        }
+        if run > best {
+            best = run
+        }
+        prev = d
+    }
+    best
+}
+
+// ---------------------------------------------------------------- writes
+
+/// Turn a returned writer into a boolean after a best-effort statement.
+fn write1(path: str, sql: str, params: Vec<bsqlite.OwnedVal>) -> bool needs { std.sys.Fs } {
+    let db = bsqlite.Database.open_rw(path) catch { _ => return false }
+    defer bsqlite.Database.close(move db)
+    let _ = db.exec_params(sql, params.view_of()) catch { _ => return false }
+    true
+}
+
+pub fn write_setting(path: str, key: str, value: str) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(key), bsqlite.OwnedVal.text(value)]
+    write1(path, "INSERT OR REPLACE INTO settings(key, value) VALUES (?, ?)", p)
+}
+
+pub fn write_note(path: str, book: i64, chapter: i64, verse: i64, body: str, created: f64) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [
+        bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), bsqlite.OwnedVal.Int(verse),
+        bsqlite.OwnedVal.text(body), real_param(created), real_param(now_secs()),
+    ]
+    write1(path, "INSERT INTO notes(book, chapter, verse, body, created, updated) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(book, chapter, verse) DO UPDATE SET body = excluded.body, updated = excluded.updated", p)
+}
+
+pub fn delete_note(path: str, book: i64, chapter: i64, verse: i64) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), bsqlite.OwnedVal.Int(verse)]
+    write1(path, "DELETE FROM notes WHERE book = ? AND chapter = ? AND verse = ?", p)
+}
+
+pub fn write_highlight(path: str, book: i64, chapter: i64, verse: i64, color: i64) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), bsqlite.OwnedVal.Int(verse), bsqlite.OwnedVal.Int(color), real_param(now_secs())]
+    write1(path, "INSERT OR REPLACE INTO highlights(book, chapter, verse, color, created) VALUES (?, ?, ?, ?, ?)", p)
+}
+
+pub fn delete_highlight(path: str, book: i64, chapter: i64, verse: i64) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), bsqlite.OwnedVal.Int(verse)]
+    write1(path, "DELETE FROM highlights WHERE book = ? AND chapter = ? AND verse = ?", p)
+}
+
+pub fn write_bookmark(path: str, book: i64, chapter: i64, verse: i64) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), bsqlite.OwnedVal.Int(verse), real_param(now_secs())]
+    write1(path, "INSERT OR REPLACE INTO bookmarks(book, chapter, verse, created) VALUES (?, ?, ?, ?)", p)
+}
+
+pub fn delete_bookmark(path: str, book: i64, chapter: i64, verse: i64) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), bsqlite.OwnedVal.Int(verse)]
+    write1(path, "DELETE FROM bookmarks WHERE book = ? AND chapter = ? AND verse = ?", p)
+}
+
+pub fn write_tag(path: str, book: i64, chapter: i64, verse: i64, tag: str) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), bsqlite.OwnedVal.Int(verse), bsqlite.OwnedVal.text(tag)]
+    write1(path, "INSERT OR IGNORE INTO note_tags(book, chapter, verse, tag) VALUES (?, ?, ?, ?)", p)
+}
+
+pub fn delete_tag(path: str, book: i64, chapter: i64, verse: i64, tag: str) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), bsqlite.OwnedVal.Int(verse), bsqlite.OwnedVal.text(tag)]
+    write1(path, "DELETE FROM note_tags WHERE book = ? AND chapter = ? AND verse = ? AND tag = ?", p)
+}
+
+/// Upsert reading history for a chapter and return the new read count.
+pub fn record_history(path: str, book: i64, chapter: i64) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), real_param(now_secs())]
+    write1(path, "INSERT INTO history(book, chapter, last_read, reads) VALUES (?, ?, ?, 1) ON CONFLICT(book, chapter) DO UPDATE SET last_read = excluded.last_read, reads = reads + 1", p)
+}
+
+pub fn write_plan_day(path: str, plan: str, day: i64, done: bool) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    if done {
+        let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(plan), bsqlite.OwnedVal.Int(day), real_param(now_secs())]
+        write1(path, "INSERT OR REPLACE INTO plan_progress(plan, day, completed) VALUES (?, ?, ?)", p)
+    } else {
+        let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(plan), bsqlite.OwnedVal.Int(day)]
+        write1(path, "DELETE FROM plan_progress WHERE plan = ? AND day = ?", p)
+    }
+}
+
+pub fn write_activity(path: str, day: str) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(day), real_param(now_secs())]
+    write1(path, "INSERT OR REPLACE INTO activity_days(day, last) VALUES (?, ?)", p)
+}
+
+pub fn write_search_history(path: str, query: str) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(query), real_param(now_secs())]
+    write1(path, "INSERT OR REPLACE INTO search_history(query, last_used) VALUES (?, ?)", p)
+}
+
+pub fn trim_search_history(path: str) -> bool needs { std.sys.Fs } {
+    write1(path, "DELETE FROM search_history WHERE query NOT IN (SELECT query FROM search_history ORDER BY last_used DESC LIMIT 20)", Vec.new<bsqlite.OwnedVal>())
+}
+
+pub fn write_reading_log(path: str, date: str, book: i64, chapter: i64, source: str) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(date), bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter), bsqlite.OwnedVal.text(source), real_param(now_secs())]
+    write1(path, "INSERT OR REPLACE INTO reading_log(date, book, chapter, source, added) VALUES (?, ?, ?, ?, ?)", p)
+}
+
+pub fn delete_reading_log(path: str, date: str, book: i64, chapter: i64) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(date), bsqlite.OwnedVal.Int(book), bsqlite.OwnedVal.Int(chapter)]
+    write1(path, "DELETE FROM reading_log WHERE date = ? AND book = ? AND chapter = ?", p)
+}
+
+pub fn write_path_stop(path: str, path_id: str, stop: i64, done: bool) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    if done {
+        let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(path_id), bsqlite.OwnedVal.Int(stop), real_param(now_secs())]
+        write1(path, "INSERT OR REPLACE INTO path_progress(path, stop, completed) VALUES (?, ?, ?)", p)
+    } else {
+        let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(path_id), bsqlite.OwnedVal.Int(stop)]
+        write1(path, "DELETE FROM path_progress WHERE path = ? AND stop = ?", p)
+    }
+}
+
+pub fn write_used_translation(path: str, code: str) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(code), real_param(now_secs())]
+    write1(path, "INSERT OR REPLACE INTO used_translations(code, used) VALUES (?, ?)", p)
+}
+
+pub fn write_milestone(path: str, id: str) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(id), real_param(now_secs())]
+    write1(path, "INSERT OR IGNORE INTO milestones(id, earned_at, seen) VALUES (?, ?, 0)", p)
+}
+
+pub fn mark_milestone_seen(path: str, id: str) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(id)]
+    write1(path, "UPDATE milestones SET seen = 1 WHERE id = ?", p)
+}
+
+// ---------------------------------------------------------------- memory verses
+
+pub fn memory_key(book: i64, chapter: i64, verse: i64, end_verse: i64) -> str {
+    if end_verse > verse {
+        "${book}-${chapter}-${verse}-${end_verse}"
+    } else {
+        "${book}-${chapter}-${verse}"
+    }
+}
+
+pub fn memory_label(books: Vec<emmaus.lib.Book>, m: MemoryRow) -> str {
+    let name = emmaus.lib.book_name(books, m.book)
+    if m.end_verse > m.verse {
+        "${name} ${m.chapter}:${m.verse}-${m.end_verse}"
+    } else {
+        "${name} ${m.chapter}:${m.verse}"
+    }
+}
+
+pub fn write_memory(path: str, m: MemoryRow) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [
+        bsqlite.OwnedVal.text(m.key), bsqlite.OwnedVal.Int(m.book), bsqlite.OwnedVal.Int(m.chapter),
+        bsqlite.OwnedVal.Int(m.verse), bsqlite.OwnedVal.Int(m.end_verse), bsqlite.OwnedVal.text(m.translation),
+        real_param(m.added), bsqlite.OwnedVal.text(m.due), bsqlite.OwnedVal.Int(m.interval_days),
+        bsqlite.OwnedVal.Int(m.reps), bsqlite.OwnedVal.Int(m.lapses), bsqlite.OwnedVal.text(m.last_reviewed),
+    ]
+    write1(path, "INSERT OR REPLACE INTO memory_verses(key, book, chapter, verse, end_verse, translation, added, due, interval_days, reps, lapses, last_reviewed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", p)
+}
+
+pub fn delete_memory(path: str, key: str) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(key)]
+    write1(path, "DELETE FROM memory_verses WHERE key = ?", p)
+}
+
+pub fn write_review_day(path: str, day: str) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(day), real_param(now_secs())]
+    write1(path, "INSERT OR REPLACE INTO memory_review_days(day, reviewed) VALUES (?, ?)", p)
+}
+
+/// Spaced-repetition schedule matching DesktopMemory.kt. Grade: 0 Again, 1 Good, 2 Easy.
+/// Returns (interval_days, reps, lapses, due_day).
+pub fn memory_next(interval_days: i64, reps: i64, lapses: i64, grade: i64, today: i64) -> (i64, i64, i64, i64) {
+    if grade == 0 {
+        return (0, reps, lapses + 1, today)
+    }
+    let raw = if grade == 1 {
+        if interval_days <= 0 {
+            1
+        } else if interval_days == 1 {
+            3
+        } else {
+            std.num.max((interval_days.to_f64() * 2.0).to_i64(), interval_days + 1)
+        }
+    } else {
+        if interval_days <= 0 {
+            4
+        } else {
+            std.num.max(4, std.num.max((interval_days.to_f64() * 2.5).to_i64(), interval_days + 2))
+        }
+    }
+    let interval = std.num.clamp(raw, 1, 365)
+    (interval, reps + 1, lapses, today + interval)
+}
+
+/// Due memory verses (due today or earlier), reviewed-today verses last.
+pub fn due_memory(user: UserState, today: i64) -> Vec<MemoryRow> {
+    let out: Vec<MemoryRow> = Vec.new<MemoryRow>()
+    let today_s = date_str(today)
+    for m in user.memory_verses {
+        if parse_date(m.due) <= today && m.last_reviewed != today_s {
+            out.push(m.clone())
+        }
+    }
+    for m in user.memory_verses {
+        if parse_date(m.due) <= today && m.last_reviewed == today_s {
+            out.push(m.clone())
+        }
+    }
+    out
+}
+
+// ---------------------------------------------------------------- sermons
+
+pub fn write_sermon(path: str, s: SermonRow) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [
+        bsqlite.OwnedVal.text(s.id), bsqlite.OwnedVal.text(s.title), bsqlite.OwnedVal.text(s.series),
+        bsqlite.OwnedVal.text(s.date_iso), bsqlite.OwnedVal.text(s.reference), bsqlite.OwnedVal.text(s.big_idea),
+        bsqlite.OwnedVal.text(s.introduction), bsqlite.OwnedVal.text(s.points), bsqlite.OwnedVal.text(s.illustration),
+        bsqlite.OwnedVal.text(s.application), bsqlite.OwnedVal.text(s.conclusion), bsqlite.OwnedVal.text(s.prayer),
+        bsqlite.OwnedVal.text(s.notes), bsqlite.OwnedVal.text(s.status), real_param(s.updated),
+        bsqlite.OwnedVal.text(s.context), bsqlite.OwnedVal.text(s.observation), bsqlite.OwnedVal.text(s.interpretation),
+        bsqlite.OwnedVal.text(s.fallen_condition), bsqlite.OwnedVal.text(s.christ_connection),
+        bsqlite.OwnedVal.text(s.audience), bsqlite.OwnedVal.text(s.response),
+    ]
+    write1(path, "INSERT OR REPLACE INTO blood_sermons(id, title, series, date_iso, reference, big_idea, introduction, points, illustration, application, conclusion, prayer, notes, status, updated, context, observation, interpretation, fallen_condition, christ_connection, audience, response) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", p)
+}
+
+pub fn delete_sermon(path: str, id: str) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(id)]
+    write1(path, "DELETE FROM blood_sermons WHERE id = ?", p)
+}
+
+pub fn write_sermon_note(path: str, s: SermonNoteRow) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [
+        bsqlite.OwnedVal.text(s.id), bsqlite.OwnedVal.text(s.title), bsqlite.OwnedVal.text(s.series),
+        bsqlite.OwnedVal.text(s.preacher), bsqlite.OwnedVal.text(s.church), bsqlite.OwnedVal.text(s.date_iso),
+        bsqlite.OwnedVal.text(s.body), real_param(s.updated),
+    ]
+    write1(path, "INSERT OR REPLACE INTO blood_sermon_notes(id, title, series, preacher, church, date_iso, body, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", p)
+}
+
+pub fn delete_sermon_note(path: str, id: str) -> bool needs { std.sys.Fs } {
+    let p: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(id)]
+    write1(path, "DELETE FROM blood_sermon_notes WHERE id = ?", p)
+}
+
+pub fn new_sermon(user: UserState, today: i64) -> SermonRow {
+    let n = user.sermons.len()
+    SermonRow {
+        id: "bl-${today}-${n}", title: "", series: "", date_iso: date_str(today), reference: "", big_idea: "",
+        introduction: "", points: "", illustration: "", application: "", conclusion: "", prayer: "", notes: "",
+        status: "draft", updated: 0.0, context: "", observation: "", interpretation: "", fallen_condition: "",
+        christ_connection: "", audience: "", response: "",
+    }
+}
+
+pub fn new_sermon_note(user: UserState, today: i64) -> SermonNoteRow {
+    let n = user.sermon_notes.len()
+    SermonNoteRow {
+        id: "bl-note-${today}-${n}", title: "", series: "", preacher: "", church: "", date_iso: date_str(today),
+        body: "", updated: 0.0,
+    }
+}

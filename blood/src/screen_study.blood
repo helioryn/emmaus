@@ -1,0 +1,115 @@
+/// Full Study desk screen: commentary library on the left, the verse desk on the right.
+namespace emmaus.app
+
+fn work_author(id: str) -> str {
+    if id == "geneva" { return "Geneva translators · 1560 / 1599 · Public domain" }
+    if id == "jamieson-fausset-brown" { return "Jamieson, Fausset & Brown · 1871 · Public domain" }
+    if id == "john-gill" { return "John Gill · 1697–1771 · Public domain" }
+    if id == "lightfoot" { return "John Lightfoot · 1602–1675 · Public domain" }
+    if id == "matthew-henry" { return "Matthew Henry · 1662–1714 · Public domain" }
+    if id == "scofield" { return "C. I. Scofield · 1843–1921 · Public domain" }
+    if id == "tyndale" { return "Tyndale House · CC BY-SA 4.0" }
+    id.clone()
+}
+
+fn work_blurb(id: str) -> str {
+    if id == "geneva" { return "Reformation marginal notes from the 1560 and 1599 Geneva Bible." }
+    if id == "jamieson-fausset-brown" { return "Verse-by-verse exposition for devotional and pastoral study." }
+    if id == "john-gill" { return "Verse-by-verse exposition of the whole Bible by an English Baptist scholar." }
+    if id == "lightfoot" { return "Notes on Matthew to John from the Talmud and Hebraica." }
+    if id == "matthew-henry" { return "Devotional exposition and practical observations on the whole Bible." }
+    if id == "scofield" { return "Reference notes and book introductions from the 1917 edition." }
+    if id == "tyndale" { return "Open study notes with context, keywords and cross-references." }
+    "Bundled commentary."
+}
+
+fn work_section(id: str) -> str {
+    if id == "geneva" { return "REFORMATION" }
+    if id == "lightfoot" { return "PURITANS" }
+    if id == "john-gill" { return "18TH–19TH CENTURY" }
+    if id == "jamieson-fausset-brown" { return "19TH CENTURY" }
+    if id == "matthew-henry" { return "DEVOTIONAL" }
+    if id == "scofield" { return "REFERENCE" }
+    if id == "tyndale" { return "MODERN" }
+    id.clone()
+}
+
+pub fn draw_study(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let b = current_book(s)
+    v.text("st-title", "Study desk", h1(mut v, pal))
+    v.text("st-sub", "Commentaries beside the text. Choose a work, follow the notes, or search inside the library.", muted(mut v, pal, 13.0))
+    v.row("st-jump", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+        v.field("st-jump-field", "Jump to John 3:16", s.reader.ref_input, input_spec(mut v, pal, .Fixed(260.0))) { move t => .ReaderRefInput(t) }
+        primary_action(mut v, "st-go", "Go", .ReaderJump, pal)
+        action(mut v, "st-open-reader", "Open in reader", .Nav(.Read), pal)
+        action(mut v, "st-panel", if s.reader.panel > 0 { "Reading panel on" } else { "Open reading panel" }, .ReaderPanel(if s.reader.panel > 0 { 0 } else { 1 }), pal)
+    }
+    v.row("st-body", ui.Box { gap: 20.0, align: .Start }) { mut v =>
+        v.col("st-works", ui.Box { w: .Fixed(300.0), gap: 10.0 }) { mut v =>
+            let sl = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+            v.text("st-works-h", "COMMENTARY LIBRARY", sl)
+            if s.user.history.len() > 0 {
+                let hrow = s.user.history[0].clone()
+                let card_st = card(mut v, pal, 11.0)
+                v.col("st-recent", ui.Box { style: card_st, gap: 2.0 }) { mut v =>
+                    v.text("st-recent-l", "RECENTLY READ", v.style(ui.Style.plain().with_font(ui.Font.sized(10.5, ui.FACE_SEMIBOLD)).with_color(pal.muted)))
+                    let rs = v.style(ui.Style.plain().with_font(ui.Font.sized(15.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                    v.row("st-recent-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                        v.on_click(.OpenRef(hrow.book, hrow.chapter, 0))
+                        v.text("st-recent-ref", "${emmaus.lib.book_name(s.books, hrow.book)} ${hrow.chapter}", rs)
+                    }
+                }
+            }
+            for i in 0..s.dict.commentary_works.len() {
+                let w = s.dict.commentary_works[i]
+                let id = w.0
+                let count = w.1
+                let card_st = card(mut v, pal, 11.0)
+                v.col_ix(i, ui.Box { style: card_st, gap: 2.0 }) { mut v =>
+                    let sec = v.style(ui.Style.plain().with_font(ui.Font.sized(10.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                    let title = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                    let auth = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_REGULAR)).with_color(pal.muted))
+                    let blurb = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                    v.text("st-w-sec", work_section(id), sec)
+                    v.text("st-w-title", work_title(id), title)
+                    v.text("st-w-auth", work_author(id), auth)
+                    v.text("st-w-blurb", work_blurb(id), blurb)
+                    v.text("st-w-count", "${count} notes · Public domain", auth)
+                }
+            }
+        }
+        v.col("st-desk", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+            let st = v.style(ui.Style.plain()
+                .with_bg(pal.panel)
+                .with_border(1.0, pal.border)
+                .with_radius(16.0)
+                .with_pad(ui.Insets.all(18.0)))
+            v.col("st-verse-card", ui.Box { style: st, gap: 8.0 }) { mut v =>
+                let vnum = if s.reader.selected_verse > 0 { s.reader.selected_verse } else { 1 }
+                v.row("st-verse-head", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+                    let h = v.style(ui.Style.plain().with_font(ui.Font.sized(26.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                    v.text("st-vref", "${b.name} ${s.reader.chapter}:${vnum}", h)
+                    let code = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+                    v.text("st-vcode", s.reader.translation, code)
+                    v.spacer("grow", .Fill, .Hug)
+                    action(mut v, "st-open", "Open in reader", .OpenRef(s.reader.book, s.reader.chapter, vnum), pal)
+                }
+                if selected_verse_row(s) is .Some(sv) {
+                    let bt = v.style(ui.Style.plain().with_font(ui.Font.sized(18.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                    v.text("st-vtext", sv.text, bt)
+                }
+                v.row("st-tabs1", ui.Box { gap: 5.0, align: .Center }) { mut v =>
+                    chip(mut v, "st-t0", "Study", s.study.tab == 0, .StudyTab(0), pal)
+                    chip(mut v, "st-t1", "Word", s.study.tab == 1, .StudyTab(1), pal)
+                    chip(mut v, "st-t2", "Original", s.study.tab == 2, .StudyTab(2), pal)
+                    chip(mut v, "st-t3", "Compare", s.study.tab == 3, .StudyTab(3), pal)
+                    chip(mut v, "st-t4", "Commentary", s.study.tab == 4, .StudyTab(4), pal)
+                    chip(mut v, "st-t5", "Notes", s.study.tab == 5, .StudyTab(5), pal)
+                    chip(mut v, "st-t6", "Guide", s.study.tab == 6, .StudyTab(6), pal)
+                }
+                divider(mut v, "st-div", pal)
+                draw_panel_content(mut v, s, pal)
+            }
+        }
+    }
+}

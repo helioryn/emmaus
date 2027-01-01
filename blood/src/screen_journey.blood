@@ -1,0 +1,147 @@
+/// Journey (guided paths + rhythm) and the chapter guides library.
+namespace emmaus.app
+
+fn path_progress_label(s: State, p: emmaus.paths.GuidedPathSeed) -> str {
+    let done = emmaus.user.path_done_count(s.user, p.id)
+    "${done} / ${p.stops.len()} stops"
+}
+
+fn draw_journey(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("jr-title", "Journey", h1(mut v, pal))
+    v.text("jr-sub", "Curated paths through Scripture, with a stop to sit with each day. Your progress stays on this device.", muted(mut v, pal, 13.5))
+    let active_id = if s.journey.path_id.is_empty() && s.paths.len() > 0 { s.paths[0].id.clone() } else { s.journey.path_id.clone() }
+    v.row("jr-body", ui.Box { gap: 20.0, align: .Start }) { mut v =>
+        // Path list
+        v.col("jr-list", ui.Box { w: .Fixed(320.0), gap: 8.0 }) { mut v =>
+            draw_home_card_head(mut v, "jr-list-h", "GUIDED PATHS", pal)
+            for i in 0..s.paths.len() {
+                let p = s.paths[i]
+                let active = p.id == active_id
+                let done = emmaus.user.path_done_count(s.user, p.id)
+                let complete = done >= p.stops.len().to_i64()
+                let st = v.style(ui.Style.plain()
+                    .with_bg(if active { pal.selection } else { pal.card })
+                    .with_border(1.0, if active { pal.accent } else { pal.border })
+                    .with_radius(12.0)
+                    .with_pad(ui.Insets.all(12.0))
+                    .with_hover_bg(pal.selection))
+                v.col_ix(i, ui.Box { style: st, gap: 2.0 }) { mut v =>
+                    v.on_click(.PathSelect(p.id.clone()))
+                    let title = v.style(ui.Style.plain().with_font(ui.Font.sized(15.0, ui.FACE_SEMIBOLD)).with_color(if active { pal.accent } else { pal.ink }))
+                    let sub = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(pal.muted))
+                    let prog = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(if complete { pal.accent } else { pal.muted }))
+                    v.text("jp-title", p.title, title)
+                    v.text("jp-sub", p.subtitle, sub)
+                    v.text("jp-prog", if complete { "Complete ✓" } else { path_progress_label(s, p) }, prog)
+                }
+            }
+        }
+        // Selected path
+        v.col("jr-detail", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>
+            for p in s.paths {
+                if p.id == active_id {
+                    let card_st = card(mut v, pal, 20.0)
+                    v.col("jr-head", ui.Box { style: card_st, gap: 6.0 }) { mut v =>
+                        let h = v.style(ui.Style.plain().with_font(ui.Font.sized(28.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                        let sub = v.style(ui.Style.plain().with_font(ui.Font.sized(13.5, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                        v.text("jr-title2", p.title, h)
+                        v.text("jr-sub2", p.subtitle, sub)
+                        v.text("jr-intro", p.intro, muted(mut v, pal, 14.0))
+                    }
+                    for i in 0..p.stops.len() {
+                        let stop = p.stops[i]
+                        let done = emmaus.user.is_path_stop_done(s.user, p.id, i.to_i64())
+                        let ref = "${emmaus.lib.book_name(s.books, stop.book)} ${stop.chapter}:${stop.verse}"
+                        let st = v.style(ui.Style.plain()
+                            .with_bg(if done { pal.bg2 } else { pal.card })
+                            .with_border(1.0, pal.border)
+                            .with_radius(12.0)
+                            .with_pad(ui.Insets.all(12.0)))
+                        v.col_ix(100 + i, ui.Box { style: st, gap: 4.0 }) { mut v =>
+                            v.row("js-head", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                                chip(mut v, "js-check", if done { "✓ Visited" } else { "Mark visited" }, done, .PathToggleStop(p.id.clone(), i.to_i64(), stop.book, stop.chapter, stop.verse), pal)
+                                let ns = v.style(ui.Style.plain().with_font(ui.Font.sized(15.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                                v.text("js-prompt", stop.prompt, ns)
+                                v.spacer("grow", .Fill, .Hug)
+                                action(mut v, "js-open", "Open ${ref} →", .PathOpen(stop.book, stop.chapter, stop.verse), pal)
+                            }
+                        }
+                    }
+                    if emmaus.user.path_done_count(s.user, p.id) >= p.stops.len().to_i64() && p.stops.len() > 0 {
+                        let st = v.style(ui.Style.plain()
+                            .with_bg(pal.highlight)
+                            .with_border(1.0, ui.Color.over_srgb(pal.border, pal.accent, 0.3))
+                            .with_radius(12.0)
+                            .with_pad(ui.Insets.all(14.0)))
+                        v.col("jr-complete", ui.Box { style: st, gap: 2.0 }) { mut v =>
+                            let h = v.style(ui.Style.plain().with_font(ui.Font.sized(18.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                            v.text("jr-complete-t", p.completion_title, h)
+                            v.text("jr-complete-l", p.completion_line, body(mut v, pal, 13.5))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn draw_guides(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("gd-title", "Chapter guides", h1(mut v, pal))
+    v.text("gd-sub", "Public-domain commentary and questions for every chapter, beside the text.", muted(mut v, pal, 13.5))
+    let b = emmaus.lib.book_by_id(s.books, s.guides.book) ?? current_book(s)
+    let card_st = card(mut v, pal, 16.0)
+    v.col("gd-pick", ui.Box { style: card_st, gap: 8.0 }) { mut v =>
+        v.row("gd-book-row", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            action(mut v, "gd-prev-book", "‹ Book", .GuidesBook(std.num.max(1, b.id - 1)), pal)
+            let bh = v.style(ui.Style.plain().with_font(ui.Font.sized(22.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            v.text("gd-book", b.name, bh)
+            action(mut v, "gd-next-book", "Book ›", .GuidesBook(std.num.min(66, b.id + 1)), pal)
+            v.spacer("grow", .Fill, .Hug)
+            primary_action(mut v, "gd-open", "Open chapter →", .GuidesOpen(b.id, s.guides.chapter), pal)
+        }
+        v.row("gd-ch-row", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+            action(mut v, "gd-prev-ch", "‹ Ch", .GuidesChapter(std.num.max(1, s.guides.chapter - 1)), pal)
+            let cs = v.style(ui.Style.plain().with_font(ui.Font.sized(16.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            v.text("gd-ch", "Chapter ${s.guides.chapter} of ${b.chapters}", cs)
+            action(mut v, "gd-next-ch", "Ch ›", .GuidesChapter(std.num.min(b.chapters, s.guides.chapter + 1)), pal)
+        }
+    }
+    if s.guides.sections.len() == 0 {
+        let st = card(mut v, pal, 18.0)
+        v.col("gd-empty", ui.Box { style: st, gap: 4.0 }) { mut v =>
+            v.text("gd-empty-h", "No guide for this chapter yet", h3(mut v, pal))
+            v.text("gd-empty-b", "Try another chapter or book. Guides cover every chapter of the bundled library where public-domain sources allow.", muted(mut v, pal, 13.5))
+        }
+    } else {
+        for i in 0..s.guides.sections.len() {
+            let g = s.guides.sections[i]
+            let st = card(mut v, pal, 16.0)
+            v.col_ix(i, ui.Box { style: st, gap: 5.0 }) { mut v =>
+                let sec = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                let bt = v.style(ui.Style.plain().with_font(ui.Font.sized(14.5, ui.FACE_REGULAR)).with_color(pal.ink))
+                let mt = muted(mut v, pal, 11.0)
+                v.text("gs-sec", std.text.ascii_upper_str(cg_section_label(g.section.clone())), sec)
+                v.text("gs-body", clip_text(g.body.clone(), 1400), bt)
+                if !g.source.is_empty() {
+                    v.text("gs-src", "Source: ${g.source}", mt)
+                }
+            }
+        }
+    }
+    // Book overview
+    if s.guides.book_sections.len() > 0 {
+        let st = card(mut v, pal, 16.0)
+        v.col("gd-book-guide", ui.Box { style: st, gap: 8.0 }) { mut v =>
+            draw_home_card_head(mut v, "gd-bg-h", "ABOUT ${std.text.ascii_upper_str(b.name.clone())}", pal)
+            for i in 0..s.guides.book_sections.len() {
+                let g = s.guides.book_sections[i]
+                let sec = v.style(ui.Style.plain().with_font(ui.Font.sized(11.5, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                let bt = v.style(ui.Style.plain().with_font(ui.Font.sized(13.5, ui.FACE_REGULAR)).with_color(pal.ink))
+                v.col_ix(i, ui.Box { gap: 3.0 }) { mut v =>
+                    v.text("bg-sec", cg_section_label(g.section.clone()), sec)
+                    v.text("bg-body", clip_text(g.body.clone(), 900), bt)
+                }
+            }
+        }
+    }
+}

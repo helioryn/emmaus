@@ -1,0 +1,146 @@
+/// Reading-plan assembly from the shared definitions and the canon.
+namespace emmaus.planlib
+
+pub struct ReadingRef {
+    pub book: i64,
+    pub chapter: i64,
+}
+
+pub struct PlanDay {
+    pub day: i64,
+    pub readings: Vec<ReadingRef>,
+    pub label: str,
+    pub focus: str,
+    pub prompt: str,
+}
+
+pub struct PlanView {
+    pub id: str,
+    pub name: str,
+    pub subtitle: str,
+    pub days: Vec<PlanDay>,
+    pub thematic: bool,
+}
+
+fn short_for(books: Vec<emmaus.lib.Book>, id: i64) -> str {
+    for b in books {
+        if b.id == id {
+            return b.short.clone()
+        }
+    }
+    "${id}"
+}
+
+pub fn readings_label(books: Vec<emmaus.lib.Book>, readings: Vec<ReadingRef>) -> str {
+    let out: std.bytes.Bytes = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < readings.len() {
+        let r = readings[i]
+        let name = short_for(books, r.book)
+        let start = r.chapter
+        let end = r.chapter
+        let j = i + 1
+        while j < readings.len() {
+            let n = readings[j]
+            if n.book == r.book && n.chapter == end + 1 {
+                end = n.chapter
+                j += 1
+            } else {
+                break
+            }
+        }
+        if out.len() > 0 {
+            out.push_str("; ")
+        }
+        out.push_str(name)
+        out.push_str(" ")
+        if end > start {
+            out.push_u64(start.to_u64())
+            out.push_str("-")
+            out.push_u64(end.to_u64())
+        } else {
+            out.push_u64(start.to_u64())
+        }
+        i = j
+    }
+    out.to_str() ?? ""
+}
+
+fn canonical_days(books: Vec<emmaus.lib.Book>, start_book: i64, end_book: i64, days: i64) -> Vec<PlanDay> {
+    let out: Vec<PlanDay> = Vec.new<PlanDay>()
+    if days <= 0 {
+        return out
+    }
+    let all: Vec<ReadingRef> = Vec.new<ReadingRef>()
+    for b in books {
+        if b.id >= start_book && b.id <= end_book {
+            for ch in 1..=b.chapters {
+                all.push(ReadingRef { book: b.id, chapter: ch })
+            }
+        }
+    }
+    let total = all.len().to_i64()
+    if total == 0 {
+        return out
+    }
+    for d in 1..=days {
+        let lo = ((d - 1) * total) / days
+        let hi = (d * total) / days
+        let rs: Vec<ReadingRef> = Vec.new<ReadingRef>()
+        let k = lo
+        while k < hi {
+            let r = all[k.to_u64()]
+            rs.push(ReadingRef { book: r.book, chapter: r.chapter })
+            k += 1
+        }
+        let label = readings_label(books, rs)
+        out.push(PlanDay { day: d, readings: rs, label: label, focus: "", prompt: "" })
+    }
+    out
+}
+
+fn thematic_days(books: Vec<emmaus.lib.Book>, seeds: Vec<emmaus.plans.PlanDaySeed>) -> Vec<PlanDay> {
+    let out: Vec<PlanDay> = Vec.new<PlanDay>()
+    let n: i64 = 0
+    for seed in seeds {
+        n += 1
+        let rs: Vec<ReadingRef> = Vec.new<ReadingRef>()
+        for r in seed.readings {
+            rs.push(ReadingRef { book: r.book, chapter: r.chapter })
+        }
+        let label = readings_label(books, rs)
+        out.push(PlanDay { day: n, readings: rs, label: label, focus: seed.focus.clone(), prompt: seed.prompt.clone() })
+    }
+    out
+}
+
+/// Every built-in plan: the six whole-Bible/NT/etc. schedules then the eight
+/// thematic plans, in the same order as the other Emmaus apps.
+pub fn all_definitions() -> Vec<emmaus.plans.PlanDef> {
+    emmaus.plans.definitions()
+}
+
+pub fn plan_view(id: str, books: Vec<emmaus.lib.Book>) -> Option<PlanView> {
+    for def in emmaus.plans.definitions() {
+        if def.id == id {
+            let is_theme = def.thematic.len() > 0
+            let days = if is_theme {
+                thematic_days(books, def.thematic.clone())
+            } else {
+                canonical_days(books, def.start_book, def.end_book, def.days)
+            }
+            return .Some(PlanView { id: def.id.clone(), name: def.name.clone(), subtitle: def.subtitle.clone(), days: days, thematic: is_theme })
+        }
+    }
+    .None
+}
+
+/// The next unread day of a plan (or day 1 when none read yet).
+pub fn next_day(plan: PlanView, user: emmaus.user.UserState) -> i64 {
+    for d in plan.days {
+        if !emmaus.user.is_plan_done(user, plan.id, d.day) {
+            return d.day
+        }
+    }
+    plan.days.len().to_i64() + 1
+}

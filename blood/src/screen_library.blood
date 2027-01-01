@@ -1,0 +1,136 @@
+/// Library: browse the 66 books, their overviews, and open any chapter.
+namespace emmaus.app
+
+fn chapter_read_count(s: State, book: i64) -> i64 {
+    let n: i64 = 0
+    for r in s.user.reading_log {
+        if r.book == book {
+            n += 1
+        }
+    }
+    n
+}
+
+fn chapter_was_read(s: State, book: i64, chapter: i64) -> bool {
+    for r in s.user.reading_log {
+        if r.book == book && r.chapter == chapter {
+            return true
+        }
+    }
+    false
+}
+
+fn draw_library(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    v.text("lib-title", "Library", h1(mut v, pal))
+    v.text("lib-sub", "The whole library lives on this device: 66 books, 53 translations, and the study desk.", muted(mut v, pal, 13.5))
+    v.row("lib-body", ui.Box { gap: 20.0, align: .Start }) { mut v =>
+        // Book grid
+        let grid_st = card(mut v, pal, 14.0)
+        v.col("lib-books", ui.Box { style: grid_st, w: .Fixed(390.0), gap: 8.0 }) { mut v =>
+            let sl = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+            v.text("lib-books-h", "BOOKS", sl)
+            v.text("lib-ot-h", "Old Testament · 39", muted(mut v, pal, 11.5))
+            v.grid("lib-ot-grid", ui.Box { gap: 6.0 }, [ui.GridTrack.fr(1.0), ui.GridTrack.fr(1.0)]) { mut v =>
+                for b in s.books {
+                    if b.testament == "OT" {
+                        let active = s.library.book == b.id
+                        let st = v.style(ui.Style.plain()
+                            .with_bg(if active { pal.selection } else { pal.card })
+                            .with_border(1.0, if active { pal.accent } else { pal.border })
+                            .with_radius(8.0)
+                            .with_pad(ui.Insets.xy(9.0, 6.0))
+                            .with_hover_bg(pal.selection))
+                        let key = "lb-${b.id}"
+                        v.col(key, ui.Box { style: st, gap: 0.0 }) { mut v =>
+                            v.on_click(.LibraryBook(b.id))
+                            let ns = v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(if active { pal.accent } else { pal.ink }))
+                            let cs = v.style(ui.Style.plain().with_font(ui.Font.sized(10.5, ui.FACE_REGULAR)).with_color(pal.muted))
+                            v.text("n", b.name, ns)
+                            v.text("c", "${b.chapters} chapters", cs)
+                        }
+                    }
+                }
+            }
+            v.text("lib-nt-h", "New Testament · 27", muted(mut v, pal, 11.5))
+            v.grid("lib-nt-grid", ui.Box { gap: 6.0 }, [ui.GridTrack.fr(1.0), ui.GridTrack.fr(1.0)]) { mut v =>
+                for b in s.books {
+                    if b.testament != "OT" {
+                        let active = s.library.book == b.id
+                        let st = v.style(ui.Style.plain()
+                            .with_bg(if active { pal.selection } else { pal.card })
+                            .with_border(1.0, if active { pal.accent } else { pal.border })
+                            .with_radius(8.0)
+                            .with_pad(ui.Insets.xy(9.0, 6.0))
+                            .with_hover_bg(pal.selection))
+                        let key = "lb-${b.id}"
+                        v.col(key, ui.Box { style: st, gap: 0.0 }) { mut v =>
+                            v.on_click(.LibraryBook(b.id))
+                            let ns = v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(if active { pal.accent } else { pal.ink }))
+                            let cs = v.style(ui.Style.plain().with_font(ui.Font.sized(10.5, ui.FACE_REGULAR)).with_color(pal.muted))
+                            v.text("n", b.name, ns)
+                            v.text("c", "${b.chapters} chapters", cs)
+                        }
+                    }
+                }
+            }
+        }
+        // Selected book
+        v.col("lib-detail", ui.Box { w: .Fill, gap: 14.0 }) { mut v =>
+            let b = if emmaus.lib.book_by_id(s.books, s.library.book) is .Some(found) { found } else { emmaus.lib.book_by_id(s.books, 43) ?? current_book(s) }
+            let detail_st = card(mut v, pal, 18.0)
+            v.col("lib-head", ui.Box { style: detail_st, gap: 6.0 }) { mut v =>
+                let h = v.style(ui.Style.plain().with_font(ui.Font.sized(32.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                let sl = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.muted))
+                v.text("lib-eyebrow", "${testament_label(b)}  ·  ${std.text.ascii_upper_str(b.genre.clone())}", sl)
+                v.text("lib-name", b.name, h)
+                v.text("lib-meta", "${b.chapters} chapters · ${chapter_read_count(s, b.id)} read · ${b.short}", muted(mut v, pal, 13.0))
+                v.row("lib-actions", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                    primary_action(mut v, "lib-start", "Start reading →", .LibraryChapter(b.id, 1), pal)
+                    action(mut v, "lib-guides", "Chapter guides", .GuidesBook(b.id), pal)
+                }
+            }
+            // Chapter grid
+            let ch_st = card(mut v, pal, 18.0)
+            v.col("lib-chapters", ui.Box { style: ch_st, gap: 8.0 }) { mut v =>
+                draw_home_card_head(mut v, "lib-ch-h", "CHAPTERS", pal)
+                let tracks = [ui.GridTrack.fixed(44.0), ui.GridTrack.fixed(44.0), ui.GridTrack.fixed(44.0), ui.GridTrack.fixed(44.0), ui.GridTrack.fixed(44.0), ui.GridTrack.fixed(44.0), ui.GridTrack.fixed(44.0), ui.GridTrack.fixed(44.0), ui.GridTrack.fixed(44.0), ui.GridTrack.fixed(44.0)]
+                v.grid("lib-ch-grid", ui.Box { gap: 6.0 }, tracks) { mut v =>
+                    for c in 1..=b.chapters {
+                        let read = chapter_was_read(s, b.id, c)
+                        let current = s.reader.book == b.id && s.reader.chapter == c
+                        let st = v.style(ui.Style.plain()
+                            .with_bg(if current { pal.accent } else if read { pal.selection } else { pal.card })
+                            .with_color(if current { pal.accent_text } else { pal.ink })
+                            .with_border(1.0, if current { pal.accent } else { pal.border })
+                            .with_radius(8.0)
+                            .with_pad(ui.Insets.xy(0.0, 7.0))
+                            .with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD))
+                            .with_hover_bg(if current { pal.accent } else { pal.selection }))
+                        v.row_ix(c.to_u64(), ui.Box { w: .Fixed(40.0), style: st, justify: .Center }) { mut v =>
+                            v.on_click(.LibraryChapter(b.id, c))
+                            v.text("l", "${c}", v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(if current { pal.accent_text } else { pal.ink })))
+                        }
+                    }
+                }
+            }
+            // Book overview from the guide table
+            if s.library.guide.len() > 0 {
+                let g_st = card(mut v, pal, 18.0)
+                v.col("lib-guide", ui.Box { style: g_st, gap: 10.0 }) { mut v =>
+                    draw_home_card_head(mut v, "lib-guide-h", "BOOK OVERVIEW", pal)
+                    for i in 0..s.library.guide.len() {
+                        let g = s.library.guide[i]
+                        let sec = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                        let bt = v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_REGULAR)).with_color(pal.ink))
+                        let mt = muted(mut v, pal, 11.0)
+                        v.col_ix(i, ui.Box { gap: 3.0 }) { mut v =>
+                            v.text("g-sec", cg_section_label(g.section.clone()), sec)
+                            v.text("g-body", clip_text(g.body.clone(), 900), bt)
+                            if !g.source.is_empty() { v.text("g-src", "Source: ${g.source}", mt) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

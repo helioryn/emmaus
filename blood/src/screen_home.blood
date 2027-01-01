@@ -1,0 +1,177 @@
+/// Home — continue reading, verse for today, rhythm, plan, notes and paths.
+namespace emmaus.app
+
+fn log_chapter_count(s: State) -> i64 {
+    return s.user.reading_log.len().to_i64()
+}
+
+fn books_started(s: State) -> i64 {
+    let n: i64 = 0
+    for b in s.books {
+        let any = false
+        for r in s.user.reading_log {
+            if r.book == b.id {
+                any = true
+            }
+        }
+        if any {
+            n += 1
+        }
+    }
+    n
+}
+
+fn draw_home_card_head(mut v: ui.View<Msg>, key: str, label: str, pal: Palette) {
+    let st = v.style(ui.Style.plain().with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+    v.text(key, label, st)
+}
+
+fn draw_home(mut v: ui.View<Msg>, s: State, pal: Palette) {
+    let b = current_book(s)
+    let h = v.style(ui.Style.plain().with_font(ui.Font.sized(30.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+    v.text("home-title", "Home", h)
+    v.text("home-welcome", "Welcome back. Your reading, rhythm and notes stay on this device.", muted(mut v, pal, 14.0))
+
+    // Go to reference
+    v.row("home-jump", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+        v.field("home-jump-field", "John 3:16, Ps 23…", s.reader.ref_input, input_spec(mut v, pal, .Fixed(280.0))) { move t => .ReaderRefInput(t) }
+        primary_action(mut v, "home-go", "Go", .ReaderJump, pal)
+        action(mut v, "home-search", "Search", .Nav(.Search), pal)
+        action(mut v, "home-browse", "Browse books", .Nav(.Library), pal)
+    }
+
+    // Continue reading
+    let card_st = card(mut v, pal, 18.0)
+    v.col("home-continue", ui.Box { style: card_st, gap: 6.0 }) { mut v =>
+        draw_home_card_head(mut v, "hc-label", "CONTINUE READING", pal)
+        v.row("hc-row", ui.Box { gap: 10.0, align: .End }) { mut v =>
+            let bh = v.style(ui.Style.plain().with_font(ui.Font.sized(28.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+            v.text("hc-ref", "${b.name} ${s.reader.chapter}", bh)
+        }
+        v.text("hc-sub", "Open where you left off in ${s.reader.translation} — ${book_chapter_count(s, b.id)} chapters in this book.", muted(mut v, pal, 13.0))
+        v.row("hc-actions", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            primary_action(mut v, "hc-open", "Continue →", .OpenRef(s.reader.book, s.reader.chapter, 0), pal)
+            if s.user.history.len() > 0 {
+                let hr = s.user.history[0].clone()
+                action(mut v, "hc-last", "Jump back to ${emmaus.lib.book_short(s.books, hr.book)} ${hr.chapter}", .OpenRef(hr.book, hr.chapter, 0), pal)
+            }
+        }
+    }
+
+    // Verse for today
+    let daily_st = v.style(ui.Style.plain()
+        .with_bg(pal.highlight)
+        .with_border(1.0, ui.Color.over_srgb(pal.border, pal.accent, 0.25))
+        .with_radius(16.0)
+        .with_pad(ui.Insets.all(20.0)))
+    v.col("home-daily", ui.Box { style: daily_st, gap: 8.0 }) { mut v =>
+        draw_home_card_head(mut v, "hd-label", "VERSE FOR TODAY", pal)
+        if s.daily_label.is_empty() {
+            v.text("hd-body", "Open the passage to read today's verse.", muted(mut v, pal, 14.0))
+        } else {
+            v.text("hd-ref", s.daily_label, v.style(ui.Style.plain().with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)).with_color(pal.accent)))
+            v.text("hd-text", s.daily_text, v.style(ui.Style.plain().with_font(ui.Font.sized(20.0, ui.FACE_REGULAR)).with_color(pal.ink)))
+            if emmaus.refparse.parse(s.books, s.daily_label) is .Some(r) {
+                action(mut v, "hd-open", "Open passage →", .OpenRef(r.book, r.chapter, r.verse), pal)
+            }
+        }
+    }
+
+    // Rhythm + plan side by side
+    v.row("home-stats", ui.Box { gap: 16.0, align: .Start }) { mut v =>
+        let st = card(mut v, pal, 16.0)
+        v.col("home-rhythm", ui.Box { style: st, w: .Fill, gap: 6.0 }) { mut v =>
+            draw_home_card_head(mut v, "hr-label", "READING RHYTHM", pal)
+            v.row("hr-row", ui.Box { gap: 24.0, align: .End }) { mut v =>
+                let big = v.style(ui.Style.plain().with_font(ui.Font.sized(26.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                let sm = muted(mut v, pal, 12.0)
+                v.col("hr-a", ui.Box { gap: 0.0 }) { mut v =>
+                    v.text("hr-streak", if s.streak == 1 { "1 day" } else { "${s.streak} days" }, big)
+                    v.text("hr-streak-l", "current streak", sm)
+                }
+                v.col("hr-b", ui.Box { gap: 0.0 }) { mut v =>
+                    v.text("hr-best", "${emmaus.user.best_streak(s.user)} days", big)
+                    v.text("hr-best-l", "best streak", sm)
+                }
+            }
+            v.text("hr-sub", "${s.user.reading_log.len()} chapters logged · ${books_started(s)} books started", muted(mut v, pal, 12.5))
+            action(mut v, "hr-open", "Reading log →", .Nav(.ReadingLog), pal)
+        }
+        let st2 = card(mut v, pal, 16.0)
+        v.col("home-plan", ui.Box { style: st2, w: .Fill, gap: 6.0 }) { mut v =>
+            draw_home_card_head(mut v, "hp-label", "TODAY'S READING", pal)
+            if s.plans.id.is_empty() {
+                v.text("hp-none", "No reading plan yet. Pick a path through Scripture.", muted(mut v, pal, 13.0))
+                action(mut v, "hp-pick", "Browse plans →", .Nav(.Plans), pal)
+            } else {
+                let done = emmaus.user.plan_done_count(s.user, s.plans.id)
+                let total = s.plans.days.len().to_i64()
+                let day = emmaus.planlib.next_day(emmaus.planlib.PlanView { id: s.plans.id.clone(), name: s.plans.name.clone(), subtitle: s.plans.subtitle.clone(), days: s.plans.days.clone(), thematic: s.plans.thematic }, s.user)
+                let ph = v.style(ui.Style.plain().with_font(ui.Font.sized(19.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                v.text("hp-name", s.plans.name, ph)
+                if day <= total && day >= 1 {
+                    for pd in s.plans.days {
+                        if pd.day == day {
+                            v.text("hp-day", "Day ${pd.day} · ${pd.label}", body(mut v, pal, 14.0))
+                        }
+                    }
+                } else {
+                    v.text("hp-done", "Plan complete ✓", body(mut v, pal, 14.0))
+                }
+                v.text("hp-prog", "${done} / ${total} days", muted(mut v, pal, 12.0))
+                v.row("hp-actions", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                    if day <= total && day >= 1 {
+                        primary_action(mut v, "hp-open", "Open day ${day} →", .PlanOpenDay(day), pal)
+                    }
+                    action(mut v, "hp-all", "Plans →", .Nav(.Plans), pal)
+                }
+            }
+        }
+    }
+
+    // Recent notes + jump back in
+    v.row("home-lists", ui.Box { gap: 16.0, align: .Start }) { mut v =>
+        let st = card(mut v, pal, 16.0)
+        v.col("home-recent-notes", ui.Box { style: st, w: .Fill, gap: 6.0 }) { mut v =>
+            draw_home_card_head(mut v, "hn-label", "RECENT NOTES", pal)
+            let shown: i64 = 0
+            for n in s.user.notes {
+                if shown < 4 {
+                    shown += 1
+                    let ref = "${emmaus.lib.book_short(s.books, n.book)} ${n.chapter}:${n.verse}"
+                    let row_st = v.style(ui.Style.plain()
+                        .with_pad(ui.Insets.xy(6.0, 5.0))
+                        .with_radius(8.0)
+                        .with_hover_bg(pal.selection))
+                    v.row_ix(3000 + shown.to_u64(), ui.Box { style: row_st, gap: 8.0, align: .Center }) { mut v =>
+                        v.on_click(.OpenRef(n.book, n.chapter, n.verse))
+                        let ref_st = v.style(ui.Style.plain().with_font(ui.Font.sized(12.5, ui.FACE_SEMIBOLD)).with_color(pal.accent))
+                        v.text("hn-ref", ref, ref_st)
+                        v.text("hn-body", clip_text(n.body.clone(), 80), muted(mut v, pal, 12.5))
+                    }
+                }
+            }
+            if s.user.notes.len() == 0 {
+                v.text("hn-none", "Notes you write appear here and in the Notebook.", muted(mut v, pal, 13.0))
+            }
+            action(mut v, "hn-open", "All notes →", .Nav(.Notebook), pal)
+        }
+        let st2 = card(mut v, pal, 16.0)
+        v.col("home-paths", ui.Box { style: st2, w: .Fill, gap: 6.0 }) { mut v =>
+            draw_home_card_head(mut v, "hg-label", "GUIDED PATH", pal)
+            if s.paths.len() > 0 {
+                let pid = if s.journey.path_id.is_empty() { s.paths[0].id.clone() } else { s.journey.path_id.clone() }
+                for p in s.paths {
+                    if p.id == pid {
+                        let ph = v.style(ui.Style.plain().with_font(ui.Font.sized(19.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
+                        v.text("hg-title", p.title, ph)
+                        v.text("hg-sub", p.subtitle, muted(mut v, pal, 13.0))
+                        let done = emmaus.user.path_done_count(s.user, p.id)
+                        v.text("hg-prog", "${done} / ${p.stops.len()} stops", muted(mut v, pal, 12.0))
+                    }
+                }
+            }
+            action(mut v, "hg-open", "Open Journey →", .Nav(.Journey), pal)
+        }
+    }
+}
