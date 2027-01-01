@@ -29,6 +29,26 @@ struct OnboardingView: View {
     @State private var role: StudyRole?
     private let lastStep = 6
 
+    private var languageSuggestion: (Translation, RemotePack)? {
+        let locale = Locale.current
+        let language = locale.language.languageCode?.identifier.lowercased() ?? ""
+        guard !language.isEmpty, language != "en" else { return nil }
+        let matches = app.bible.translations.filter { $0.langCode.lowercased() == language }
+        guard !matches.isEmpty else { return nil }
+        let selected: Translation
+        if language == "zh" {
+            let script = locale.language.script?.identifier.lowercased()
+            let traditional = ["tw", "hk", "mo"].contains(locale.region?.identifier.lowercased() ?? "") || script == "hant"
+            let preferredCode = traditional ? "CUVT" : "CUVS"
+            selected = matches.first(where: { $0.code == preferredCode }) ?? matches[0]
+        } else {
+            selected = matches[0]
+        }
+        guard !app.bible.isInstalled(selected.code),
+              let pack = app.packCatalog.first(where: { $0.code == selected.code }) else { return nil }
+        return (selected, pack)
+    }
+
     var body: some View {
         let t = app.theme
         VStack(spacing: 0) {
@@ -86,6 +106,7 @@ struct OnboardingView: View {
         }
         .frame(width: 760, height: 620)
         .background(t.bg)
+        .onAppear { app.loadPackCatalog() }
     }
 
     private func finish() {
@@ -124,7 +145,7 @@ struct OnboardingView: View {
     private func welcome(_ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             heading("Scripture, opened.",
-                    "A study Bible that lives on your Mac: 42 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry.", t)
+                    "A study Bible that lives on your Mac: 53 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry.", t)
             bullet("Works offline, always", "Bundled texts need no connection; packs download once and stay offline.", t)
             bullet("The study desk is one tap away", "Tap a word for Strong's, morphology and every occurrence.", t)
             bullet("Your notes stay yours", "Highlights, notes and history never leave the device.", t)
@@ -227,6 +248,29 @@ struct OnboardingView: View {
             Text("Every bundled translation is public-domain or freely licensed. Install more from Settings → Translations.")
                 .font(.system(size: 9.5))
                 .foregroundColor(t.secondary)
+            if let (translation, pack) = languageSuggestion {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("For your device language: \(translation.name)")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundColor(t.ink)
+                        Text("Download only if you choose. It will become your reading translation.")
+                            .font(.system(size: 9.5))
+                            .foregroundColor(t.secondary)
+                    }
+                    Spacer()
+                    if app.downloadingPacks.contains(pack.code) {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Button("Download · \(pack.sizeLabel)") {
+                            app.downloadPack(pack, setAsDefault: true)
+                        }
+                        .buttonStyle(SoftButtonStyle(theme: t))
+                    }
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 10).fill(t.accent.opacity(0.08)))
+            }
         }
     }
 

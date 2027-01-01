@@ -1,20 +1,28 @@
 import Sparkle
 
-/// Sparkle 2 handles the update check, download, EdDSA verification and app
-/// replacement. The feed URL and public key live in Info.plist.
+/// Sparkle starts only after the reader explicitly asks to check for an update.
+/// Keeping it stopped during app startup avoids presenting a startup alert in
+/// tests and leaves the offline reader quiet during normal use.
 @MainActor
 final class Updater: ObservableObject {
-    private let controller: SPUStandardUpdaterController
+    private var controller: SPUStandardUpdaterController?
 
-    init() {
-        controller = SPUStandardUpdaterController(
-            startingUpdater: true,
+    func checkForUpdates() {
+        // SwiftPM tests and developer runs are not packaged app bundles and do
+        // not carry the feed URL or EdDSA key required by Sparkle.
+        guard Bundle.main.bundleURL.pathExtension == "app",
+              let feed = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
+              !feed.isEmpty,
+              let publicKey = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String,
+              !publicKey.isEmpty else { return }
+
+        let updater = controller ?? SPUStandardUpdaterController(
+            startingUpdater: false,
             updaterDelegate: nil,
             userDriverDelegate: nil
         )
-    }
-
-    func checkForUpdates() {
-        controller.checkForUpdates(nil)
+        controller = updater
+        updater.startUpdater()
+        updater.checkForUpdates(nil)
     }
 }

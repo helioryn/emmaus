@@ -59,13 +59,14 @@ class DesktopAboutTest {
 
     @Test
     fun supportCopyIsOptionalAndLinksAreRealPages() {
-        assertFalse(Support.hasDonationPage, "no donation page exists yet; do not show a dead link")
+        assertTrue(Support.hasDonationPage, "the configured donation page should be available")
+        assertEquals("https://paypal.me/nordicnomad73", Support.DONATION_URL)
         assertEquals(Support.PROJECT_URL, DesktopAbout.REPOSITORY_URL)
         assertEquals("https://github.com/helioryn/emmaus", DesktopAbout.REPOSITORY_URL)
         assertEquals("https://github.com/helioryn/emmaus/blob/main/COMMERCIAL.md", DesktopAbout.LICENSING_URL)
         assertEquals("https://github.com/helioryn/emmaus/blob/main/SPONSORS.md", DesktopAbout.SPONSORS_URL)
-        assertEquals("Ways to support", DesktopAbout.supportPrimaryLabel())
-        assertEquals(DesktopAbout.SPONSORS_URL, DesktopAbout.supportPrimaryUrl())
+        assertEquals("Open the project", DesktopAbout.supportPrimaryLabel())
+        assertEquals(DesktopAbout.REPOSITORY_URL, DesktopAbout.supportPrimaryUrl())
 
         val copy = DesktopAbout.SUPPORT_SUMMARY
         assertTrue(copy.contains("no ads"))
@@ -73,7 +74,6 @@ class DesktopAboutTest {
         assertTrue(copy.contains("no tracking"))
         assertTrue(copy.contains("optional"))
         assertTrue(copy.contains("does not unlock features", ignoreCase = true))
-        assertTrue(DesktopAbout.NO_DONATION_PAGE.contains("not open yet"))
 
         for (url in listOf(
             DesktopAbout.REPOSITORY_URL,

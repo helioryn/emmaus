@@ -18,7 +18,7 @@ struct PlansView: View {
             SectionHeaderBar(title: "Reading Plans", subtitle: "A path through Scripture, with your progress kept on this Mac.", theme: t)
             HStack(spacing: 0) {
                 planList
-                    .frame(width: 326)
+                    .frame(width: 292)
                 Rectangle().fill(t.border.opacity(0.6)).frame(width: 1)
                 detail
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -44,7 +44,7 @@ struct PlansView: View {
         }
     }
 
-    /// The six fixed plans, plus one the reader shaped themselves.
+    /// Schedule and thematic plans, plus one the reader shaped themselves.
     private func allPlans() -> [ReadingPlan] {
         var list = PlanLibrary.definitions.map { PlanLibrary.plan(for: $0, books: app.bible.books) }
         if let custom = customDefinition() {
@@ -68,72 +68,107 @@ struct PlansView: View {
     }
 
     private var planList: some View {
-        let t = app.theme
-        return ScrollView {
-            VStack(spacing: 10) {
-                Button {
-                    showBuilder = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 10))
-                        Text("Build a plan")
-                            .font(.system(size: 11, weight: .medium))
-                        Spacer()
-                    }
-                    .foregroundColor(t.accent)
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(t.accent.opacity(0.07)))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(t.accent.opacity(0.25), lineWidth: 0.7))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                planListHeading
+                buildPlanButton
                 ForEach(plans) { plan in
-                    let active = plan.id == selectedID
-                    let progress = progress(plan)
-                    Button {
-                        selectedID = plan.id
-                        selectedDay = nextDay(in: plan)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(alignment: .top) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(plan.name)
-                                        .font(Typography.reading(size: 15, serif: true, weight: .semibold))
-                                        .foregroundColor(active ? t.accent : t.ink)
-                                    Text(plan.subtitle)
-                                        .font(.system(size: 10))
-                                        .foregroundColor(t.secondary)
-                                        .multilineTextAlignment(.leading)
-                                }
-                                Spacer()
-                                ProgressRing(progress: progress, theme: t, size: 28, lineWidth: 3)
-                            }
-                            HStack {
-                                Text("\(plan.days.count) days")
-                                    .font(.system(size: 9.5))
-                                    .foregroundColor(t.secondary)
-                                Text("·")
-                                    .foregroundColor(t.secondary.opacity(0.4))
-                                Text("\(completedCount(plan)) complete")
-                                    .font(.system(size: 9.5))
-                                    .foregroundColor(t.secondary)
-                                Spacer()
-                            }
-                        }
-                        .padding(12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(active ? t.accent.opacity(0.09) : t.card)
-                                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(active ? t.accent.opacity(0.35) : t.border.opacity(0.6), lineWidth: 0.7))
-                        )
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    planRow(plan)
                 }
             }
             .padding(14)
         }
+    }
+
+    private var planListHeading: some View {
+        let t = app.theme
+        return HStack {
+            Text("YOUR PLANS")
+                .font(.system(size: 9, weight: .semibold))
+                .tracking(1.1)
+                .foregroundColor(t.secondary)
+            Spacer()
+            Text("\(plans.count)")
+                .font(.system(size: 9, weight: .medium))
+                .foregroundColor(t.secondary)
+        }
+        .padding(.horizontal, 3)
+    }
+
+    private var buildPlanButton: some View {
+        let t = app.theme
+        return Button { showBuilder = true } label: {
+            HStack(spacing: 11) {
+                Image(systemName: "plus")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(t.card)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(t.accent))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Build a plan")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundColor(t.ink)
+                    Text("Choose your pace")
+                        .font(.system(size: 9.5))
+                        .foregroundColor(t.secondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundColor(t.secondary.opacity(0.75))
+            }
+            .padding(11)
+            .background(RoundedRectangle(cornerRadius: 12).fill(t.accent.opacity(0.08)))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(t.accent.opacity(0.24), lineWidth: 0.8))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func planRow(_ plan: ReadingPlan) -> some View {
+        let t = app.theme
+        let active = plan.id == selectedID
+        let amount = progress(plan)
+        return Button {
+            selectedID = plan.id
+            selectedDay = nextDay(in: plan)
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: planSymbol(plan))
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(active ? t.accent : t.secondary)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(active ? t.accent.opacity(0.13) : t.bg2))
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(alignment: .top, spacing: 5) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(plan.name)
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundColor(active ? t.accent : t.ink)
+                                .lineLimit(2)
+                            Text(plan.subtitle)
+                                .font(.system(size: 9))
+                                .foregroundColor(t.secondary)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(2)
+                        }
+                        Spacer()
+                        Text("\(Int(amount * 100))%")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundColor(active ? t.accent : t.secondary)
+                    }
+                    ProgressView(value: amount).tint(t.accent)
+                    Text("\(completedCount(plan)) of \(plan.days.count) days")
+                        .font(.system(size: 8.5))
+                        .foregroundColor(t.secondary)
+                }
+            }
+            .padding(11)
+            .background(RoundedRectangle(cornerRadius: 12).fill(active ? t.selection : t.card))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(active ? t.accent.opacity(0.48) : t.border.opacity(0.55), lineWidth: active ? 1 : 0.7))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -141,46 +176,11 @@ struct PlansView: View {
         let t = app.theme
         if let plan = selectedPlan {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(plan.name)
-                                .font(Typography.reading(size: 28, serif: true, weight: .semibold))
-                                .foregroundColor(t.ink)
-                            Text(plan.subtitle)
-                                .font(.system(size: 11.5))
-                                .foregroundColor(t.secondary)
-                        }
-                        Spacer()
-                        ProgressRing(progress: progress(plan), theme: t, size: 54, lineWidth: 5)
-                    }
-
+                VStack(alignment: .leading, spacing: 20) {
+                    overviewCard(plan)
                     dayCard(plan: plan)
-
-                    SectionLabel(text: "All Days", theme: t)
-                    LazyVGrid(columns: Array(repeating: GridItem(.adaptive(minimum: 38), spacing: 6), count: 1), spacing: 6) {
-                        ForEach(plan.days) { day in
-                            let complete = user.isPlanDayComplete(plan.id, day.day)
-                            let active = selectedDay == day.day
-                            Button {
-                                selectedDay = day.day
-                            } label: {
-                                Text("\(day.day)")
-                                    .font(.system(size: 10.5, weight: active ? .bold : .medium))
-                                    .foregroundColor(complete ? t.card : (active ? t.accent : t.secondary))
-                                    .frame(width: 34, height: 30)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .fill(complete ? t.accent : (active ? t.accent.opacity(0.14) : t.card))
-                                    )
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .strokeBorder(active && !complete ? t.accent.opacity(0.5) : .clear, lineWidth: 1)
-                                    )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+                    planMapHeading(theme: t)
+                    planDayGrid(plan)
                     Spacer(minLength: 20)
                 }
                 .padding(26)
@@ -192,30 +192,143 @@ struct PlansView: View {
         }
     }
 
+    private func planMapHeading(theme t: Theme) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Plan map")
+                .font(Typography.reading(size: 19, serif: true, weight: .semibold))
+                .foregroundColor(t.ink)
+            Spacer()
+            Text("Select a day to preview")
+                .font(.system(size: 9.5))
+                .foregroundColor(t.secondary)
+        }
+    }
+
+    private func planDayGrid(_ plan: ReadingPlan) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 48, maximum: 58), spacing: 8)], spacing: 8) {
+            ForEach(plan.days) { day in
+                planDayButton(day, plan: plan)
+            }
+        }
+    }
+
+    private func planDayButton(_ day: PlanDay, plan: ReadingPlan) -> some View {
+        let t = app.theme
+        let complete = user.isPlanDayComplete(plan.id, day.day)
+        let active = selectedDay == day.day
+        let symbol = complete ? "checkmark.circle.fill" : (active ? "circle.inset.filled" : "circle")
+        return Button { selectedDay = day.day } label: {
+            VStack(spacing: 4) {
+                Image(systemName: symbol).font(.system(size: 13, weight: .medium))
+                Text("\(day.day)").font(.system(size: 9, weight: active ? .bold : .medium))
+            }
+            .foregroundColor((complete || active) ? t.accent : t.secondary)
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .background(RoundedRectangle(cornerRadius: 10).fill(active ? t.selection : t.card))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(active ? t.accent.opacity(0.45) : t.border.opacity(0.55), lineWidth: 0.7))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func overviewCard(_ plan: ReadingPlan) -> some View {
+        let t = app.theme
+        let done = completedCount(plan)
+        let remaining = max(0, plan.days.count - done)
+        let ratio = progress(plan)
+        return VStack(alignment: .leading, spacing: 15) {
+            HStack(alignment: .top, spacing: 13) {
+                Image(systemName: planSymbol(plan))
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundColor(t.accent)
+                    .frame(width: 48, height: 48)
+                    .background(RoundedRectangle(cornerRadius: 15).fill(t.accent.opacity(0.12)))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(plan.name)
+                        .font(Typography.reading(size: 25, serif: true, weight: .semibold))
+                        .foregroundColor(t.ink)
+                    Text(plan.subtitle)
+                        .font(.system(size: 11))
+                        .foregroundColor(t.secondary)
+                }
+                Spacer(minLength: 8)
+                ProgressRing(progress: ratio, theme: t, size: 48, lineWidth: 4)
+            }
+            HStack(spacing: 8) {
+                statPill("\(plan.days.count) days", icon: "calendar", theme: t)
+                statPill("\(done) completed", icon: "checkmark.circle", theme: t)
+                statPill("\(remaining) left", icon: "flag", theme: t)
+            }
+            ProgressView(value: ratio)
+                .tint(t.accent)
+                .scaleEffect(x: 1, y: 1.5, anchor: .center)
+            HStack {
+                Text("\(Int(ratio * 100))% complete")
+                Spacer()
+                Text(remaining == 0 ? "Plan complete" : "Next up · Day \(nextDay(in: plan))")
+            }
+            .font(.system(size: 9.5, weight: .medium))
+            .foregroundColor(t.secondary)
+        }
+        .padding(19)
+        .background(RoundedRectangle(cornerRadius: 16).fill(t.card))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(t.border.opacity(0.7), lineWidth: 0.8))
+    }
+
+    private func statPill(_ title: String, icon: String, theme: Theme) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon)
+                .font(.system(size: 8.5, weight: .semibold))
+            Text(title)
+                .font(.system(size: 8.5, weight: .medium))
+                .lineLimit(1)
+        }
+        .foregroundColor(theme.secondary)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(Capsule().fill(theme.bg2))
+    }
+
     private func dayCard(plan: ReadingPlan) -> some View {
         let t = app.theme
         let day = plan.days.first(where: { $0.day == selectedDay })
         let complete = day.map { user.isPlanDayComplete(plan.id, $0.day) } ?? false
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Day \(selectedDay)")
-                        .font(.system(size: 10, weight: .semibold))
-                        .tracking(1.0)
+        return VStack(alignment: .leading, spacing: 13) {
+            HStack(alignment: .top, spacing: 12) {
+                Text(String(format: "%02d", selectedDay))
+                    .font(Typography.reading(size: 22, serif: true, weight: .semibold))
+                    .foregroundColor(t.accent)
+                    .frame(width: 48, height: 48)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(t.accent.opacity(0.1)))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("DAY \(selectedDay)")
+                        .font(.system(size: 8.5, weight: .semibold))
+                        .tracking(1.1)
                         .foregroundColor(t.accent)
                     Text(day?.label ?? "No reading")
-                        .font(Typography.reading(size: 19, serif: true, weight: .medium))
+                        .font(Typography.reading(size: 17, serif: true, weight: .medium))
                         .foregroundColor(t.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer()
+                Spacer(minLength: 4)
                 if let day {
-                    Button(complete ? "Completed" : "Mark Complete") {
+                    Button {
                         user.setPlanDayComplete(plan.id, day.day, complete: !complete)
                         app.syncReminders()
+                    } label: {
+                        Label(complete ? "Done" : "Mark done", systemImage: complete ? "checkmark.circle.fill" : "circle")
                     }
-                    .buttonStyle(PrimaryButtonStyle(theme: t, tint: complete ? t.secondary : t.accent))
+                    .buttonStyle(SoftButtonStyle(theme: t))
                 }
+            }
+            if let day, !day.focus.isEmpty {
+                Text(day.focus)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(t.accent)
+                Text(day.prompt)
+                    .font(.system(size: 10.5))
+                    .foregroundColor(t.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let day, !day.readings.isEmpty {
                 FlowLayout(spacing: 6, lineSpacing: 6) {
@@ -236,17 +349,35 @@ struct PlansView: View {
                 Button {
                     if let first = day.readings.first { app.open(first) }
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "book")
-                        Text("Open this reading")
-                    }
+                    Label("Open this reading", systemImage: "book")
                 }
-                .buttonStyle(SoftButtonStyle(theme: t))
+                .buttonStyle(PrimaryButtonStyle(theme: t))
             }
         }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 12).fill(t.card))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(t.border.opacity(0.7), lineWidth: 0.7))
+        .padding(17)
+        .background(RoundedRectangle(cornerRadius: 16).fill(t.card))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(t.border.opacity(0.7), lineWidth: 0.8))
+    }
+
+    private func planSymbol(_ plan: ReadingPlan) -> String {
+        switch plan.id {
+        case "bible-year": return "book.closed"
+        case "nt-90": return "sun.max"
+        case "gospels-60": return "cross"
+        case "psalms-proverbs-31": return "music.note"
+        case "paul-30": return "point.3.connected.trianglepath.dotted"
+        case "wisdom-30": return "sparkles"
+        case "theme-anxiety": return "wind"
+        case "theme-forgiveness": return "heart"
+        case "theme-money": return "creditcard"
+        case "theme-marriage-family": return "house"
+        case "theme-work": return "hammer"
+        case "theme-grief": return "sun.horizon"
+        case "theme-prayer": return "hands.sparkles"
+        case "theme-following-jesus": return "figure.walk"
+        case "custom": return "slider.horizontal.3"
+        default: return "bookmark"
+        }
     }
 
     private func completedCount(_ plan: ReadingPlan) -> Int {

@@ -238,7 +238,7 @@ struct CommandPaletteView: View {
         case .plans: return "Bible in a year and more"
         case .notebook: return "Notes, highlights and bookmarks"
         case .home: return "Your reading desk"
-        case .journey: return "Your rhythm, garden and marks"
+        case .journey: return "Your rhythm, the shore trail, and marks"
         case .follow: return "Threads and guided paths"
         case .memory: return "Verses to memorise with gentle spaced review"
         case .sermonNotes: return "During-service notes, verse chips and prayers"

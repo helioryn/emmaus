@@ -38,6 +38,7 @@ struct HomeView: View {
                     .frame(maxWidth: .infinity)
                     VStack(spacing: 18) {
                         planCard
+                        catchUpCard
                         studyCard
                         quickCard
                     }
@@ -54,6 +55,44 @@ struct HomeView: View {
         .background(t.bg)
         .onAppear { buildPlan() }
         .sheet(isPresented: $showBookBrowser) { BookBrowserView() }
+    }
+
+    @ViewBuilder
+    private var catchUpCard: some View {
+        let t = app.theme
+        let rows = user.catchUpRows(books: app.bible.books)
+        if !rows.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel(text: "Catch up", theme: t)
+                ForEach(rows) { row in
+                    Button {
+                        app.open(book: row.book, chapter: row.chapter)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "arrow.counterclockwise.circle")
+                                .foregroundColor(t.accent)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(app.bible.book(row.book)?.name ?? "") \(row.chapter)")
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundColor(t.ink)
+                                Text("Paused \(row.daysSinceRead) days ago · \(row.chaptersRead) of \(row.chaptersTotal) chapters read")
+                                    .font(.system(size: 9))
+                                    .foregroundColor(t.secondary)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 9))
+                                .foregroundColor(t.secondary)
+                        }
+                        .padding(9)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(t.card))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(13)
+            .background(RoundedRectangle(cornerRadius: 12).fill(t.bg2))
+        }
     }
 
     private var topBar: some View {

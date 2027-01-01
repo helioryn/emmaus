@@ -1042,13 +1042,13 @@
     </plurals>
     <string name="journey_scene_hint">"14 días · cada farol a lo largo del sendero de la orilla es un día que abriste la Palabra. Los faroles encendidos hacen crecer una flor a su lado; los días leídos este año añaden pequeñas flores por el sendero."</string>
     <string name="journey_share_card">"Compartir como tarjeta"</string>
-    <string name="journey_subtitle">"Tu ritmo, tu jardín y las marcas del camino."</string>
+    <string name="journey_subtitle">"Tu ritmo, el sendero de la orilla y las marcas del camino."</string>
     <string name="journey_the_garden_path">"El sendero de la orilla"</string>
     <string name="library_chapter_guides_subtitle">"Entiende este capítulo: qué ocurre, preguntas, conexiones y más"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock y Nave, con búsqueda"</string>
     <string name="library_follow_subtitle">"Hilos por la Escritura y caminos de lectura guiada"</string>
     <string name="library_follow_title">"Seguir"</string>
-    <string name="library_journey_subtitle">"Tu ritmo, tu jardín y las marcas del camino"</string>
+    <string name="library_journey_subtitle">"Tu ritmo, el sendero de la orilla y las marcas del camino"</string>
     <string name="library_journey_title">"Camino"</string>
     <string name="library_memory_subtitle">"Versículos para memorizar, con repaso espaciado suave y práctica con las primeras letras"</string>
     <string name="library_memory_title">"Memorizar"</string>

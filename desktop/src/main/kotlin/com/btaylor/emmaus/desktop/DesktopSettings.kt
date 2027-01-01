@@ -29,7 +29,7 @@ object DesktopSettings {
     const val KEY_SEARCH_SCOPE = "searchScope"
     const val KEY_SEARCH_BOOK = "searchBook"
     const val KEY_SEARCH_TRANSLATION = "searchTranslation"
-    /** Legacy Road/Garden toggle; the merged Journey scene ignores the value but keeps it stored. */
+    /** Legacy Journey scene toggle; the merged shore-trail scene ignores it but keeps it stored. */
     const val KEY_JOURNEY_VIEW = "journeyView"
     /** Optional reduce-motion override ("1"/"0"); when absent the OS setting is used. */
     const val KEY_REDUCE_MOTION = "reduceMotion"

@@ -127,7 +127,7 @@ final class PackCatalogTests: XCTestCase {
         let target = FileManager.default.temporaryDirectory
             .appendingPathComponent("emmaus-pack-oversize-\(UUID().uuidString).db")
         defer { try? FileManager.default.removeItem(at: target) }
-        let url = URL(string: "https://example.invalid/WEB.db")!
+        let url = URL(string: "http://example.invalid/WEB.db")!
 
         do {
             _ = try await PackCatalog.streamDownload(

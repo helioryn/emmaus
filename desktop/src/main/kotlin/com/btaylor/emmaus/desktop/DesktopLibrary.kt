@@ -23,9 +23,9 @@ object DesktopLibrary {
     const val FILE_NAME = "bible.db"
 
     /**
-     * SHA-256 of the official v1.3.0 `bible.db` asset (277,270,528 bytes, the
-     * `packs-v3` library; matches the release's `SHA256SUMS-1.3.0.txt` and
-     * GitHub asset digest).
+     * SHA-256 of the rebuilt v1.3.0 `bible.db` asset (261,496,832 bytes,
+     * with 53 translations and chapter-guide tables). Publish this exact file
+     * as the v1.3.0 asset before distributing a build with this pin.
      *
      * The core library is downloaded over the network, so like packs it fails
      * closed when this pin is missing or does not match. When `bible.db` is
@@ -33,16 +33,16 @@ object DesktopLibrary {
      * this pin in the same change (see `docs/PACKS.md`, Release checklist).
      */
     const val BIBLE_DB_SHA256 =
-        "cc7b37ea8364fdd6980c94e6c59bfb3b155ddaba27be6dc7644234c0db168147"
+        "82707f125c3126463c412a01911247cb3fd52be4e6fbe4136c8524d302b99cd5"
     private val SHA256_PATTERN = Regex("^[0-9a-fA-F]{64}$")
-    /** Hard cap for a library download; the compact core is about 277 MB. */
+    /** Hard cap for a library download; the compact core is about 249 MiB. */
     const val MAX_LIBRARY_BYTES: Long = 512L * 1024 * 1024
     // Earlier published libraries: v1.1.2 is 238,071,808 bytes (227 MB) and the
-    // packs-v2 rebuild is 213,872,640 bytes (204 MB). The v1.3.0 library (the
-    // packs-v3 build) with the full commentary and chapter-guide tables is
-    // 277,270,528 bytes (277 MB / 264 MiB).
-    const val APPROX_BYTES: Long = 277_000_000L
-    const val APPROX_LABEL = "277 MB"
+    // packs-v2 rebuild is 213,872,640 bytes (204 MB). The rebuilt v1.3.0
+    // library with 53 translations, commentaries, and chapter guides is
+    // 261,496,832 bytes (261 MB / 249 MiB).
+    const val APPROX_BYTES: Long = 261_496_832L
+    const val APPROX_LABEL = "261 MB"
 
     private const val SQLITE_HEADER = "SQLite format 3\u0000"
     private const val CHOICE_FILE_NAME = "library-path"

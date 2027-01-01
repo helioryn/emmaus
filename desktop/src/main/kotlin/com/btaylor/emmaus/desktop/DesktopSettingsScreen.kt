@@ -74,6 +74,7 @@ fun DesktopSettingsScreen(
     libraryPath: String,
     onOpenPacks: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenGuide: () -> Unit,
     updateChecking: Boolean,
     updateResult: UpdateCheckResult?,
     onCheckForUpdates: () -> Unit,
@@ -630,6 +631,10 @@ fun DesktopSettingsScreen(
                     DesktopActionPill(
                         DesktopStrings.text(DesktopStringKeys.desktop_settings_show_welcome_tour),
                         onClick = onShowTour
+                    )
+                    DesktopActionPill(
+                        DesktopStrings.text(DesktopStringKeys.guide_title),
+                        onClick = onOpenGuide
                     )
                 }
             }

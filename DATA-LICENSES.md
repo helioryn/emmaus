@@ -13,7 +13,7 @@ build of Emmaus, or a fork, you must preserve the attributions listed here.
 
 | Code | Translation | Source |
 |---|---|---|
-| KJV | King James Version (1769), with Strong's numbers, morphology, red letters | CrossWire KJV module (via scrollmapper `KJV-osis.json` / `KJV.json`). KJV text public domain; tagging licence is flagged — see [docs/kjv-tr-byz-provenance.md](docs/kjv-tr-byz-provenance.md) |
+| KJV | King James Version (1769), with Strong's numbers and red letters; no KJV morphology tags | eBible.org `eng-kjv2006` USFM, **Public Domain outside the UK**; eBible notes the UK Crown printing/import restriction. The prior GPL-labeled CrossWire markup is no longer imported; details in [docs/kjv-tr-byz-provenance.md](docs/kjv-tr-byz-provenance.md) |
 | BSB | Berean Standard Bible | berean.bible; dedicated to the public domain (CC0) |
 | WEB | World English Bible | eBible.org / Michael Johnson |
 | ASV | American Standard Version (1901) | eBible.org / public domain |
@@ -65,6 +65,23 @@ evidence and source versions are recorded in
 | Code | Translation | License | Obligation |
 |---|---|---|---|
 | TUR | Yorumsuz Türkçe Çeviri (YTC), Turkish (eBible.org `turytc`) | **CC BY-ND 4.0**, https://creativecommons.org/licenses/by-nd/4.0/ | © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0. Source: https://ebible.org/turytc/. Redistribute the verse text verbatim only — do not change its words or punctuation; keep this copyright, source and licence notice with any copy or pack. |
+| HIN | Hindi Indian Revised Version (IRV), eBible.org `hin2017` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/hin2017/. Preserve attribution and share-alike terms. |
+| BEN | Bengali Indian Revised Version (IRV), eBible.org `benirv` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/benirv/. Preserve attribution and share-alike terms. |
+| TAM | Tamil Indian Revised Version (IRV), eBible.org `tam2017` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/tam2017/. Preserve attribution and share-alike terms. |
+| TEL | Telugu Indian Revised Version (IRV), eBible.org `tel2017` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/tel2017/. Preserve attribution and share-alike terms. |
+| MAL | Malayalam Indian Revised Version (IRV), eBible.org `mal` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/mal/. Preserve attribution and share-alike terms. |
+| KAN | Kannada Indian Revised Version (IRV), eBible.org `kanirv` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/kanirv/. Preserve attribution and share-alike terms. |
+| MAR | Marathi Indian Revised Version (IRV), eBible.org `mar` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/mar/. Preserve attribution and share-alike terms. |
+| GUJ | Gujarati Indian Revised Version (IRV), eBible.org `guj2017` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/guj2017/. Preserve attribution and share-alike terms. |
+| PAN | Punjabi Indian Revised Version (IRV), eBible.org `pan` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/pan/. Preserve attribution and share-alike terms. |
+| ORY | Oriya Indian Revised Version (IRV), eBible.org `ory` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/ory/. Preserve attribution and share-alike terms. |
+| ASM | Assamese Indian Revised Version (IRV), eBible.org `asmfb` | **CC BY-SA 4.0** | © 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. Source: https://ebible.org/asmfb/. Preserve attribution and share-alike terms. |
+
+The eleven Indian Revised Version texts above were added from eBible.org USFM
+sources in the 1.3.0 fix pass. eBible.org's translation detail pages identify
+Bridge Connectivity Solutions as the copyright holder and CC BY-SA 4.0 as the
+licence. Their required notices are stored in the translation catalogue and
+each generated pack's metadata/manifest.
 
 The Turkish translation is imported directly from eBible.org's VPL text
 (`turytc_vpl.txt`) with no changes to the verse wording or punctuation, and is
@@ -165,7 +182,7 @@ Notes:
 Besides Scripture, `bible.db` ships the study reference library: the `strongs`
 lexicon, `interlinear` word data, `morph` codes, `cross_refs`, `dictionary`
 entries and `topics` (plus the `occurrences` concordance extracted from the
-bundled KJV OSIS text, documented above). `tools_download.sh` fetches the source
+bundled KJV USFM text, documented above). `tools_download.sh` fetches the source
 files and `tools/import_bible.py` builds these tables. Commentaries are covered
 in their own section above.
 
@@ -177,7 +194,8 @@ in their own section above.
 | `dictionary` — Easton, Smith | NEUU — [Bible Dictionary Dataset](https://github.com/neuu-org/bible-dictionary-dataset) (`data/01_parsed/*.json`) | Dataset and scripts **CC BY 4.0**, Copyright © 2026 NEUU, https://creativecommons.org/licenses/by/4.0/; source dictionaries public domain (Easton 1897, Smith 1863) | "Bible Dictionary Dataset: Biblical Dictionaries from CCEL, © 2026 NEUU, CC BY 4.0. https://github.com/neuu-org/bible-dictionary-dataset. Easton's Bible Dictionary (1897) and Smith's Bible Dictionary (1863), public domain." |
 | `dictionary` — Hitchcock, `topics` — Nave's | Brady Stephenson — [BibleData](https://github.com/bradystephenson/bible-data) (`HitchcocksBibleNamesDictionary.csv`, `NavesTopicalDictionary.csv`) | **CC BY 4.0**, Copyright © 2021–2026 Brady Stephenson, https://creativecommons.org/licenses/by/4.0/ | "Hitchcock's Bible Names Dictionary and Nave's Topical Dictionary from BibleData by Brady Stephenson, © 2021–2026 Brady Stephenson, CC BY 4.0, https://github.com/bradystephenson/bible-data. Cite: Brady Stephenson (2026), BibleData: Structured Datasets from the Holy Bible, https://doi.org/10.5281/zenodo.19539956." |
 | `verses` — ARB (Arabic Van Dyck) | MaatheusGois — [bible](https://github.com/maatheusgois/bible) (`versions/ar/svd.json`) | Repository **MIT**, Copyright © 2024 MaatheusGois, https://github.com/maatheusgois/bible/blob/main/LICENSE; text public domain (Arabic Van Dyck; eBible.org `arb_vdv` metadata in the older file copy marks it public domain, attribution not required) | "Arabic Van Dyck Bible, public domain. Downloaded via MaatheusGois/bible (MIT, Copyright © 2024 MaatheusGois)." |
-| Download host — `scrollmapper/bible_databases` | [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases): `sources/en/KJV/KJV.json`, `KJV-osis.json`, `formats/json/` ASV, BSB, YLT, VulgClementine, WLC; `sources/extras/cross_references.txt` | Repository **MIT**, Copyright © 2024 Scrollmapper, https://github.com/scrollmapper/bible_databases/blob/master/LICENSE. Texts keep their own terms — see the translation tables above and the note below. | "Scripture texts and cross-references downloaded from scrollmapper/bible_databases, MIT License, Copyright © 2024 Scrollmapper." |
+| KJV — `eng-kjv2006` | eBible.org — [King James (Authorized) Version](https://ebible.org/bible/details.php?id=eng-kjv2006), USFM archive `eng-kjv2006_usfm.zip` | **Public Domain outside the UK**; eBible notes the UK Crown printing/import restriction. Contains Strong's and red-letter markup, no morphology tags. | "King James Version (1769), public domain outside the UK, eBible.org `eng-kjv2006`; UK Crown printing/import restriction applies." |
+| Download host — `scrollmapper/bible_databases` | [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases): `formats/json/` ASV, BSB, YLT, VulgClementine, WLC; `sources/extras/cross_references.txt` | Repository **MIT**, Copyright © 2024 Scrollmapper, https://github.com/scrollmapper/bible_databases/blob/master/LICENSE. Texts keep their own terms — see the translation tables above. | "Scripture texts and cross-references downloaded from scrollmapper/bible_databases, MIT License, Copyright © 2024 Scrollmapper." |
 
 Notes:
 
@@ -191,10 +209,10 @@ Notes:
 - **Scrollmapper per-translation notices and provenance audit.** The
   per-translation README files in `scrollmapper/bible_databases` label ASV,
   YLT, VulgClementine and WLC as Public Domain, BSB as CC0, KJV as **GPL**,
-  and TR and Byz as **CC BY-NC-SA 4.0**. The KJV label matches the CrossWire
-  KJV module's `DistributionLicense=GPL` metadata, though the module's About
-  text grants general public use; that KJV item remains open pending written
-  clarification. TR and Byz were public-domain Greek texts distributed by
+  and TR and Byz as **CC BY-NC-SA 4.0**. Emmaus no longer downloads or imports
+  the KJV or TR/Byz files carrying those labels. KJV now comes from eBible's
+  `eng-kjv2006` Public Domain USFM; TR and Byz come from eBible's public-domain
+  `grctr`/`grcmt` USFM. TR and Byz were public-domain Greek texts distributed by
   scrollmapper under an NC-SA label, so in T-20261224-189 they were re-sourced
   from eBible.org's public-domain USFM files (`grctr`, `grcmt`) and the
   scrollmapper `TR.json` / `Byz.json` downloads were dropped; no scrollmapper

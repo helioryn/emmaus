@@ -167,8 +167,12 @@ cmd_gate() {
   else DIFF="git diff HEAD"; NAMES="git diff --name-only HEAD"; fi
   FILES="$($NAMES 2>/dev/null)"
   echo "== forge gate: $MODE =="
-  if [ "$(conf gate.ban_github)" != "0" ] && echo "$FILES" | grep -q '^\.github/'; then
-    echo "FAIL: .github/ present — hosted CI banned for this project"; FAIL=1
+  if [ "$(conf gate.ban_github)" != "0" ]; then
+    for f in $FILES; do
+      case "$f" in
+        .github/*) [ -e "$f" ] && { echo "FAIL: $f exists — hosted CI banned for this project"; FAIL=1; break; } ;;
+      esac
+    done
   fi
   SECRETS="$($DIFF 2>/dev/null | grep -E '^\+' | grep -vE '^\+\+\+' \
     | grep -iE '(api[_-]?key|secret|password|passwd|private[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"']{8,}' \
@@ -176,7 +180,11 @@ cmd_gate() {
   [ "$SECRETS" != "0" ] && { echo "FAIL: $SECRETS added line(s) look like hard-coded secrets"; FAIL=1; }
   MAXMB="$(conf gate.max_file_mb)"; [ -n "$MAXMB" ] || MAXMB=5
   for f in $FILES; do
-    if [ -f "$f" ]; then sz=$(wc -c < "$f" | tr -d ' ')
+    if [ -f "$f" ]; then
+      # LFS stores a small pointer in Git; the resolved working copy is expected
+      # to be large when a repository intentionally versions a database/media.
+      git check-attr filter -- "$f" 2>/dev/null | grep -q ': filter: lfs$' && continue
+      sz=$(wc -c < "$f" | tr -d ' ')
       [ "$sz" -gt $((MAXMB*1048576)) ] && { echo "FAIL: $f is ${sz} bytes (>${MAXMB}MB)"; FAIL=1; }
     fi
   done

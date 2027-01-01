@@ -236,6 +236,8 @@ struct PlanDay: Identifiable, Hashable {
     var day: Int
     var readings: [Location]
     var label: String
+    var focus: String = ""
+    var prompt: String = ""
 
     var id: Int { day }
 }

@@ -6,7 +6,7 @@
     python3 tools/build_packs.py --bundle-core Resources/bible.db
 
 Core keeps the reference library (lexicons, commentary, cross-references,
-interlinear) and the three texts the interlinear depends on: KJV, HEB, GRK.
+interlinear) and the bundled texts: KJV, BSB, HEB, GRK.
 Every other translation becomes a pack with the same `verses` and `search`
 schema, so the apps can ATTACH it and query the same SQL.
 
@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "Resources" / "bible-full.db"
 OUT = ROOT / "dist" / "packs"
-CORE_TRANSLATIONS = ("KJV", "HEB", "GRK")
+CORE_TRANSLATIONS = ("KJV", "BSB", "HEB", "GRK")
 BUNDLED_TRANSLATIONS = ("KJV", "BSB", "HEB", "GRK")
 REFERENCE_TABLES = (
     "books", "translations", "meta", "strongs", "occurrences", "cross_refs",

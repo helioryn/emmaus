@@ -95,6 +95,24 @@ tasks.named("compileKotlin") {
     dependsOn(syncSharedData, generateVersionSource)
 }
 
+// Ship the repository's Git LFS library inside every desktop distribution.
+// A fresh clone must have run `git lfs pull`; fail packaging if it did not.
+tasks.named<org.gradle.language.jvm.tasks.ProcessResources>("processResources") {
+    val bibleDb = rootProject.file("../Resources/bible.db")
+    inputs.file(bibleDb)
+    doFirst {
+        require(bibleDb.isFile) { "Missing Resources/bible.db. Run git lfs pull before packaging Emmaus." }
+        val signature = bibleDb.inputStream().use { input -> ByteArray(16).also { input.read(it) } }
+        require(String(signature, Charsets.US_ASCII).startsWith("SQLite format 3\u0000")) {
+            "Resources/bible.db is a Git LFS pointer or invalid file. Run git lfs pull before packaging Emmaus."
+        }
+    }
+    from(bibleDb) {
+        into("")
+        rename { "bible.db" }
+    }
+}
+
 compose.desktop {
     application {
         mainClass = "com.btaylor.emmaus.desktop.MainKt"

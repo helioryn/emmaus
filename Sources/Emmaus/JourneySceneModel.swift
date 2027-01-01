@@ -64,6 +64,18 @@ enum JourneySceneModel {
     static let cameraStartFocusY: CGFloat = 0.47
     static let cameraEndFocusY: CGFloat = 0.48
 
+    /// Shared 14-second animated walk to the boats, matching Android/desktop.
+    static let movieDurationSeconds: CGFloat = 14
+    static let movieCaptionFrom: CGFloat = 0.86
+    private static let movieKeyframes: [MovieKeyframe] = [
+        MovieKeyframe(t: 0.00, zoom: 1.00, focusX: 0.500, focusY: 0.500),
+        MovieKeyframe(t: 0.18, zoom: 1.28, focusX: 0.510, focusY: 0.535),
+        MovieKeyframe(t: 0.42, zoom: 1.55, focusX: 0.535, focusY: 0.490),
+        MovieKeyframe(t: 0.68, zoom: 1.85, focusX: 0.520, focusY: 0.455),
+        MovieKeyframe(t: 0.88, zoom: 2.15, focusX: 0.465, focusY: 0.440),
+        MovieKeyframe(t: 1.00, zoom: 2.25, focusX: 0.450, focusY: 0.440)
+    ]
+
     /// Screen radius of a lantern's bright core per relative lantern size × card width.
     static let coreRadiusWidthRatio: CGFloat = 0.030
 
@@ -108,6 +120,15 @@ enum JourneySceneModel {
         let zoom: CGFloat
         let focusX: CGFloat
         let focusY: CGFloat
+    }
+
+    private struct MovieKeyframe {
+        let t: CGFloat
+        let zoom: CGFloat
+        let focusX: CGFloat
+        let focusY: CGFloat
+
+        var camera: Camera { Camera(zoom: zoom, focusX: focusX, focusY: focusY) }
     }
 
     /// A lantern painted into the scene art, measured from the art.
@@ -553,6 +574,43 @@ enum JourneySceneModel {
         )
     }
 
+    /// Smooth camera path that follows the trail, bends toward the boats and holds.
+    static func movieCamera(progress: CGFloat) -> Camera {
+        let t = clamp(progress, 0, 1)
+        guard let first = movieKeyframes.first, let last = movieKeyframes.last else {
+            return Camera(zoom: 1, focusX: 0.5, focusY: 0.5)
+        }
+        if t <= first.t { return first.camera }
+        if t >= last.t { return last.camera }
+        let index = movieKeyframes.firstIndex { $0.t >= t } ?? (movieKeyframes.count - 1)
+        let from = movieKeyframes[index - 1]
+        let to = movieKeyframes[index]
+        let span = max(0.0001, to.t - from.t)
+        let local = clamp((t - from.t) / span, 0, 1)
+        let eased = local * local * (3 - 2 * local)
+        let logFrom = Foundation.log(Double(from.zoom))
+        let logTo = Foundation.log(Double(to.zoom))
+        let zoom = CGFloat(Foundation.exp(logFrom + (logTo - logFrom) * Double(eased)))
+        return Camera(
+            zoom: zoom,
+            focusX: lerp(from.focusX, to.focusX, eased),
+            focusY: lerp(from.focusY, to.focusY, eased)
+        )
+    }
+
+    static func lanternReveal(slotIndex: Int, progress: CGFloat) -> CGFloat {
+        let start = CGFloat(slotIndex) / CGFloat(slotCount)
+        let end = CGFloat(slotIndex + 1) / CGFloat(slotCount)
+        let local = clamp((progress - start) / (end - start), 0, 1)
+        return local * local * (3 - 2 * local)
+    }
+
+    static func walkBob(progress: CGFloat, time: CGFloat) -> CGFloat {
+        let p = Double(clamp(progress, 0, 1))
+        let elapsed = Double(time)
+        return CGFloat(sin(Double.pi * p) * sin(elapsed * 2.2 * Double.pi) * 0.003)
+    }
+
     /// The slice of the art visible in a card of `width`×`height` for the given
     /// `progress` and reduced-motion flag. The base crop is a fit-cover (full
     /// width on wide cards, full height on narrow ones) around the camera's
@@ -570,6 +628,13 @@ enum JourneySceneModel {
             return Band(left: 0, top: 0.20, right: 1, bottom: 0.74)
         }
         let camera = cameraFor(progress: progress, reduceMotion: reduceMotion)
+        return viewport(width: width, height: height, camera: camera)
+    }
+
+    static func viewport(width: CGFloat, height: CGFloat, camera: Camera) -> Band {
+        if width <= 0 || height <= 0 {
+            return Band(left: 0, top: 0.20, right: 1, bottom: 0.74)
+        }
         let aspect = width / height
         let baseWidth: CGFloat
         let baseHeight: CGFloat

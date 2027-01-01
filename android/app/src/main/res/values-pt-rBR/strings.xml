@@ -1042,13 +1042,13 @@
     </plurals>
     <string name="journey_scene_hint">"14 dias · cada lanterna ao longo do caminho da margem é um dia em que você abriu a Palavra. As lanternas acesas fazem crescer uma flor ao lado; os dias lidos neste ano acrescentam pequenas flores pelo caminho."</string>
     <string name="journey_share_card">"Compartilhar como cartão"</string>
-    <string name="journey_subtitle">"Seu ritmo, seu jardim e as marcas pelo caminho."</string>
+    <string name="journey_subtitle">"Seu ritmo, o caminho da margem e as marcas pelo caminho."</string>
     <string name="journey_the_garden_path">"O caminho da margem"</string>
     <string name="library_chapter_guides_subtitle">"Entenda este capítulo: o que acontece, perguntas, conexões e mais"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock e Nave, com busca"</string>
     <string name="library_follow_subtitle">"Fios pelas Escrituras e trilhas de leitura guiada"</string>
     <string name="library_follow_title">"Seguir"</string>
-    <string name="library_journey_subtitle">"Seu ritmo, seu jardim e as marcas pelo caminho"</string>
+    <string name="library_journey_subtitle">"Seu ritmo, o caminho da margem e as marcas pelo caminho"</string>
     <string name="library_journey_title">"Jornada"</string>
     <string name="library_memory_subtitle">"Versículos para memorizar, com revisão espaçada suave e prática com as primeiras letras"</string>
     <string name="library_memory_title">"Memorização"</string>

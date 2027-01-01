@@ -30,7 +30,7 @@ class DesktopCatchUpTest {
     @Test
     fun defaultEmpty() {
         val store = DesktopUserStore(tempFile())
-        assertTrue(store.chaptersNotReadSince(30).isEmpty())
+        assertTrue(store.catchUp().isEmpty())
         assertNull(store.lastReadAt(43, 1))
     }
 
@@ -38,29 +38,31 @@ class DesktopCatchUpTest {
     fun nDayFilter() {
         val store = DesktopUserStore(tempFile())
         val today = LocalDate.now()
-        store.history["43-1"] = millis(today.minusDays(40))
-        val result = store.chaptersNotReadSince(30, today = today)
-        assertEquals(listOf(43 to 1), result)
+        store.history["43-1"] = millis(today.minusDays(20))
+        val books = listOf(Book(43, "John", "Jn", "NT", "Gospel", 3))
+        val result = store.catchUp(books, today)
+        assertEquals(listOf(43 to 2), result.map { it.book to it.chapter })
     }
 
     @Test
     fun perChapter() {
         val store = DesktopUserStore(tempFile())
         val today = LocalDate.now()
-        store.history["43-1"] = millis(today.minusDays(2))
-        store.history["43-2"] = millis(today.minusDays(40))
-        val result = store.chaptersNotReadSince(30, today = today)
-        assertEquals(listOf(43 to 2), result)
+        store.history["43-1"] = millis(today.minusDays(20))
+        store.history["43-2"] = millis(today.minusDays(2))
+        val books = listOf(Book(43, "John", "Jn", "NT", "Gospel", 3))
+        val result = store.catchUp(books, today)
+        assertTrue(result.isEmpty()) // Recent activity keeps the book off the catch-up list.
     }
 
     @Test
     fun unreadChapters() {
         val store = DesktopUserStore(tempFile())
         val today = LocalDate.now()
-        store.history["43-1"] = millis(today.minusDays(2))
+        store.history["43-1"] = millis(today.minusDays(20))
         val book = Book(43, "John", "Jn", "NT", "Gospel", 3)
-        val result = store.chaptersNotReadSince(30, books = listOf(book), today = today)
-        assertEquals(listOf(43 to 2, 43 to 3), result)
+        val result = store.catchUp(books = listOf(book), today = today)
+        assertEquals(listOf(43 to 2), result.map { it.book to it.chapter })
     }
 
     @Test

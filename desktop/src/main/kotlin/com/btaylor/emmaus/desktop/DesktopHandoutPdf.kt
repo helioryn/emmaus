@@ -489,7 +489,7 @@ object DesktopHandoutPdf {
             out += Paragraph(
                 listOf(
                     Run(
-                        DesktopStrings.text(DesktopStringKeys.app_tab_notes),
+                        DesktopStrings.text(DesktopStringKeys.common_notes),
                         FontStyle(bold = true, size = 15f)
                     )
                 ),

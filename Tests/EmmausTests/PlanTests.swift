@@ -44,6 +44,18 @@ final class PlanTests: XCTestCase {
         }
     }
 
+    func testThematicPlansIncludeSevenGuidedDays() throws {
+        let plans = PlanLibrary.definitions.filter { $0.id.hasPrefix("theme-") }
+        XCTAssertEqual(plans.count, 8)
+        for definition in plans {
+            let plan = PlanLibrary.plan(for: definition, books: DemoBooks.all)
+            XCTAssertEqual(plan.days.count, 7, definition.id)
+            XCTAssertTrue(plan.days.allSatisfy { !$0.focus.isEmpty && !$0.prompt.isEmpty }, definition.id)
+        }
+        let anxious = try XCTUnwrap(PlanLibrary.plan(for: plans[0], books: DemoBooks.all).days.first)
+        XCTAssertEqual(anxious.focus, "God hears")
+    }
+
     func testLabelCollapsesConsecutiveChapters() {
         let books = DemoBooks.all
         let readings = [

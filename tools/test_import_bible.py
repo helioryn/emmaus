@@ -95,6 +95,45 @@ class GreekUsfmParsingTest(unittest.TestCase):
         self.assertNotIn("formats/json/Byz.json", script)
 
 
+class KjvUsfmParsingTest(unittest.TestCase):
+    def test_keeps_headings_strongs_red_letters_and_additions_without_morphology(self):
+        gen = (
+            "\\id GEN Genesis\n"
+            "\\c 1\n"
+            "\\d A \\w Psalm|strong=\"H4210\"\\w*.\n"
+            "\\q1\n"
+            "\\v 1 \\nd \\+w LORD|strong=\"H3068\"\\+w*\\nd*, "
+            "\\wj \\+w Jesus|strong=\"G2424\"\\+w*\\wj* "
+            "\\+add was\\+add* \\w seen|strong=\"H7200\"\\w*."
+            " \\f + \\ft note text\\f*\n"
+            "\\v 2 plain words\\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "kjv.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("02-GENeng-kjv2006.usfm", gen)
+            rows = list(ib.iter_ebible_kjv_verses(path))
+
+        self.assertEqual([(r[0], r[1], r[2]) for r in rows], [(1, 1, 1), (1, 1, 2)])
+        first = rows[0]
+        self.assertEqual(first[3], "A Psalm. LORD, Jesus was seen.")
+        self.assertFalse(any("note text" in token["t"] for token in first[4]))
+        self.assertTrue(first[5])
+        heading = [token for token in first[4] if token.get("h")]
+        self.assertEqual("".join(token["t"] for token in heading), "A Psalm.")
+        red = [token for token in first[4] if token.get("r")]
+        self.assertTrue(any("Jesus" in token["t"] for token in red))
+        self.assertTrue(any("i" in token and "was" in token["t"] for token in first[4]))
+        self.assertTrue(any(token.get("s") == ["G2424"] for token in first[4]))
+        self.assertFalse(any("m" in token for token in first[4]))
+
+    def test_download_script_uses_public_domain_ebible_kjv_source(self):
+        script = (ROOT / "tools_download.sh").read_text(encoding="utf-8")
+        self.assertIn("https://ebible.org/Scriptures/eng-kjv2006_usfm.zip", script)
+        self.assertNotIn("sources/en/KJV/KJV.json", script)
+        self.assertNotIn("KJV-osis.json", script)
+
+
 def _library_path():
     for name in ("bible-full.db", "bible.db"):
         path = ROOT / "Resources" / name

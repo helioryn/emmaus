@@ -1,6 +1,6 @@
 # Emmaus v1.3.0 — Complete Feature List (draft for owner review)
 
-> Draft prepared 2026-12-28 for the upcoming v1.3.0 release (target Jan 2027).
+> Draft for owner review. v1.3.0 has not been published.
 > Supersedes the v1.2.1 prep. Final wording/edits are owner-controlled before publish.
 
 ## Platforms
@@ -15,8 +15,9 @@ No account, no ads, no subscription, no telemetry. Free and offline-first.
 
 ## The library
 
-- **42 offline translations, 1.23 million verses** (public domain / openly licensed)
-- 4 ship with the install (KJV w/ Strong's, BSB, Hebrew WLC, Greek NT); 38 are free one-click packs
+- **53 offline translations, 1.57 million verses** (public domain / openly licensed)
+- 4 ship with the install (KJV w/ Strong's, BSB, Hebrew WLC, Greek NT); 49 are free one-click packs
+- Adds Indian Revised Versions in Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Oriya, Punjabi, Tamil and Telugu
 - All translations searchable once installed
 - Languages: English (13), original languages (6), Chinese (simplified + traditional), Spanish, French, German, Portuguese, Italian, Russian, Ukrainian, Serbian, Czech, Romanian, Dutch, Korean, Japanese, Vietnamese, Thai, Burmese, Persian, Turkish, Esperanto, Hawaiian, Haitian Creole
 
@@ -44,7 +45,7 @@ No account, no ads, no subscription, no telemetry. Free and offline-first.
 - **Study desk v1** — reader + study panel together
 - **Sermon notes mode** with verse chips
 - **Memory practice** + reading log/progress
-- **Journey v2** — Galilee shore-trail hero, taller card, progress camera (reading-days based), reduced-motion support (all platforms)
+- **Journey v2** — Galilee shore-trail hero, taller card, reading-progress camera, 14-second animated walk to the boats with captions and Play/Pause/Skip/Replay controls, once-a-day autoplay, and reduced-motion support on Android, macOS, Windows and Linux
 
 ## Capture
 
@@ -75,11 +76,11 @@ No account, no ads, no subscription, no telemetry. Free and offline-first.
 - New Emmaus book-path app icon on every platform
 - Universal macOS build (arm64 + x86_64), Sparkle updates
 - Android: beta sideload, signed APK
-- Linux: .deb/.rpm/AppImage/tarball + bible.db (204 MB)
+- Linux: .deb/.rpm/AppImage/tarball + 249 MiB core library
 - Windows: MSI (unsigned preview), no bundled bible.db
 - i18n complete first wave
 - Security hardening: pack path escapes, update fail-closed, bible.db pin, trusted_schema
-- CI: self-hosted macOS runner, pinned tool downloads, workflow hardening
+- CI: local Forge-0 checks; no GitHub Actions
 - Windows build follow-ups (version guard, CI script check, honest update/read-aloud state)
 
 ## Journey / progress

@@ -14,8 +14,7 @@ struct EmmausApp: App {
     }
 
     var body: some Scene {
-        // A single `Window` scene (not `WindowGroup`): Emmaus has one window,
-        // and SwiftUI can reopen this scene by id after the window is closed.
+        // A single `Window` scene: closing the main window exits Emmaus.
         Window("Emmaus", id: WindowDirector.mainWindowID) {
             MainWindowRoot(app: app)
         }

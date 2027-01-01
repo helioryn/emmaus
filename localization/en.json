@@ -4922,7 +4922,7 @@
       "text": "Share as card"
     },
     "journey_subtitle": {
-      "text": "Your rhythm, your garden, and the marks along the way."
+      "text": "Your rhythm, the shore trail, and the marks along the way."
     },
     "journey_the_garden_path": {
       "text": "The shore trail"
@@ -4937,7 +4937,7 @@
       "text": "Follow"
     },
     "library_journey_subtitle": {
-      "text": "Your rhythm, garden and the marks along the way"
+      "text": "Your rhythm, the shore trail and the marks along the way"
     },
     "library_journey_title": {
       "text": "Journey"
@@ -5740,7 +5740,7 @@
       "text": "Lexicons, commentary, cross-references"
     },
     "onboarding_library_title": {
-      "text": "42 translations, ready."
+      "text": "53 translations, ready."
     },
     "onboarding_plan_body": {
       "text": "You can change or ignore this later; the Plans tab keeps the progress."
@@ -5813,7 +5813,7 @@
       "text": "One verse each morning."
     },
     "onboarding_welcome_body": {
-      "text": "A study Bible that lives on your device: 42 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry."
+      "text": "A study Bible that lives on your device: 53 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry."
     },
     "packs_bundled_note": {
       "text": "Bundled: KJV (Strong's), BSB, Hebrew WLC, Greek NT and the reference library."
@@ -5843,7 +5843,7 @@
       "text": "Installed"
     },
     "packs_subtitle": {
-      "text": "42 offline Bibles. The core is built in; add the rest as packs."
+      "text": "53 offline Bibles. The core is built in; add the rest as packs."
     },
     "packs_title": {
       "text": "Translations"
@@ -6907,7 +6907,7 @@
       ]
     },
     "settings_about_body": {
-      "text": "Emmaus {version} · a study Bible for Android.\n\n42 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY 4.0). Commentaries: Matthew Henry, Jamieson–Fausset–Brown, Geneva notes, John Gill and John Lightfoot (public domain); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (public domain). Dictionaries and topics: NEUU Bible Dictionary Dataset (Biblical Dictionaries from CCEL), © 2026 NEUU, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/neuu-org/bible-dictionary-dataset); Hitchcock's Bible Names Dictionary and Nave's Topical Dictionary from BibleData by Brady Stephenson, © 2021–2026 Brady Stephenson, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/bradystephenson/bible-data); Easton's Bible Dictionary (1897) and Smith's Bible Dictionary (1863) are public domain.",
+      "text": "Emmaus {version} · a study Bible for Android.\n\n53 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY 4.0). Commentaries: Matthew Henry, Jamieson–Fausset–Brown, Geneva notes, John Gill and John Lightfoot (public domain); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (public domain). Dictionaries and topics: NEUU Bible Dictionary Dataset (Biblical Dictionaries from CCEL), © 2026 NEUU, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/neuu-org/bible-dictionary-dataset); Hitchcock's Bible Names Dictionary and Nave's Topical Dictionary from BibleData by Brady Stephenson, © 2021–2026 Brady Stephenson, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/bradystephenson/bible-data); Easton's Bible Dictionary (1897) and Smith's Bible Dictionary (1863) are public domain.",
       "args": [
         {
           "name": "version",

@@ -54,13 +54,21 @@ a PR.
 
 ## Development setup
 
-The Bible library is not committed — it is 459 MB of public-domain and openly licensed text generated
-from upstream sources. Build it once:
+The shipping core database is stored with Git LFS. Install Git LFS before
+cloning, or run `git lfs pull` after `git pull` to fetch it. Android's asset
+copy is generated from this checked-out file with `./sync_assets.sh`.
+
+To rebuild the library from upstream sources instead of using the pinned Git LFS
+database:
 
 ```bash
 bash tools_download.sh          # ~1 GB of source texts
 python3 tools/import_bible.py   # core library -> Resources/bible.db
 python3 tools/import_free_bibles.py   # +31 public-domain and openly licensed translations
+python3 tools/fetch_commentaries.py
+python3 tools/import_commentaries.py
+python3 tools/fetch_chapter_guides.py
+python3 tools/import_chapter_guides.py
 
 # Split the full library into the shipping core and translation packs
 mv Resources/bible.db Resources/bible-full.db
@@ -90,6 +98,7 @@ Apple Silicon and Intel Macs.
 ### Android
 
 ```bash
+git lfs pull               # fetches Resources/bible.db if needed
 ./sync_assets.sh          # copies Resources/bible.db into the app and verifies it
 cd android
 ./gradlew :app:assembleDebug
@@ -141,7 +150,10 @@ Every fix should come with a check that fails before it and passes after.
   `bash tools/smoke.sh`, which compiles the search sources and checks them against
   `Resources/bible.db` when it exists.
 - **Android:** `cd android && ./gradlew :app:testDebugUnitTest`.
-- CI runs both on every push.
+- Run local checks with Forge-0 before check-in:
+  `sh scripts/forge ci --quick` for localization and Python tools, or
+  `sh scripts/forge ci --full` for the full configured pipeline. CI does not
+  run on GitHub Actions.
 
 Areas still worth covering:
 

@@ -988,7 +988,7 @@ final class AppState: ObservableObject {
         }
     }
 
-    func downloadPack(_ pack: RemotePack) {
+    func downloadPack(_ pack: RemotePack, setAsDefault: Bool = false) {
         guard !downloadingPacks.contains(pack.code), let packs = bible.packs else { return }
         downloadingPacks.insert(pack.code)
         Task {
@@ -999,6 +999,7 @@ final class AppState: ObservableObject {
                     try packs.install(from: file, expectedCode: pack.code)
                 }.value
                 bible.reloadPacks()
+                if setAsDefault { changeTranslation(pack.code) }
                 objectWillChange.send()
                 refreshMilestones()
                 toastMessage("Installed \(pack.code).")

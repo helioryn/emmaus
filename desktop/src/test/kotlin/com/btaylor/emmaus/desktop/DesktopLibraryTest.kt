@@ -29,9 +29,14 @@ class DesktopLibraryTest {
 
     private fun sqliteFile(file: File): File {
         file.parentFile?.mkdirs()
-        file.outputStream().use { out ->
-            out.write("SQLite format 3\u0000".toByteArray(Charsets.US_ASCII))
-            out.write(ByteArray(64))
+        Class.forName("org.sqlite.JDBC")
+        java.sql.DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { connection ->
+            connection.createStatement().use { statement ->
+                statement.execute("CREATE TABLE IF NOT EXISTS chapter_guides(book INT, chapter INT, section TEXT, position INT, body TEXT, detail TEXT, source TEXT)")
+                statement.execute("INSERT INTO chapter_guides SELECT 1, 1, 'what_happens', 1, 'A guide', '', 'test' WHERE NOT EXISTS (SELECT 1 FROM chapter_guides)")
+                statement.execute("CREATE TABLE IF NOT EXISTS book_guides(book INT, section TEXT, position INT, body TEXT, detail TEXT, source TEXT)")
+                statement.execute("INSERT INTO book_guides SELECT 1, 'christ', 1, 'A guide', '', 'test' WHERE NOT EXISTS (SELECT 1 FROM book_guides)")
+            }
         }
         return file
     }
@@ -90,7 +95,10 @@ class DesktopLibraryTest {
         val lower = sqliteFile(File(home, ".local/share/emmaus/bible.db"))
         val resolved = DesktopLibrary.resolve(null, null, home, null, work, osName = "Linux")
         assertNull(resolved.explicit)
-        assertEquals(lower, resolved.existing)
+        assertNotNull(resolved.existing)
+        // macOS and Windows commonly use case-insensitive filesystems, where
+        // the documented uppercase candidate names the same on-disk file.
+        assertTrue(java.nio.file.Files.isSameFile(lower.toPath(), resolved.existing!!.toPath()))
     }
 
     @Test
@@ -294,7 +302,7 @@ class DesktopLibraryTest {
         )
         assertFalse(DesktopLibrary.DOWNLOAD_URL.contains("/latest/"))
         assertEquals(
-            "cc7b37ea8364fdd6980c94e6c59bfb3b155ddaba27be6dc7644234c0db168147",
+            "82707f125c3126463c412a01911247cb3fd52be4e6fbe4136c8524d302b99cd5",
             DesktopLibrary.BIBLE_DB_SHA256
         )
         assertTrue(Regex("^[0-9a-f]{64}$").matches(DesktopLibrary.BIBLE_DB_SHA256))

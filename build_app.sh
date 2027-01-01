@@ -97,14 +97,16 @@ fi
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 rm -f "$APP/Contents/Resources/bible.db"
 cp "$BIN" "$APP/Contents/MacOS/Emmaus"
-require_universal "$APP/Contents/MacOS/Emmaus" "Emmaus"
+require_universal "$BIN" "Emmaus"
 mkdir -p "$APP/Contents/Frameworks"
 rm -rf "$APP/Contents/Frameworks/Sparkle.framework"
 cp -R "$SPARKLE_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 SPARKLE_BIN="$APP/Contents/Frameworks/Sparkle.framework/Sparkle"
 [ -e "$SPARKLE_BIN" ] || SPARKLE_BIN="$APP/Contents/Frameworks/Sparkle.framework/Versions/Current/Sparkle"
 if [ -e "$SPARKLE_BIN" ]; then
-  require_universal "$SPARKLE_BIN" "Sparkle"
+  SPARKLE_SOURCE_BIN="$SPARKLE_DIR/Sparkle.framework/Sparkle"
+  [ -e "$SPARKLE_SOURCE_BIN" ] || SPARKLE_SOURCE_BIN="$SPARKLE_DIR/Sparkle.framework/Versions/Current/Sparkle"
+  require_universal "$SPARKLE_SOURCE_BIN" "Sparkle"
 fi
 if [ "$NO_DB" = "1" ]; then
   echo "Skipping bible.db (--no-db). This build is for inspection only."

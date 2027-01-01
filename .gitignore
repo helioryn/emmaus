@@ -3,6 +3,7 @@
 dist/
 data/raw/
 Resources/bible.db
+!Resources/bible.db
 Resources/bible-full.db
 Resources/*.db.before-*
 Resources/AppIcon.iconset/

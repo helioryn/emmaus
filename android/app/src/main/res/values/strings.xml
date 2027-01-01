@@ -1042,13 +1042,13 @@
     </plurals>
     <string name="journey_scene_hint">"14 days · each lantern along the shore trail is a day you opened the Word. Lit lanterns grow a flower beside them; days read this year add small blooms along the trail."</string>
     <string name="journey_share_card">"Share as card"</string>
-    <string name="journey_subtitle">"Your rhythm, your garden, and the marks along the way."</string>
+    <string name="journey_subtitle">"Your rhythm, the shore trail, and the marks along the way."</string>
     <string name="journey_the_garden_path">"The shore trail"</string>
     <string name="library_chapter_guides_subtitle">"Understand this chapter: what happens, questions, connections and more"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock and Nave's, searchable"</string>
     <string name="library_follow_subtitle">"Threads through Scripture and guided reading paths"</string>
     <string name="library_follow_title">"Follow"</string>
-    <string name="library_journey_subtitle">"Your rhythm, garden and the marks along the way"</string>
+    <string name="library_journey_subtitle">"Your rhythm, the shore trail and the marks along the way"</string>
     <string name="library_journey_title">"Journey"</string>
     <string name="library_memory_subtitle">"Verses to memorise, with gentle spaced review and first-letter practice"</string>
     <string name="library_memory_title">"Memory"</string>
@@ -1275,7 +1275,7 @@
     <string name="onboarding_library_note">"Every bundled translation is public-domain or freely licensed. Install more from Library → Translations &amp; packs."</string>
     <string name="onboarding_library_reference_code">"Reference"</string>
     <string name="onboarding_library_reference_label">"Lexicons, commentary, cross-references"</string>
-    <string name="onboarding_library_title">"42 translations, ready."</string>
+    <string name="onboarding_library_title">"53 translations, ready."</string>
     <string name="onboarding_plan_body">"You can change or ignore this later; the Plans tab keeps the progress."</string>
     <string name="onboarding_plan_days">"%1$d days · %2$s"</string>
     <string name="onboarding_plan_title">"Pick a pace."</string>
@@ -1294,7 +1294,7 @@
     <string name="onboarding_skip">"Skip"</string>
     <string name="onboarding_text_size">"Text size — %1$d pt"</string>
     <string name="onboarding_verse_body">"One verse each morning."</string>
-    <string name="onboarding_welcome_body">"A study Bible that lives on your device: 42 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry."</string>
+    <string name="onboarding_welcome_body">"A study Bible that lives on your device: 53 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry."</string>
     <string name="packs_bundled_note">"Bundled: KJV (Strong's), BSB, Hebrew WLC, Greek NT and the reference library."</string>
     <string name="packs_bundled_with_build">"Bundled with this build"</string>
     <string name="packs_catalog_error_title">"Could not load the catalog"</string>
@@ -1302,7 +1302,7 @@
     <string name="packs_remove">"Remove %1$s"</string>
     <string name="packs_status_bundled">"Bundled"</string>
     <string name="packs_status_installed">"Installed"</string>
-    <string name="packs_subtitle">"42 offline Bibles. The core is built in; add the rest as packs."</string>
+    <string name="packs_subtitle">"53 offline Bibles. The core is built in; add the rest as packs."</string>
     <string name="packs_title">"Translations"</string>
     <string name="path_anxious_days_completion_line">"You made room for peace."</string>
     <string name="path_anxious_days_completion_title">"Quiet Heart"</string>
@@ -1638,7 +1638,7 @@
         <item quantity="one">"%1$d word · about %2$d min"</item>
         <item quantity="other">"%1$d words · about %2$d min"</item>
     </plurals>
-    <string name="settings_about_body">"Emmaus %1$s · a study Bible for Android.\n\n42 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY 4.0). Commentaries: Matthew Henry, Jamieson–Fausset–Brown, Geneva notes, John Gill and John Lightfoot (public domain); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (public domain). Dictionaries and topics: NEUU Bible Dictionary Dataset (Biblical Dictionaries from CCEL), © 2026 NEUU, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/neuu-org/bible-dictionary-dataset); Hitchcock's Bible Names Dictionary and Nave's Topical Dictionary from BibleData by Brady Stephenson, © 2021–2026 Brady Stephenson, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/bradystephenson/bible-data); Easton's Bible Dictionary (1897) and Smith's Bible Dictionary (1863) are public domain."</string>
+    <string name="settings_about_body">"Emmaus %1$s · a study Bible for Android.\n\n53 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of eBible.org. Yorumsuz Türkçe Çeviri (YTC), © 2023-2025 İsmail Serinken and eBible.org, CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/; https://ebible.org/turytc/). STEPBible lexicons and interlinear (CC BY 4.0). Cross-references from openbible.info (CC BY 4.0). Commentaries: Matthew Henry, Jamieson–Fausset–Brown, Geneva notes, John Gill and John Lightfoot (public domain); Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/, https://tyndaleopenresources.com/); Scofield Reference Notes (public domain). Dictionaries and topics: NEUU Bible Dictionary Dataset (Biblical Dictionaries from CCEL), © 2026 NEUU, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/neuu-org/bible-dictionary-dataset); Hitchcock's Bible Names Dictionary and Nave's Topical Dictionary from BibleData by Brady Stephenson, © 2021–2026 Brady Stephenson, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, https://github.com/bradystephenson/bible-data); Easton's Bible Dictionary (1897) and Smith's Bible Dictionary (1863) are public domain."</string>
     <string name="settings_about_licence">"Source-available under the PolyForm Noncommercial License 1.0.0. Free for personal, church, school, charity and government use; commercial use requires a paid licence."</string>
     <string name="settings_all_bundled">"All %1$d translations are bundled in this build."</string>
     <string name="settings_all_installed">"All %1$d translations installed, including %2$d imported packs."</string>

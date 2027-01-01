@@ -43,11 +43,15 @@ class DesktopPlansTest {
     @Test
     fun builtInPlansComeFromSyncedPlanLibrary() {
         val plans = DesktopPlans.builtInPlans(books)
-        assertEquals(PlanLibrary.definitions.size, plans.size)
-        assertEquals(6, plans.size)
-        assertEquals(PlanLibrary.definitions.map { it.id }, plans.map { it.id })
-        assertEquals(PlanLibrary.definitions.map { it.name }, plans.map { it.name })
-        assertEquals(PlanLibrary.definitions.map { it.days }, plans.map { it.days.size })
+        val definitions = PlanLibrary.definitions + com.btaylor.emmaus.data.ThematicPlans.definitions
+        assertEquals(definitions.size, plans.size)
+        assertEquals(14, plans.size)
+        assertEquals(definitions.map { it.id }, plans.map { it.id })
+        assertEquals(definitions.map { it.name }, plans.map { it.name })
+        assertEquals(definitions.map { it.days }, plans.map { it.days.size })
+        val anxious = plans.first { it.id == "theme-anxiety" }
+        assertEquals("God hears", anxious.days.first().focus)
+        assertTrue(anxious.days.first().prompt.isNotBlank())
 
         val year = plans.first { it.id == "bible-year" }
         assertEquals(365, year.days.size)

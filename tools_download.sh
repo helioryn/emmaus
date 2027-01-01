@@ -62,11 +62,9 @@ launch "https://ebible.org/Scriptures/eng-web_usfm.zip" data/raw/web/eng-web_usf
 launch "https://ebible.org/Scriptures/grctr_usfm.zip" data/raw/ebible/grctr_usfm.zip 100000
 launch "https://ebible.org/Scriptures/grcmt_usfm.zip" data/raw/ebible/grcmt_usfm.zip 100000
 
-# Plain texts and the KJV OSIS file. import_bible.py reads these paths directly.
-# The first build failed because KJV.json was never fetched, then the empty
-# database it had already created made the next run refuse to start.
-launch "$SM/sources/en/KJV/KJV.json" data/raw/KJV.json 1000000
-launch "$SM/sources/en/KJV/KJV-osis.json" data/raw/KJV-osis.json 1000000
+# Public-domain KJV USFM includes Strong's markup and red-letter markers.
+launch "https://ebible.org/Scriptures/eng-kjv2006_usfm.zip" data/raw/ebible/eng-kjv2006_usfm.zip 1000000
+# Plain scrollmapper translations.
 launch "$SM/formats/json/ASV.json" data/raw/ASV.json 1000000
 launch "$SM/formats/json/BSB.json" data/raw/BSB.json 1000000
 launch "$SM/formats/json/YLT.json" data/raw/YLT.json 1000000

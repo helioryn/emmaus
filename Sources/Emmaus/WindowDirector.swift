@@ -24,14 +24,7 @@ enum WindowReopenPolicy {
     }
 }
 
-/// Keeps the single Emmaus window recoverable after the red close button or ⌘W.
-///
-/// Closing the last window leaves a macOS app running in the Dock; that is
-/// standard Mac behaviour. Clicking the Dock icon again sends
-/// `applicationShouldHandleReopen(_:hasVisibleWindows:)` to the app delegate.
-/// When no window is on screen this asks SwiftUI's single `Window` scene to
-/// open again — the scene reuses the existing window if it is still around and
-/// recreates it if it was closed.
+/// Keeps a reference to the app's single SwiftUI window for snapshot tooling.
 @MainActor
 final class WindowDirector {
     static let shared = WindowDirector()
@@ -115,28 +108,8 @@ final class WindowDirector {
 /// AppKit hooks for window lifecycle. Kept small: SwiftUI still owns the scene.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var didFinishLaunching = false
-
-    /// Closing the last window keeps Emmaus in the Dock, as Mac users expect;
-    /// clicking the icon reopens the window instead of needing a full restart.
+    /// Emmaus should fully quit when its only window is closed.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        false
-    }
-
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        didFinishLaunching = true
-    }
-
-    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        WindowDirector.shared.handleReopen(hasVisibleWindows: flag)
-        return true
-    }
-
-    func applicationDidBecomeActive(_ notification: Notification) {
-        guard didFinishLaunching else { return }
-        // Let AppKit finish activation and SwiftUI finish any window work first.
-        DispatchQueue.main.async {
-            WindowDirector.shared.showMainWindowIfClosed()
-        }
+        true
     }
 }

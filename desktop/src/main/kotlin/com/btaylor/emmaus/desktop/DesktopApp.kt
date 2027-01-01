@@ -112,6 +112,7 @@ internal enum class DesktopScreen(val titleKey: String, val inSidebar: Boolean =
     DICTIONARY(DesktopStringKeys.dictionary_title), TOPICS(DesktopStringKeys.topics_title),
     PACKS(DesktopStringKeys.library_packs_title), PLANS(DesktopStringKeys.library_plans_title),
     SERMON_NOTES(DesktopStringKeys.sermon_notes_title), SETTINGS(DesktopStringKeys.settings_title),
+    GUIDE(DesktopStringKeys.guide_title, inSidebar = false),
     SEARCH(DesktopStringKeys.app_tab_search, inSidebar = false), ABOUT(DesktopStringKeys.desktop_screen_about, inSidebar = false);
 
     val title: String get() = DesktopStrings.text(titleKey)
@@ -702,6 +703,7 @@ private fun DesktopMainContent(
                             libraryPath = dbPath,
                             onOpenPacks = { screen = DesktopScreen.PACKS },
                             onOpenAbout = { screen = DesktopScreen.ABOUT },
+                            onOpenGuide = { screen = DesktopScreen.GUIDE },
                             updateChecking = updateChecking,
                             updateResult = updateResult,
                             onCheckForUpdates = { checkForUpdates() },
@@ -717,6 +719,7 @@ private fun DesktopMainContent(
                                 selectedVerse = restored.verse
                             }
                         )
+                        DesktopScreen.GUIDE -> DesktopFeatureGuideScreen(onBack = { screen = DesktopScreen.SETTINGS })
                         DesktopScreen.ABOUT -> DesktopAboutScreen(
                             bible = bible,
                             translationCode = translationCode,

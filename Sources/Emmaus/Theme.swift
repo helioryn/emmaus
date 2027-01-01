@@ -14,7 +14,7 @@ extension Color {
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {
-    case parchment, light, sepia, night, slate
+    case parchment, light, sepia, night, slate, glass, dawn
 
     var id: String { rawValue }
 
@@ -25,6 +25,8 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .sepia: return "Sepia"
         case .night: return "Night"
         case .slate: return "Slate"
+        case .glass: return "Glass Night"
+        case .dawn: return "Dawn Glass"
         }
     }
 
@@ -55,6 +57,16 @@ enum AppTheme: String, CaseIterable, Identifiable {
                          card: Color(hex: "2A333E"), ink: Color(hex: "E7ECF3"), secondary: Color(hex: "9AA8B8"),
                          accent: Color(hex: "7FA9D6"), red: Color(hex: "E08070"), border: Color(hex: "38434F"),
                          selection: Color(hex: "31404F"), highlight: Color(hex: "3D4A3A"), isDark: true)
+        case .glass:
+            return Theme(bg: Color(hex: "10141F"), bg2: Color(hex: "0C1018"), panel: Color(hex: "171E2E").opacity(0.86),
+                         card: Color(hex: "283350").opacity(0.72), ink: Color(hex: "F0EBDD"), secondary: Color(hex: "A8AFC2"),
+                         accent: Color(hex: "E3B96B"), red: Color(hex: "E88A7A"), border: Color(hex: "FFFFFF").opacity(0.35),
+                         selection: Color(hex: "2A3550"), highlight: Color(hex: "6A5320"), isDark: true)
+        case .dawn:
+            return Theme(bg: Color(hex: "F6F1E7"), bg2: Color(hex: "EFE3D2"), panel: Color(hex: "FFFCF5").opacity(0.88),
+                         card: Color(hex: "FFFCF5").opacity(0.72), ink: Color(hex: "2E2620"), secondary: Color(hex: "74665A"),
+                         accent: Color(hex: "9A6428"), red: Color(hex: "A22B2B"), border: Color(hex: "FFFFFF").opacity(0.55),
+                         selection: Color(hex: "F3E4C4"), highlight: Color(hex: "F5DF9B"), isDark: false)
         }
     }
 }

@@ -16,7 +16,7 @@ enum PlanLibrary {
         Definition(id: "psalms-proverbs-31", name: "Psalms & Proverbs in 31 Days", subtitle: "A month of wisdom and prayer", days: 31, bookRange: 19...20),
         Definition(id: "paul-30", name: "Paul in 30 Days", subtitle: "Romans through Philemon", days: 30, bookRange: 45...57),
         Definition(id: "wisdom-30", name: "Wisdom Literature in 30 Days", subtitle: "Job, Psalms, Proverbs, Ecclesiastes, Song", days: 30, bookRange: 18...22),
-    ]
+    ] + ThematicPlanLibrary.definitions
 
     static func chapters(for def: Definition, books: [Book]) -> [Location] {
         var out: [Location] = []
@@ -29,6 +29,9 @@ enum PlanLibrary {
     }
 
     static func plan(for def: Definition, books: [Book]) -> ReadingPlan {
+        if let thematicDays = ThematicPlanLibrary.days(for: def.id, books: books) {
+            return ReadingPlan(id: def.id, name: def.name, subtitle: def.subtitle, days: thematicDays)
+        }
         let chapters = chapters(for: def, books: books)
         let days = distribute(chapters, into: def.days)
         var planDays: [PlanDay] = []

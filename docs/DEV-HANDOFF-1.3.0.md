@@ -1,6 +1,6 @@
 # Emmaus 1.3.0 fix pass — developer handoff (2026-12-31)
 
-Branch: `emmaus-1.3.0-fixes` (not merged, not tagged, not released).
+Branch: `fix/1.3.0-complete` (not merged, not tagged, not released).
 Release is owner-gated: no tag/publish/public 1.3.0 claim without the
 owner's explicit go naming the exact action.
 
@@ -20,27 +20,28 @@ owner's explicit go naming the exact action.
 
 ## Verified vs unverified (honest)
 
-- VERIFIED here (Linux VM): `forge ci --quick` PASS (localization +
-  py-tools). Localization exporter + `--check` PASS, 1,719 keys × 5 locales.
-- VERIFIED data: chapter-guide pipeline run end-to-end. Importer output:
-  chapter_guides 6,100 rows (what_happens 1,155 chapters, outline 3,675
-  rows/1,073 chapters, questions 1,270/260 NT chapters), book_guides 90
-  (christ 66/66 books, timeline 24), guide_sources 5, digest
-  `b28c805a…` matching docs. `tools/verify_release_db.py` PASS on the
-  rebuilt library. `sync_assets.sh` copies it + writes `bible.version`
-  stamp and verifies.
-- VERIFIED data: 11 Indian Revised Version translations added to
-  `tools/import_free_bibles.py` (CC BY-SA 4.0, Bridge Connectivity
-  Solutions, checked on eBible details pages) and imported into a test DB:
-  42 → 53 translations, each ~31,000 verses.
-- NOT VERIFIED: Android compile/unit tests/APK. Gradle plugin resolution
-  fails on this VM: `Plugin [id: 'com.android.application', version:
-  '9.5.3'] was not found` (proxy; daemon needs
-  `JAVA_TOOL_OPTIONS=-Djava.net.preferIPv4Stack=true` to start at all).
-  No APK exists. All new Kotlin is compile-unverified; unit tests were
-  written but not run. First job on a build machine: fix compile errors.
-- NOT VERIFIED: macOS Swift compile (Linux VM). Mac changes are
-  compile-unverified. Desktop Kotlin likewise.
+- VERIFIED on the Mac host (2026-12-31): full Forge-0 pipeline PASS —
+  localization, Python tooling, Android unit tests + debug APK, desktop tests,
+  universal macOS app build + Swift tests. `sh scripts/forge ci --full
+  --no-cache --jobs 2` reports 0 failed stages.
+- VERIFIED macOS UI: installed app opens Genesis 1 with verse text and study
+  tools, the Plans screen lists all 14 schedule/thematic plans and shows the
+  daily focus + prompt, no updater alert appears at launch, and clicking the
+  window close control exits the app. App binary contains both `arm64` and
+  `x86_64`; its bundled database matches the Git LFS source hash and passes
+  SQLite `quick_check`.
+- VERIFIED Android: `:app:testDebugUnitTest` and `:app:assembleDebug` PASS.
+  Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`.
+- VERIFIED desktop: all 353 unit tests PASS. Fat JAR contains `bible.db`.
+  Packaging validates the database signature and rejects unresolved Git LFS
+  pointers.
+- NOT VERIFIED on physical Android hardware: no Android device/emulator was
+  connected, so the Journey animation still needs a device visual review.
+- WINDOWS: intentionally not built or tested on this Mac. The owner will run
+  `desktop/package_windows.ps1` on the Windows build host; steps are in
+  `desktop/README.md`. The MSI now bundles the Git LFS Bible database.
+- NOT RELEASED: no tag, pack upload, MSI upload, DMG release, or public 1.3.0
+  claim has been made. These remain owner-authorized release steps.
 
 ## Critical release blocker found
 
@@ -85,12 +86,12 @@ update the desktop pin in `DesktopLibrary.kt` in the same change.
    trail, theologians; Study Desk typed result before library; global
    search reference opens panel. macOS: click verse / long-press word.
    Desktop deliberate word selection still missing.
-5. **Journey movie** — Android 14s animated walk: log-zoom camera dolly
-   up the path, bend left to the boats, lanterns light as camera passes,
-   walk bob, caption "Jesus calls his first disciples / Matthew 4:18–22"
-   (owner to approve copy), Play/Pause/Skip/Replay/Back, autoplays once
-   per day, reduced-motion jumps to boats still. Desktop/macOS mirror
-   not done. Needs visual tuning on device.
+5. **Journey movie** — 14s animated walk on Android, macOS and Compose
+   desktop (Windows/Linux): log-zoom camera dolly up the path, bend left to
+   the boats, lanterns light as camera passes, walk bob, caption "Jesus calls
+   his first disciples / Matthew 4:18–22", Play/Pause/Skip/Replay/Back,
+   autoplays once per day, and reduced-motion opens on the boats still.
+   Physical-device visual review remains.
 6. **More free Bibles** — +11 IRV (Hindi, Bengali, Tamil, Telugu,
    Malayalam, Kannada, Marathi, Gujarati, Punjabi, Oriya, Assamese),
    42 → 53 catalogue. Pack rebuild/publish still owner/release step.
@@ -98,16 +99,19 @@ update the desktop pin in `DesktopLibrary.kt` in the same change.
 7. **International first-run** — Android onboarding detects device
    language (`FirstRunLanguage`), offers matching translation pack,
    download only on tap, becomes default after install; Chinese script
-   handling; English/no-match = no offer. macOS/desktop parity not done.
+   handling; English/no-match = no offer. macOS now offers a matching
+   uninstalled pack from onboarding, downloads only on tap, and sets it as
+   default after install; desktop first-run parity remains.
 8. **Plans** — 8 thematic/application plans (anxiety, forgiveness,
    money, marriage/family, work, grief, prayer, following Jesus), each
    day focus + original application prompt; custom plan name support.
-   Not done: multiple custom plans, custom thematic builder, mac/desktop
-   thematic UI (data is shared with desktop).
+   macOS and desktop now list all eight thematic plans and show each day's focus
+   and prompt. Not done: multiple custom plans and a custom thematic builder.
 9. **Glass themes** — new Glass Night + Dawn Glass palettes, ambient
    gradients, `glassCard()` frosted surfaces (translucency + hairline
    border + depth; no backdrop blur, for contrast/battery), calm themes
-   kept. mac/desktop theme parity not done.
+   kept. macOS and desktop now include both palettes; desktop uses translucent
+   surfaces without backdrop blur.
 10. **Donate** — PayPal https://paypal.me/nordicnomad73 wired into
     existing quiet Support surfaces (Android dialog with QR
     `drawable-nodpi/paypal_qr.png`, desktop via shared Support.kt, macOS
@@ -115,16 +119,16 @@ update the desktop pin in `DesktopLibrary.kt` in the same change.
 11. **Catch up** — bounded selector (`CatchUp.kt`, shared with desktop):
     stalled in-progress books only (≥14 days untouched, not finished),
     next unread chapter, max 5 rows, most recently stalled first, reason
-    shown per row, hidden when empty. Unit tests written. macOS has no
-    Catch up section (parity gap, or intentional).
+   shown per row, hidden when empty. Unit tests written. macOS now shows
+   the same bounded selector on Home.
 12. **Voice** — architecture + licence verification in
     `docs/VOICE-PACKS.md`; `audio/VoicePack.kt` interface/manifest/
     curated voices. Native Kokoro/sherpa-onnx engine NOT implemented;
     exact remaining steps in the doc. No model binaries committed.
 13. **Labels + tutorial** — Android verse action icons now carry visible
-    labels (desktop already labelled chips); new localized Feature guide
-    screen (14 sections) from Settings. App-wide icon audit beyond verse
-    bar not completed; mac/desktop guide parity not done.
+    labels (desktop already labelled chips); localized 14-section Feature guide
+    is available from Settings on Android and desktop. App-wide icon audit beyond
+    the verse bar and macOS guide parity remain.
 
 ## Build commands (build machine)
 
@@ -154,7 +158,7 @@ sh scripts/forge gate checkin
   `tools/release_macos.sh`) or leave dormant?
 - Position memory: forward into previously read chapter lands mid-chapter.
 - Word gesture: long-press (implemented) vs tap-verse-then-tap-word.
-- Journey autoplay once/day + caption copy.
+- Journey visual review on physical phones.
 - Library refresh on update (one-time re-copy; user data preserved).
 - Thematic plan catalogue/tone; voice-pack subset; glass palette taste.
 - Turkish issue #20 close-out; publish rebuilt bible.db + packs (53).

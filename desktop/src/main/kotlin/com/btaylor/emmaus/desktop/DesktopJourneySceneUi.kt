@@ -1,9 +1,13 @@
 package com.btaylor.emmaus.desktop
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,11 +17,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +63,7 @@ import com.btaylor.emmaus.data.MilestoneProgress
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.launch
 
 /**
  * The Journey card: one tall, display-sized Galilee shore-trail scene with
@@ -100,6 +111,7 @@ internal fun JourneySceneCard(
                 image = image,
                 reduceMotion = reduceMotion,
                 progressFraction = cameraProgress,
+                store = store,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(sceneHeight)
@@ -185,6 +197,7 @@ private fun JourneySceneBanner(
     image: ImageBitmap?,
     reduceMotion: Boolean,
     progressFraction: Float,
+    store: DesktopUserStore,
     modifier: Modifier = Modifier
 ) {
     val time = remember { mutableFloatStateOf(0f) }
@@ -192,6 +205,29 @@ private fun JourneySceneBanner(
     val hoverY = remember { mutableFloatStateOf(0f) }
     val smoothX = remember { mutableFloatStateOf(0f) }
     val smoothY = remember { mutableFloatStateOf(0f) }
+    val scope = rememberCoroutineScope()
+    val movieT = remember { Animatable(0f) }
+    var movieActive by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf(false) }
+    val today = remember { LocalDate.now().toString() }
+
+    fun playMovie() {
+        movieActive = true
+        playing = true
+        scope.launch {
+            if (movieT.value >= 1f) movieT.snapTo(0f)
+            val remaining = ((1f - movieT.value) * DesktopJourneyScene.MOVIE_DURATION_MS).toInt()
+            movieT.animateTo(1f, tween(remaining.coerceAtLeast(1), easing = LinearEasing))
+            playing = false
+            if (movieT.value >= 1f) store.setSetting("journeyMovieSeenDate", today)
+        }
+    }
+
+    LaunchedEffect(image, reduceMotion) {
+        if (image != null && !reduceMotion &&
+            store.setting("journeyMovieSeenDate") != today && !movieActive
+        ) playMovie()
+    }
 
     LaunchedEffect(reduceMotion) {
         if (reduceMotion) {
@@ -210,8 +246,10 @@ private fun JourneySceneBanner(
         }
     }
 
-    Canvas(
-        modifier
+    Box(modifier) {
+      Canvas(
+        Modifier
+            .matchParentSize()
             .semantics {
                 role = Role.Image
                 contentDescription = model.accessibilitySummary
@@ -245,8 +283,98 @@ private fun JourneySceneBanner(
             reduceMotion = reduceMotion,
             progressFraction = progressFraction,
             hoverX = smoothX.floatValue,
-            hoverY = smoothY.floatValue
+            hoverY = smoothY.floatValue,
+            movieT = if (movieActive) movieT.value else null
         )
+      }
+
+      val t = movieT.value
+      if (movieActive && t > DesktopJourneyScene.MOVIE_CAPTION_FROM) {
+          val alpha = ((t - DesktopJourneyScene.MOVIE_CAPTION_FROM) /
+              (1f - DesktopJourneyScene.MOVIE_CAPTION_FROM)).coerceIn(0f, 1f)
+          Column(
+              Modifier
+                  .align(Alignment.BottomStart)
+                  .padding(start = 16.dp, bottom = 34.dp, end = 150.dp)
+                  .clip(RoundedCornerShape(10.dp))
+                  .background(Color.Black.copy(alpha = 0.45f * alpha))
+                  .padding(horizontal = 12.dp, vertical = 8.dp)
+          ) {
+              Text(
+                  DesktopStrings.text(DesktopStringKeys.journey_movie_caption),
+                  color = Color.White.copy(alpha = alpha),
+                  fontSize = 15.sp,
+                  fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+              )
+              Text(
+                  DesktopStrings.text(DesktopStringKeys.journey_movie_caption_ref),
+                  color = Color.White.copy(alpha = 0.85f * alpha),
+                  fontSize = 10.sp
+              )
+          }
+      }
+
+      Row(
+          Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 24.dp),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          verticalAlignment = Alignment.CenterVertically
+      ) {
+          if (movieActive && t >= 1f && !playing) {
+              MovieButton(DesktopStringKeys.journey_movie_back) {
+                  movieActive = false
+                  scope.launch { movieT.snapTo(0f) }
+              }
+              MovieButton(DesktopStringKeys.journey_movie_replay) {
+                  scope.launch { movieT.snapTo(0f) }
+                  playMovie()
+              }
+          } else if (playing) {
+              MovieButton(DesktopStringKeys.journey_movie_pause) {
+                  playing = false
+                  scope.launch { movieT.stop() }
+              }
+              MovieButton(DesktopStringKeys.journey_movie_skip) {
+                  playing = false
+                  scope.launch {
+                      movieT.snapTo(1f)
+                      store.setSetting("journeyMovieSeenDate", today)
+                  }
+              }
+          } else {
+              MovieButton(DesktopStringKeys.journey_movie_play) {
+                  if (reduceMotion) {
+                      movieActive = true
+                      scope.launch {
+                          movieT.snapTo(1f)
+                          store.setSetting("journeyMovieSeenDate", today)
+                      }
+                  } else playMovie()
+              }
+          }
+      }
+
+      if (movieActive) {
+          LinearProgressIndicator(
+              progress = { movieT.value },
+              modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp),
+              color = Emmaus.colors.accent,
+              trackColor = Color.Black.copy(alpha = 0.25f)
+          )
+      }
+    }
+}
+
+@Composable
+private fun MovieButton(key: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.Black.copy(alpha = 0.52f),
+            contentColor = Color.White
+        )
+    ) {
+        Text(DesktopStrings.text(key), fontSize = DesktopType.caption)
     }
 }
 
@@ -263,29 +391,37 @@ internal fun DrawScope.drawJourneyScene(
     reduceMotion: Boolean,
     progressFraction: Float = 0f,
     hoverX: Float = 0f,
-    hoverY: Float = 0f
+    hoverY: Float = 0f,
+    movieT: Float? = null
 ) {
     val w = size.width
     val h = size.height
     if (w <= 0f || h <= 0f) return
-    val band = DesktopJourneyScene.viewport(w, h, progressFraction, reduceMotion)
-    val (parallaxX, parallaxY) = DesktopJourneyScene.parallaxShift(hoverX, hoverY, reduceMotion)
+    val restingBand = DesktopJourneyScene.viewport(w, h, progressFraction, reduceMotion)
+    val band = movieT?.let { DesktopJourneyScene.viewportForCamera(w, h, DesktopJourneyScene.movieCamera(it)) }
+        ?: restingBand
+    val overlayScale = if (movieT != null) (restingBand.width / band.width).coerceIn(1f, 2.6f) else 1f
+    fun reveal(index: Int) = movieT?.let { DesktopJourneyScene.lanternReveal(index, it) } ?: 1f
+    fun onScreen(x: Float, y: Float) = movieT == null || band.contains(x, y, margin = -0.18f)
+    val (parallaxX, parallaxY) = if (movieT != null) 0f to 0f else DesktopJourneyScene.parallaxShift(hoverX, hoverY, reduceMotion)
+    val bob = if (movieT != null && !reduceMotion) DesktopJourneyScene.walkBob(movieT, timeSeconds) * h else 0f
 
     // Art and lantern/plant overlays share one transform, so a glow or flower
     // never drifts off its painted lantern. The 4% overscan hides the edges
     // during the small hover parallax.
     withTransform({
         scale(1.04f, 1.04f, pivot = center)
-        translate(parallaxX * w * 0.012f, parallaxY * h * 0.018f)
+        translate(parallaxX * w * 0.012f, parallaxY * h * 0.018f + bob)
     }) {
         drawSceneImage(image, band, w, h)
         drawAtmosphere(w, h)
 
         model.lanterns.fastForEach { slot ->
+            if (!onScreen(slot.x, slot.y)) return@fastForEach
             if (!slot.lit) {
                 val cx = band.screenX(slot.x, w)
                 val cy = band.screenY(slot.y, h)
-                val core = DesktopJourneyScene.coreRadiusPx(slot.size, w)
+                val core = DesktopJourneyScene.coreRadiusPx(slot.size, w) * overlayScale
                 // Painted lanterns are dimmed; interpolated slots get their own dark lantern.
                 if (slot.painted) {
                     drawUnlitDim(cx, cy, core)
@@ -297,41 +433,42 @@ internal fun DrawScope.drawJourneyScene(
 
         // Halos sit behind the procedural frames so the silhouettes stay crisp.
         model.lanterns.fastForEach { slot ->
-            if (!slot.lit) return@fastForEach
+            if (!slot.lit || !onScreen(slot.x, slot.y)) return@fastForEach
             val cx = band.screenX(slot.x, w)
             val cy = band.screenY(slot.y, h)
-            val core = DesktopJourneyScene.coreRadiusPx(slot.size, w)
-            val intensity = DesktopJourneyScene.glowIntensity(slot, timeSeconds, reduceMotion)
+            val core = DesktopJourneyScene.coreRadiusPx(slot.size, w) * overlayScale
+            val intensity = DesktopJourneyScene.glowIntensity(slot, timeSeconds, reduceMotion) * reveal(slot.index)
             drawLanternHalo(cx, cy, core, intensity)
         }
 
         model.lanterns.fastForEach { slot ->
-            if (!slot.lit || slot.painted) return@fastForEach
+            if (!slot.lit || slot.painted || !onScreen(slot.x, slot.y)) return@fastForEach
             val cx = band.screenX(slot.x, w)
             val cy = band.screenY(slot.y, h)
-            val core = DesktopJourneyScene.coreRadiusPx(slot.size, w)
+            val core = DesktopJourneyScene.coreRadiusPx(slot.size, w) * overlayScale
             drawProceduralLantern(cx, cy, core, lit = true, cardHeight = h)
         }
 
         model.lanterns.fastForEach { slot ->
-            if (!slot.lit) return@fastForEach
+            if (!slot.lit || !onScreen(slot.x, slot.y)) return@fastForEach
             val cx = band.screenX(slot.x, w)
             val cy = band.screenY(slot.y, h)
-            val core = DesktopJourneyScene.coreRadiusPx(slot.size, w)
-            val intensity = DesktopJourneyScene.glowIntensity(slot, timeSeconds, reduceMotion)
+            val core = DesktopJourneyScene.coreRadiusPx(slot.size, w) * overlayScale
+            val intensity = DesktopJourneyScene.glowIntensity(slot, timeSeconds, reduceMotion) * reveal(slot.index)
             drawLanternCore(cx, cy, core, intensity)
         }
 
         model.lanterns.fastForEach { slot ->
+            if (!onScreen(slot.x, slot.y)) return@fastForEach
             val plant = slot.plant ?: return@fastForEach
-            val grow = DesktopJourneyScene.growthProgress(slot.index, timeSeconds, reduceMotion)
+            val grow = DesktopJourneyScene.growthProgress(slot.index, timeSeconds, reduceMotion) * reveal(slot.index)
             if (grow <= 0f) return@fastForEach
             val sway = if (reduceMotion) 0f else sin(timeSeconds * 0.8f + plant.phase) * 2.6f
             drawPlantShape(
                 kind = plant.kind,
                 baseX = band.screenX(plant.x, w),
                 baseY = band.screenY(plant.y, h),
-                height = h * 0.100f * plant.scale * grow,
+                height = h * 0.100f * plant.scale * grow * overlayScale,
                 rotationDegrees = plant.lean + sway,
                 alpha = 1f
             )
@@ -346,7 +483,7 @@ internal fun DrawScope.drawJourneyScene(
                 kind = bloom.kind,
                 baseX = band.screenX(bloom.x, w),
                 baseY = band.screenY(bloom.y, h),
-                height = h * 0.065f * bloom.scale * grow,
+                height = h * 0.065f * bloom.scale * grow * overlayScale,
                 rotationDegrees = lean + sway,
                 alpha = 0.94f
             )

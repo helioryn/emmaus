@@ -4,6 +4,8 @@ import com.btaylor.emmaus.data.ActivityDay
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sin
 
@@ -77,6 +79,17 @@ object DesktopJourneyScene {
     const val CAMERA_END_FOCUS_X = 0.515f
     const val CAMERA_START_FOCUS_Y = 0.47f
     const val CAMERA_END_FOCUS_Y = 0.48f
+    const val MOVIE_DURATION_MS = 14_000
+    const val MOVIE_CAPTION_FROM = 0.86f
+
+    private val MOVIE_KEYFRAMES = listOf(
+        MovieKeyframe(0.00f, 1.00f, 0.500f, 0.500f),
+        MovieKeyframe(0.18f, 1.28f, 0.510f, 0.535f),
+        MovieKeyframe(0.42f, 1.55f, 0.535f, 0.490f),
+        MovieKeyframe(0.68f, 1.85f, 0.520f, 0.455f),
+        MovieKeyframe(0.88f, 2.15f, 0.465f, 0.440f),
+        MovieKeyframe(1.00f, 2.25f, 0.450f, 0.440f)
+    )
 
     /** Screen radius of a lantern's bright core per relative lantern size × card width. */
     const val CORE_RADIUS_WIDTH_RATIO = 0.030f
@@ -427,6 +440,34 @@ object DesktopJourneyScene {
         )
     }
 
+    /** Camera path for the 14-second walk, matching Android's Journey movie. */
+    fun movieCamera(progress: Float): Camera {
+        val t = progress.coerceIn(0f, 1f)
+        if (t <= MOVIE_KEYFRAMES.first().t) return MOVIE_KEYFRAMES.first().camera()
+        if (t >= MOVIE_KEYFRAMES.last().t) return MOVIE_KEYFRAMES.last().camera()
+        val index = MOVIE_KEYFRAMES.indexOfFirst { it.t >= t }.coerceAtLeast(1)
+        val from = MOVIE_KEYFRAMES[index - 1]
+        val to = MOVIE_KEYFRAMES[index]
+        val local = ((t - from.t) / (to.t - from.t).coerceAtLeast(0.0001f)).coerceIn(0f, 1f)
+        val eased = local * local * (3f - 2f * local)
+        return Camera(
+            zoom = exp(lerp(ln(from.zoom), ln(to.zoom), eased)),
+            focusX = lerp(from.focusX, to.focusX, eased),
+            focusY = lerp(from.focusY, to.focusY, eased)
+        )
+    }
+
+    fun lanternReveal(slotIndex: Int, progress: Float): Float {
+        val start = slotIndex.toFloat() / SLOT_COUNT
+        val end = (slotIndex + 1).toFloat() / SLOT_COUNT
+        val local = ((progress - start) / (end - start)).coerceIn(0f, 1f)
+        return local * local * (3f - 2f * local)
+    }
+
+    fun walkBob(progress: Float, timeSeconds: Float): Float =
+        sin(PI.toFloat() * progress.coerceIn(0f, 1f)) *
+            sin(timeSeconds * 2.2f * TAU / 2f) * 0.003f
+
     /**
      * The slice of the art visible in a card of [widthPx]×[heightPx] for the
      * given [progressFraction] and reduced-motion flag. The base crop is a
@@ -444,6 +485,11 @@ object DesktopJourneyScene {
     ): Band {
         if (widthPx <= 0f || heightPx <= 0f) return Band(0f, 0.20f, 1f, 0.74f)
         val camera = cameraFor(progressFraction, reduceMotion)
+        return viewportForCamera(widthPx, heightPx, camera)
+    }
+
+    fun viewportForCamera(widthPx: Float, heightPx: Float, camera: Camera): Band {
+        if (widthPx <= 0f || heightPx <= 0f) return Band(0f, 0.20f, 1f, 0.74f)
         val aspect = widthPx / heightPx
         val baseWidth: Float
         val baseHeight: Float
@@ -459,6 +505,10 @@ object DesktopJourneyScene {
         val left = (camera.focusX - visibleWidth / 2f).coerceIn(0f, 1f - visibleWidth)
         val top = (camera.focusY - visibleHeight / 2f).coerceIn(0f, 1f - visibleHeight)
         return Band(left, top, left + visibleWidth, top + visibleHeight)
+    }
+
+    private data class MovieKeyframe(val t: Float, val zoom: Float, val focusX: Float, val focusY: Float) {
+        fun camera() = Camera(zoom, focusX, focusY)
     }
 
     /** Start-framing viewport (zoom 1.0, no camera progress). */

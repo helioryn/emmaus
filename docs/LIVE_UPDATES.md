@@ -29,13 +29,13 @@ same place the APK is published.
 
 ### Release signing
 
-The Android sideload APK is signed by the release workflow with the testing
-keystore. The keystore passwords reach Gradle through the environment
+The Android sideload APK is signed locally with the testing keystore. The
+keystore passwords reach Gradle through the environment
 (`EMMAUS_KEYSTORE_PASSWORD`, `EMMAUS_KEY_ALIAS`, `EMMAUS_KEY_PASSWORD`), never
 as `-P` command-line arguments. After `apksigner verify --print-certs` the
-workflow requires exactly one signer certificate whose SHA-256 matches the
-repository variable `EMMAUS_APK_CERT_SHA256`; an unset variable or a mismatch
-fails the release before the APK is uploaded. Maintainers set that variable once
+release checklist requires exactly one signer certificate whose SHA-256 matches
+`EMMAUS_APK_CERT_SHA256`; an unset variable or a mismatch blocks publication.
+Maintainers set that variable once
 to the sideload key's certificate digest (read it from a published APK with
 `apksigner verify --print-certs`). Dry runs without the keystore build an
 unsigned APK and skip this check.

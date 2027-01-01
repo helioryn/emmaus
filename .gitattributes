@@ -1,0 +1,2 @@
+# Keep the shipping study library in Git history without storing a 249 MiB blob.
+Resources/bible.db filter=lfs diff=lfs merge=lfs -text

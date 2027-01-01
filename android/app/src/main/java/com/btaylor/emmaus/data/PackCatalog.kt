@@ -22,14 +22,14 @@ data class RemotePack(
 /** Reads the hosted pack manifest and downloads files with a SHA-256 check. */
 object PackCatalog {
     const val MANIFEST_URL =
-        "https://github.com/helioryn/emmaus/releases/download/packs-v2/manifest.json"
+        "https://github.com/helioryn/emmaus/releases/download/packs-v3/manifest.json"
     const val BASE_URL =
-        "https://github.com/helioryn/emmaus/releases/download/packs-v2/"
+        "https://github.com/helioryn/emmaus/releases/download/packs-v3/"
 
     /**
      * Hard caps for remote pack inputs. The largest published pack in
-     * packs-v2 is about 23 MB (39 packs, 288 MB total), so 128 MB leaves ample
-     * headroom while refusing a hostile or corrupted response that could fill
+     * packs-v3 has 49 packs (398 MiB total; largest pack is 25 MiB), so 128 MiB
+     * leaves ample headroom while refusing a hostile or corrupted response that could fill
      * the device's disk or memory.
      */
     const val MAX_PACK_BYTES: Long = 128L * 1024 * 1024

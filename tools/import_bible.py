@@ -158,110 +158,149 @@ def base_strong(s):
     return m.group(1) if m else s
 
 TAG_RE = re.compile(r"(<[^>]+>)")
-def parse_kjv_osis(verse_text):
-    s = verse_text
-    s = re.sub(r"<note\b[^>]*>.*?</note>", "", s, flags=re.S)
-    s = re.sub(r"<note\b[^>]*/>", "", s)
-    s = re.sub(r"<reference\b[^>]*>.*?</reference>", "", s, flags=re.S)
-    s = re.sub(r"<milestone\b[^>]*/>", "", s)
-    s = re.sub(r"<div\b[^>]*/>", "", s)
+KJV_FOOTNOTE_RE = re.compile(r"\\(?:f|x)\b.*?\\(?:f|x)\*", re.S)
+KJV_FIGURE_RE = re.compile(r"\\fig\b.*?\\fig\*", re.S)
+KJV_INLINE_RE = re.compile(
+    r'\\(?:\+)?w\s+([^|\\]*)\|([^\\]*)\\(?:\+)?w\*'
+    r'|\\(?:\+)?(wj|add|it|nd)(\*)?'
+    r'|\\(?:\+)?[A-Za-z0-9+\-]+\*?'
+)
+KJV_CONTINUATION_MARKERS = {
+    "p", "m", "mi", "b", "nb", "pc", "pr", "q1", "q2", "q3", "q4",
+    "li1", "li2", "li3", "li4", "pi1", "pi2", "pi3", "ph1", "ph2",
+}
+
+
+def parse_kjv_usfm_verse(raw, heading=False):
+    """Return public-domain eBible KJV text with Strong's, red-letter and italic markup."""
+    raw = KJV_FOOTNOTE_RE.sub(" ", raw)
+    raw = KJV_FIGURE_RE.sub(" ", raw)
+    raw = raw.replace("~", " ").replace("¶", "")
     tokens = []
-    red = 0; italic = 0; heading = 0; divine = 0
-    in_w = False; w_strong = []; w_morph = []; w_buf = None
-    out_buf = []
-    def emit_text(txt, strongs=None, morph=None):
-        nonlocal out_buf
-        if not txt: return
-        tok = {"t": txt}
-        if strongs: tok["s"] = strongs
-        if morph: tok["m"] = morph
-        if red: tok["r"] = 1
-        if italic: tok["i"] = 1
-        if heading: tok["h"] = 1
-        out_buf.append(tok)
-    def flush_text():
-        nonlocal out_buf
-        if not out_buf: return
-        # merge with previous if attributes match
-        merged = []
-        for tok in out_buf:
-            if merged and all(k not in tok for k in ("s","m","r","i","h")) and all(k not in merged[-1] for k in ("s","m","r","i","h")):
-                merged[-1]["t"] += tok["t"]
-            else:
-                merged.append(tok)
-        out_buf = merged
-    for part in TAG_RE.split(s):
-        if not part: continue
-        if part.startswith("<"):
-            tag = part
-            low = tag.lower()
-            if low.startswith("</q"):
-                red = max(0, red-1)
-            elif low.startswith("<q"):
-                if 'who="jesus"' in low.replace(" ", ""): red += 1
-            elif low.startswith("</transchange"):
-                italic = max(0, italic-1)
-            elif low.startswith("<transchange"):
-                italic += 1
-            elif low.startswith("</title"):
-                heading = max(0, heading-1)
-            elif low.startswith("<title"):
-                heading += 1
-            elif low.startswith("<divinename"):
-                divine += 1
-            elif low.startswith("</divinename"):
-                divine = max(0, divine-1)
-            elif low.startswith("</w"):
-                if in_w:
-                    txt = "".join(w_buf or [])
-                    emit_text(txt, w_strong, w_morph)
-                    w_buf = None; in_w = False; w_strong = []; w_morph = []
-            elif re.match(r"<w\b", low):
-                if low.endswith("/>") or re.search(r"/\s*>$", tag):
-                    continue
-                in_w = True; w_buf = []; w_strong = []; w_morph = []
-                lm = re.search(r'lemma="([^"]*)"', tag)
-                if lm:
-                    for x in re.findall(r"strong:([HG]\d+[A-Z]?)", lm.group(1)):
-                        ns = norm_strong(x)
-                        if ns and ns not in w_strong: w_strong.append(ns)
-                mm = re.search(r'morph="([^"]*)"', tag)
-                if mm:
-                    for x in re.split(r"\s+", mm.group(1)):
-                        if not x: continue
-                        if ":" in x: x = x.split(":",1)[1]
-                        x = x.replace("TH", "H")
-                        if x and x not in w_morph: w_morph.append(x)
-            else:
-                # unknown inline tag: ignore
-                pass
-        else:
-            txt = html.unescape(part)
-            if divine:
-                txt = txt.upper()
-            if in_w:
-                if w_buf is None: w_buf = []
-                w_buf.append(txt)
-            else:
-                flush_text()
-                emit_text(txt)
-    if in_w and w_buf:
-        emit_text("".join(w_buf), w_strong, w_morph)
-    flush_text()
-    # merge adjacent plain text runs
+    red = italic = divine = 0
+
+    def emit(text, strongs=None, heading=False):
+        if not text:
+            return
+        if divine:
+            text = text.upper()
+        token = {"t": html.unescape(text)}
+        if strongs:
+            token["s"] = strongs
+        if red:
+            token["r"] = 1
+        if italic:
+            token["i"] = 1
+        if heading:
+            token["h"] = 1
+        tokens.append(token)
+
+    pos = 0
+    for match in KJV_INLINE_RE.finditer(raw):
+        emit(raw[pos:match.start()], heading=heading)
+        pos = match.end()
+        word, attrs, styled, closing = match.groups()
+        if word is not None:
+            strongs = []
+            for value in re.findall(r'(?i)strong="([HG]\d+[A-Z]?)"', attrs):
+                normalized = norm_strong(value)
+                if normalized and normalized not in strongs:
+                    strongs.append(normalized)
+            emit(word, strongs, heading)
+        elif styled:
+            if styled == "wj":
+                red = max(0, red - 1) if closing else red + 1
+            elif styled in {"add", "it"}:
+                italic = max(0, italic - 1) if closing else italic + 1
+            elif styled == "nd":
+                divine = max(0, divine - 1) if closing else divine + 1
+    emit(raw[pos:], heading=heading)
+
     merged = []
-    for tok in out_buf:
-        if merged and tok.keys() == merged[-1].keys() and "s" not in tok:
-            merged[-1]["t"] += tok["t"]
+    for token in tokens:
+        if (merged and token.keys() == merged[-1].keys()
+                and not ("s" in token) and not ("s" in merged[-1])):
+            merged[-1]["t"] += token["t"]
         else:
-            merged.append(tok)
-    # trim leading/trailing whitespace but keep one
+            merged.append(token)
     if merged:
         merged[0]["t"] = merged[0]["t"].lstrip()
         merged[-1]["t"] = merged[-1]["t"].rstrip()
-    tokens = [t for t in merged if t["t"]]
-    plain = re.sub(r"\s+", " ", "".join(t["t"] for t in tokens)).strip()
-    return plain, tokens, any(t.get("r") for t in tokens)
+    tokens = [token for token in merged if token["t"]]
+    plain = re.sub(r"\s+", " ", "".join(token["t"] for token in tokens)).strip()
+    return plain, tokens, any(token.get("r") for token in tokens)
+
+
+def iter_ebible_kjv_verses(path):
+    """Yield (book, chapter, verse, text, tokens, has_red) from eBible KJV USFM."""
+    with zipfile.ZipFile(path) as archive:
+        names = sorted(name for name in archive.namelist() if name.lower().endswith(".usfm"))
+        for name in names:
+            raw = archive.read(name).decode("utf-8-sig", errors="replace")
+            match = re.search(r"^\\id\s+([A-Z0-9]{3})", raw, flags=re.M)
+            if not match:
+                continue
+            book = USFM_CODES.get(match.group(1))
+            if book is None:
+                continue
+            chapter = 0
+            chapter_heading = None
+            verse = None
+            parts = []
+
+            def flush():
+                nonlocal verse, parts
+                result = None
+                if verse is not None:
+                    text, tokens, has_red = parse_kjv_usfm_verse(" ".join(parts))
+                    if verse == 1 and chapter_heading:
+                        heading_text, heading_tokens, heading_red = parse_kjv_usfm_verse(
+                            chapter_heading, heading=True
+                        )
+                        if heading_text:
+                            tokens = heading_tokens + [{"t": " "}] + tokens
+                            text = heading_text + " " + text
+                            has_red = has_red or heading_red
+                    if text:
+                        result = (book + 1, chapter, verse, text, tokens, has_red)
+                verse = None
+                parts = []
+                return result
+
+            for line in raw.splitlines():
+                chapter_match = re.match(r"^\\c\s+(\d+)", line)
+                if chapter_match:
+                    previous = flush()
+                    if previous:
+                        yield previous
+                    chapter = int(chapter_match.group(1))
+                    chapter_heading = None
+                    continue
+                verse_match = re.match(r"^\\v\s+(\d+)(?:-(\d+))?[a-z]?\s*(.*)$", line)
+                if verse_match:
+                    previous = flush()
+                    if previous:
+                        yield previous
+                    verse = int(verse_match.group(1))
+                    parts = [verse_match.group(3)]
+                    continue
+                if line.startswith("\\"):
+                    marker_match = re.match(r"^\\([A-Za-z0-9+\-]+)\s*(.*)$", line)
+                    if not marker_match:
+                        continue
+                    marker, rest = marker_match.groups()
+                    marker = marker.lstrip("+")
+                    if verse is None and marker == "d":
+                        chapter_heading = rest.strip()
+                        continue
+                    if verse is not None and marker in KJV_CONTINUATION_MARKERS and rest.strip():
+                        parts.append(rest)
+                    continue
+                if verse is not None:
+                    parts.append(line)
+            previous = flush()
+            if previous:
+                yield previous
 
 # ---------------------------------------------------------------- db
 def create_schema(con):
@@ -328,8 +367,7 @@ def insert_verse(con, tr, b, ch, v, text, tokens=None, has_red=0, fts=True):
 PARTIAL_PATH = OUT / "bible.db.partial"
 
 REQUIRED_SOURCES = [
-    RAW / "KJV.json",
-    RAW / "KJV-osis.json",
+    RAW / "ebible" / "eng-kjv2006_usfm.zip",
     RAW / "ASV.json",
     RAW / "BSB.json",
     RAW / "YLT.json",
@@ -591,13 +629,15 @@ def build(con):
     create_schema(con)
     c = con.cursor()
 
-    # books + chapter counts from KJV
-    kjv = json.load(open(RAW/"KJV.json"))
+    # books + chapter counts from the public-domain eBible KJV USFM
+    kjv_path = RAW / "ebible" / "eng-kjv2006_usfm.zip"
+    kjv_chapters = defaultdict(set)
+    for book_id, chapter, *_ in iter_ebible_kjv_verses(kjv_path):
+        kjv_chapters[book_id].add(chapter)
     chap_counts = []
     for i, b in enumerate(BOOKS):
         name, short, osis, test, genre, _ = b
-        src = kjv["books"][i]
-        nch = len(src["chapters"])
+        nch = len(kjv_chapters[i + 1])
         chap_counts.append(nch)
         c.execute("INSERT INTO books VALUES(?,?,?,?,?,?,?,?)", (i+1, name, short, osis, test, genre, nch, i+1))
     con.commit()
@@ -605,7 +645,7 @@ def build(con):
 
     # translations metadata
     trans = [
-      ("KJV","King James Version","KJV","English","en","1611 / 1769","Public Domain","King James Version (1769) with Strong's numbers, morphology and red-letter markup.",1,1,0,"local","",10,"ltr"),
+      ("KJV","King James Version","KJV","English","en","1769","Public Domain outside UK","King James Version (1769) from eBible.org eng-kjv2006, with Strong's numbers and red-letter markup. Public domain outside the UK; Crown printing/import restriction applies in the UK.",1,1,0,"eBible.org","eng-kjv2006",10,"ltr"),
       ("BSB","Berean Standard Bible","BSB","English","en","2022","Public Domain / CC0","The Berean Standard Bible is released into the public domain.",0,0,0,"local","",20,"ltr"),
       ("WEB","World English Bible","WEB","English","en","2000","Public Domain","World English Bible (WEB), public domain.",0,1,0,"local","",30,"ltr"),
       ("ASV","American Standard Version","ASV","English","en","1901","Public Domain","American Standard Version (1901), public domain.",0,0,0,"local","",40,"ltr"),
@@ -621,28 +661,14 @@ def build(con):
     con.commit()
 
     # ---------------- KJV rich text
-    log("parsing KJV OSIS")
-    osis = json.load(open(RAW/"KJV-osis.json"))
+    log("parsing eBible public-domain KJV USFM")
     token_count = 0; occ = []
-    for bi, ob in enumerate(osis["books"]):
-        src = kjv["books"][bi]
-        for ci, ch in enumerate(ob["chapters"]):
-            chn = ch["chapter"]
-            for v in ch["verses"]:
-                vn = v["verse"]
-                plain, tokens, red = parse_kjv_osis(v["text"])
-                # prefer KJV.json plain text when close enough
-                try:
-                    ktext = src["chapters"][ci]["verses"][vn-1]["text"]
-                    if ktext and abs(len(ktext)-len(plain)) < max(20, len(plain)*0.15):
-                        plain = ktext
-                except Exception:
-                    pass
-                insert_verse(con, "KJV", bi+1, chn, vn, plain, tokens, 1 if red else 0)
-                token_count += len(tokens)
-                for t in tokens:
-                    for s in t.get("s", []):
-                        occ.append((s, bi+1, chn, vn, t["t"].strip(), ";".join(t.get("m", []))))
+    for book_id, chapter, verse, plain, tokens, red in iter_ebible_kjv_verses(kjv_path):
+        insert_verse(con, "KJV", book_id, chapter, verse, plain, tokens, 1 if red else 0)
+        token_count += len(tokens)
+        for token in tokens:
+            for strong in token.get("s", []):
+                occ.append((strong, book_id, chapter, verse, token["t"].strip(), ";".join(token.get("m", []))))
     con.commit()
     log("KJV verses done, tokens", token_count, "occurrences", len(occ))
     c.executemany("INSERT OR IGNORE INTO occurrences VALUES(?,?,?,?,?,?)", occ)
@@ -972,7 +998,10 @@ def build(con):
             if not a or not b: continue
             try: votes=int(parts[2])
             except: votes=0
-            xrows.append((a[0]+1,a[1],a[2],b[0]+1,b[1],b[3],b[5],votes))
+            # `parse_ref` returns (book, chapter, first_verse, end_book,
+            # end_chapter, last_verse). Store the start verse from index 2;
+            # index 3 is the ending book, not a verse number.
+            xrows.append((a[0]+1,a[1],a[2],b[0]+1,b[1],b[2],b[5],votes))
     c.executemany("INSERT INTO cross_refs VALUES(?,?,?,?,?,?,?,?)",xrows)
     con.execute("CREATE INDEX cr_from ON cross_refs(from_book,from_chapter,from_verse)")
     con.execute("CREATE INDEX cr_to ON cross_refs(to_book,to_chapter,to_verse_start)")
@@ -1018,7 +1047,7 @@ def build(con):
     # ---------------- meta
     c.executemany("INSERT OR REPLACE INTO meta VALUES(?,?)",[
         ("schema","1"),("built",time.strftime("%Y-%m-%d")),
-        ("sources","KJV OSIS (CrossWire KJV module, via scrollmapper), scrollmapper translations, eBible.org grctr/grcmt (TR/BYZ, public domain), STEPBible (CC BY 4.0), openbible.info (CC BY 4.0), Open Scriptures Strong's (CC BY-SA), NEUU Bible Dictionary Dataset (CC BY 4.0, © 2026 NEUU), Brady Stephenson BibleData (CC BY 4.0, © 2021–2026)"),
+        ("sources","eBible.org eng-kjv2006 (KJV, public domain), scrollmapper translations, eBible.org grctr/grcmt (TR/BYZ, public domain), STEPBible (CC BY 4.0), openbible.info (CC BY 4.0), Open Scriptures Strong's (CC BY-SA), NEUU Bible Dictionary Dataset (CC BY 4.0, © 2026 NEUU), Brady Stephenson BibleData (CC BY 4.0, © 2021–2026)"),
     ])
     con.commit()
     log("analyzing")

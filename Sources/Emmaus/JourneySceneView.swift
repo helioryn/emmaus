@@ -58,11 +58,63 @@ private struct JourneySceneWidthKey: PreferenceKey {
 struct JourneySceneBanner: View {
     let scene: JourneySceneModel.Scene
     let reduceMotion: Bool
+    @EnvironmentObject private var user: UserStore
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var availableWidth: CGFloat = 0
     @State private var hover: CGPoint = .zero
     @State private var openedAt = Date()
+    @State private var movieProgress: CGFloat = 0
+    @State private var movieActive = false
+    @State private var moviePlaying = false
+    @State private var movieTask: Task<Void, Never>?
+
+    private var todayKey: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Date())
+    }
+
+    private var locale: String { L10n.resolveLocale(setting: user.string("locale", "system")) }
+
+    private func movieText(_ key: String) -> String { L10n.text(key, locale: locale) }
+
+    private func playMovie() {
+        movieTask?.cancel()
+        movieActive = true
+        if reduceMotion {
+            moviePlaying = false
+            movieProgress = 1
+            user.setSetting("journeyMovieSeenDate", todayKey)
+            return
+        }
+        if movieProgress >= 1 { movieProgress = 0 }
+        moviePlaying = true
+        let startAt = Date().timeIntervalSince1970
+            - Double(movieProgress * JourneySceneModel.movieDurationSeconds)
+        movieTask = Task { @MainActor in
+            while !Task.isCancelled {
+                let elapsed = Date().timeIntervalSince1970 - startAt
+                movieProgress = min(1, max(0, CGFloat(elapsed) / JourneySceneModel.movieDurationSeconds))
+                if movieProgress >= 1 {
+                    moviePlaying = false
+                    user.setSetting("journeyMovieSeenDate", todayKey)
+                    movieTask = nil
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 33_000_000)
+            }
+        }
+    }
+
+    private func pauseMovie() {
+        movieTask?.cancel()
+        movieTask = nil
+        moviePlaying = false
+    }
 
     var body: some View {
         let height = JourneySceneModel.sceneHeight(width: availableWidth)
@@ -76,18 +128,74 @@ struct JourneySceneBanner: View {
             let time: CGFloat = reduceMotion
                 ? 0
                 : max(0, CGFloat(timeline.date.timeIntervalSince(openedAt)))
-            Canvas { context, size in
-                JourneySceneRenderer.draw(
-                    context,
-                    size: size,
-                    image: JourneySceneArt.image,
-                    scene: scene,
-                    time: time,
-                    reduceMotion: reduceMotion,
-                    progressFraction: cameraProgress,
-                    hoverX: hover.x,
-                    hoverY: hover.y
-                )
+            ZStack(alignment: .bottomTrailing) {
+                Canvas { context, size in
+                    JourneySceneRenderer.draw(
+                        context,
+                        size: size,
+                        image: JourneySceneArt.image,
+                        scene: scene,
+                        time: time,
+                        reduceMotion: reduceMotion,
+                        progressFraction: cameraProgress,
+                        hoverX: hover.x,
+                        hoverY: hover.y,
+                        movieProgress: movieActive ? movieProgress : nil
+                    )
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(scene.accessibilitySummary))
+                .accessibilityAddTraits(.isImage)
+
+                if movieActive && movieProgress > JourneySceneModel.movieCaptionFrom {
+                    let alpha = min(1, max(0, (movieProgress - JourneySceneModel.movieCaptionFrom)
+                        / (1 - JourneySceneModel.movieCaptionFrom)))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(movieText("journey_movie_caption"))
+                            .font(.system(size: 15, weight: .semibold))
+                        Text(movieText("journey_movie_caption_ref"))
+                            .font(.system(size: 10))
+                    }
+                    .foregroundColor(.white.opacity(Double(alpha)))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Color.black.opacity(Double(0.45 * alpha)), in: RoundedRectangle(cornerRadius: 10))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    .padding(.leading, 16)
+                    .padding(.bottom, 34)
+                }
+
+                HStack(spacing: 8) {
+                    if movieActive && movieProgress >= 1 && !moviePlaying {
+                        movieButton("journey_movie_back", symbol: "arrow.uturn.backward") {
+                            movieActive = false
+                            movieProgress = 0
+                        }
+                        movieButton("journey_movie_replay", symbol: "arrow.clockwise") {
+                            movieProgress = 0
+                            playMovie()
+                        }
+                    } else if moviePlaying {
+                        movieButton("journey_movie_pause", symbol: "pause.fill", action: pauseMovie)
+                        movieButton("journey_movie_skip", symbol: "forward.end.fill") {
+                            pauseMovie()
+                            movieProgress = 1
+                            user.setSetting("journeyMovieSeenDate", todayKey)
+                        }
+                    } else {
+                        movieButton("journey_movie_play", symbol: "play.fill", action: playMovie)
+                    }
+                }
+                .padding(.trailing, 12)
+                .padding(.bottom, 24)
+
+                if movieActive {
+                    ProgressView(value: Double(movieProgress))
+                        .tint(.accentColor)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 3)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                }
             }
         }
         .frame(maxWidth: .infinity)
@@ -118,9 +226,34 @@ struct JourneySceneBanner: View {
             }
         }
         #endif
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(scene.accessibilitySummary))
-        .accessibilityAddTraits(.isImage)
+        .onAppear {
+            if scenePhase == .active && JourneySceneArt.image != nil && !reduceMotion
+                && user.string("journeyMovieSeenDate") != todayKey {
+                playMovie()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active && moviePlaying {
+                pauseMovie()
+            } else if phase == .active && JourneySceneArt.image != nil && !reduceMotion
+                && user.string("journeyMovieSeenDate") != todayKey && !moviePlaying {
+                playMovie()
+            }
+        }
+        .onDisappear { pauseMovie() }
+    }
+
+    private func movieButton(_ key: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(movieText(key), systemImage: symbol)
+                .font(.system(size: 10, weight: .semibold))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 7)
+                .background(Color.black.opacity(0.52), in: Capsule())
+                .foregroundColor(.white)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(movieText(key))
     }
 }
 
@@ -162,17 +295,28 @@ enum JourneySceneRenderer {
         reduceMotion: Bool,
         progressFraction: CGFloat = 0,
         hoverX: CGFloat = 0,
-        hoverY: CGFloat = 0
+        hoverY: CGFloat = 0,
+        movieProgress: CGFloat? = nil
     ) {
         let w = size.width
         let h = size.height
         guard w > 0, h > 0 else { return }
-        let band = JourneySceneModel.viewport(
+        let restingBand = JourneySceneModel.viewport(
             width: w,
             height: h,
             progress: progressFraction,
             reduceMotion: reduceMotion
         )
+        let band = movieProgress.map {
+            JourneySceneModel.viewport(width: w, height: h, camera: JourneySceneModel.movieCamera(progress: $0))
+        } ?? restingBand
+        let overlayScale = movieProgress == nil ? 1 : min(2.6, max(1, restingBand.width / max(band.width, 0.0001)))
+        func reveal(_ index: Int) -> CGFloat {
+            movieProgress.map { JourneySceneModel.lanternReveal(slotIndex: index, progress: $0) } ?? 1
+        }
+        func onScreen(_ x: CGFloat, _ y: CGFloat) -> Bool {
+            movieProgress == nil || band.contains(x: x, y: y, margin: -0.18)
+        }
         let parallax = JourneySceneModel.parallaxShift(
             hoverX: hoverX,
             hoverY: hoverY,
@@ -188,15 +332,20 @@ enum JourneySceneRenderer {
         sceneContext.translateBy(x: w / 2, y: h / 2)
         sceneContext.scaleBy(x: JourneySceneModel.bannerOverscan, y: JourneySceneModel.bannerOverscan)
         sceneContext.translateBy(x: -w / 2, y: -h / 2)
-        sceneContext.translateBy(x: parallax.x * w * 0.012, y: parallax.y * h * 0.018)
+        let bob = movieProgress.map { JourneySceneModel.walkBob(progress: $0, time: time) * h } ?? 0
+        sceneContext.translateBy(
+            x: (movieProgress == nil ? parallax.x : 0) * w * 0.012,
+            y: (movieProgress == nil ? parallax.y : 0) * h * 0.018 + bob
+        )
 
         drawSceneImage(&sceneContext, image: image, band: band, size: size)
         drawAtmosphere(&sceneContext, size: size)
 
         for slot in scene.lanterns where !slot.lit {
+            guard onScreen(slot.x, slot.y) else { continue }
             let cx = band.screenX(slot.x, width: w)
             let cy = band.screenY(slot.y, height: h)
-            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w) * overlayScale
             // Painted lanterns are dimmed; interpolated slots get their own dark lantern.
             if slot.painted {
                 drawUnlitDim(&sceneContext, cx: cx, cy: cy, core: core)
@@ -207,31 +356,34 @@ enum JourneySceneRenderer {
 
         // Halos sit behind the procedural frames so the silhouettes stay crisp.
         for slot in scene.lanterns where slot.lit {
+            guard onScreen(slot.x, slot.y) else { continue }
             let cx = band.screenX(slot.x, width: w)
             let cy = band.screenY(slot.y, height: h)
-            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w)
-            let intensity = JourneySceneModel.glowIntensity(slot: slot, time: time, reduceMotion: reduceMotion)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w) * overlayScale
+            let intensity = JourneySceneModel.glowIntensity(slot: slot, time: time, reduceMotion: reduceMotion) * reveal(slot.index)
             drawLanternHalo(&sceneContext, cx: cx, cy: cy, core: core, intensity: intensity)
         }
 
-        for slot in scene.lanterns where slot.lit && !slot.painted {
+        for slot in scene.lanterns where slot.lit && !slot.painted && onScreen(slot.x, slot.y) {
             let cx = band.screenX(slot.x, width: w)
             let cy = band.screenY(slot.y, height: h)
-            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w) * overlayScale
             drawProceduralLantern(&sceneContext, cx: cx, cy: cy, core: core, lit: true, cardHeight: h)
         }
 
         for slot in scene.lanterns where slot.lit {
+            guard onScreen(slot.x, slot.y) else { continue }
             let cx = band.screenX(slot.x, width: w)
             let cy = band.screenY(slot.y, height: h)
-            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w)
-            let intensity = JourneySceneModel.glowIntensity(slot: slot, time: time, reduceMotion: reduceMotion)
+            let core = JourneySceneModel.coreRadiusPx(size: slot.size, cardWidth: w) * overlayScale
+            let intensity = JourneySceneModel.glowIntensity(slot: slot, time: time, reduceMotion: reduceMotion) * reveal(slot.index)
             drawLanternCore(&sceneContext, cx: cx, cy: cy, core: core, intensity: intensity)
         }
 
         for slot in scene.lanterns {
+            guard onScreen(slot.x, slot.y) else { continue }
             guard let plant = slot.plant else { continue }
-            let grow = JourneySceneModel.growthProgress(index: slot.index, time: time, reduceMotion: reduceMotion)
+            let grow = JourneySceneModel.growthProgress(index: slot.index, time: time, reduceMotion: reduceMotion) * reveal(slot.index)
             if grow <= 0 { continue }
             let sway: CGFloat = reduceMotion
                 ? 0
@@ -241,7 +393,7 @@ enum JourneySceneRenderer {
                 kind: plant.kind,
                 baseX: band.screenX(plant.x, width: w),
                 baseY: band.screenY(plant.y, height: h),
-                height: h * 0.100 * plant.scale * grow,
+                height: h * 0.100 * plant.scale * grow * overlayScale,
                 rotationDegrees: plant.lean + sway,
                 alpha: 1
             )
@@ -259,7 +411,7 @@ enum JourneySceneRenderer {
                 kind: bloom.kind,
                 baseX: band.screenX(bloom.x, width: w),
                 baseY: band.screenY(bloom.y, height: h),
-                height: h * 0.065 * bloom.scale * grow,
+                height: h * 0.065 * bloom.scale * grow * overlayScale,
                 rotationDegrees: lean + sway,
                 alpha: 0.94
             )

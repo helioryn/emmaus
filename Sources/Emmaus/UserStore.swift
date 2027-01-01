@@ -1,5 +1,14 @@
 import Foundation
 
+struct CatchUpRow: Identifiable {
+    let book: Int
+    let chapter: Int
+    let daysSinceRead: Int
+    let chaptersRead: Int
+    let chaptersTotal: Int
+    var id: String { "\(book)-\(chapter)" }
+}
+
 enum AppPaths {
     static var supportDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
@@ -822,6 +831,37 @@ final class UserStore: ObservableObject {
 
     func readChapters(book: Int) -> Set<Int> {
         Set(db.rows("SELECT chapter FROM history WHERE book=?", [book]).compactMap { $0["chapter"] as? Int })
+    }
+
+    /// At most five next chapters from genuinely stalled books, most recently
+    /// stalled first. Recently active and completed books are left off the list.
+    func catchUpRows(books: [Book], today: Date = Date()) -> [CatchUpRow] {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: today)
+        var byBook: [Int: [Int: Date]] = [:]
+        for row in db.rows("SELECT book, chapter, last_read FROM history") {
+            guard let book = row["book"] as? Int, let chapter = row["chapter"] as? Int,
+                  let timestamp = row["last_read"] as? Double, timestamp > 0 else { continue }
+            let date = Date(timeIntervalSince1970: timestamp)
+            let previous = byBook[book]?[chapter]
+            if previous == nil || date > previous! { byBook[book, default: [:]][chapter] = date }
+        }
+        return byBook.compactMap { bookId, dates -> CatchUpRow? in
+            guard let total = books.first(where: { $0.id == bookId })?.chapters, total > 0 else { return nil }
+            let read = Set(dates.keys.filter { (1...total).contains($0) })
+            guard !read.isEmpty, read.count < total,
+                  let latest = dates.values.max(),
+                  let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: latest), to: todayStart).day,
+                  days >= 14,
+                  let next = (1...total).first(where: { !read.contains($0) }) else { return nil }
+            return CatchUpRow(book: bookId, chapter: next, daysSinceRead: days,
+                              chaptersRead: read.count, chaptersTotal: total)
+        }
+        .sorted { lhs, rhs in
+            lhs.daysSinceRead == rhs.daysSinceRead ? lhs.book < rhs.book : lhs.daysSinceRead < rhs.daysSinceRead
+        }
+        .prefix(5)
+        .map { $0 }
     }
 
     func chapterHasMarks(book: Int, chapter: Int) -> Bool {

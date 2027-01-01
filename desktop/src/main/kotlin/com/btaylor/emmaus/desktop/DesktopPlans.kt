@@ -3,6 +3,7 @@ package com.btaylor.emmaus.desktop
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.PlanDay
 import com.btaylor.emmaus.data.PlanLibrary
+import com.btaylor.emmaus.data.ThematicPlans
 import com.btaylor.emmaus.data.ReadingPlan
 import org.json.JSONArray
 import org.json.JSONObject
@@ -19,7 +20,9 @@ data class PlanReading(
 data class PlanDayView(
     val day: Int,
     val readings: List<PlanReading>,
-    val label: String
+    val label: String,
+    val focus: String = "",
+    val prompt: String = ""
 )
 
 data class PlanView(
@@ -100,7 +103,7 @@ object DesktopPlans {
     // Plans and progress
 
     fun builtInPlans(books: List<Book>): List<PlanView> =
-        PlanLibrary.definitions.map { definition ->
+        (PlanLibrary.definitions + ThematicPlans.definitions).map { definition ->
             fromLibraryPlan(PlanLibrary.plan(definition, books), custom = false, bookRange = definition.bookRange)
         }
 
@@ -416,7 +419,9 @@ object DesktopPlans {
     private fun convertDay(day: PlanDay): PlanDayView = PlanDayView(
         day = day.day,
         readings = day.readings.map { PlanReading(it.book, it.chapter) },
-        label = day.label
+        label = day.label,
+        focus = day.focus,
+        prompt = day.prompt
     )
 
     private fun isPlainChapter(reading: PlanReading): Boolean =

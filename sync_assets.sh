@@ -85,7 +85,7 @@ path = sys.argv[1]
 con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 check = con.execute("pragma quick_check").fetchone()[0]
 verses = con.execute("select count(*) from verses").fetchone()[0]
-trs = con.execute("select count(*) from translations where source='local'").fetchone()[0]
+trs = con.execute("select count(*) from translations").fetchone()[0]
 size = con.execute("pragma page_count").fetchone()[0] * con.execute("pragma page_size").fetchone()[0]
 con.close()
 if check != "ok":

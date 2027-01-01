@@ -1,12 +1,16 @@
 # KJV, TR and Byz provenance audit (pre-release)
 
 **Task:** T-20261224-188 (follow-up to T-101 / PR #95) · **Date:** 2026-12-24
-**Status:** audit T-20261224-188; TR/Byz **resolved via re-source** in T-20261224-189 (see [Resolution](#resolution-trbyz-re-sourced-from-ebible-public-domain-t-20261224-189)); KJV still pending CrossWire written clarification.
+**Status as of 2026-12-31:** KJV, TR and Byz all use eBible.org public-domain USFM. The KJV importer no longer uses the CrossWire-marked files described in the historical audit below.
 
-> **Update — T-20261224-189 (2026-12-24):** TR and Byz are now imported from
+> **Update — 2026-12-31:** KJV was re-sourced from eBible.org `eng-kjv2006`.
+> Its public-domain USFM preserves Strong's numbers and red-letter markup,
+> but contains no morphology tags. KJV morphology is no longer present in the
+> KJV token and occurrence rows. The audit below records the prior source risk.
+>
+> **Earlier update — T-20261224-189 (2026-12-24):** TR and Byz are imported from
 > eBible.org public-domain USFM (`grctr`, `grcmt`); scrollmapper's `TR.json` /
-> `Byz.json` are no longer downloaded or read. KJV remains unresolved pending
-> CrossWire's written clarification.
+> `Byz.json` are no longer downloaded or read.
 
 This note records what `tools/import_bible.py` actually reads from the three
 scrollmapper files whose per-source READMEs carry non-public-domain labels
@@ -14,12 +18,12 @@ scrollmapper files whose per-source READMEs carry non-public-domain labels
 and the safe options before the next release. The summary table is in
 [DATA-LICENSES.md](../DATA-LICENSES.md#scripture-translations).
 
-## What Emmaus imports from each file
+## Historical importer sources before 2026-12-31
 
 | Raw file (from `scrollmapper/bible_databases`) | What `tools/import_bible.py` reads | Where it ends up |
 |---|---|---|
-| `sources/en/KJV/KJV.json` | Book/chapter counts; plain KJV verse text when its length is within 15% of the OSIS plain text (`build()`, lines ~485–531) | `books`, and the KJV rows of `verses` / `search` |
-| `sources/en/KJV/KJV-osis.json` | OSIS markup: words (`<w lemma="strong:...">`), Strong's numbers, morphology (`morph="robinson:..."` / `strongMorph:...`), red letters (`<q who="Jesus">`), italics (`<transChange>`), headings (`<title>`), divine-name casing, and the `occurrences` rows built from the word tokens (`build()`, lines ~513–540) | `verses.tokens`, `verses.has_red` (KJV), `occurrences` |
+| `sources/en/KJV/KJV.json` | Historical book/chapter counts and plain KJV text | Replaced by eBible KJV USFM |
+| `sources/en/KJV/KJV-osis.json` | Historical Strong's, morphology, red-letter and heading markup | Replaced by eBible KJV USFM; morphology is not in the replacement source |
 | `formats/json/TR.json` **(historical; before T-20261224-189)** | Plain accentless Greek verse text only (`load_scroll("TR","TR")`), no longer downloaded or read | replaced by eBible `grctr_usfm.zip` (see Resolution) |
 | `formats/json/Byz.json` **(historical; before T-20261224-189)** | Plain accentless Greek verse text only (`load_scroll("Byz","BYZ")`), no longer downloaded or read | replaced by eBible `grcmt_usfm.zip` (see Resolution) |
 
@@ -282,12 +286,40 @@ in `DATA-LICENSES.md`).
   release build should be rebuilt after this change so the database carries the
   NEUU/BibleData CC BY 4.0 and eBible TR/BYZ notices.
 
-## Owner decision / status before release
+## Resolution: KJV re-sourced from eBible
 
-1. **KJV tagging (GPL label vs permissive About):** approve contacting CrossWire
-   for written clarification, and/or approve re-sourcing KJV from eBible
-   `eng-kjv2006` (PD) with the loss of morphology — **still open, release-blocker
-   risk**.
-2. **TR/BYZ NC-SA label:** **resolved** in T-20261224-189 by re-sourcing from
-   eBible `grctr`/`grcmt` (both Public Domain); no scrollmapper TR/Byz text is
+The importer now reads `data/raw/ebible/eng-kjv2006_usfm.zip`, fetched from
+`https://ebible.org/Scriptures/eng-kjv2006_usfm.zip`. eBible identifies the
+1769-standardized KJV and its Strong's encoding as Public Domain. The USFM also
+contains `\\wj` red-letter markup, `\\add` additions, and `\\nd` divine-name
+markers; it has no morphology tags. Emmaus retains Strong's lookup, red-letter
+display and word occurrences. KJV-specific morphology was removed from the
+occurrence data; Greek and Hebrew morphology remain sourced from STEPBible.
+
+This removes the CrossWire module's GPL metadata from the KJV source path. eBible
+notes a separate UK Crown printing/import restriction; its public-domain status
+applies outside the UK. The app's direct distribution is not geofenced.
+
+The source archive SHA-256 is
+`66d1480f2ce891547d0006cde812eafca759876d74d928b161770475a1e2e56e`. The new
+source yields 31,102 verses across 66 books, 349,308 Strong's-tagged word
+tokens, 2,028 red-letter verses and 325,980 deduplicated occurrence rows; it
+produces no KJV morphology tags.
+The 1769 source differs in punctuation, divine-name casing, paragraph marks and
+Psalm superscriptions from the previous file; the importer carries Psalm
+superscriptions into verse 1 as heading tokens.
+
+`tools_download.sh` fetches the official archive; `tools/import_bible.py`
+parses it and derives the `occurrences` table from its Strong's tags. The full
+library must be rebuilt after the source change, then `tools/verify_release_db.py`
+and the pack verifier run before a release.
+
+## Status before release
+
+1. **KJV GPL-tagged markup:** resolved in the importer by switching to eBible
+   `eng-kjv2006`; no CrossWire clarification is required for the shipped source.
+2. **KJV morphology:** removed from KJV occurrence data because the public-domain
+   source has no morphology. This is documented product behavior.
+3. **TR/BYZ NC-SA label:** resolved in T-20261224-189 by re-sourcing from eBible
+   `grctr`/`grcmt` (both Public Domain); no scrollmapper TR/Byz text is
    downloaded or imported.

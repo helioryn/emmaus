@@ -1,7 +1,10 @@
 package com.btaylor.emmaus.ui
 
 import android.app.Activity
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -11,9 +14,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -195,11 +201,11 @@ fun EmmausTheme(themeName: String, content: @Composable () -> Unit) {
         }
     }
     CompositionLocalProvider(LocalEmmausColors provides colors) {
-        androidx.compose.foundation.layout.Box(
+        Box(
             Modifier
-                .androidx.compose.foundation.layout.fillMaxSize()
+                .fillMaxSize()
                 .background(
-                    androidx.compose.ui.graphics.Brush.verticalGradient(colors.ambient)
+                    Brush.verticalGradient(colors.ambient)
                 )
         ) {
         MaterialTheme(
@@ -224,14 +230,14 @@ fun EmmausTheme(themeName: String, content: @Composable () -> Unit) {
  * [EmmausColors.glassSurface] is simply the opaque surface.
  */
 @Composable
-fun Modifier.glassCard(cornerRadius: androidx.compose.ui.unit.Dp = 16.dp): Modifier {
+fun Modifier.glassCard(cornerRadius: Dp = 16.dp): Modifier {
     val c = Emmaus.colors
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(cornerRadius)
     return this
-        .androidx.compose.ui.draw.shadow(6.dp, shape, clip = false)
+        .shadow(6.dp, shape, clip = false)
         .clip(shape)
         .background(c.glassSurface)
-        .androidx.compose.foundation.border(0.8.dp, c.glassBorder, shape)
+        .border(0.8.dp, c.glassBorder, shape)
 }
 
 object Emmaus {

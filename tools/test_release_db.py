@@ -28,6 +28,7 @@ def make_db(path: Path, *, skip_tables: tuple[str, ...] = (), overrides: dict | 
         "book_guides": "book INTEGER, section TEXT, position INTEGER, body TEXT, detail TEXT, source TEXT",
         "guide_sources": "id TEXT, title TEXT, author TEXT, edition TEXT, licence TEXT, attribution TEXT, url TEXT",
         "commentaries": "id INTEGER, work TEXT, book INTEGER, chapter INTEGER, verse_start INTEGER, verse_end INTEGER, body TEXT",
+        "cross_refs": "from_book INTEGER, from_chapter INTEGER, from_verse INTEGER, to_book INTEGER, to_chapter INTEGER, to_verse_start INTEGER, to_verse_end INTEGER, votes INTEGER",
         "verses": "translation TEXT, book INTEGER, chapter INTEGER, verse INTEGER, text TEXT",
         "translations": "code TEXT, name TEXT",
     }
@@ -36,7 +37,27 @@ def make_db(path: Path, *, skip_tables: tuple[str, ...] = (), overrides: dict | 
             continue
         con.execute(f"CREATE TABLE {table} ({schema})")
         placeholders = ",".join("?" for _ in schema.split(","))
-        rows = [(f"v{i}",) + (0,) * (len(schema.split(",")) - 1) for i in range(counts[table])]
+        if table == "translations":
+            required = [(code, code) for code in sorted(vrd.REQUIRED_TRANSLATIONS)]
+            rows = required + [
+                (f"X{i}", f"Test {i}")
+                for i in range(max(0, counts[table] - len(required)))
+            ]
+        elif table == "verses":
+            required = [
+                (code, 1, 1, 1, "test verse")
+                for code in sorted(vrd.REQUIRED_TRANSLATIONS)
+            ]
+            rows = required + [
+                (f"X{i}", 1, 1, 1, "test verse")
+                for i in range(max(0, counts[table] - len(required)))
+            ] if counts[table] else []
+        elif table == "cross_refs":
+            rows = [(1, 1, 1, 1, 1, 1, 1, 1)] + [
+                (1, 1, 1, 1, 1, 1, 1, 1) for _ in range(max(0, counts[table] - 1))
+            ]
+        else:
+            rows = [(f"v{i}",) + (0,) * (len(schema.split(",")) - 1) for i in range(counts[table])]
         con.executemany(f"INSERT INTO {table} VALUES ({placeholders})", rows)
     con.commit()
     con.close()
@@ -86,6 +107,24 @@ class VerifyReleaseDbTest(unittest.TestCase):
         for table in ("chapter_guides", "book_guides", "guide_sources", "commentaries", "verses", "translations"):
             self.assertIn(f"table '{table}' has", text)
         self.assertEqual(1, vrd.main([str(db)]))
+
+    def test_missing_bundled_translation_fails(self):
+        db = make_db(self.dir / "missing-bsb.db")
+        con = sqlite3.connect(db)
+        con.execute("DELETE FROM translations WHERE code='BSB'")
+        con.commit()
+        con.close()
+        problems, _ = vrd.check(db)
+        self.assertTrue(any("missing bundled text(s): BSB" in p for p in problems), problems)
+
+    def test_unresolved_cross_reference_target_fails(self):
+        db = make_db(self.dir / "bad-xref.db")
+        con = sqlite3.connect(db)
+        con.execute("UPDATE cross_refs SET to_verse_start=99")
+        con.commit()
+        con.close()
+        problems, _ = vrd.check(db)
+        self.assertTrue(any("cross_refs has" in p and "do not resolve" in p for p in problems), problems)
 
     def test_missing_required_column_fails(self):
         db = make_db(self.dir / "columns.db")

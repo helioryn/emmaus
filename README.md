@@ -5,14 +5,14 @@
 **Scripture, opened.**
 
 A free, offline-first study Bible for macOS and Android, with Linux and early
-Windows previews. 42 translations, the original languages,
+Windows previews. 53 translations, the original languages,
 344,000 cross-references, and a real study desk — on your own device. No
 account. No ads. No subscription.
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
-[![CI](https://github.com/helioryn/emmaus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/helioryn/emmaus/actions/workflows/ci.yml)
+[![CI: Forge-0 (local)](https://img.shields.io/badge/CI-Forge--0%20(local)-blue.svg)](CONTRIBUTING.md#tests)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Android%208%2B%20%7C%20Linux%20preview%20%7C%20Windows%20preview-lightgrey.svg)](#download)
-[![Bibles](https://img.shields.io/badge/offline%20Bibles-42-8a6d3b.svg)](#the-library)
+[![Bibles](https://img.shields.io/badge/offline%20Bibles-53-8a6d3b.svg)](#the-library)
 [![Status](https://img.shields.io/badge/status-beta-orange.svg)](#project-status)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -53,9 +53,10 @@ tracking, paywalls, or a required account will be declined — see
 
 ## The library
 
-**42 offline translations, 1.23 million verses.** All public domain or openly
-licensed. Four ship with the install; the other 38 are one-click packs, and all
-of them are searchable once installed.
+**53 offline translations, 1.57 million verses.** All public domain or openly
+licensed. Four ship with the install; the other 49 are one-click packs, and all
+of them are searchable once installed. The 1.3.0 pack set is built and awaits
+owner-approved publication.
 
 | | |
 |---|---|
@@ -67,9 +68,10 @@ of them are searchable once installed.
 | **Korean · Japanese · Vietnamese · Thai · Burmese · Persian** | 1910, Freedom Bible, 1923, Freedom Bible, Common Language, Old Persian Version |
 | **Turkish** | Yorumsuz Türkçe Çeviri (YTC), CC BY-ND 4.0, © 2023-2025 İsmail Serinken and eBible.org |
 | **Esperanto · Hawaiian · Haitian Creole** | 1926, 1868, 1985 |
+| **Indian Revised Versions** | Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Oriya, Punjabi, Tamil and Telugu |
 
 The install ships four translations (KJV with Strong's, BSB, Hebrew WLC and Greek
-New Testament) plus the full study library. The other 38 translations are free,
+New Testament) plus the full study library. The other 49 translations are free,
 one-click packs: download only the ones you want, and they work offline like the
 rest. Nothing copyrighted is shipped in the app; packs keep their own licence
 and attribution.
@@ -104,10 +106,10 @@ and attribution.
 
 | Platform | Status | How |
 |---|---|---|
-| **macOS 14+** | Beta 1.3.0 | [Download `Emmaus-1.3.0.dmg`](../../releases/download/v1.3.0/Emmaus-1.3.0.dmg) (75 MB DMG; unsigned beta, not store-signed) or build from source (below). |
-| **Android 8+** | Beta 1.3.0 | [Download `Emmaus-1.3.0.apk`](../../releases/download/v1.3.0/Emmaus-1.3.0.apk) (71 MB, signed sideload) or build it (below). Add any of the other translations from the [translation packs](../../releases/tag/packs-v2). |
-| **Linux (preview)** | Preview 1.3.0 | Debian/Ubuntu [`.deb`](../../releases/download/v1.3.0/emmaus_1.3.0_amd64.deb) (66 MB), Fedora/openSUSE [`.rpm`](../../releases/download/v1.3.0/emmaus_1.3.0_x86_64.rpm) (66 MB), portable [AppImage](../../releases/download/v1.3.0/Emmaus-1.3.0-x86_64.AppImage) (73 MB) or [tarball](../../releases/download/v1.3.0/emmaus_1.3.0_amd64.tar.gz) (75 MB), plus the [library](../../releases/download/v1.3.0/bible.db) (204 MB). Place the library beside the app or pass `--db=`. Reader with passage history and reference jump, study panel, search across installed translations with scopes, dictionary and topics, translation packs, and notes, highlights, bookmarks and Notebook today, plus red-letter words of Christ and verse share-card PNG export; Settings, About/Support, persistent settings, extra Home cards, reading plans with Today's Reading, the sermon desk with Markdown export, notes/handout exports plus JSON backup/import, read-aloud/TTS, a manual opt-in-daily update check (opens GitHub Releases; no auto-install), a welcome tour, Journey mark-card PNG export and a native menu bar with Ctrl-based keyboard shortcuts and accessibility semantics (manual screen-reader check pending) are on `main` for the next release. |
-| **Windows (preview)** | Preview 1.3.0 | [Download `Emmaus-1.3.0.msi`](../../releases/download/v1.3.0/Emmaus-1.3.0.msi) (77 MB MSI; Windows 10/11 x64). Early, unsigned preview — SmartScreen may warn, so choose **More info → Run anyway**. Runs the shared Compose desktop app with Windows paths and keeps app data in `%LOCALAPPDATA%\Emmaus`; no `bible.db` is bundled (it is fetched or chosen on first run), read-aloud/TTS is not available yet, and there is no in-app update install. The 1.3.0 MSI was built from newer desktop code than the 1.3.0 Linux packages: reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings are included. Build steps: [desktop/README.md](desktop/README.md). |
+| **macOS 14+** | Beta 1.1.3; 1.3.0 in preparation | Get the current [v1.1.3 release](../../releases/tag/v1.1.3), or build from source (below). |
+| **Android 8+** | Beta 1.1.3; 1.3.0 in preparation | Get the current [v1.1.3 release](../../releases/tag/v1.1.3), or build it (below). |
+| **Linux (preview)** | Preview 1.1.3; 1.3.0 in preparation | Get the current [v1.1.3 release](../../releases/tag/v1.1.3), or build locally. |
+| **Windows (preview)** | Preview 1.1.3; 1.3.0 in preparation | Get the current [v1.1.3 release](../../releases/tag/v1.1.3), or build locally with the steps in [desktop/README.md](desktop/README.md). |
 
 All of them share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android, and Compose Multiplatform for the Linux and Windows previews.
@@ -140,30 +142,24 @@ platform below. Verify the published SHA-256 before opening anything.
 
 ## Build from source
 
-**The Bible library is not in this repository.** It is 459 MB of public-domain
-and openly licensed text, generated from the sources rather than committed. You
-need it before the app will start.
+**The shipping Bible library is part of this repository through Git LFS.**
+Install Git LFS before cloning so `Resources/bible.db` is downloaded with the
+checkout. The Android copy is generated from this file by `sync_assets.sh`.
 
 ```bash
+git lfs install
 git clone https://github.com/helioryn/emmaus.git
 cd emmaus
+git lfs pull                 # safe to run after git pull as well
 
-# 1. Download the source texts (~1 GB, one time)
-bash tools_download.sh
-
-# 2. Build the full library (the importers write Resources/bible.db)
-python3 tools/import_bible.py
-python3 tools/import_free_bibles.py
-
-# 3. Build the shipping core (Resources/bible.db) and packs (dist/packs/)
-mv Resources/bible.db Resources/bible-full.db
-python3 tools/build_packs.py --bundle-core Resources/bible.db
-python3 tools/build_packs.py --verify
-
-# 4. Run it
+# Build and run
 bash build_app.sh          # macOS: produces dist/Emmaus.app
 open dist/Emmaus.app
 ```
+
+On an existing checkout, install Git LFS and run `git lfs pull` after `git pull`
+to fetch or refresh the database. If you intentionally rebuild the library from
+upstream sources, follow the source rebuild instructions in `docs/PACKS.md`.
 
 The shipping `Resources/bible.db` is the compact core (reference tables, metadata
 for every translation, and the four bundled texts: KJV, BSB, HEB, GRK). The full
@@ -186,8 +182,21 @@ For Android, one command copies the library into the app and verifies it:
 cd android && ./gradlew :app:assembleDebug
 ```
 
-`./sync_assets.sh --fetch` will also build the database from scratch if you don't
-have it yet.
+If the LFS database is missing, run `git lfs pull` first. `./sync_assets.sh`
+copies the checked-out core into Android's bundled assets and verifies it.
+
+## Local checks
+
+Emmaus uses Forge-0 for local CI. Run the quick checks before check-in, or the
+full pipeline for localization, data tools, Android, desktop and macOS checks:
+
+```bash
+sh scripts/forge ci --quick
+sh scripts/forge ci --full
+```
+
+Builds and checks run on the developer's machine; this repository does not use
+GitHub Actions or Dependabot automation.
 
 ## Localization
 
@@ -225,10 +234,10 @@ useful, not ceremonial.
 - [x] Linux packages: `.deb`, `.rpm`, AppImage and tarball
 - [x] Linux parity: red letters, verse share cards and Journey mark cards join Settings/About, Home cards, reading plans, the sermon desk, notes/handout exports, JSON backup/import, read-aloud/TTS, update check and welcome tour on `main` for the next release (release is a separate owner decision)
 - [x] Signed Android sideload with in-app updates
-- [x] Full-text search across all 42 translations on macOS
+- [x] Full-text search across all 53 translations on macOS
 - [ ] Opt-in, end-to-end encrypted sync between desktop and mobile (notes, highlights, bookmarks) — never a required account.
 - [ ] VoiceOver and TalkBack pass
-- [x] Shrink the install: a compact core (204 MB in the packs-v2 rebuild) plus on-demand translation packs
+- [x] Shrink the install: a compact 249 MiB core plus 49 on-demand translation packs
 - [ ] More public-domain translations, as licenses allow
 
 Have a look at the [open issues](../../issues) — anything labelled

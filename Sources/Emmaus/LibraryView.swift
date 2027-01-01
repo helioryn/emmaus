@@ -11,7 +11,7 @@ struct LibraryView: View {
     }
 
     private let entries: [Entry] = [
-        Entry(section: .journey, subtitle: "Your rhythm, garden and the marks along the way"),
+        Entry(section: .journey, subtitle: "Your rhythm, the shore trail, and the marks along the way"),
         Entry(section: .follow, subtitle: "Threads through Scripture and guided reading paths"),
         Entry(section: .study, subtitle: "Commentaries beside the text, grouped by era, with search"),
         Entry(section: .chapterGuides, subtitle: "What happens, study questions, timeline and Christ in this book"),

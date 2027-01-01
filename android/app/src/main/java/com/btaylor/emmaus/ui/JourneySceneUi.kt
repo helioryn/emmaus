@@ -386,7 +386,7 @@ private fun JourneySceneBanner(
             val remaining = ((1f - movieT.value) * JourneyScene.MOVIE_DURATION_MS).toInt()
             movieT.animateTo(1f, tween(remaining.coerceAtLeast(1), easing = LinearEasing))
             playing = false
-            user.setSetting("journeyMovieSeenDate", today)
+            if (movieT.value >= 1f) user.setSetting("journeyMovieSeenDate", today)
         }
     }
 

@@ -1042,13 +1042,13 @@
     </plurals>
     <string name="journey_scene_hint">"14 jours · chaque lanterne le long du sentier du rivage représente un jour où vous avez ouvert la Parole. Les lanternes allumées font pousser une fleur à côté ; les jours lus cette année ajoutent de petites fleurs le long du sentier."</string>
     <string name="journey_share_card">"Partager en carte"</string>
-    <string name="journey_subtitle">"Votre rythme, votre jardin et les marques en chemin."</string>
+    <string name="journey_subtitle">"Votre rythme, le sentier du rivage et les marques en chemin."</string>
     <string name="journey_the_garden_path">"Le sentier du rivage"</string>
     <string name="library_chapter_guides_subtitle">"Comprendre ce chapitre : ce qui s’y passe, des questions, des liens et plus encore"</string>
     <string name="library_dictionary_subtitle">"Easton, Smith, Hitchcock et Nave, avec recherche"</string>
     <string name="library_follow_subtitle">"Fils à travers l’Écriture et parcours de lecture guidée"</string>
     <string name="library_follow_title">"Suivre"</string>
-    <string name="library_journey_subtitle">"Votre rythme, votre jardin et les marques en chemin"</string>
+    <string name="library_journey_subtitle">"Votre rythme, le sentier du rivage et les marques en chemin"</string>
     <string name="library_journey_title">"Chemin"</string>
     <string name="library_memory_subtitle">"Des versets à mémoriser, avec une révision espacée douce et un entraînement à partir des premières lettres"</string>
     <string name="library_memory_title">"Mémorisation"</string>

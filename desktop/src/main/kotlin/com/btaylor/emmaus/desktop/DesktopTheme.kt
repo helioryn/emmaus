@@ -25,7 +25,9 @@ data class DesktopColors(
     val red: Color,
     val border: Color,
     val selection: Color,
-    val isDark: Boolean
+    val isDark: Boolean,
+    val glassSurface: Color = surface,
+    val glassBorder: Color = border
 )
 
 private val Parchment = DesktopColors(
@@ -80,6 +82,20 @@ private val Night = DesktopColors(
     isDark = true
 )
 
+private val GlassNight = DesktopColors(
+    background = Color(0xFF10141F), surface = Color(0xB3283350), surfaceAlt = Color(0xFF0C1018),
+    ink = Color(0xFFF0EBDD), muted = Color(0xFFA8AFC2), accent = Color(0xFFE3B96B),
+    red = Color(0xFFE88A7A), border = Color(0x59FFFFFF), selection = Color(0xFF2A3550),
+    isDark = true, glassSurface = Color(0xB3283350), glassBorder = Color(0x59FFFFFF)
+)
+
+private val DawnGlass = DesktopColors(
+    background = Color(0xFFF6F1E7), surface = Color(0xB3FFFCF5), surfaceAlt = Color(0xFFEFE3D2),
+    ink = Color(0xFF2E2620), muted = Color(0xFF74665A), accent = Color(0xFF9A6428),
+    red = Color(0xFFA22B2B), border = Color(0x80FFFFFF), selection = Color(0xFFF3E4C4),
+    isDark = false, glassSurface = Color(0xB3FFFCF5), glassBorder = Color(0x80FFFFFF)
+)
+
 /** Theme choices shared with Android and macOS (`settings.theme`). */
 data class DesktopThemeOption(val id: String, val labelKey: String) {
     val label: String get() = DesktopStrings.text(labelKey)
@@ -93,7 +109,9 @@ object DesktopThemes {
         DesktopThemeOption("parchment", DesktopStringKeys.settings_theme_parchment),
         DesktopThemeOption("light", DesktopStringKeys.settings_theme_daylight),
         DesktopThemeOption("sepia", DesktopStringKeys.settings_theme_sepia),
-        DesktopThemeOption("night", DesktopStringKeys.settings_theme_night)
+        DesktopThemeOption("night", DesktopStringKeys.settings_theme_night),
+        DesktopThemeOption("glass", DesktopStringKeys.settings_theme_glass),
+        DesktopThemeOption("dawn", DesktopStringKeys.settings_theme_dawn)
     )
 
     /** Accepts the stored Android/macOS ids and falls back to Parchment for blanks/unknown values. */
@@ -101,6 +119,8 @@ object DesktopThemes {
         "light", "daylight" -> "light"
         "sepia" -> "sepia"
         "night", "dark" -> "night"
+        "glass" -> "glass"
+        "dawn" -> "dawn"
         "parchment", "" -> DEFAULT
         else -> DEFAULT
     }
@@ -113,6 +133,8 @@ object DesktopThemes {
         "light" -> Daylight
         "sepia" -> Sepia
         "night" -> Night
+        "glass" -> GlassNight
+        "dawn" -> DawnGlass
         else -> Parchment
     }
 }

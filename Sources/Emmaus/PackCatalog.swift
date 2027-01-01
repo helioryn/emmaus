@@ -38,14 +38,14 @@ enum PackCatalogError: LocalizedError {
 /// Reads the hosted manifest and downloads packs, verifying each SHA-256.
 enum PackCatalog {
     static let manifestURL = URL(
-        string: "https://github.com/helioryn/emmaus/releases/download/packs-v2/manifest.json"
+        string: "https://github.com/helioryn/emmaus/releases/download/packs-v3/manifest.json"
     )!
     private static let baseURL = URL(
-        string: "https://github.com/helioryn/emmaus/releases/download/packs-v2/"
+        string: "https://github.com/helioryn/emmaus/releases/download/packs-v3/"
     )!
 
-    /// Hard caps for remote inputs. The largest published pack in packs-v2 is
-    /// about 23 MB (39 packs, 288 MB total), so 128 MB leaves generous headroom
+    /// Hard caps for remote inputs. The largest pack in the packs-v3 build is
+    /// about 25 MiB (49 packs, 398 MiB total), so 128 MiB leaves headroom
     /// while stopping an abusive response from filling disk or memory.
     static let maxPackBytes: Int64 = 128 * 1024 * 1024
     static let maxManifestBytes: Int64 = 1024 * 1024

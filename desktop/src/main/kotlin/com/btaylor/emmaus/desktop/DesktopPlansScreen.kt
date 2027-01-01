@@ -527,6 +527,12 @@ private fun PlanDetailView(
                             fontWeight = FontWeight.Medium,
                             lineHeight = 28.sp
                         )
+                        if (current.focus.isNotBlank()) {
+                            Text(current.focus, color = c.accent, fontSize = DesktopType.label, fontWeight = FontWeight.SemiBold)
+                        }
+                        if (current.prompt.isNotBlank()) {
+                            Text(current.prompt, color = c.muted, fontSize = DesktopType.body, lineHeight = 21.sp)
+                        }
                         if (current.readings.isNotEmpty()) {
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -657,6 +663,9 @@ private fun PlanDayRow(
                     Spacer(Modifier.width(8.dp))
                     PlanPill(DesktopStrings.text(DesktopStringKeys.plans_next), filled = false)
                 }
+            }
+            if (day.focus.isNotBlank()) {
+                Text(day.focus, color = c.accent, fontSize = DesktopType.caption, fontWeight = FontWeight.Medium)
             }
             Text(
                 day.label,

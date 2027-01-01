@@ -26,8 +26,8 @@ It looks for the library in this order:
 6. `/usr/share/emmaus/bible.db` (Linux only)
 7. `Resources/bible.db`, `../Resources/bible.db`, or the Android asset
 
-The rebuilt `Resources/bible.db` is the 277 MB compact core (v1.3.0, the
-`packs-v3` library; earlier published libraries were 204–227 MB). The installed
+The rebuilt `Resources/bible.db` is the 249 MiB compact core for v1.3.0. Its
+`packs-v3` release asset is prepared but not published. The installed
 `emmaus` command and the desktop launcher accept `--db=` too:
 
 ```bash
@@ -37,10 +37,14 @@ EMMAUS_DB=/path/to/bible.db emmaus
 
 ## First run: the Bible library
 
-The packages do not include `bible.db`. When no library is found, Emmaus opens a
-first-run screen instead of failing: it explains that the app needs the Bible
-library (`bible.db`, 277 MB for v1.3.0; earlier releases were 204–227 MB),
-offers **Download** from the official versioned release
+Packaged desktop builds include the repository's Git LFS `Resources/bible.db`
+at the application resource root, so Scripture is available offline on first
+launch. Install Git LFS before cloning and run `git lfs pull`; packaging fails
+if the database is missing or the worktree only contains an LFS pointer. When
+no library is found in a development run, Emmaus opens a first-run screen
+instead of failing: it explains that the app needs the Bible library
+(`bible.db`, 249 MiB for v1.3.0; earlier releases were 204–227 MB), offers
+**Download** from the official versioned release
 (`https://github.com/helioryn/emmaus/releases/download/v1.3.0/bible.db`,
 verified against the pinned SHA-256 in `DesktopLibrary.BIBLE_DB_SHA256`) with
 progress and error states, and offers **Choose file…** for an existing
@@ -118,12 +122,12 @@ its app grid and KDE uses the Education category as before. After installing
 over an existing copy, restart the panel (`xfce4-panel -r`) or log out and back
 in if the menu still shows the previous layout.
 It builds the AppImage from the app image with `appimagetool` 1.9.1
-(downloaded and checksum-verified). The packages do not contain `bible.db`;
-use the first-run flow, install the library at `/usr/share/emmaus/bible.db`,
-save it to `~/.local/share/Emmaus/bible.db`, or pass `--db=`. An AppImage needs
-FUSE; without it, run it with `--appimage-extract-and-run`. The tarball and
-AppImage have no installer, so launch them with `bin/Emmaus` or `./AppRun` and
-use the first-run screen for the library.
+(downloaded and checksum-verified). Every desktop distribution bundles the repository's Git LFS `Resources/bible.db`,
+so the core Bible is available offline on first launch. Run `git lfs pull` before
+packaging; Gradle fails if the file is absent or still an LFS pointer. For a
+source development run, the first-run flow can download the library or use
+`--db=` to select one. An AppImage needs FUSE; without it, run it with
+`--appimage-extract-and-run`.
 
 ## Build Windows packages (preview)
 
@@ -136,16 +140,15 @@ jpackage if set), from `desktop`:
 .\package_windows.ps1 1.2.0      # explicit version (must match build.gradle.kts)
 ```
 
-The script reads the version from `build.gradle.kts`; an explicit `-Version`
-that does not match it fails before Gradle runs, so the copied MSI can never be
+The script reads the version from `build.gradle.kts`; `git lfs pull` must have populated `../Resources/bible.db` before packaging. The MSI embeds that database for offline first launch. An explicit `-Version` that does not match it fails before Gradle runs, so the copied MSI can never be
 misnamed. It then runs `gradlew.bat test packageMsi --no-daemon --stacktrace`, copies
 `build\compose\binaries\main\msi\Emmaus-<version>.msi` to
 `..\dist\Emmaus-<version>.msi` (or `$env:EMMAUS_DIST`) and prints the path,
 size and SHA-256. The underlying Gradle tasks are `packageMsi` (and `test`);
 `createDistributable` builds the unpacked app image. Do not run `packageMsi` on
-Linux or macOS. The release workflow's `windows` job runs this script on
-`windows-latest` (JDK 21 + WiX 3.14.1) and uploads `Emmaus-<version>.msi` as a
-release asset, which is also listed in `SHA256SUMS-<version>.txt`.
+Linux or macOS. Build Windows packages locally on Windows with JDK 21 and WiX
+3.14.1. After owner approval, upload `Emmaus-<version>.msi` with the other
+release assets and include it in `SHA256SUMS-<version>.txt`.
 
 The MSI is a per-machine install (UAC) that installs to `C:\Program Files\Emmaus`
 with an **Emmaus** Start menu group, a desktop shortcut and a stable upgrade
@@ -163,9 +166,10 @@ What the Windows preview is:
 - Links, folders, exports, share cards and file dialogs use Java AWT/Java2D
   (with `rundll32`/`explorer.exe` fallbacks if AWT desktop integration is
   unavailable).
-- No `bible.db` is bundled: the first-run screen offers **Download** (saved to
-  `%LOCALAPPDATA%\Emmaus\bible.db`) or **Choose file…** for an existing
-  library; `--db=` and `EMMAUS_DB` work as on Linux.
+- `bible.db` is bundled from the Git LFS repository object and copied into
+  `%LOCALAPPDATA%\Emmaus` on first launch. Run `git lfs pull` before building;
+  Gradle rejects a missing database or LFS pointer. `--db=` and `EMMAUS_DB` can
+  still select another library.
 - **Read aloud / TTS is not available in the Windows preview yet.** There are no
   Linux speech-engine install hints on Windows; Settings shows that read-aloud
   is not available yet (the reading-speed setting is kept), and its card
@@ -273,7 +277,7 @@ the same app with the Windows paths and the TTS difference noted above.
   animations off, macOS Reduce Motion, `EMMAUS_REDUCE_MOTION`, or a stored
   `reduceMotion` setting) renders the finished scene statically at the
   end-state framing (no flicker, blink, growth sway or parallax), and the
-  card exposes an accessible summary such as "Garden path with 14 lanterns, 4
+  card exposes an accessible summary such as "Shore trail with 14 lanterns, 4
   lit for days you opened the Word; small flowers grow beside each lit
   lantern." The Journey screen also lists earned
   and in-progress milestones;
@@ -394,8 +398,8 @@ the same app with the Windows paths and the TTS difference noted above.
   invalid files leave existing data untouched. Unknown top-level keys from
   either file are kept verbatim, and secret-shaped settings are left out of
   exports. **Open data folder** opens the personal-data directory.
-- Translation packs: **Translations & packs** in the sidebar lists the 38 extra
-  translations (sizes from the `packs-v2` manifest), downloads them with
+- Translation packs: **Translations & packs** in the sidebar lists the 49 extra
+  translations (sizes from the `packs-v3` manifest), downloads them with
   SHA-256 verification and progress/cancel (or **Import file…** for a local
   `<CODE>.db`), lists installed packs with **Remove**, and routes reading,
   search and credits to the pack database. Uninstalled translations are marked

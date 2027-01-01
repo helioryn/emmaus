@@ -207,13 +207,17 @@ class DesktopSettingsTest {
         assertEquals("sepia", DesktopThemes.parse("SEPIA"))
         assertEquals("night", DesktopThemes.parse("night"))
         assertEquals("night", DesktopThemes.parse("dark"))
+        assertEquals("glass", DesktopThemes.parse("glass"))
+        assertEquals("dawn", DesktopThemes.parse("dawn"))
         assertEquals("Parchment", DesktopThemes.label("unknown"))
         assertEquals("Night", DesktopThemes.label("night"))
         assertFalse(DesktopThemes.colors("parchment").isDark)
         assertFalse(DesktopThemes.colors("light").isDark)
         assertFalse(DesktopThemes.colors("sepia").isDark)
         assertTrue(DesktopThemes.colors("night").isDark)
-        assertEquals(4, DesktopThemes.all.size)
+        assertTrue(DesktopThemes.colors("glass").isDark)
+        assertFalse(DesktopThemes.colors("dawn").isDark)
+        assertEquals(6, DesktopThemes.all.size)
     }
 
     @Test
