@@ -310,6 +310,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     var toast by mutableStateOf<String?>(null)
+    data class NoteUndo(val book: Int, val chapter: Int, val verse: Int, val body: String, val updatedAt: Long)
+    var noteUndo by mutableStateOf<NoteUndo?>(null)
 
     /** True until the first-run walkthrough is finished. */
     var onboarding by mutableStateOf(!user.boolSetting("onboarded", false))
@@ -1350,6 +1352,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun note(verse: Int): String = user.note(bookId, chapter, verse) ?: ""
     fun saveNote(verse: Int, text: String) = user.saveNote(bookId, chapter, verse, text)
+    fun deleteNoteWithUndo(book: Int, chapter: Int, verse: Int) {
+        val body = user.note(book, chapter, verse) ?: return
+        val key = "$book-$chapter-$verse"
+        noteUndo = NoteUndo(book, chapter, verse, body, user.noteTimes[key] ?: System.currentTimeMillis())
+        user.saveNote(book, chapter, verse, "")
+        toast = str(R.string.notebook_note_deleted)
+    }
+    fun undoNoteDeletion() {
+        val deleted = noteUndo ?: return
+        if (user.restoreNote(deleted.book, deleted.chapter, deleted.verse, deleted.body, deleted.updatedAt)) {
+            noteUndo = null
+            toast = null
+        }
+    }
     fun highlight(verse: Int): Int? = user.highlight(bookId, chapter, verse)
     fun setHighlight(verse: Int, color: Int?) {
         user.setHighlight(bookId, chapter, verse, color)

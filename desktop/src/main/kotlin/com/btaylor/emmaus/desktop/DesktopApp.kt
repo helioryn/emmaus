@@ -34,6 +34,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
@@ -68,6 +69,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -90,6 +92,8 @@ import com.btaylor.emmaus.data.HandoutInputs
 import com.btaylor.emmaus.data.InterlinearWord
 import com.btaylor.emmaus.data.Morphology
 import com.btaylor.emmaus.data.PassageHistory
+import com.btaylor.emmaus.data.FirstRunLanguage
+import com.btaylor.emmaus.data.StrongsEntry
 import com.btaylor.emmaus.data.TopicEntry
 import com.btaylor.emmaus.data.TrailLocation
 import com.btaylor.emmaus.data.Verse
@@ -101,6 +105,7 @@ import kotlinx.coroutines.withContext
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
+import java.util.Locale
 
 internal enum class DesktopScreen(val titleKey: String, val inSidebar: Boolean = true) {
     HOME(DesktopStringKeys.app_tab_home),
@@ -223,6 +228,11 @@ private fun DesktopMainContent(
     // bar recompose as soon as the language changes in Settings.
     val activeLocale = DesktopStrings.locale
     var showTour by remember { mutableStateOf(!DesktopOnboarding.isDone(store)) }
+    val firstRunTranslation = remember(bible, store) {
+        if (DesktopOnboarding.isDone(store)) null
+        else FirstRunLanguage.suggest(Locale.getDefault(), bible.translations)
+            ?.takeIf { !bible.isInstalled(it.code) }
+    }
     var updateChecking by remember { mutableStateOf(false) }
     var updateResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
     val speech = remember { DesktopSpeechController() }
@@ -243,6 +253,7 @@ private fun DesktopMainContent(
     var chapter by remember { mutableStateOf(initialPosition.chapter) }
     var data by remember { mutableStateOf<ChapterData?>(null) }
     var selectedVerse by remember { mutableStateOf<Int?>(initialPosition.verse) }
+    var selectedWordStrongs by remember { mutableStateOf(emptyList<String>()) }
     var studyRequest by remember {
         mutableStateOf(StudyRequest(initialPosition.book, initialPosition.chapter, initialPosition.verse ?: 1, null))
     }
@@ -315,6 +326,7 @@ private fun DesktopMainContent(
     }
 
     LaunchedEffect(translationCode, bookId, chapter, packsVersion) {
+        selectedWordStrongs = emptyList()
         val loaded = withContext(Dispatchers.IO) { bible.chapter(translationCode, bookId, chapter) }
         data = loaded
         // Keep a verse chosen by a reference jump or history step, but drop a
@@ -531,6 +543,12 @@ private fun DesktopMainContent(
     DesktopTheme(DesktopThemes.parse(store.setting(DesktopThemes.KEY, DesktopThemes.DEFAULT))) {
         if (showTour) {
             DesktopOnboardingScreen(
+                suggestedTranslation = firstRunTranslation,
+                onOpenPacks = {
+                    DesktopOnboarding.markDone(store)
+                    showTour = false
+                    screen = DesktopScreen.PACKS
+                },
                 onSkip = {
                     DesktopOnboarding.markDone(store)
                     showTour = false
@@ -627,6 +645,7 @@ private fun DesktopMainContent(
                             data = data,
                             screen = screen,
                             selectedVerse = selectedVerse,
+                            selectedWordStrongs = selectedWordStrongs,
                             appearance = appearance,
                             onAppearance = { next -> appearance = next; next.save(store) },
                             panelScale = panelScale,
@@ -636,7 +655,12 @@ private fun DesktopMainContent(
                             speech = speech,
                             readingSpeed = readingSpeed,
                             onReadingSpeed = { applyReadingSpeed(it) },
-                            onSelectVerse = { selectVerse(it) },
+                            onSelectVerse = { selectedWordStrongs = emptyList(); selectVerse(it) },
+                            onSelectWord = { verse, ids ->
+                                selectedVerse = verse
+                                selectedWordStrongs = ids
+                                persistPosition()
+                            },
                             onOpen = { b, ch, v -> openWithPackPrompt(b, ch, v) },
                             onFollow = { b, ch, v ->
                                 store.followLocation(TrailLocation(b, ch, v))
@@ -961,6 +985,7 @@ private fun Reader(
     data: ChapterData?,
     screen: DesktopScreen = DesktopScreen.READ,
     selectedVerse: Int?,
+    selectedWordStrongs: List<String>,
     appearance: ReadingAppearance,
     onAppearance: (ReadingAppearance) -> Unit,
     panelScale: Float,
@@ -969,6 +994,7 @@ private fun Reader(
     readingSpeed: Float,
     onReadingSpeed: (Float) -> Unit,
     onSelectVerse: (Int?) -> Unit,
+    onSelectWord: (Int, List<String>) -> Unit,
     onOpen: (Int, Int, Int?) -> Unit,
     onFollow: (Int, Int, Int?) -> Unit,
     onOpenStudy: (Int, Int, Int, String?) -> Unit,
@@ -1521,7 +1547,8 @@ private fun Reader(
                                     c.isDark,
                                     store.highlight(bookId, chapter, verse.number)
                                 ),
-                                onClick = { onSelectVerse(if (selectedVerse == verse.number) null else verse.number) }
+                                onClick = { onSelectVerse(if (selectedVerse == verse.number) null else verse.number) },
+                                onWordClick = { ids -> onSelectWord(verse.number, ids) }
                             )
                         }
                         item { Spacer(Modifier.height(28.dp)) }
@@ -1536,6 +1563,8 @@ private fun Reader(
                         bookId = bookId,
                         chapter = chapter,
                         verse = selectedVerse,
+                        selectedWordStrongs = selectedWordStrongs,
+                        onSelectWord = { ids -> selectedVerse?.let { onSelectWord(it, ids) } },
                         panelScale = panelScale,
                         onPanelScale = onPanelScale,
                         speech = speech,
@@ -1828,7 +1857,8 @@ private fun VerseBlock(
     appearance: ReadingAppearance,
     redLetter: Boolean,
     highlightColor: Color?,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onWordClick: (List<String>) -> Unit
 ) {
     val c = Emmaus.colors
     val family = if (appearance.serif) ReadingFont else UiFont
@@ -1847,6 +1877,16 @@ private fun VerseBlock(
         append("  ")
         val verseStart = length
         append(verse.text)
+        DesktopRedLetter.tokenSpans(verse.text, verse.tokens).forEach { span ->
+            if (span.token.strongs.isNotEmpty()) {
+                addStringAnnotation(
+                    tag = "strongs",
+                    annotation = span.token.strongs.joinToString(","),
+                    start = verseStart + span.start,
+                    end = verseStart + span.end
+                )
+            }
+        }
         if (redLetter) {
             DesktopRedLetter.spans(verse.text, verse.tokens).forEach { span ->
                 addStyle(SpanStyle(color = c.red), verseStart + span.start, verseStart + span.end)
@@ -1872,13 +1912,20 @@ private fun VerseBlock(
             .height(IntrinsicSize.Min)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp)) {
-            Text(
+            ClickableText(
                 text,
-                color = c.ink,
-                fontFamily = family,
-                fontSize = appearance.fontSize.sp,
-                lineHeight = appearance.lineHeight.sp,
-                modifier = Modifier.weight(1f)
+                style = TextStyle(
+                    color = c.ink,
+                    fontFamily = family,
+                    fontSize = appearance.fontSize.sp,
+                    lineHeight = appearance.lineHeight.sp
+                ),
+                modifier = Modifier.weight(1f),
+                onClick = { offset ->
+                    val ids = text.getStringAnnotations("strongs", offset, offset)
+                        .firstOrNull()?.item?.split(',')?.filter(String::isNotBlank).orEmpty()
+                    if (ids.isEmpty()) onClick() else onWordClick(ids)
+                }
             )
         }
         if (selected) {
@@ -1911,6 +1958,8 @@ private fun StudyPanel(
     bookId: Int,
     chapter: Int,
     verse: Int,
+    selectedWordStrongs: List<String>,
+    onSelectWord: (List<String>) -> Unit,
     panelScale: Float,
     onPanelScale: (Float) -> Unit,
     speech: DesktopSpeechController,
@@ -1928,6 +1977,12 @@ private fun StudyPanel(
     var interlinear by remember(bookId, chapter, verse) { mutableStateOf(emptyList<InterlinearWord>()) }
     var parsings by remember(bookId, chapter, verse) { mutableStateOf(emptyList<String?>()) }
     var verseText by remember(bookId, chapter, verse, translationCode) { mutableStateOf("") }
+    var selectedWordEntries by remember { mutableStateOf(emptyList<StrongsEntry>()) }
+    LaunchedEffect(selectedWordStrongs) {
+        selectedWordEntries = withContext(Dispatchers.IO) {
+            selectedWordStrongs.mapNotNull { bible.strongs(it) }
+        }
+    }
     LaunchedEffect(bookId, chapter, verse, translationCode) {
         val loaded = withContext(Dispatchers.IO) {
             val words = bible.interlinear(bookId, chapter, verse)
@@ -1992,6 +2047,32 @@ private fun StudyPanel(
                 readingSpeed = readingSpeed,
                 onOpen = onOpen
             )
+            if (selectedWordStrongs.isNotEmpty()) {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        .background(c.surfaceAlt.copy(alpha = 0.65f)).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (selectedWordEntries.isEmpty()) {
+                        Text(selectedWordStrongs.joinToString(" · "), color = c.accent, fontWeight = FontWeight.SemiBold)
+                    }
+                    selectedWordEntries.forEach { entry ->
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                "${entry.lemma} · ${entry.id}",
+                                color = c.accent,
+                                fontFamily = ReadingFont,
+                                fontSize = DesktopType.label,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (entry.translit.isNotBlank()) {
+                                Text(entry.translit, color = c.muted, fontSize = DesktopType.caption)
+                            }
+                            Text(entry.definition, color = c.ink.copy(alpha = 0.92f), fontSize = DesktopType.body, lineHeight = 21.sp)
+                        }
+                    }
+                }
+            }
             val noteBody = store.note(bookId, chapter, verse)
             if (!noteBody.isNullOrBlank()) {
                 SectionLabel(DesktopStrings.text(DesktopStringKeys.study_your_note))
@@ -2218,7 +2299,13 @@ private fun StudyPanel(
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     interlinear.forEachIndexed { index, word ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(enabled = word.strongs.isNotBlank()) { onSelectWord(listOf(word.strongs)) }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
                             Text(
                                 word.text,
                                 color = c.ink,

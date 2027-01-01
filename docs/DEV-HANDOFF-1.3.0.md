@@ -32,6 +32,11 @@ owner's explicit go naming the exact action.
   SQLite `quick_check`.
 - VERIFIED Android: `:app:testDebugUnitTest` and `:app:assembleDebug` PASS.
   Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk`.
+- VALIDATION DOWNLOADS: current owner-test builds are in
+  `downloads/validation/`: universal macOS ZIP and Android debug APK, each
+  with the Bible library bundled. Both large files use Git LFS; see the
+  folder README for fetch/install notes. These are branch artifacts, not a
+  release.
 - VERIFIED desktop: all 353 unit tests PASS. Fat JAR contains `bible.db`.
   Packaging validates the database signature and rejects unresolved Git LFS
   pointers.
@@ -76,8 +81,11 @@ update the desktop pin in `DesktopLibrary.kt` in the same change.
    margin bookmark/note icons, highlight stays visible when selected,
    TalkBack saved-state, Saved tab (renamed from Notes) with counts,
    colour filter, verse-text search, book grouping, remove actions,
-   Library → Saved entry. Not done: home stat deep-links, note
-   delete undo, timestamps/recency, multi-verse highlight.
+   Library → Saved entry. Home study stats now open their matching reader,
+   saved tab, or sermons screen. Note deletion has a six-second Undo on
+   macOS, Android, and desktop. Edited times are visible in each platform's
+   saved-notes view, with newest notes first. Multi-verse highlight selection
+   is still outstanding.
 4. **Verse vs word** — tap verse opens study panel, never auto-selects a
    word (both first-word defaults removed); long-press word selects that
    exact occurrence (surface, all Strong's IDs with chooser, occurrence
@@ -85,7 +93,8 @@ update the desktop pin in `DesktopLibrary.kt` in the same change.
    study order: save actions, words in verse, cross refs, commentary,
    trail, theologians; Study Desk typed result before library; global
    search reference opens panel. macOS: click verse / long-press word.
-   Desktop deliberate word selection still missing.
+   Desktop now maps clicks on token-aligned words to exact Strong's entries
+   and shows their definitions in the study panel.
 5. **Journey movie** — 14s animated walk on Android, macOS and Compose
    desktop (Windows/Linux): log-zoom camera dolly up the path, bend left to
    the boats, lanterns light as camera passes, walk bob, caption "Jesus calls
@@ -101,7 +110,9 @@ update the desktop pin in `DesktopLibrary.kt` in the same change.
    download only on tap, becomes default after install; Chinese script
    handling; English/no-match = no offer. macOS now offers a matching
    uninstalled pack from onboarding, downloads only on tap, and sets it as
-   default after install; desktop first-run parity remains.
+   default after install. Desktop now offers a matching uninstalled
+   translation at the end of its first-run tour and opens the pack browser;
+   downloading still requires the user's tap.
 8. **Plans** — 8 thematic/application plans (anxiety, forgiveness,
    money, marriage/family, work, grief, prayer, following Jesus), each
    day focus + original application prompt; custom plan name support.
@@ -126,9 +137,9 @@ update the desktop pin in `DesktopLibrary.kt` in the same change.
     curated voices. Native Kokoro/sherpa-onnx engine NOT implemented;
     exact remaining steps in the doc. No model binaries committed.
 13. **Labels + tutorial** — Android verse action icons now carry visible
-    labels (desktop already labelled chips); localized 14-section Feature guide
-    is available from Settings on Android and desktop. App-wide icon audit beyond
-    the verse bar and macOS guide parity remain.
+   labels (desktop already labelled chips); localized 14-section Feature guide
+   is available from Settings on Android, desktop, and macOS. The wider
+   app-wide icon audit remains.
 
 ## Build commands (build machine)
 
@@ -151,15 +162,18 @@ sh scripts/forge ci --quick
 sh scripts/forge gate checkin
 ```
 
-## Open owner decisions
+## Still outstanding
 
-- Remove store code paths (`playUpload` Gradle flag,
-  `tools/make-upload-key.sh`, optional notarization in
-  `tools/release_macos.sh`) or leave dormant?
-- Position memory: forward into previously read chapter lands mid-chapter.
-- Word gesture: long-press (implemented) vs tap-verse-then-tap-word.
-- Journey visual review on physical phones.
-- Library refresh on update (one-time re-copy; user data preserved).
-- Thematic plan catalogue/tone; voice-pack subset; glass palette taste.
-- Turkish issue #20 close-out; publish rebuilt bible.db + packs (53).
-- Merge `emmaus-1.3.0-fixes` to main when satisfied; release separately.
+- Multi-verse highlight selection.
+- Multiple saved custom plans and a custom thematic-plan builder.
+- Optional on-device neural voice engine and downloadable voice pack; the
+  system voice remains the working offline fallback. Model/runtime packaging
+  and hosting are not complete.
+- Wider app icon audit.
+- Physical Android Journey review and Windows MSI build/test. The owner will
+  validate Android and macOS downloads from this branch and run Windows on the
+  Windows host.
+- Rebuild and publish the release Bible database and translation packs; the
+  currently public database is stale. Update the website after the platform
+  builds have passed owner validation.
+- Main-branch merge and public release remain separate owner actions.

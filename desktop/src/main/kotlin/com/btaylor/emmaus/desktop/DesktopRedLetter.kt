@@ -15,11 +15,15 @@ import com.btaylor.emmaus.data.Token
  */
 object DesktopRedLetter {
     data class Span(val start: Int, val end: Int)
+    data class TokenSpan(val token: Token, val start: Int, val end: Int)
 
-    fun spans(verseText: String, tokens: List<Token>?): List<Span> {
+    /**
+     * Maps stored word tokens back to exact character ranges in the verse.
+     * Like red-letter rendering, this refuses to guess if importer text and
+     * verse text no longer line up after whitespace normalization.
+     */
+    fun tokenSpans(verseText: String, tokens: List<Token>?): List<TokenSpan> {
         if (verseText.isEmpty() || tokens.isNullOrEmpty()) return emptyList()
-        if (tokens.none { it.red && it.text.isNotBlank() }) return emptyList()
-
         val raw = StringBuilder()
         val ranges = ArrayList<IntRange>(tokens.size)
         for (token in tokens) {
@@ -45,21 +49,18 @@ object DesktopRedLetter {
         }
         if (normalized.toString() != verseText) return emptyList()
 
-        val spans = mutableListOf<Span>()
-        for ((index, token) in tokens.withIndex()) {
-            if (!token.red) continue
+        return tokens.mapIndexedNotNull { index, token ->
             val range = ranges[index]
-            if (range.isEmpty()) continue
-            var start = -1
-            var end = -1
-            for (position in range) {
-                val offset = mapped[position]
-                if (offset >= 0) {
-                    if (start < 0) start = offset
-                    end = offset + 1
-                }
-            }
-            if (start < 0) continue
+            val offsets = range.mapNotNull { mapped.getOrNull(it)?.takeIf { value -> value >= 0 } }
+            if (offsets.isEmpty()) null else TokenSpan(token, offsets.first(), offsets.last() + 1)
+        }
+    }
+
+    fun spans(verseText: String, tokens: List<Token>?): List<Span> {
+        if (tokens.isNullOrEmpty()) return emptyList()
+        val spans = mutableListOf<Span>()
+        for ((token, start, end) in tokenSpans(verseText, tokens)) {
+            if (!token.red) continue
             val last = spans.lastOrNull()
             if (last != null && start <= last.end) {
                 spans[spans.lastIndex] = Span(last.start, maxOf(last.end, end))

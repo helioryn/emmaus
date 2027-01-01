@@ -20,6 +20,7 @@ struct SettingsView: View {
                 updateCard
                 dataCard
                 supportCard
+                guideCard
                 aboutCard
                 Spacer(minLength: 30)
             }
@@ -555,6 +556,17 @@ struct SettingsView: View {
                     .font(.system(size: 10.5, weight: .medium))
                     .foregroundColor(t.accent)
             }
+        }
+    }
+
+    private var guideCard: some View {
+        card("Feature guide", subtitle: "A quick tour of the reading and study tools.") {
+            Button {
+                app.section = .featureGuide
+            } label: {
+                Label("Open the feature guide", systemImage: "questionmark.circle")
+            }
+            .buttonStyle(SoftButtonStyle(theme: app.theme))
         }
     }
 

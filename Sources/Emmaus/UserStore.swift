@@ -934,6 +934,11 @@ final class UserStore: ObservableObject {
         changed()
     }
 
+    func restoreNote(_ note: Note) {
+        guard self.note(book: note.book, chapter: note.chapter, verse: note.verse) == nil else { return }
+        saveNote(book: note.book, chapter: note.chapter, verse: note.verse, body: note.body)
+    }
+
     var allNotes: [Note] {
         notes.values.sorted { $0.updated > $1.updated }
     }

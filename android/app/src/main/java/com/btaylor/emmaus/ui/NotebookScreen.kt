@@ -1,5 +1,6 @@
 package com.btaylor.emmaus.ui
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -282,7 +283,7 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        NotebookOrganizer.groupByBook(keys).forEach { (book, bookKeys) ->
+        NotebookOrganizer.groupByBook(keys.sortedByDescending { vm.user.noteTimes[it] ?: 0L }).forEach { (book, bookKeys) ->
             item(key = "book-$book") { BookGroupHeader(vm, book, bookKeys.size) }
             items(bookKeys) { key ->
             val (b, ch, v) = vm.user.parseKey(key) ?: return@items
@@ -305,6 +306,22 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
                     Text(refLabel(vm.bible.book(b), ch, v), color = c.accent, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(3.dp))
                     Text(body, color = c.ink.copy(alpha = 0.9f), fontSize = 12.sp, fontFamily = ReadingFont, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    val editedAt = vm.user.noteTimes[key] ?: 0L
+                    if (editedAt > 0L) {
+                        Text(
+                            stringResource(
+                                R.string.notebook_edited_at,
+                                DateUtils.getRelativeTimeSpanString(
+                                    editedAt,
+                                    System.currentTimeMillis(),
+                                    DateUtils.MINUTE_IN_MILLIS
+                                ).toString()
+                            ),
+                            color = c.muted,
+                            fontSize = 9.sp,
+                            modifier = Modifier.padding(top = 3.dp)
+                        )
+                    }
                     val rowTags = vm.user.tags(b, ch, v)
                     if (rowTags.isNotEmpty()) {
                         Text(
@@ -323,7 +340,7 @@ private fun NotesList(vm: AppViewModel, keys: List<String>, filtering: Boolean) 
                         )
                     }
                 }
-                IconButton(onClick = { vm.user.saveNote(b, ch, v, "") }) {
+                IconButton(onClick = { vm.deleteNoteWithUndo(b, ch, v) }) {
                     Icon(
                         Icons.Outlined.DeleteOutline,
                         contentDescription = stringResource(R.string.common_action_delete),

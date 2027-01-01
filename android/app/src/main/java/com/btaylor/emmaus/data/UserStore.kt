@@ -302,6 +302,16 @@ class UserStore(private val file: File) {
         changed()
     }
 
+    fun restoreNote(book: Int, chapter: Int, verse: Int, body: String, updatedAt: Long): Boolean {
+        val key = verseKey(book, chapter, verse)
+        if (key in notes || body.isBlank()) return false
+        notes[key] = body
+        noteTimes[key] = updatedAt
+        save()
+        changed()
+        return true
+    }
+
     fun highlight(book: Int, chapter: Int, verse: Int): Int? =
         highlights[verseKey(book, chapter, verse)]
 

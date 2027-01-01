@@ -79,6 +79,7 @@
     <string name="common_action_save">"Speichern"</string>
     <string name="common_action_share_verse">"Vers teilen"</string>
     <string name="common_action_try_again">"Noch einmal versuchen"</string>
+    <string name="common_action_undo">"Rückgängig"</string>
     <string name="common_back_home">"← Start"</string>
     <string name="common_back_library">"← Bibliothek"</string>
     <string name="common_chapters">"Kapitel"</string>
@@ -1227,6 +1228,7 @@
     <string name="morph_subtitle">"Finde jedes Wort mit einer bestimmten griechischen Zeitform, Genus oder Modus."</string>
     <string name="morph_this_book">"dieses Buch"</string>
     <string name="morph_title">"Parsing-Suche"</string>
+    <string name="notebook_edited_at">"Bearbeitet %1$s"</string>
     <plurals name="notebook_match_count">
         <item quantity="one">"%1$d Treffer"</item>
         <item quantity="other">"%1$d Treffer"</item>
@@ -1240,6 +1242,7 @@
     <string name="notebook_no_matches_ref">"Probiere eine andere Stelle oder lösche die Suche."</string>
     <string name="notebook_no_notes">"Noch keine Notizen"</string>
     <string name="notebook_no_notes_body">"Öffne einen Vers, tippe auf seine Nummer und nutze den Tab Notizen."</string>
+    <string name="notebook_note_deleted">"Notiz gelöscht"</string>
     <string name="notebook_open_reader">"Leser öffnen"</string>
     <string name="notebook_search_hint">"Notiztext oder eine Stelle wie Johannes 1:1"</string>
     <string name="notebook_search_placeholder">"Notizen oder eine Stelle suchen…"</string>

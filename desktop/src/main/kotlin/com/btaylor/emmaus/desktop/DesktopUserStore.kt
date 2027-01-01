@@ -672,6 +672,15 @@ class DesktopUserStore(private val file: File = defaultFile()) {
 
     fun deleteNote(book: Int, chapter: Int, verse: Int) = saveNote(book, chapter, verse, "")
 
+    fun restoreNote(note: BookNote): Boolean {
+        val key = verseKey(note.book, note.chapter, note.verse)
+        if (key in notes || note.body.isBlank()) return false
+        notes[key] = note.body
+        noteTimes[key] = note.updated
+        save()
+        return true
+    }
+
     fun highlight(book: Int, chapter: Int, verse: Int): Int? =
         highlights[verseKey(book, chapter, verse)]
 

@@ -326,6 +326,9 @@
     "common_action_try_again": {
       "text": "Noch einmal versuchen"
     },
+    "common_action_undo": {
+      "text": "Rückgängig"
+    },
     "common_back_home": {
       "text": "← Start"
     },
@@ -5888,6 +5891,15 @@
     "morph_title": {
       "text": "Parsing-Suche"
     },
+    "notebook_edited_at": {
+      "args": [
+        {
+          "name": "time",
+          "type": "string"
+        }
+      ],
+      "text": "Bearbeitet {time}"
+    },
     "notebook_match_count": {
       "args": [
         {
@@ -5926,6 +5938,9 @@
     },
     "notebook_no_notes_body": {
       "text": "Öffne einen Vers, tippe auf seine Nummer und nutze den Tab Notizen."
+    },
+    "notebook_note_deleted": {
+      "text": "Notiz gelöscht"
     },
     "notebook_open_reader": {
       "text": "Leser öffnen"

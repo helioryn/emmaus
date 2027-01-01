@@ -114,6 +114,21 @@ class DesktopRedLetterTest {
     }
 
     @Test
+    fun tokenRangesIdentifyTheExactWordInTheVerse() {
+        val tokens = listOf(
+            Token("In"),
+            Token(" the beginning", strongs = listOf("H7225")),
+            Token(" God", strongs = listOf("H430"))
+        )
+        val text = "In the beginning God"
+        val ranges = DesktopRedLetter.tokenSpans(text, tokens)
+
+        assertEquals(listOf("In", "the beginning", "God"), ranges.map { text.substring(it.start, it.end) })
+        assertEquals(listOf("H7225"), ranges[1].token.strongs)
+        assertTrue(DesktopRedLetter.tokenSpans("In the beginning God.", tokens).isEmpty())
+    }
+
+    @Test
     fun versesWithoutRedTokensReturnNoSpans() {
         val plain = listOf(Token("Jesus"), Token(" wept."))
         assertTrue(DesktopRedLetter.spans("Jesus wept.", plain).isEmpty())

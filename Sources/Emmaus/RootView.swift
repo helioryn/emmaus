@@ -277,6 +277,7 @@ struct RootView: View {
                     case .plans: PlansView()
                     case .packs: PacksView()
                     case .notebook: NotebookView()
+                    case .featureGuide: FeatureGuideView()
                     case .settings: SettingsView()
                     }
                 }

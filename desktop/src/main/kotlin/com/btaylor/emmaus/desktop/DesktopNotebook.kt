@@ -52,6 +52,11 @@ import kotlinx.coroutines.withContext
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 
 /**
  * Pure filtering for the Notebook. Reference queries are compared without
@@ -103,6 +108,11 @@ object NotebookSearch {
             .map { it.first }
 }
 
+private fun noteEditedTime(epochMillis: Long): String =
+    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM)
+        .withLocale(Locale.forLanguageTag(DesktopStrings.locale))
+        .format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()))
+
 @Composable
 fun DesktopNotebookScreen(
     bible: DesktopBible,
@@ -116,10 +126,17 @@ fun DesktopNotebookScreen(
     var query by remember { mutableStateOf("") }
     var selectedTag by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<BookNote?>(null) }
+    var undoNote by remember { mutableStateOf<BookNote?>(null) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
     var exportFailed by remember { mutableStateOf(false) }
     var exportedTarget by remember { mutableStateOf<File?>(null) }
     var exportedFolder by remember { mutableStateOf<File?>(null) }
+    LaunchedEffect(undoNote?.updated) {
+        if (undoNote != null) {
+            kotlinx.coroutines.delay(6000)
+            undoNote = null
+        }
+    }
     val tabs = listOf(
         DesktopStrings.text(DesktopStringKeys.app_tab_notes),
         DesktopStrings.text(DesktopStringKeys.notebook_tab_highlights),
@@ -229,6 +246,7 @@ fun DesktopNotebookScreen(
         }
     }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 24.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
@@ -420,6 +438,10 @@ fun DesktopNotebookScreen(
                     onOpen = onOpen,
                     onEdit = { editing = it },
                     onExport = { exportMarkdown(it) },
+                    onDelete = { note ->
+                        undoNote = note
+                        store.deleteNote(note.book, note.chapter, note.verse)
+                    },
                     onOpenRead = onOpenRead
                 )
                 1 -> HighlightsList(
@@ -442,6 +464,34 @@ fun DesktopNotebookScreen(
                 )
             }
         }
+    }
+    undoNote?.let { deleted ->
+            Row(
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).clip(RoundedCornerShape(10.dp))
+                    .background(c.surfaceAlt).border(0.7.dp, c.border, RoundedCornerShape(10.dp))
+                    .padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(DesktopStrings.text(DesktopStringKeys.notebook_note_deleted), color = c.ink, fontSize = DesktopType.label)
+                Text(
+                    DesktopStrings.text(DesktopStringKeys.common_action_undo),
+                    color = c.accent,
+                    fontSize = DesktopType.label,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clickable {
+                        store.restoreNote(deleted)
+                        undoNote = null
+                    }.padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+                Text(
+                    "×",
+                    color = c.muted,
+                    fontSize = DesktopType.label,
+                    modifier = Modifier.clickable { undoNote = null }.padding(horizontal = 6.dp, vertical = 4.dp)
+                )
+            }
+    }
     }
 
     editing?.let { note ->
@@ -473,6 +523,7 @@ private fun NotesList(
     onOpen: (Int, Int, Int) -> Unit,
     onEdit: (BookNote) -> Unit,
     onExport: (BookNote) -> Unit,
+    onDelete: (BookNote) -> Unit,
     onOpenRead: () -> Unit
 ) {
     val c = Emmaus.colors
@@ -540,9 +591,7 @@ private fun NotesList(
                     NotebookLink(
                         DesktopStrings.text(DesktopStringKeys.common_action_delete),
                         DesktopStrings.text(DesktopStringKeys.desktop_notebook_delete_note_a11y, label)
-                    ) {
-                        store.deleteNote(note.book, note.chapter, note.verse)
-                    }
+                    ) { onDelete(note) }
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -554,6 +603,17 @@ private fun NotesList(
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (note.updated > 0L) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        DesktopStrings.text(
+                            DesktopStringKeys.notebook_edited_at,
+                            noteEditedTime(note.updated)
+                        ),
+                        color = c.muted,
+                        fontSize = DesktopType.caption
+                    )
+                }
                 if (tags.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     FlowRow(

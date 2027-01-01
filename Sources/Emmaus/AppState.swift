@@ -3,7 +3,7 @@ import SwiftUI
 import AppKit
 
 enum AppSection: String, CaseIterable, Identifiable {
-    case home, journey, follow, memory, read, study, chapterGuides, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, sermonNotes, settings
+    case home, journey, follow, memory, read, study, chapterGuides, search, library, wordStudy, dictionary, topics, plans, packs, notebook, sermons, sermonNotes, featureGuide, settings
 
     /// Destinations reached from the Library hub. The sidebar highlights Library for these.
     static let libraryTools: [AppSection] = [.journey, .follow, .study, .chapterGuides, .sermons, .wordStudy, .dictionary, .topics, .plans, .packs]
@@ -21,6 +21,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .library: return "Library"
         case .sermons: return "Sermons"
         case .sermonNotes: return "Sermon notes"
+        case .featureGuide: return "Feature guide"
         case .wordStudy: return "Word Study"
         case .dictionary: return "Dictionary"
         case .topics: return "Topics"
@@ -43,6 +44,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .library: return "books.vertical"
         case .sermons: return "text.book.closed"
         case .sermonNotes: return "note.text"
+        case .featureGuide: return "questionmark.circle"
         case .wordStudy: return "character.book.closed"
         case .dictionary: return "text.book.closed"
         case .topics: return "list.bullet.rectangle"
@@ -104,6 +106,7 @@ final class AppState: ObservableObject {
     @Published var selectedVerse: Int?
     @Published var selectedStrongs: String?
     @Published var inspectorTab: InspectorTab = .study
+    @Published var notebookTab = "Notes"
     @Published var showInspector = true
     @Published var isLoading = false
 

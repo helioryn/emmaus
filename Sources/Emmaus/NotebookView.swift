@@ -14,6 +14,7 @@ struct NotebookView: View {
     @State private var loadingNote = false
     @State private var query = ""
     @State private var selectedTag: String?
+    @State private var undoNote: Note?
 
     private var needle: String {
         query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -64,6 +65,7 @@ struct NotebookView: View {
         }
         .background(t.bg)
         .onAppear {
+            tab = Tab(rawValue: app.notebookTab) ?? .notes
             if selectedNote == nil { selectedNote = user.allNotes.first }
             loadEditor()
         }
@@ -72,6 +74,42 @@ struct NotebookView: View {
                 selectedNote = updated
                 if !loadingNote { editorText = updated.body }
             }
+        }
+        .overlay(alignment: .bottom) {
+            if let note = undoNote {
+                HStack(spacing: 14) {
+                    Text("Note deleted")
+                        .font(.system(size: 11, weight: .medium))
+                    Button("Undo") {
+                        user.restoreNote(note)
+                        selectedNote = user.note(book: note.book, chapter: note.chapter, verse: note.verse)
+                        loadEditor()
+                        undoNote = nil
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(t.accent)
+                    Button {
+                        undoNote = nil
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss")
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(RoundedRectangle(cornerRadius: 10).fill(t.panel))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(t.border, lineWidth: 0.7))
+                .shadow(color: .black.opacity(0.16), radius: 12, y: 5)
+                .padding(.bottom, 16)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .task(id: undoNote?.id) {
+            guard undoNote != nil else { return }
+            try? await Task.sleep(for: .seconds(6))
+            if !Task.isCancelled { undoNote = nil }
         }
     }
 
@@ -92,6 +130,7 @@ struct NotebookView: View {
                     ForEach(Tab.allCases, id: \.self) { item in
                         Button {
                             tab = item
+                            app.notebookTab = item.rawValue
                         } label: {
                             Text(item.rawValue)
                                 .font(.system(size: 10.5, weight: tab == item ? .semibold : .regular))
@@ -256,6 +295,7 @@ struct NotebookView: View {
                             .buttonStyle(SoftButtonStyle(theme: t))
                             Button {
                                 user.deleteNote(note)
+                                undoNote = note
                                 selectedNote = user.allNotes.first
                                 loadEditor()
                             } label: {

@@ -264,9 +264,10 @@ fun EmmausApp(vm: AppViewModel) {
         StorageBanner(vm, bottomPadding = noticeLift)
 
         vm.toast?.let { message ->
-            LaunchedEffect(message) {
-                delay(2200)
+            LaunchedEffect(message, vm.noteUndo) {
+                delay(if (vm.noteUndo != null) 6000 else 2200)
                 if (vm.toast == message) vm.toast = null
+                vm.noteUndo = null
             }
             Box(
                 Modifier
@@ -275,16 +276,24 @@ fun EmmausApp(vm: AppViewModel) {
                     .padding(bottom = noticeLift),
                 contentAlignment = Alignment.BottomCenter
             ) {
-                Text(
-                    message,
-                    color = c.background,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(c.ink.copy(alpha = 0.94f))
-                        .padding(horizontal = 16.dp, vertical = 9.dp)
-                )
+                Row(
+                    Modifier.clip(RoundedCornerShape(50)).background(c.ink.copy(alpha = 0.94f))
+                        .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        message,
+                        color = c.background,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(vertical = 5.dp)
+                    )
+                    if (vm.noteUndo != null) {
+                        TextButton(onClick = { vm.undoNoteDeletion() }) {
+                            Text(stringResource(R.string.common_action_undo), color = c.accent, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
             }
         }
     }

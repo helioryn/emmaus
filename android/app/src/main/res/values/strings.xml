@@ -79,6 +79,7 @@
     <string name="common_action_save">"Save"</string>
     <string name="common_action_share_verse">"Share verse"</string>
     <string name="common_action_try_again">"Try again"</string>
+    <string name="common_action_undo">"Undo"</string>
     <string name="common_back_home">"← Home"</string>
     <string name="common_back_library">"← Library"</string>
     <string name="common_chapters">"Chapters"</string>
@@ -1227,6 +1228,7 @@
     <string name="morph_subtitle">"Find every word with a given Greek tense, voice or mood."</string>
     <string name="morph_this_book">"this book"</string>
     <string name="morph_title">"Parsing search"</string>
+    <string name="notebook_edited_at">"Edited %1$s"</string>
     <plurals name="notebook_match_count">
         <item quantity="one">"%1$d match"</item>
         <item quantity="other">"%1$d matches"</item>
@@ -1240,6 +1242,7 @@
     <string name="notebook_no_matches_ref">"Try another reference or clear the search."</string>
     <string name="notebook_no_notes">"No notes yet"</string>
     <string name="notebook_no_notes_body">"Tap a verse, then choose Add note."</string>
+    <string name="notebook_note_deleted">"Note deleted"</string>
     <string name="notebook_open_reader">"Open the reader"</string>
     <string name="notebook_search_hint">"Note text or a reference like John 1:1"</string>
     <string name="notebook_search_placeholder">"Search notes or a reference…"</string>

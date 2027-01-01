@@ -77,6 +77,7 @@ internal object DesktopStringKeys {
     const val common_action_save = "common_action_save"
     const val common_action_share_verse = "common_action_share_verse"
     const val common_action_try_again = "common_action_try_again"
+    const val common_action_undo = "common_action_undo"
     const val common_back_home = "common_back_home"
     const val common_back_library = "common_back_library"
     const val common_chapters = "common_chapters"
@@ -1126,6 +1127,7 @@ internal object DesktopStringKeys {
     const val morph_subtitle = "morph_subtitle"
     const val morph_this_book = "morph_this_book"
     const val morph_title = "morph_title"
+    const val notebook_edited_at = "notebook_edited_at"
     const val notebook_match_count = "notebook_match_count"
     const val notebook_no_bookmarks = "notebook_no_bookmarks"
     const val notebook_no_bookmarks_body = "notebook_no_bookmarks_body"
@@ -1136,6 +1138,7 @@ internal object DesktopStringKeys {
     const val notebook_no_matches_ref = "notebook_no_matches_ref"
     const val notebook_no_notes = "notebook_no_notes"
     const val notebook_no_notes_body = "notebook_no_notes_body"
+    const val notebook_note_deleted = "notebook_note_deleted"
     const val notebook_open_reader = "notebook_open_reader"
     const val notebook_search_hint = "notebook_search_hint"
     const val notebook_search_placeholder = "notebook_search_placeholder"
@@ -1730,7 +1733,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1719)
+        val map = LinkedHashMap<String, DesktopString>(1722)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -1803,6 +1806,7 @@ internal object DesktopStringsGenerated {
         map["common_action_save"] = DesktopString(text = "Save")
         map["common_action_share_verse"] = DesktopString(text = "Share verse")
         map["common_action_try_again"] = DesktopString(text = "Try again")
+        map["common_action_undo"] = DesktopString(text = "Undo")
         map["common_back_home"] = DesktopString(text = "← Home")
         map["common_back_library"] = DesktopString(text = "← Library")
         map["common_chapters"] = DesktopString(text = "Chapters")
@@ -2852,6 +2856,7 @@ internal object DesktopStringsGenerated {
         map["morph_subtitle"] = DesktopString(text = "Find every word with a given Greek tense, voice or mood.")
         map["morph_this_book"] = DesktopString(text = "this book")
         map["morph_title"] = DesktopString(text = "Parsing search")
+        map["notebook_edited_at"] = DesktopString(args = listOf(DesktopArg("time", "string")), text = "Edited {time}")
         map["notebook_match_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} match", "other" to "{count} matches"))
         map["notebook_no_bookmarks"] = DesktopString(text = "No bookmarks")
         map["notebook_no_bookmarks_body"] = DesktopString(text = "Tap a verse, then choose Bookmark. It will appear here.")
@@ -2862,6 +2867,7 @@ internal object DesktopStringsGenerated {
         map["notebook_no_matches_ref"] = DesktopString(text = "Try another reference or clear the search.")
         map["notebook_no_notes"] = DesktopString(text = "No notes yet")
         map["notebook_no_notes_body"] = DesktopString(text = "Tap a verse, then choose Add note.")
+        map["notebook_note_deleted"] = DesktopString(text = "Note deleted")
         map["notebook_open_reader"] = DesktopString(text = "Open the reader")
         map["notebook_search_hint"] = DesktopString(text = "Note text or a reference like John 1:1")
         map["notebook_search_placeholder"] = DesktopString(text = "Search notes or a reference…")

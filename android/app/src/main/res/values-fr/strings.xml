@@ -79,6 +79,7 @@
     <string name="common_action_save">"Enregistrer"</string>
     <string name="common_action_share_verse">"Partager le verset"</string>
     <string name="common_action_try_again">"Réessayer"</string>
+    <string name="common_action_undo">"Annuler"</string>
     <string name="common_back_home">"← Accueil"</string>
     <string name="common_back_library">"← Bibliothèque"</string>
     <string name="common_chapters">"Chapitres"</string>
@@ -1227,6 +1228,7 @@
     <string name="morph_subtitle">"Trouvez chaque mot selon un temps, une voix ou un mode grec donné."</string>
     <string name="morph_this_book">"ce livre"</string>
     <string name="morph_title">"Recherche d’analyse"</string>
+    <string name="notebook_edited_at">"Modifié %1$s"</string>
     <plurals name="notebook_match_count">
         <item quantity="one">"%1$d correspondance"</item>
         <item quantity="other">"%1$d correspondances"</item>
@@ -1240,6 +1242,7 @@
     <string name="notebook_no_matches_ref">"Essayez une autre référence ou effacez la recherche."</string>
     <string name="notebook_no_notes">"Pas encore de notes"</string>
     <string name="notebook_no_notes_body">"Ouvrez un verset, touchez son numéro et utilisez l’onglet Notes."</string>
+    <string name="notebook_note_deleted">"Note supprimée"</string>
     <string name="notebook_open_reader">"Ouvrir le lecteur"</string>
     <string name="notebook_search_hint">"Texte de la note ou une référence comme Jean 1:1"</string>
     <string name="notebook_search_placeholder">"Chercher dans les notes ou une référence…"</string>

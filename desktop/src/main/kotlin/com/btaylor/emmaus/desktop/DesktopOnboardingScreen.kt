@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.btaylor.emmaus.data.Translation
 
 /**
  * First-run welcome tour, also re-openable from Settings and About. Short,
@@ -42,6 +43,8 @@ import androidx.compose.ui.unit.sp
  */
 @Composable
 fun DesktopOnboardingScreen(
+    suggestedTranslation: Translation? = null,
+    onOpenPacks: () -> Unit = {},
     onSkip: () -> Unit,
     onFinish: () -> Unit
 ) {
@@ -149,6 +152,31 @@ fun DesktopOnboardingScreen(
                                 lineHeight = 21.sp
                             )
                         }
+                    }
+                }
+                if (step == last && suggestedTranslation != null) {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .background(c.surfaceAlt).padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.onboarding_language_title, suggestedTranslation.name),
+                            color = c.ink,
+                            fontSize = DesktopType.label,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            DesktopStrings.text(DesktopStringKeys.onboarding_language_body),
+                            color = c.muted,
+                            fontSize = DesktopType.body,
+                            lineHeight = 21.sp
+                        )
+                        DesktopActionPill(
+                            DesktopStrings.text(DesktopStringKeys.library_packs_title),
+                            primary = true,
+                            onClick = onOpenPacks
+                        )
                     }
                 }
                 Spacer(Modifier.height(4.dp))

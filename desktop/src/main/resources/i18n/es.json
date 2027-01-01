@@ -326,6 +326,9 @@
     "common_action_try_again": {
       "text": "Intentar de nuevo"
     },
+    "common_action_undo": {
+      "text": "Deshacer"
+    },
     "common_back_home": {
       "text": "← Inicio"
     },
@@ -5888,6 +5891,15 @@
     "morph_title": {
       "text": "Búsqueda de análisis"
     },
+    "notebook_edited_at": {
+      "args": [
+        {
+          "name": "time",
+          "type": "string"
+        }
+      ],
+      "text": "Editado {time}"
+    },
     "notebook_match_count": {
       "args": [
         {
@@ -5926,6 +5938,9 @@
     },
     "notebook_no_notes_body": {
       "text": "Abre un versículo, toca su número y usa la pestaña Notas."
+    },
+    "notebook_note_deleted": {
+      "text": "Nota eliminada"
     },
     "notebook_open_reader": {
       "text": "Abrir el lector"

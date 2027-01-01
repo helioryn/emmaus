@@ -79,6 +79,7 @@
     <string name="common_action_save">"Salvar"</string>
     <string name="common_action_share_verse">"Compartilhar versículo"</string>
     <string name="common_action_try_again">"Tentar de novo"</string>
+    <string name="common_action_undo">"Desfazer"</string>
     <string name="common_back_home">"← Início"</string>
     <string name="common_back_library">"← Biblioteca"</string>
     <string name="common_chapters">"Capítulos"</string>
@@ -1227,6 +1228,7 @@
     <string name="morph_subtitle">"Encontre cada palavra com um tempo, voz ou modo grego específico."</string>
     <string name="morph_this_book">"este livro"</string>
     <string name="morph_title">"Busca de análise"</string>
+    <string name="notebook_edited_at">"Editado %1$s"</string>
     <plurals name="notebook_match_count">
         <item quantity="one">"%1$d correspondência"</item>
         <item quantity="other">"%1$d correspondências"</item>
@@ -1240,6 +1242,7 @@
     <string name="notebook_no_matches_ref">"Tente outra referência ou limpe a busca."</string>
     <string name="notebook_no_notes">"Nenhuma nota ainda"</string>
     <string name="notebook_no_notes_body">"Abra um versículo, toque no número e use a aba Notas."</string>
+    <string name="notebook_note_deleted">"Nota excluída"</string>
     <string name="notebook_open_reader">"Abrir o leitor"</string>
     <string name="notebook_search_hint">"Texto da nota ou uma referência como João 1:1"</string>
     <string name="notebook_search_placeholder">"Buscar notas ou uma referência…"</string>

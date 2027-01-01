@@ -557,20 +557,33 @@ struct HomeView: View {
 
     private func stat(_ value: String, _ label: String, _ icon: String) -> some View {
         let t = app.theme
-        return VStack(alignment: .leading, spacing: 2) {
-            Image(systemName: icon)
-                .font(.system(size: 9.5))
-                .foregroundColor(t.accent.opacity(0.8))
-            Text(value)
-                .font(Typography.reading(size: 20, serif: true, weight: .semibold))
-                .foregroundColor(t.ink)
-            Text(label)
-                .font(.system(size: 8.5))
-                .foregroundColor(t.secondary)
+        return Button {
+            switch label {
+            case "chapters": app.section = .read
+            case "notes": app.notebookTab = "Notes"; app.section = .notebook
+            case "highlights": app.notebookTab = "Highlights"; app.section = .notebook
+            case "bookmarks": app.notebookTab = "Bookmarks"; app.section = .notebook
+            case "sermons": app.section = .sermons
+            default: break
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Image(systemName: icon)
+                    .font(.system(size: 9.5))
+                    .foregroundColor(t.accent.opacity(0.8))
+                Text(value)
+                    .font(Typography.reading(size: 20, serif: true, weight: .semibold))
+                    .foregroundColor(t.ink)
+                Text(label)
+                    .font(.system(size: 8.5))
+                    .foregroundColor(t.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(8)
+            .background(RoundedRectangle(cornerRadius: 8).fill(t.bg2.opacity(0.6)))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(t.bg2.opacity(0.6)))
+        .buttonStyle(.plain)
+        .accessibilityHint("Open \(label)")
     }
 
     private var quickCard: some View {

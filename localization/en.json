@@ -321,6 +321,9 @@
     "common_action_save": {
       "text": "Save"
     },
+    "common_action_undo": {
+      "text": "Undo"
+    },
     "common_action_share_verse": {
       "text": "Share verse"
     },
@@ -5634,6 +5637,18 @@
     },
     "notebook_no_notes_body": {
       "text": "Tap a verse, then choose Add note."
+    },
+    "notebook_edited_at": {
+      "text": "Edited {time}",
+      "args": [
+        {
+          "name": "time",
+          "type": "string"
+        }
+      ]
+    },
+    "notebook_note_deleted": {
+      "text": "Note deleted"
     },
     "notebook_open_reader": {
       "text": "Open the reader"
