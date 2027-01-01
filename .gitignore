@@ -41,3 +41,7 @@ marketing_videos/
 
 # Forge-0 local CI state
 .forge/
+
+# Blood preview build output
+blood/target/
+blood/.forge/

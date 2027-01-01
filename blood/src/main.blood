@@ -1,0 +1,225 @@
+/// Emmaus 1.3.0 — Blood preview CLI.
+///
+/// Reads the real Emmaus SQLite library (`bible.db`) with Blood's pure-Blood
+/// SQLite package (`bsqlite`). Read-only.
+namespace emmaus
+
+pub enum CliError {
+    Usage { message: str },
+}
+
+pub fn version() -> str {
+    "1.3.0"
+}
+
+fn out_line(s: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(s)?
+    std.sys.Stdio.write_out("\n")?
+}
+
+fn print_lines(lines: Vec<str>) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for line in lines {
+        out_line(line)?
+    }
+}
+
+fn help_lines() -> Vec<str> {
+    let lines: Vec<str> = Vec.new<str>()
+    lines.push("Emmaus ${version()} (Blood preview) — offline study Bible CLI")
+    lines.push("")
+    lines.push("Usage: emmaus <command> [args] [--db PATH] [--translation CODE] [--limit N]")
+    lines.push("")
+    lines.push("Commands:")
+    lines.push("  read <book> <chapter>             Read a chapter (book: name, short name or 1-66)")
+    lines.push("  search <words...>                 Find verses in a translation")
+    lines.push("  word <strongs>                    Lexicon entry and occurrences (e.g. G3056)")
+    lines.push("  xrefs <book> <chapter> <verse>    Cross-references ranked by votes")
+    lines.push("  commentary <book> <chapter> <verse>  Bundled commentary excerpts")
+    lines.push("  translations                      List the translations in the library")
+    lines.push("  books                             List the 66 books")
+    lines.push("  plans                             The eight thematic reading plans")
+    lines.push("  version                           Print the preview version")
+    lines.push("")
+    lines.push("Options:")
+    lines.push("  --db PATH          Library path (default: EMMAUS_DB env, Resources/bible.db, ../Resources/bible.db)")
+    lines.push("  --translation CODE Translation code (default BSB; KJV has Strong's)")
+    lines.push("  --limit N          Result limit (defaults: search 40, xrefs 20, commentary 3, word 12)")
+    lines
+}
+
+fn parse_args(args: Vec<str>) -> (Vec<str>, Option<str>, str, u64) fails { CliError } {
+    loop (
+        i: u64 = 0,
+        rest: Vec<str> = Vec.new<str>(),
+        db: Option<str> = .None,
+        translation: str = "BSB",
+        limit: u64 = 0
+    ) {
+        if i >= args.len() {
+            break (rest, db, translation, limit)
+        }
+        let a = args[i].clone()
+        if a == "--db" {
+            if i + 1 >= args.len() {
+                fail CliError.Usage { message: "--db needs a path" }
+            }
+            continue(i + 2, rest, .Some(args[i + 1].clone()), translation, limit)
+        }
+        if a.starts_with("--db=") {
+            continue(i + 1, rest, .Some(a[5..].clone()), translation, limit)
+        }
+        if a == "--translation" || a == "-t" {
+            if i + 1 >= args.len() {
+                fail CliError.Usage { message: "--translation needs a code such as BSB or KJV" }
+            }
+            continue(i + 2, rest, db, args[i + 1].clone(), limit)
+        }
+        if a.starts_with("--translation=") {
+            continue(i + 1, rest, db, a[14..].clone(), limit)
+        }
+        if a == "--limit" || a == "-n" {
+            if i + 1 >= args.len() {
+                fail CliError.Usage { message: "--limit needs a number" }
+            }
+            let n = std.num.parse_u64(args[i + 1].trim()) ?? fail CliError.Usage { message: "--limit needs a positive number" }
+            continue(i + 2, rest, db, translation, n)
+        }
+        if a.starts_with("--limit=") {
+            let n = std.num.parse_u64(a[8..].trim()) ?? fail CliError.Usage { message: "--limit needs a positive number" }
+            continue(i + 1, rest, db, translation, n)
+        }
+        rest.push(a)
+        continue(i + 1, rest, db, translation, limit)
+    }
+}
+
+fn choose_db(explicit: Option<str>) -> str needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } {
+    if explicit is .Some(p) {
+        return p.clone()
+    }
+    if std.sys.Env.var("EMMAUS_DB") is .Some(p) {
+        let t = p.trim()
+        if !t.is_empty() {
+            return t.clone()
+        }
+    }
+    let candidates: Vec<str> = ["Resources/bible.db", "../Resources/bible.db", "../../Resources/bible.db"]
+    for c in candidates {
+        if std.sys.Fs.exists(c)? {
+            return c.clone()
+        }
+    }
+    "../Resources/bible.db"
+}
+
+fn arg(args: Vec<str>, index: u64, what: str) -> str fails { CliError } {
+    if index >= args.len() {
+        fail CliError.Usage { message: "missing ${what}. Run: emmaus --help" }
+    }
+    args[index].clone()
+}
+
+fn arg_i64(args: Vec<str>, index: u64, what: str) -> i64 fails { CliError } {
+    let raw = arg(args, index, what)?
+    let n = std.num.parse_i64(raw.trim()) ?? -1
+    if n < 0 {
+        fail CliError.Usage { message: "${what} must be a number, got '${raw}'" }
+    }
+    n
+}
+
+fn run(args: Vec<str>) -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError, bsqlite.Error, CliError } {
+    let (rest, db_override, translation, limit) = parse_args(args)?
+    if rest.is_empty() {
+        print_lines(help_lines())?
+        return 2
+    }
+    let cmd = rest[0].clone()
+    if cmd == "--help" || cmd == "-h" || cmd == "help" {
+        print_lines(help_lines())?
+        return 0
+    }
+    if cmd == "--version" || cmd == "-V" || cmd == "version" {
+        out_line("Emmaus ${version()} (Blood preview)")?
+        return 0
+    }
+    if cmd == "plans" {
+        print_lines(emmaus.thematic_plans())?
+        return 0
+    }
+
+    let db_path = choose_db(db_override)?
+    let db = bsqlite.Database.open(db_path) catch {
+        _ => fail CliError.Usage { message: "could not open the Bible library at '${db_path}'" }
+    }
+    defer bsqlite.Database.close(move db)
+
+    if cmd == "read" || cmd == "chapter" {
+        let book = arg(rest, 1, "book")?
+        let chapter = arg_i64(rest, 2, "chapter")?
+        let lines = emmaus.read_chapter(mut db, book, chapter, translation)?
+        print_lines(lines)?
+        return 0
+    }
+    if cmd == "search" || cmd == "find" {
+        if rest.len() < 2 {
+            fail CliError.Usage { message: "search needs a word or phrase" }
+        }
+        let query = std.text.join(rest.slice(1, rest.len()), " ")
+        let lines = emmaus.search_verses(mut db, query, translation, limit)?
+        print_lines(lines)?
+        return 0
+    }
+    if cmd == "word" || cmd == "strongs" {
+        let id = arg(rest, 1, "Strong's id (for example G3056)")?
+        let lines = emmaus.word_study(mut db, id, limit)?
+        print_lines(lines)?
+        return 0
+    }
+    if cmd == "xrefs" || cmd == "crossrefs" {
+        let book = arg(rest, 1, "book")?
+        let chapter = arg_i64(rest, 2, "chapter")?
+        let verse = arg_i64(rest, 3, "verse")?
+        let lines = emmaus.cross_references(mut db, book, chapter, verse, limit)?
+        print_lines(lines)?
+        return 0
+    }
+    if cmd == "commentary" {
+        let book = arg(rest, 1, "book")?
+        let chapter = arg_i64(rest, 2, "chapter")?
+        let verse = arg_i64(rest, 3, "verse")?
+        let lines = emmaus.commentary_for(mut db, book, chapter, verse, limit)?
+        print_lines(lines)?
+        return 0
+    }
+    if cmd == "translations" || cmd == "translation" {
+        let lines = emmaus.list_translations(mut db)?
+        print_lines(lines)?
+        return 0
+    }
+    if cmd == "books" {
+        let lines = emmaus.list_books(mut db)?
+        print_lines(lines)?
+        return 0
+    }
+    fail CliError.Usage { message: "unknown command '${cmd}'. Run: emmaus --help" }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Fs } {
+    try {
+        run(std.os.args())?
+    } catch {
+        CliError.Usage { message } => {
+            std.sys.Stdio.eprintln("emmaus: ${message}")
+            2
+        },
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("emmaus: input/output error")
+            1
+        },
+        _ => {
+            std.sys.Stdio.eprintln("emmaus: the Bible library could not be read")
+            1
+        },
+    }
+}

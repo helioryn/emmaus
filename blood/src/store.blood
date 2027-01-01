@@ -1,0 +1,297 @@
+/// Read-only queries over the Emmaus SQLite library (`bible.db`).
+namespace emmaus
+
+pub fn cell_text(rows: bsqlite.RowSet, row: u64, col: u64) -> str {
+    if rows.cell(row, col) is .Some(v) {
+        if v is .Text(b) {
+            let s = std.text.from_utf8_slice(b.view_of()) ?? ""
+            return s.clone()
+        }
+    }
+    ""
+}
+
+pub fn cell_int(rows: bsqlite.RowSet, row: u64, col: u64) -> i64 {
+    if rows.cell(row, col) is .Some(v) {
+        if v is .Int(n) {
+            return n
+        }
+    }
+    0
+}
+
+pub fn text_param(s: str) -> bsqlite.OwnedVal {
+    bsqlite.OwnedVal.text(s)
+}
+
+pub fn int_param(n: i64) -> bsqlite.OwnedVal {
+    bsqlite.OwnedVal.Int(n)
+}
+
+/// Resolves a book by number (1-66), full name, short name or OSIS id.
+pub fn resolve_book(mut db: bsqlite.Database, query: str) -> Option<i64> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let q = query.trim()
+    let n = std.num.parse_i64(q) ?? 0
+    if n >= 1 && n <= 66 {
+        return .Some(n)
+    }
+    let params: Vec<bsqlite.OwnedVal> = [text_param(q), text_param(q), text_param(q)]
+    let rows = db.query_params("SELECT id FROM books WHERE lower(name) = lower(?) OR lower(short) = lower(?) OR lower(osis) = lower(?) LIMIT 1", params.view_of())?
+    if rows.len() > 0 {
+        return .Some(cell_int(rows, 0, 0))
+    }
+    .None
+}
+
+pub fn book_name(mut db: bsqlite.Database, book: i64) -> str needs { std.sys.Fs } fails { bsqlite.Error } {
+    let params: Vec<bsqlite.OwnedVal> = [int_param(book)]
+    let rows = db.query_params("SELECT name FROM books WHERE id = ? LIMIT 1", params.view_of())?
+    if rows.len() > 0 {
+        return cell_text(rows, 0, 0)
+    }
+    "Book ${book}"
+}
+
+fn require_book(mut db: bsqlite.Database, query: str) -> i64 needs { std.sys.Fs } fails { bsqlite.Error, CliError } {
+    match resolve_book(mut db, query)? {
+        .Some(b) => b,
+        .None => fail CliError.Usage { message: "unknown book '${query}'. Try: emmaus books" },
+    }
+}
+
+fn require_translation(mut db: bsqlite.Database, code: str) -> str needs { std.sys.Fs } fails { bsqlite.Error, CliError } {
+    let params: Vec<bsqlite.OwnedVal> = [text_param(code)]
+    let rows = db.query_params("SELECT code FROM translations WHERE lower(code) = lower(?) LIMIT 1", params.view_of())?
+    if rows.len() == 0 {
+        fail CliError.Usage { message: "unknown translation '${code}'. Try: emmaus translations" }
+    }
+    cell_text(rows, 0, 0)
+}
+
+/// `emmaus read <book> <chapter> [--translation CODE]`
+pub fn read_chapter(mut db: bsqlite.Database, book_q: str, chapter: i64, translation: str) -> Vec<str> needs { std.sys.Fs } fails { bsqlite.Error, CliError } {
+    let book = require_book(mut db, book_q)?
+    let code = require_translation(mut db, translation)?
+    if chapter < 1 {
+        fail CliError.Usage { message: "chapter must be 1 or higher" }
+    }
+    let name = book_name(mut db, book)?
+    let params: Vec<bsqlite.OwnedVal> = [text_param(code), int_param(book), int_param(chapter)]
+    let rows = db.query_params("SELECT verse, text FROM verses WHERE translation = ? AND book = ? AND chapter = ? ORDER BY verse", params.view_of())?
+    let lines: Vec<str> = Vec.new<str>()
+    if rows.len() == 0 {
+        fail CliError.Usage { message: "no verses found for ${name} ${chapter} in ${code}" }
+    }
+    lines.push("${name} ${chapter} · ${code}")
+    lines.push("")
+    for i in 0..rows.len() {
+        let v = cell_int(rows, i, 0)
+        let text = cell_text(rows, i, 1)
+        lines.push("${v}  ${text}")
+    }
+    lines
+}
+
+fn like_pattern(query: str) -> str {
+    let escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    "%${escaped}%"
+}
+
+/// `emmaus search <words...> [--translation CODE] [--limit N]`
+pub fn search_verses(mut db: bsqlite.Database, query: str, translation: str, limit: u64) -> Vec<str> needs { std.sys.Fs } fails { bsqlite.Error, CliError } {
+    let q = query.trim()
+    if q.is_empty() {
+        fail CliError.Usage { message: "search needs a word or phrase" }
+    }
+    let code = require_translation(mut db, translation)?
+    let cap = if limit == 0 { 40 } else { std.num.min(limit, 200) }
+    let params: Vec<bsqlite.OwnedVal> = [text_param(code), text_param(like_pattern(q)), int_param(cap.to_i64())]
+    let rows = db.query_params("SELECT b.name, v.chapter, v.verse, v.text FROM verses v JOIN books b ON b.id = v.book WHERE v.translation = ? AND v.text LIKE ? ESCAPE '\\' ORDER BY v.book, v.chapter, v.verse LIMIT ?", params.view_of())?
+    let lines: Vec<str> = Vec.new<str>()
+    lines.push("${rows.len()} match(es) for '${q}' in ${code} (limit ${cap})")
+    lines.push("")
+    for i in 0..rows.len() {
+        let name = cell_text(rows, i, 0)
+        let ch = cell_int(rows, i, 1)
+        let v = cell_int(rows, i, 2)
+        let text = cell_text(rows, i, 3)
+        lines.push("${name} ${ch}:${v}  ${text}")
+    }
+    lines
+}
+
+fn strongs_id(raw: str) -> str {
+    let t = raw.trim()
+    if t.len() < 2 {
+        return t.clone()
+    }
+    let rest = t[1..]
+    if t.starts_with("h") || t.starts_with("H") {
+        return "H${rest}"
+    }
+    if t.starts_with("g") || t.starts_with("G") {
+        return "G${rest}"
+    }
+    t.clone()
+}
+
+fn language_name(lang: str) -> str {
+    if lang == "hbr" || lang == "he" { "Hebrew" } else { "Greek" }
+}
+
+/// `emmaus word <strongs-id>` — lexicon entry plus occurrences.
+pub fn word_study(mut db: bsqlite.Database, raw_id: str, limit: u64) -> Vec<str> needs { std.sys.Fs } fails { bsqlite.Error, CliError } {
+    let id = strongs_id(raw_id)
+    let params: Vec<bsqlite.OwnedVal> = [text_param(id)]
+    let rows = db.query_params("SELECT id, lang, lemma, translit, pronounce, gloss, definition, kjv_usage FROM strongs WHERE id = ? LIMIT 1", params.view_of())?
+    if rows.len() == 0 {
+        fail CliError.Usage { message: "unknown Strong's entry '${raw_id}' (try G3056 or H430)" }
+    }
+    let lines: Vec<str> = Vec.new<str>()
+    let lang = cell_text(rows, 0, 1)
+    let lemma = cell_text(rows, 0, 2)
+    let translit = cell_text(rows, 0, 3)
+    let pronounce = cell_text(rows, 0, 4)
+    let gloss = cell_text(rows, 0, 5)
+    let definition = cell_text(rows, 0, 6)
+    let usage = cell_text(rows, 0, 7)
+    lines.push("${id} · ${language_name(lang)}")
+    lines.push("")
+    if translit.is_empty() {
+        lines.push(lemma)
+    } else {
+        lines.push("${lemma}  (${translit})")
+    }
+    if !pronounce.is_empty() { lines.push("Pronounce: ${pronounce}") }
+    if !gloss.is_empty() { lines.push("Gloss: ${gloss}") }
+    if !definition.is_empty() {
+        lines.push("Definition: ${definition}")
+    }
+    if !usage.is_empty() { lines.push("KJV usage: ${usage}") }
+
+    let count_rows = db.query_params("SELECT count(*) FROM occurrences WHERE strongs = ?", params.view_of())?
+    let total = cell_int(count_rows, 0, 0)
+    lines.push("")
+    lines.push("Occurrences: ${total}")
+    let cap = if limit == 0 { 12 } else { std.num.min(limit, 100) }
+    let occ_params: Vec<bsqlite.OwnedVal> = [text_param(id), int_param(cap.to_i64())]
+    let occ = db.query_params("SELECT b.name, o.chapter, o.verse, o.form FROM occurrences o JOIN books b ON b.id = o.book WHERE o.strongs = ? ORDER BY o.book, o.chapter, o.verse LIMIT ?", occ_params.view_of())?
+    for i in 0..occ.len() {
+        let name = cell_text(occ, i, 0)
+        let ch = cell_int(occ, i, 1)
+        let v = cell_int(occ, i, 2)
+        let form = cell_text(occ, i, 3)
+        lines.push("  ${name} ${ch}:${v}  ${form}")
+    }
+    lines
+}
+
+fn format_range(name: str, chapter: i64, start: i64, end: i64) -> str {
+    if end > start {
+        "${name} ${chapter}:${start}-${end}"
+    } else {
+        "${name} ${chapter}:${start}"
+    }
+}
+
+/// `emmaus xrefs <book> <chapter> <verse> [--limit N]`
+pub fn cross_references(mut db: bsqlite.Database, book_q: str, chapter: i64, verse: i64, limit: u64) -> Vec<str> needs { std.sys.Fs } fails { bsqlite.Error, CliError } {
+    let book = require_book(mut db, book_q)?
+    let source_name = book_name(mut db, book)?
+    let cap = if limit == 0 { 20 } else { std.num.min(limit, 100) }
+    let params: Vec<bsqlite.OwnedVal> = [int_param(book), int_param(chapter), int_param(verse), int_param(cap.to_i64())]
+    let rows = db.query_params("SELECT b.name, c.to_chapter, c.to_verse_start, c.to_verse_end, c.votes FROM cross_refs c JOIN books b ON b.id = c.to_book WHERE c.from_book = ? AND c.from_chapter = ? AND c.from_verse = ? ORDER BY c.votes DESC, b.id, c.to_chapter, c.to_verse_start LIMIT ?", params.view_of())?
+    let lines: Vec<str> = Vec.new<str>()
+    lines.push("Cross-references for ${source_name} ${chapter}:${verse}")
+    lines.push("")
+    if rows.len() == 0 {
+        lines.push("No cross-references for this verse.")
+        return lines
+    }
+    for i in 0..rows.len() {
+        let name = cell_text(rows, i, 0)
+        let ch = cell_int(rows, i, 1)
+        let start = cell_int(rows, i, 2)
+        let end = cell_int(rows, i, 3)
+        let votes = cell_int(rows, i, 4)
+        lines.push("  ${format_range(name, ch, start, end)}  (${votes} votes)")
+    }
+    lines
+}
+
+fn clip(s: str, max: u64) -> str {
+    if s.len() <= max {
+        return s.clone()
+    }
+    let end = s.floor_char_boundary(max)
+    "${s[0..end]}..."
+}
+
+/// `emmaus commentary <book> <chapter> <verse> [--limit N]`
+pub fn commentary_for(mut db: bsqlite.Database, book_q: str, chapter: i64, verse: i64, limit: u64) -> Vec<str> needs { std.sys.Fs } fails { bsqlite.Error, CliError } {
+    let book = require_book(mut db, book_q)?
+    let source_name = book_name(mut db, book)?
+    let cap = if limit == 0 { 3 } else { std.num.min(limit, 10) }
+    let params: Vec<bsqlite.OwnedVal> = [int_param(book), int_param(chapter), int_param(verse), int_param(verse), int_param(cap.to_i64())]
+    let rows = db.query_params("SELECT work, body FROM commentaries WHERE book = ? AND chapter = ? AND verse_start <= ? AND verse_end >= ? ORDER BY id LIMIT ?", params.view_of())?
+    let lines: Vec<str> = Vec.new<str>()
+    lines.push("Commentary for ${source_name} ${chapter}:${verse}")
+    lines.push("")
+    if rows.len() == 0 {
+        lines.push("No commentary for this verse in the bundled library.")
+        return lines
+    }
+    for i in 0..rows.len() {
+        let work = cell_text(rows, i, 0)
+        let body = cell_text(rows, i, 1)
+        lines.push("[${work}]")
+        lines.push(clip(body, 700))
+        lines.push("")
+    }
+    lines
+}
+
+/// `emmaus translations`
+pub fn list_translations(mut db: bsqlite.Database) -> Vec<str> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let rows = db.query_params("SELECT code, name, language FROM translations ORDER BY sort, code", Vec.new<bsqlite.OwnedVal>().view_of())?
+    let lines: Vec<str> = Vec.new<str>()
+    lines.push("Translations (${rows.len()} in the library; bundled texts: KJV, BSB, HEB, GRK)")
+    lines.push("")
+    for i in 0..rows.len() {
+        let code = cell_text(rows, i, 0)
+        let name = cell_text(rows, i, 1)
+        let lang = cell_text(rows, i, 2)
+        lines.push("  ${code}  ${name}  (${lang})")
+    }
+    lines
+}
+
+/// `emmaus books`
+pub fn list_books(mut db: bsqlite.Database) -> Vec<str> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let rows = db.query_params("SELECT id, name, chapters, testament FROM books ORDER BY sort", Vec.new<bsqlite.OwnedVal>().view_of())?
+    let lines: Vec<str> = Vec.new<str>()
+    for i in 0..rows.len() {
+        let id = cell_int(rows, i, 0)
+        let name = cell_text(rows, i, 1)
+        let chapters = cell_int(rows, i, 2)
+        let testament = cell_text(rows, i, 3)
+        lines.push("  ${id}. ${name} - ${chapters} chapters (${testament})")
+    }
+    lines
+}
+
+/// The eight thematic plans shipped in Emmaus 1.3.0.
+pub fn thematic_plans() -> Vec<str> {
+    let lines: Vec<str> = Vec.new<str>()
+    lines.push("Thematic plans (7 days each):")
+    lines.push("")
+    lines.push("  When You're Anxious      Seven days of Scripture for a worried heart")
+    lines.push("  Learning to Forgive      Mercy received, mercy given")
+    lines.push("  Money and the Heart      What your spending says about your trust")
+    lines.push("  Marriage & Family        Love at home, in ordinary moments")
+    lines.push("  Work That Matters        Diligence, rest, and integrity")
+    lines.push("  Walking Through Grief    Lament, hope, and the God who keeps tears")
+    lines.push("  Learning to Pray         Seven days of honest prayer")
+    lines.push("  Following Jesus          The cost and the joy of discipleship")
+    lines
+}

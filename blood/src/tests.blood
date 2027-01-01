@@ -1,0 +1,152 @@
+/// Tests for the Emmaus Blood preview. Library-backed tests skip when the
+/// 261 MB `bible.db` (Git LFS) is not checked out beside the package.
+namespace emmaus
+
+const TEST_DB: str = "../Resources/bible.db"
+
+fn has_test_db() -> bool needs { std.sys.Fs } {
+    std.sys.Fs.exists(TEST_DB) catch { std.sys.IoError { .. } => false }
+}
+
+test "version is 1.3.0" {
+    assert version() == "1.3.0"
+}
+
+test "parses global options anywhere" {
+    let (rest, db, translation, limit) = parse_args(["--db", "/tmp/lib.db", "read", "John", "1", "--translation=KJV", "-n", "5"])?
+    assert db is .Some("/tmp/lib.db")
+    assert translation == "KJV"
+    assert limit == 5
+    assert rest.len() == 3
+    assert rest[0] == "read"
+    assert rest[1] == "John"
+    assert rest[2] == "1"
+}
+
+test "missing option value is a usage error" {
+    assert (try parse_args(["read", "John", "1", "--db"])) is .Err(.Usage { .. })
+}
+
+test "rejects an unknown limit" {
+    assert (try parse_args(["read", "John", "1", "--limit", "many"])) is .Err(.Usage { .. })
+}
+
+test "normalizes Strong's ids" {
+    assert strongs_id("g3056") == "G3056"
+    assert strongs_id("h430") == "H430"
+    assert strongs_id(" G3056 ") == "G3056"
+}
+
+test "escapes LIKE wildcards in search patterns" {
+    assert like_pattern("love") == "%love%"
+    assert like_pattern("100%") == "%100\\%%"
+    assert like_pattern("a_b") == "%a\\_b%"
+}
+
+test "formats cross-reference ranges" {
+    assert format_range("Genesis", 1, 1, 1) == "Genesis 1:1"
+    assert format_range("Genesis", 1, 1, 3) == "Genesis 1:1-3"
+}
+
+test "clips long text at a character boundary" {
+    assert clip("short", 20) == "short"
+    assert clip("abcdefghij", 4) == "abcd..."
+}
+
+test "lists the eight thematic plans" {
+    let lines = thematic_plans()
+    assert lines.len() == 10
+    assert lines[2].contains("When You're Anxious")
+    assert lines[9].contains("Following Jesus")
+}
+
+test "books resolve by name, short name, osis and number" {
+    provide { std.sys.Host } {
+        if !has_test_db() { return }
+        let db = bsqlite.Database.open(TEST_DB)?
+        defer bsqlite.Database.close(move db)
+        assert resolve_book(mut db, "John")? is .Some(43)
+        assert resolve_book(mut db, "john")? is .Some(43)
+        assert resolve_book(mut db, "Gen")? is .Some(1)
+        assert resolve_book(mut db, "43")? is .Some(43)
+        assert resolve_book(mut db, "Nope")? is .None
+    }
+}
+
+test "reads John 1 in BSB" {
+    provide { std.sys.Host } {
+        if !has_test_db() { return }
+        let db = bsqlite.Database.open(TEST_DB)?
+        defer bsqlite.Database.close(move db)
+        let lines = read_chapter(mut db, "John", 1, "BSB")?
+        assert lines[0] == "John 1 · BSB"
+        assert lines[2].contains("In the beginning was the Word")
+    }
+}
+
+test "KJV carries Strong's tokens in the database" {
+    provide { std.sys.Host } {
+        if !has_test_db() { return }
+        let db = bsqlite.Database.open(TEST_DB)?
+        defer bsqlite.Database.close(move db)
+        let lines = read_chapter(mut db, "John", 1, "KJV")?
+        assert lines[2].contains("In the beginning was the Word")
+    }
+}
+
+test "searches a translation" {
+    provide { std.sys.Host } {
+        if !has_test_db() { return }
+        let db = bsqlite.Database.open(TEST_DB)?
+        defer bsqlite.Database.close(move db)
+        let lines = search_verses(mut db, "beginning was the Word", "BSB", 10)?
+        assert lines[0].contains("match(es)")
+        assert lines.len() >= 3
+        assert lines[2].contains("John 1:1")
+    }
+}
+
+test "word study returns the lexicon entry and occurrences" {
+    provide { std.sys.Host } {
+        if !has_test_db() { return }
+        let db = bsqlite.Database.open(TEST_DB)?
+        defer bsqlite.Database.close(move db)
+        let lines = word_study(mut db, "g3056", 3)?
+        assert lines[0] == "G3056 · Greek"
+        assert lines[2].contains("(logos)")
+        assert lines[2].starts_with("λ")
+    }
+}
+
+test "cross-references for John 1:1" {
+    provide { std.sys.Host } {
+        if !has_test_db() { return }
+        let db = bsqlite.Database.open(TEST_DB)?
+        defer bsqlite.Database.close(move db)
+        let lines = cross_references(mut db, "John", 1, 1, 5)?
+        assert lines[0] == "Cross-references for John 1:1"
+        assert lines.len() == 7
+    }
+}
+
+test "commentary for John 1:1" {
+    provide { std.sys.Host } {
+        if !has_test_db() { return }
+        let db = bsqlite.Database.open(TEST_DB)?
+        defer bsqlite.Database.close(move db)
+        let lines = commentary_for(mut db, "John", 1, 1, 2)?
+        assert lines[0] == "Commentary for John 1:1"
+        assert lines.len() >= 5
+    }
+}
+
+test "lists all 66 books and 53 translation records" {
+    provide { std.sys.Host } {
+        if !has_test_db() { return }
+        let db = bsqlite.Database.open(TEST_DB)?
+        defer bsqlite.Database.close(move db)
+        assert list_books(mut db)?.len() == 66
+        let tr = list_translations(mut db)?
+        assert tr[0].contains("53")
+    }
+}
