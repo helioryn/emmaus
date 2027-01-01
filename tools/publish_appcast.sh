@@ -1,8 +1,9 @@
 #!/bin/bash
 # Generate a signed Sparkle appcast from a published DMG and push it to the
-# website (helioryn-web, deployed to Cloudflare by GitHub Actions). Required for
-# every macOS release: run it after the DMG is attached to a GitHub release.
-# Nothing else runs this step automatically.
+# website (helioryn-web, hosted on Cloudflare and deployed through forge-0; no
+# GitHub Actions, no Wrangler). Required for every macOS release: run it after
+# the DMG is attached to a GitHub release. Nothing else runs this step
+# automatically.
 #
 #   bash tools/publish_appcast.sh 1.0.4
 #   bash tools/publish_appcast.sh 1.0.4 --dry-run
@@ -132,7 +133,7 @@ gh api -X PUT "repos/$WEB_REPO/contents/public/appcast.xml" \
     -f branch=main \
     --jq '"Published appcast commit " + .commit.sha'
 
-# The deploy runs in GitHub Actions; give it a few minutes to reach Cloudflare.
+# forge-0 deploys the site to Cloudflare; give it a few minutes to reach the edge.
 for _ in $(seq 1 36); do
     if curl -fsS -m 20 "$FEED_URL" | grep -q "sparkle:shortVersionString>$VERSION<"; then
         echo "Live feed now carries $VERSION: $FEED_URL"
@@ -142,5 +143,5 @@ for _ in $(seq 1 36); do
 done
 
 echo "Published, but $FEED_URL has not updated after 3 minutes." >&2
-echo "Check the Deploy workflow in $WEB_REPO." >&2
+echo "Check the forge-0 deploy for $WEB_REPO (Cloudflare Pages)." >&2
 exit 1

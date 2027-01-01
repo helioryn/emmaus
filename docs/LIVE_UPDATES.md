@@ -104,7 +104,8 @@ daily. Updates are EdDSA-signed; the public key is in `Info.plist`
    ```
 
 4. Copy `appcast.xml` to `public/appcast.xml` in `helioryn-web`, commit, and let
-   the Cloudflare Pages deploy run. The feed URL never changes.
+   the forge-0 deploy publish it to Cloudflare Pages. GitHub Actions and
+   Wrangler are not part of the deploy path. The feed URL never changes.
 5. Back up the private key somewhere durable and offline. Losing it means future
    releases cannot update existing installs.
 
