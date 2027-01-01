@@ -1,0 +1,281 @@
+/// Emmaus 1.3.0 — Blood desktop app (macOS and Linux).
+///
+/// A native window over the same Emmaus SQLite library (`bible.db`) the
+/// SwiftUI, Android and Compose apps use. The first slice is the reader.
+namespace emmaus.app
+
+pub struct BookRow {
+    pub id: i64,
+    pub name: str,
+    pub short: str,
+    pub testament: str,
+    pub chapters: i64,
+}
+
+pub struct VerseRow {
+    pub number: i64,
+    pub text: str,
+    pub has_red: bool,
+}
+
+pub struct State {
+    pub db_path: str,
+    pub translation: str,
+    pub book: i64,
+    pub chapter: i64,
+    pub book_name: str,
+    pub books: Vec<BookRow>,
+    pub verses: Vec<VerseRow>,
+    pub error: str,
+}
+
+pub enum Msg {
+    OpenBook(i64),
+    NextChapter,
+    PrevChapter,
+    SetTranslation(str),
+    Quit,
+}
+
+fn load_books(path: str, mut out: Vec<BookRow>) -> str needs { std.sys.Fs } {
+    let db = bsqlite.Database.open(path) catch {
+        _ => return "Could not open the Bible library"
+    }
+    defer bsqlite.Database.close(move db)
+    let rows = db.query_params("SELECT id, name, short, testament, chapters FROM books ORDER BY sort", Vec.new<bsqlite.OwnedVal>().view_of()) catch {
+        _ => return "Could not read the book list"
+    }
+    for i in 0..rows.len() {
+        out.push(BookRow {
+            id: emmaus.cell_int(rows, i, 0),
+            name: emmaus.cell_text(rows, i, 1),
+            short: emmaus.cell_text(rows, i, 2),
+            testament: emmaus.cell_text(rows, i, 3),
+            chapters: emmaus.cell_int(rows, i, 4),
+        })
+    }
+    ""
+}
+
+fn load_chapter(path: str, translation: str, book: i64, chapter: i64) -> (Vec<VerseRow>, str) needs { std.sys.Fs } {
+    let verses: Vec<VerseRow> = Vec.new<VerseRow>()
+    let db = bsqlite.Database.open(path) catch {
+        _ => return (verses, "Could not open the Bible library")
+    }
+    defer bsqlite.Database.close(move db)
+    let params: Vec<bsqlite.OwnedVal> = [
+        emmaus.text_param(translation),
+        emmaus.int_param(book),
+        emmaus.int_param(chapter),
+    ]
+    let rows = db.query_params("SELECT verse, text, has_red FROM verses WHERE translation = ? AND book = ? AND chapter = ? ORDER BY verse", params.view_of()) catch {
+        _ => return (verses, "Could not read this chapter")
+    }
+    for i in 0..rows.len() {
+        verses.push(VerseRow {
+            number: emmaus.cell_int(rows, i, 0),
+            text: emmaus.cell_text(rows, i, 1),
+            has_red: emmaus.cell_int(rows, i, 2) == 1,
+        })
+    }
+    (verses, "")
+}
+
+fn chapter_count(s: State) -> i64 {
+    for b in s.books {
+        if b.id == s.book {
+            return b.chapters
+        }
+    }
+    1
+}
+
+fn book_title(s: State) -> str {
+    for b in s.books {
+        if b.id == s.book {
+            return b.name.clone()
+        }
+    }
+    s.book_name.clone()
+}
+
+fn go_chapter(mut s: State, chapter: i64) needs { std.sys.Fs } {
+    let total = chapter_count(s)
+    if chapter < 1 || chapter > total {
+        return
+    }
+    s.chapter = chapter
+    let (verses, err) = load_chapter(s.db_path, s.translation, s.book, s.chapter)
+    s.verses = verses
+    s.error = err
+}
+
+fn go_book(mut s: State, book: i64) needs { std.sys.Fs } {
+    s.book = book
+    for b in s.books {
+        if b.id == book {
+            s.book_name = b.name.clone()
+        }
+    }
+    s.chapter = 1
+    let (verses, err) = load_chapter(s.db_path, s.translation, s.book, s.chapter)
+    s.verses = verses
+    s.error = err
+}
+
+fn draw(s: State, mut v: ui.View<Msg>) {
+    let t = ui.Theme.dark()
+    let heading = v.style(ui.Style.plain().with_font(ui.Font.sized(24.0, ui.FACE_SEMIBOLD)).with_color(t.text))
+    let muted = v.style(ui.Style.plain().with_font(ui.Font.sized(12.0, ui.FACE_REGULAR)).with_color(t.muted))
+    let nav = v.style(ui.Style.plain()
+        .with_pad(ui.Insets.xy(10.0, 6.0))
+        .with_color(t.text)
+        .with_hover_bg(ui.Color.over_srgb(t.surface, t.text, 0.08)))
+    let verse_style = v.style(ui.Style.plain()
+        .with_pad(ui.Insets.xy(10.0, 8.0))
+        .with_hover_bg(ui.Color.over_srgb(t.bg, t.text, 0.05)))
+    let num_style = v.style(ui.Style.plain()
+        .with_font(ui.Font.sized(11.0, ui.FACE_SEMIBOLD))
+        .with_color(t.accent))
+    let root_bg = v.style(ui.Style.plain().with_bg(t.bg))
+
+    v.col("root", ui.Box { h: .Fill, gap: 0.0, style: root_bg }) { mut v =>
+        v.row("body", ui.Box { h: .Fill, gap: 0.0 }) { mut v =>
+            v.scroll("sidebar", ui.Box {
+                w: .Fixed(230.0)
+                h: .Fill
+                gap: 2.0
+                pad: ui.Insets.all(10.0)
+                style: v.style(ui.Style.plain().with_bg(t.surface))
+            }) { mut v =>
+                v.text("brand", "Emmaus", heading)
+                v.text("sub", "${s.translation} · Blood", muted)
+                v.space()
+                v.text("ot", "Old Testament", muted)
+                for i in 0..s.books.len() {
+                    let b = s.books[i]
+                    if b.testament == "OT" {
+                        let selected = b.id == s.book
+                        if selected {
+                            let st = v.style(ui.Style.plain()
+                                .with_bg(t.accent)
+                                .with_color(t.bg)
+                                .with_pad(ui.Insets.xy(10.0, 6.0))
+                                .with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)))
+                            v.row_ix(i, ui.Box { pad: ui.Insets.xy(10.0, 6.0), style: st }) { mut v =>
+                                v.on_click(.OpenBook(b.id))
+                                v.label(b.name)
+                            }
+                        } else {
+                            v.row_ix(i, ui.Box { pad: ui.Insets.xy(10.0, 6.0), style: nav }) { mut v =>
+                                v.on_click(.OpenBook(b.id))
+                                v.label(b.name)
+                            }
+                        }
+                    }
+                }
+                v.space()
+                v.text("nt", "New Testament", muted)
+                for i in 0..s.books.len() {
+                    let b = s.books[i]
+                    if b.testament != "OT" {
+                        let selected = b.id == s.book
+                        if selected {
+                            let st = v.style(ui.Style.plain()
+                                .with_bg(t.accent)
+                                .with_color(t.bg)
+                                .with_pad(ui.Insets.xy(10.0, 6.0))
+                                .with_font(ui.Font.sized(13.0, ui.FACE_SEMIBOLD)))
+                            v.row_ix(100 + i, ui.Box { pad: ui.Insets.xy(10.0, 6.0), style: st }) { mut v =>
+                                v.on_click(.OpenBook(b.id))
+                                v.label(b.name)
+                            }
+                        } else {
+                            v.row_ix(100 + i, ui.Box { pad: ui.Insets.xy(10.0, 6.0), style: nav }) { mut v =>
+                                v.on_click(.OpenBook(b.id))
+                                v.label(b.name)
+                            }
+                        }
+                    }
+                }
+            }
+            v.col("main", ui.Box { h: .Fill, gap: 10.0, pad: ui.Insets.all(24.0) }) { mut v =>
+                v.row("top", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+                    v.button("prev", "Previous", .PrevChapter)
+                    v.button("next", "Next", .NextChapter)
+                    v.spacer("grow", .Fill, .Hug)
+                    v.text("title", "${book_title(s)} ${s.chapter}", heading)
+                    v.spacer("grow2", .Fill, .Hug)
+                    v.button("quit", "Quit", .Quit)
+                }
+                if !s.error.is_empty() {
+                    v.text("error", s.error, muted)
+                }
+                v.scroll("reader", ui.Box { h: .Fill, gap: 2.0 }) { mut v =>
+                    for i in 0..s.verses.len() {
+                        let verse = s.verses[i]
+                        v.row_ix(i, ui.Box { gap: 10.0, pad: ui.Insets.xy(10.0, 8.0), style: verse_style }) { mut v =>
+                            v.text("n", "${verse.number}", num_style)
+                            let color = if verse.has_red { ui.Color.from_rgb(0xc0392bu32, 1.0) } else { t.text }
+                            let vs = v.style(ui.Style.plain()
+                                .with_font(ui.Font.sized(16.0, ui.FACE_REGULAR))
+                                .with_color(color))
+                            v.text("t", verse.text, vs)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn on(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.Fs } {
+    match move msg {
+        .OpenBook(id) => go_book(mut s, id),
+        .NextChapter => go_chapter(mut s, s.chapter + 1),
+        .PrevChapter => go_chapter(mut s, s.chapter - 1),
+        .SetTranslation(code) => {
+            s.translation = code
+            let (verses, err) = load_chapter(s.db_path, s.translation, s.book, s.chapter)
+            s.verses = verses
+            s.error = err
+        },
+        .Quit => cmds.quit(),
+    }
+}
+
+fn choose_db() -> str needs { std.sys.Env, std.sys.Fs } {
+    if std.sys.Env.var("EMMAUS_DB") is .Some(p) {
+        let t = p.trim()
+        if !t.is_empty() {
+            return t.clone()
+        }
+    }
+    let candidates: Vec<str> = ["Resources/bible.db", "../Resources/bible.db", "../../Resources/bible.db"]
+    for c in candidates {
+        if std.sys.Fs.exists(c) catch { _ => false } {
+            return c.clone()
+        }
+    }
+    "../Resources/bible.db"
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let db_path = choose_db()
+    let books: Vec<BookRow> = Vec.new<BookRow>()
+    let book_err = load_books(db_path, mut books)
+    let state: State = State {
+        db_path: db_path,
+        translation: "BSB",
+        book: 43,
+        chapter: 1,
+        book_name: "John",
+        books: books,
+        verses: Vec.new<VerseRow>(),
+        error: book_err,
+    }
+    let (verses, err) = load_chapter(state.db_path, state.translation, state.book, state.chapter)
+    state.verses = verses
+    state.error = err
+    provide { ui.WindowHost } { ui.app.run("Emmaus 1.3.0 — Blood", 1200.0, 820.0, state, draw, on) }
+}
