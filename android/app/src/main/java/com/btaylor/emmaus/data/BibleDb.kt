@@ -64,6 +64,7 @@ class BibleDb(private val context: Context) {
     fun reloadPacks() {
         packs.reload()
         synchronized(plainCorpora) { plainCorpora.clear() }
+        synchronized(vocabularies) { vocabularies.clear() }
     }
 
     fun installPack(uri: android.net.Uri, displayName: String?, expectedCode: String? = null): String =
@@ -75,6 +76,7 @@ class BibleDb(private val context: Context) {
     fun removePack(code: String) {
         packs.remove(code)
         synchronized(plainCorpora) { plainCorpora.clear() }
+        synchronized(vocabularies) { vocabularies.clear() }
     }
 
     fun isPrepared(): Boolean = database != null
@@ -815,9 +817,35 @@ class BibleDb(private val context: Context) {
         translation: String,
         scope: SearchScope = SearchScope.All,
         limit: Int = 200
+    ): List<SearchHit> = searchWithOutcome(raw, translation, scope, limit).hits
+
+    /**
+     * Exact/prefix search first; when it finds nothing, retries plain words
+     * with the closest vocabulary spelling and reports the corrected query.
+     */
+    fun searchWithOutcome(
+        raw: String,
+        translation: String,
+        scope: SearchScope = SearchScope.All,
+        limit: Int = 200
+    ): SearchOutcome {
+        if (limit <= 0) return SearchOutcome(emptyList())
+        val exact = searchExact(raw, translation, scope, limit)
+        if (exact.isNotEmpty() || raw.isBlank()) return SearchOutcome(exact)
+        val store = storeFor(translation)
+        val corrected = SearchCorrection.correctedQuery(raw, vocabulary(translation, store))
+            ?: return SearchOutcome(emptyList())
+        val hits = searchExact(corrected, translation, scope, limit)
+        return SearchOutcome(hits, corrected)
+    }
+
+    private fun searchExact(
+        raw: String,
+        translation: String,
+        scope: SearchScope,
+        limit: Int
     ): List<SearchHit> {
         val expr = SearchQuery.ftsExpression(raw) ?: return emptyList()
-        if (limit <= 0) return emptyList()
         val store = storeFor(translation)
         val fts = fullTextSearch(expr, translation, scope, limit, store)
         if (usesDiacritics(translation)) {
@@ -828,6 +856,17 @@ class BibleDb(private val context: Context) {
         if (fts.isNotEmpty()) return fts
         // Translations imported from eBible.org are not in the FTS index.
         return literalSearch(raw, translation, scope, limit, store)
+    }
+
+    private fun vocabulary(code: String, store: SQLiteDatabase): Map<String, Int> {
+        synchronized(vocabularies) { vocabularies[code] }?.let { return it }
+        val texts = ArrayList<String>()
+        store.rawQuery("SELECT text FROM verses WHERE translation=?", arrayOf(code)).use { c ->
+            while (c.moveToNext()) c.getString(0)?.let { texts += it }
+        }
+        val built = SearchCorrection.buildVocabulary(texts)
+        synchronized(vocabularies) { vocabularies[code] = built }
+        return built
     }
 
     private fun fullTextSearch(
@@ -850,7 +889,8 @@ class BibleDb(private val context: Context) {
                     verse = c.getInt(2),
                     text = text,
                     snippet = c.getString(4) ?: text,
-                    score = score(mi, text.length)
+                    score = score(mi, text.length),
+                    translation = translation
                 )
             }
         }
@@ -882,7 +922,8 @@ class BibleDb(private val context: Context) {
                     verse = c.getInt(2),
                     text = text,
                     snippet = BibleSearchSql.highlight(text, terms),
-                    score = 1.0
+                    score = 1.0,
+                    translation = translation
                 )
             }
         }
@@ -896,6 +937,7 @@ class BibleDb(private val context: Context) {
         translation(code)?.langCode in diacriticLanguages
 
     private val plainCorpora = HashMap<String, List<BibleSearchSql.PlainVerse>>()
+    private val vocabularies = HashMap<String, Map<String, Int>>()
 
     /** Folded verses for one translation, built once and kept in memory. */
     private fun plainCorpus(code: String, store: SQLiteDatabase): List<BibleSearchSql.PlainVerse> {
@@ -928,7 +970,7 @@ class BibleDb(private val context: Context) {
         limit: Int,
         store: SQLiteDatabase
     ): List<SearchHit> =
-        BibleSearchSql.foldedHits(raw, plainCorpus(translation, store), scope, limit)
+        BibleSearchSql.foldedHits(raw, plainCorpus(translation, store), scope, limit, translation)
 
     private fun score(blob: ByteArray?, textLength: Int): Double {
         if (blob == null || blob.size < 8) return 0.0

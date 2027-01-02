@@ -372,6 +372,85 @@ class DesktopSearchTest {
     }
 
     @Test
+    fun typoSearchFallsBackToCorrectedQueryAndHighlights() {
+        val dir = tempDir()
+        val core = fakeCore(dir)
+        DesktopBible(core.path, DesktopPackStore(File(dir, "packs"))).use { bible ->
+            val typo = DesktopSearchEngine.search(
+                bible,
+                "begining",
+                mode = SearchTranslationMode.Only("KJV")
+            )
+            assertNull(typo.error)
+            assertEquals("beginning", typo.correctedQuery)
+            val hit = typo.hits.single { it.translation == "KJV" && it.hit.book == 1 }
+            assertEquals(1, hit.hit.chapter)
+            assertEquals(1, hit.hit.verse)
+            assertTrue(hit.hit.snippet.contains("⟦beginning⟧"))
+            assertTrue(hit.hit.text.contains("beginning"))
+
+            // A valid word is not rewritten and reports no correction.
+            val exact = DesktopSearchEngine.search(
+                bible,
+                "beginning",
+                mode = SearchTranslationMode.Only("KJV")
+            )
+            assertNull(exact.correctedQuery)
+            assertEquals(listOf(1), exact.hits.map { it.hit.book })
+
+            // Multi-word queries correct only the misspelled plain word.
+            val multi = DesktopSearchEngine.search(
+                bible,
+                "beginning creatd",
+                mode = SearchTranslationMode.Only("KJV")
+            )
+            assertEquals("beginning created", multi.correctedQuery)
+            assertEquals(listOf(1), multi.hits.map { it.hit.book })
+            assertTrue(multi.hits.all { it.hit.snippet.contains("⟦") })
+
+            // ASV has no FTS rows, exercising the literal fallback.
+            val literal = DesktopSearchEngine.search(
+                bible,
+                "merci",
+                mode = SearchTranslationMode.Only("ASV")
+            )
+            assertEquals("mercy", literal.correctedQuery)
+            assertTrue(literal.hits.isNotEmpty())
+            assertTrue(literal.hits.all { it.hit.snippet.contains("⟦Mercy⟧") })
+        }
+    }
+
+    @Test
+    fun phrasesStrongsAndReferencesStayUncorrected() {
+        val dir = tempDir()
+        val core = fakeCore(dir)
+        DesktopBible(core.path, DesktopPackStore(File(dir, "packs"))).use { bible ->
+            val phrase = DesktopSearchEngine.search(
+                bible,
+                "\"in the begining\"",
+                mode = SearchTranslationMode.Only("KJV")
+            )
+            assertNull(phrase.correctedQuery)
+            assertTrue(phrase.hits.isEmpty())
+
+            val strongs = DesktopSearchEngine.search(
+                bible,
+                "G0025",
+                mode = SearchTranslationMode.Only("KJV")
+            )
+            assertNull(strongs.correctedQuery)
+            assertEquals(listOf("G25"), strongs.strongs.map { it.id })
+
+            val reference = DesktopSearchEngine.search(
+                bible,
+                "John 3:16",
+                mode = SearchTranslationMode.Only("KJV")
+            )
+            assertNull(reference.correctedQuery)
+        }
+    }
+
+    @Test
     fun wholeLibrarySearchMergesInstalledTranslationsAndRoutesPacks() {
         val dir = tempDir()
         val core = fakeCore(dir)

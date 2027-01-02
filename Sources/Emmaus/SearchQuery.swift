@@ -207,3 +207,152 @@ enum SearchQuery {
         return String(out)
     }
 }
+
+/// Bounded typo tolerance for one-box search: a small per-translation
+/// vocabulary and Damerau-Levenshtein suggestions for plain words with no
+/// exact/prefix match. Mirrors `SearchCorrection` in SearchQuery.kt.
+enum SearchCorrection {
+    /// At most this many candidates per word; only the top one is used.
+    static let maxCandidates = 3
+
+    private static let strongsPattern = try! NSRegularExpression(pattern: "^[HGhg]\\s*0*\\d{1,5}[A-Za-z]?$")
+
+    /// Counts folded words across verse texts in one pass per verse.
+    static func buildVocabulary(_ texts: [String]) -> [String: Int] {
+        var counts = [String: Int](minimumCapacity: 4096)
+        for text in texts {
+            let folded = SearchQuery.plain(text)
+            for word in folded.split(separator: " ", omittingEmptySubsequences: true) {
+                guard word.contains(where: { $0.isLetter }) else { continue }
+                counts[String(word), default: 0] += 1
+            }
+        }
+        return counts
+    }
+
+    private struct Scored {
+        let word: String
+        let distance: Int
+        let count: Int
+    }
+
+    /// Returns up to `maxCandidates` vocabulary words within the bounded edit
+    /// distance of `term`, ranked by distance, corpus frequency and
+    /// alphabetically (deterministic tie-break).
+    static func suggest(_ term: String, vocabulary: [String: Int]) -> [String] {
+        let folded = Array(SearchQuery.plain(term))
+        guard folded.count >= 3 else { return [] }
+        let maxDistance = folded.count >= 7 ? 2 : 1
+        var scored: [Scored] = []
+        scored.reserveCapacity(16)
+        let foldedString = String(folded)
+        for (word, count) in vocabulary {
+            if word == foldedString { continue }
+            let chars = Array(word)
+            if abs(chars.count - folded.count) > maxDistance { continue }
+            guard let distance = damerauLevenshtein(folded, chars, maxDistance: maxDistance) else { continue }
+            scored.append(Scored(word: word, distance: distance, count: count))
+        }
+        scored.sort {
+            if $0.distance != $1.distance { return $0.distance < $1.distance }
+            if $0.count != $1.count { return $0.count > $1.count }
+            return $0.word < $1.word
+        }
+        return Array(scored.prefix(maxCandidates).map(\.word))
+    }
+
+    /// Rewrites plain-word typos to their best vocabulary candidate, leaving
+    /// valid words, prefixes, quoted phrases, operators, references and
+    /// Strong's codes untouched. Returns nil when nothing changed.
+    static func correctedQuery(_ raw: String, vocabulary: [String: Int]) -> String? {
+        if vocabulary.isEmpty { return nil }
+        // References and Strong's codes carry digits; never "correct" them.
+        if raw.contains(where: { $0.isNumber }) { return nil }
+        let tokens = SearchQuery.tokenize(raw)
+        if tokens.isEmpty { return nil }
+        var changed = false
+        var pieces: [String] = []
+        pieces.reserveCapacity(tokens.count)
+        for (index, token) in tokens.enumerated() {
+            switch token {
+            case .op(let name):
+                pieces.append(name)
+            case .phrase(let text):
+                pieces.append("\"\(text)\"")
+            case .word(let text, let prefix):
+                guard let clean = SearchQuery.sanitize(text, allowSpaces: false) else { continue }
+                let suffix = prefix ? "*" : ""
+                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                let full = NSRange(trimmed.startIndex..<trimmed.endIndex, in: trimmed)
+                if strongsPattern.firstMatch(in: trimmed, range: full) != nil {
+                    pieces.append(clean + suffix)
+                    continue
+                }
+                let folded = SearchQuery.plain(clean)
+                let implicitPrefix = prefix || (index == tokens.count - 1 && text.count >= 2)
+                let valid = implicitPrefix
+                    ? hasPrefix(folded, vocabulary: vocabulary)
+                    : vocabulary[folded] != nil
+                if valid || folded.count < 3 {
+                    pieces.append(clean + suffix)
+                    continue
+                }
+                guard let replacement = suggest(folded, vocabulary: vocabulary).first else {
+                    pieces.append(clean + suffix)
+                    continue
+                }
+                pieces.append(matchCase(clean, replacement) + suffix)
+                changed = true
+            }
+        }
+        if !changed { return nil }
+        return pieces.joined(separator: " ")
+    }
+
+    private static func hasPrefix(_ prefix: String, vocabulary: [String: Int]) -> Bool {
+        if prefix.isEmpty { return false }
+        if vocabulary[prefix] != nil { return true }
+        return vocabulary.keys.contains { $0.hasPrefix(prefix) }
+    }
+
+    private static func matchCase(_ original: String, _ replacement: String) -> String {
+        guard let first = original.first, let firstReplacement = replacement.first else {
+            return replacement
+        }
+        if first.isUppercase && !firstReplacement.isUppercase {
+            return firstReplacement.uppercased() + String(replacement.dropFirst())
+        }
+        return replacement
+    }
+
+    /// Optimal string alignment distance, or nil when it exceeds `maxDistance`.
+    static func damerauLevenshtein(_ a: [Character], _ b: [Character], maxDistance: Int) -> Int? {
+        let n = a.count
+        let m = b.count
+        if abs(n - m) > maxDistance { return nil }
+        if n == 0 { return m <= maxDistance ? m : nil }
+        if m == 0 { return n <= maxDistance ? n : nil }
+        var prev2 = [Int](repeating: 0, count: m + 1)
+        var prev = Array(0...m)
+        var curr = [Int](repeating: 0, count: m + 1)
+        for i in 1...n {
+            curr[0] = i
+            var rowMin = curr[0]
+            for j in 1...m {
+                let cost = a[i - 1] == b[j - 1] ? 0 : 1
+                var value = min(min(prev[j] + 1, curr[j - 1] + 1), prev[j - 1] + cost)
+                if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                    value = min(value, prev2[j - 2] + 1)
+                }
+                curr[j] = value
+                if value < rowMin { rowMin = value }
+            }
+            if rowMin > maxDistance { return nil }
+            let tmp = prev2
+            prev2 = prev
+            prev = curr
+            curr = tmp
+        }
+        return prev[m] <= maxDistance ? prev[m] : nil
+    }
+}

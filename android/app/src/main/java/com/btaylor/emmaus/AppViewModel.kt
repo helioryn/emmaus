@@ -293,6 +293,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var searchQuery by mutableStateOf("")
     var searchScope by mutableStateOf(SearchScope.All)
     var searchResults by mutableStateOf<List<SearchHit>>(emptyList())
+    /** The spelling-corrected query that produced [searchResults], if any. */
+    var searchCorrectedQuery by mutableStateOf<String?>(null)
+        private set
     /** The same query across the pastor's own notes, commentary and the dictionary. */
     var noteHits by mutableStateOf<List<BookNote>>(emptyList())
         private set
@@ -1273,6 +1276,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val q = searchQuery.trim()
         searchGeneration++
         searchError = null
+        searchCorrectedQuery = null
         if (q.isEmpty()) {
             searchResults = emptyList()
             noteHits = emptyList()
@@ -1305,8 +1309,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
-                    SearchOutcome(
-                        hits = bible.search(q, translation, scope),
+                    val verses = bible.searchWithOutcome(q, translation, scope)
+                    SearchBundle(
+                        hits = verses.hits,
+                        correctedQuery = verses.correctedQuery,
                         notes = user.notesMatching(q),
                         commentary = bible.searchCommentary(q),
                         dictionary = bible.dictionarySearch(q, limit = 8)
@@ -1316,6 +1322,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (generation != searchGeneration) return@launch
             val found = outcome.getOrNull()
             searchResults = found?.hits ?: emptyList()
+            searchCorrectedQuery = found?.correctedQuery
             noteHits = found?.notes ?: emptyList()
             commentaryHits = found?.commentary ?: emptyList()
             dictionaryHits = found?.dictionary ?: emptyList()
@@ -1326,8 +1333,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private data class SearchOutcome(
+    private data class SearchBundle(
         val hits: List<SearchHit>,
+        val correctedQuery: String?,
         val notes: List<BookNote>,
         val commentary: List<CommentaryEntry>,
         val dictionary: List<DictionaryEntry>

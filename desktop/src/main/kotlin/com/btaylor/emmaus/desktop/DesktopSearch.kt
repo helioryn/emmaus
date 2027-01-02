@@ -148,6 +148,7 @@ data class DesktopSearchResults(
     val commentary: List<CommentaryEntry> = emptyList(),
     val dictionary: List<DictionaryEntry> = emptyList(),
     val strongs: List<StrongsEntry> = emptyList(),
+    val correctedQuery: String? = null,
     val error: String? = null
 ) {
     val totalCount: Int get() = hits.size + commentary.size + dictionary.size + strongs.size
@@ -233,7 +234,7 @@ object DesktopSearchEngine {
         for (code in targets) {
             checkActive(isActive)
             try {
-                val hits = bible.search(trimmed, code, scope, perLimit + 1, isActive)
+                val hits = bible.searchExact(trimmed, code, scope, perLimit + 1, isActive)
                 if (hits.size > perLimit) truncated = true
                 hits.take(perLimit).forEach { merged += DesktopSearchHit(it, code) }
             } catch (e: CancellationException) {
@@ -249,6 +250,33 @@ object DesktopSearchEngine {
                     failure.javaClass.simpleName
                 )
             return DesktopSearchResults(query = trimmed, error = message)
+        }
+        var correctedQuery: String? = null
+        if (merged.isEmpty()) {
+            val corrected = bestCorrection(bible, trimmed, targets, isActive)
+            correctedQuery = corrected
+            if (corrected != null) {
+                for (code in targets) {
+                    checkActive(isActive)
+                    try {
+                        val hits = bible.searchExact(corrected, code, scope, perLimit + 1, isActive)
+                        if (hits.size > perLimit) truncated = true
+                        hits.take(perLimit).forEach { merged += DesktopSearchHit(it, code) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (t: Throwable) {
+                        if (failure == null) failure = t
+                    }
+                }
+                if (failure != null && merged.isEmpty()) {
+                    val message = failure.message?.takeIf { it.isNotBlank() }
+                        ?: DesktopStrings.text(
+                            DesktopStringKeys.desktop_search_library_failed,
+                            failure.javaClass.simpleName
+                        )
+                    return DesktopSearchResults(query = trimmed, error = message)
+                }
+            }
         }
         checkActive(isActive)
         val sorted = merged.sortedWith(
@@ -272,8 +300,42 @@ object DesktopSearchEngine {
             truncated = truncated,
             commentary = commentary,
             dictionary = dictionary,
-            strongs = strongs
+            strongs = strongs,
+            correctedQuery = correctedQuery
         )
+    }
+
+    /**
+     * Picks the correction suggested by the most target translations (the
+     * earliest installed target breaks ties), or null when none has one.
+     */
+    private fun bestCorrection(
+        bible: DesktopBible,
+        query: String,
+        targets: List<String>,
+        isActive: () -> Boolean
+    ): String? {
+        val votes = LinkedHashMap<String, Int>()
+        for (code in targets) {
+            checkActive(isActive)
+            val suggestion = try {
+                bible.correctedQuery(query, code, isActive)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                null
+            } ?: continue
+            votes[suggestion] = (votes[suggestion] ?: 0) + 1
+        }
+        var best: String? = null
+        var bestCount = 0
+        for ((candidate, count) in votes) {
+            if (count > bestCount) {
+                best = candidate
+                bestCount = count
+            }
+        }
+        return best
     }
 
     private fun strongsMatches(

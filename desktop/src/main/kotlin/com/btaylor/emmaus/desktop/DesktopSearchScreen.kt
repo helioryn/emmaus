@@ -533,6 +533,21 @@ fun DesktopSearchScreen(
                 )
             }
         }
+        if (!searching && outcome?.correctedQuery != null) {
+            val notice = DesktopStrings.text(
+                DesktopStringKeys.search_corrected_notice,
+                outcome.correctedQuery
+            )
+            Text(
+                notice,
+                color = c.accent,
+                fontSize = DesktopType.caption,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .semantics { contentDescription = notice }
+            )
+        }
         Spacer(Modifier.height(10.dp))
 
         val referenceCard = parsedReference
@@ -603,6 +618,18 @@ fun DesktopSearchScreen(
                             fontSize = DesktopType.body,
                             lineHeight = 21.sp
                         )
+                        outcome.correctedQuery?.let { corrected ->
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                DesktopStrings.text(
+                                    DesktopStringKeys.search_empty_did_you_mean,
+                                    corrected
+                                ),
+                                color = c.accent,
+                                fontSize = DesktopType.body,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                     }
                 }
             }

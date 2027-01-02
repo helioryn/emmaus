@@ -1390,7 +1390,9 @@ internal object DesktopStringKeys {
     const val reminder_plan_day_title = "reminder_plan_day_title"
     const val reminder_plan_progress = "reminder_plan_progress"
     const val reminder_verse_text = "reminder_verse_text"
+    const val search_corrected_notice = "search_corrected_notice"
     const val search_empty_body = "search_empty_body"
+    const val search_empty_did_you_mean = "search_empty_did_you_mean"
     const val search_empty_title = "search_empty_title"
     const val search_error_title = "search_error_title"
     const val search_placeholder = "search_placeholder"
@@ -1742,7 +1744,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1731)
+        val map = LinkedHashMap<String, DesktopString>(1733)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -3128,7 +3130,9 @@ internal object DesktopStringsGenerated {
         map["reminder_plan_day_title"] = DesktopString(args = listOf(DesktopArg("day", "int"), DesktopArg("plan", "string")), text = "Day {day} of {plan}")
         map["reminder_plan_progress"] = DesktopString(args = listOf(DesktopArg("completed", "int"), DesktopArg("total", "int")), text = "{completed} of {total} days done. Continue where you left off.")
         map["reminder_verse_text"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("text", "string")), text = "{reference} — {text}")
+        map["search_corrected_notice"] = DesktopString(args = listOf(DesktopArg("query", "string")), text = "Showing results for “{query}”")
         map["search_empty_body"] = DesktopString(text = "Try fewer words or a different translation.")
+        map["search_empty_did_you_mean"] = DesktopString(args = listOf(DesktopArg("query", "string")), text = "Did you mean “{query}”?")
         map["search_empty_title"] = DesktopString(text = "Nothing found")
         map["search_error_title"] = DesktopString(text = "Search could not finish")
         map["search_placeholder"] = DesktopString(text = "Word, phrase, or reference…")

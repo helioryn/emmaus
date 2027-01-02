@@ -17,6 +17,15 @@ struct SearchView: View {
                 filters
                 if app.hasSearched {
                     resultsHeader
+                    if let corrected = app.searchCorrectedQuery, !app.isSearching {
+                        Text(L10n.text("search_corrected_notice", locale: searchLocale, arguments: [corrected]))
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundColor(t.accent)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityLabel(
+                                L10n.text("search_corrected_notice", locale: searchLocale, arguments: [corrected])
+                            )
+                    }
                     results
                 } else {
                     suggestions
@@ -112,6 +121,10 @@ struct SearchView: View {
         }
     }
 
+    private var searchLocale: String {
+        L10n.resolveLocale(setting: nil, preferredLanguages: Locale.preferredLanguages)
+    }
+
     private func scopeChip(_ label: String, _ scope: SearchScope) -> some View {
         let t = app.theme
         let active = app.searchScope == scope
@@ -176,9 +189,14 @@ struct SearchView: View {
             .frame(height: 280)
         } else if app.searchResults.isEmpty && app.noteHits.isEmpty
                     && app.commentaryHits.isEmpty && app.dictionaryHits.isEmpty {
-            EmptyState(icon: "magnifyingglass", title: "No matches",
-                       message: "Check the spelling, try fewer words, or search a different translation.",
-                       theme: t)
+            EmptyState(
+                icon: "magnifyingglass",
+                title: "No matches",
+                message: app.searchCorrectedQuery.map {
+                    L10n.text("search_empty_did_you_mean", locale: searchLocale, arguments: [$0])
+                } ?? "Check the spelling, try fewer words, or search a different translation.",
+                theme: t
+            )
                 .frame(height: 280)
         } else {
             ScrollView {
@@ -197,7 +215,14 @@ struct SearchView: View {
                         .padding(.horizontal, 4)
                         .padding(.top, 4)
                         ForEach(showAllVerses ? app.searchResults : Array(app.searchResults.prefix(8))) { hit in
-                            SearchResultRow(hit: hit, theme: t, query: app.searchQuery) {
+                            let translationLabel = app.bible.translation(hit.translation)?.short
+                                ?? hit.translation
+                            SearchResultRow(
+                                hit: hit,
+                                theme: t,
+                                query: app.searchQuery,
+                                translationLabel: translationLabel
+                            ) {
                                 app.open(book: hit.book, chapter: hit.chapter, verse: hit.verse)
                             }
                         }
@@ -345,6 +370,7 @@ struct SearchResultRow: View {
     var hit: SearchHit
     var theme: Theme
     var query: String
+    var translationLabel: String
     var action: () -> Void
     @State private var hovering = false
 
@@ -356,7 +382,7 @@ struct SearchResultRow: View {
                         Text(ReferenceParser.label(book: hit.book, chapter: hit.chapter, verse: hit.verse))
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundColor(theme.accent)
-                        Text(hit.translation)
+                        Text(translationLabel)
                             .font(.system(size: 8.5, weight: .semibold))
                             .foregroundColor(theme.secondary)
                             .padding(.horizontal, 4)

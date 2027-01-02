@@ -1500,7 +1500,9 @@
     <string name="reminder_plan_day_title">"Jour %1$d de %2$s"</string>
     <string name="reminder_plan_progress">"%1$d jours sur %2$d faits. Reprenez là où vous vous êtes arrêté."</string>
     <string name="reminder_verse_text">"%1$s — %2$s"</string>
+    <string name="search_corrected_notice">"Résultats pour « %1$s »"</string>
     <string name="search_empty_body">"Essayez moins de mots ou une autre traduction."</string>
+    <string name="search_empty_did_you_mean">"Vouliez-vous dire « %1$s » ?"</string>
     <string name="search_empty_title">"Rien trouvé"</string>
     <string name="search_error_title">"La recherche n’a pas pu aboutir"</string>
     <string name="search_placeholder">"Mot, phrase ou référence…"</string>

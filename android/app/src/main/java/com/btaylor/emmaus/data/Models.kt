@@ -162,7 +162,15 @@ data class SearchHit(
     val verse: Int,
     val text: String,
     val snippet: String,
-    val score: Double
+    val score: Double,
+    /** Translation code this hit came from, for per-hit short labels. */
+    val translation: String = ""
+)
+
+/** Verse hits plus the spelling-corrected query when typo fallback ran. */
+data class SearchOutcome(
+    val hits: List<SearchHit>,
+    val correctedQuery: String? = null
 )
 
 data class DictionaryEntry(
