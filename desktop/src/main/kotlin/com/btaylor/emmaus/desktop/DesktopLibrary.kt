@@ -19,7 +19,7 @@ import java.time.Duration
  */
 object DesktopLibrary {
     const val DOWNLOAD_URL =
-        "https://github.com/helioryn/emmaus/releases/download/v1.3.0/bible.db"
+        "https://github.com/helioryn/emmaus/releases/download/v1.3.1/bible.db"
     const val FILE_NAME = "bible.db"
 
     /**
@@ -33,7 +33,7 @@ object DesktopLibrary {
      * this pin in the same change (see `docs/PACKS.md`, Release checklist).
      */
     const val BIBLE_DB_SHA256 =
-        "82707f125c3126463c412a01911247cb3fd52be4e6fbe4136c8524d302b99cd5"
+        "07dab549aec1490292bdadeeb1d3fa632a31a7406a1233ccba2f05e300530bb1"
     private val SHA256_PATTERN = Regex("^[0-9a-fA-F]{64}$")
     /** Hard cap for a library download; the compact core is about 312 MB. */
     const val MAX_LIBRARY_BYTES: Long = 512L * 1024 * 1024

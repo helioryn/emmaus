@@ -297,12 +297,12 @@ class DesktopLibraryTest {
     @Test
     fun officialLibraryUrlAndChecksumPinAreVersioned() {
         assertEquals(
-            "https://github.com/helioryn/emmaus/releases/download/v1.3.0/bible.db",
+            "https://github.com/helioryn/emmaus/releases/download/v1.3.1/bible.db",
             DesktopLibrary.DOWNLOAD_URL
         )
         assertFalse(DesktopLibrary.DOWNLOAD_URL.contains("/latest/"))
         assertEquals(
-            "82707f125c3126463c412a01911247cb3fd52be4e6fbe4136c8524d302b99cd5",
+            "07dab549aec1490292bdadeeb1d3fa632a31a7406a1233ccba2f05e300530bb1",
             DesktopLibrary.BIBLE_DB_SHA256
         )
         assertTrue(Regex("^[0-9a-f]{64}$").matches(DesktopLibrary.BIBLE_DB_SHA256))
