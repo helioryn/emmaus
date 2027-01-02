@@ -1,0 +1,263 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One CI run per ref: a new push cancels the superseded run instead of queueing
+# behind it — important now that the macOS job uses a single self-hosted Mac.
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS build
+    # Fork PRs never run on the self-hosted Mac: it is the signing machine and
+    # holds the Sparkle EdDSA key in its keychain, so only branches in this
+    # repository (including dependabot) and non-PR events (push, dispatch) may
+    # execute here. See SECURITY.md.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # Self-hosted Apple-silicon Mac: GitHub's macos-latest pool was cancelling
+    # arm64 jobs for capacity. Labels match the runner registered by the owner.
+    runs-on: [self-hosted, macOS, ARM64, emmaus-mac]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          swift --version
+          xcrun --sdk macosx --show-sdk-path
+
+      - name: Keep the Mac awake
+        run: |
+          # The runner is a desktop Mac, not a hosted VM: keep it from sleeping
+          # through the build/tests. macOS-only job, so caffeinate is available.
+          caffeinate -dimsu &
+
+      - name: Build
+        run: bash build_app.sh --no-db
+
+      - name: Unit tests
+        run: bash tools/test_swift.sh
+
+      - name: Verify the bundle
+        run: |
+          set -euo pipefail
+          test -x "dist/Emmaus-nodb.app/Contents/MacOS/Emmaus"
+          plutil -lint "dist/Emmaus-nodb.app/Contents/Info.plist"
+          # The DMG must run on both Apple Silicon and Intel Macs.
+          check_universal() {
+            local bin="$1" label="$2" archs
+            archs="$(lipo -archs "$bin")"
+            echo "$label: $archs"
+            case " $archs " in *" arm64 "*) ;; *)
+              echo "error: $label is missing the arm64 slice (lipo -archs: $archs)" >&2; return 1 ;;
+            esac
+            case " $archs " in *" x86_64 "*) ;; *)
+              echo "error: $label is missing the x86_64 slice (lipo -archs: $archs)" >&2; return 1 ;;
+            esac
+          }
+          check_universal "dist/Emmaus-nodb.app/Contents/MacOS/Emmaus" "Emmaus"
+          SPARKLE_BIN="dist/Emmaus-nodb.app/Contents/Frameworks/Sparkle.framework/Sparkle"
+          [ -e "$SPARKLE_BIN" ] || SPARKLE_BIN="dist/Emmaus-nodb.app/Contents/Frameworks/Sparkle.framework/Versions/Current/Sparkle"
+          if [ -e "$SPARKLE_BIN" ]; then check_universal "$SPARKLE_BIN" "Sparkle"; fi
+
+  android:
+    name: Android build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKM="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -1)"
+          if [ -z "$SDKM" ]; then
+            echo "sdkmanager not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          echo "$(dirname "$SDKM")" >> "$GITHUB_PATH"
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-37.1" "build-tools;37.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+
+      - name: Localization strings in sync
+        run: python3 ../tools/localization/export_strings.py --check
+
+      - name: Chapter guide extractor tests
+        run: python3 ../tools/test_chapter_guides.py
+
+      - name: Release database guard tests
+        run: python3 ../tools/test_release_db.py
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Build release bundle
+        run: ./gradlew :app:bundleRelease --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: emmaus-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  desktop:
+    name: Linux desktop build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+
+      - name: Install Linux packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm squashfs-tools cpio
+          sudo apt-get install -y libfuse2t64 || sudo apt-get install -y libfuse2
+
+      - name: Test and package
+        run: |
+          chmod +x gradlew package_linux.sh
+          ./package_linux.sh
+
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: emmaus-linux
+          path: |
+            dist/emmaus_*_amd64.deb
+            dist/emmaus_*_x86_64.rpm
+            dist/Emmaus-*-x86_64.AppImage
+            dist/emmaus_*_amd64.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Windows desktop build
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+
+      - name: Install WiX Toolset 3.14.1
+        shell: pwsh
+        run: |
+          $wixUrl = "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip"
+          # SHA-256 of wix314-binaries.zip, pinned so a tampered download fails
+          # before anything is extracted. Computed from the upstream asset.
+          $wixSha = "6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31"
+          $wixDir = Join-Path $env:RUNNER_TEMP "wix314"
+          $wixZip = Join-Path $env:RUNNER_TEMP "wix314.zip"
+          New-Item -ItemType Directory -Force -Path $wixDir | Out-Null
+          Invoke-WebRequest -Uri $wixUrl -OutFile $wixZip
+          $actual = (Get-FileHash -LiteralPath $wixZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $wixSha) {
+            throw "WiX Toolset 3.14.1 zip checksum mismatch: expected $wixSha, got $actual"
+          }
+          Expand-Archive -Path $wixZip -DestinationPath $wixDir -Force
+          if (-not (Test-Path (Join-Path $wixDir "candle.exe")) -or -not (Test-Path (Join-Path $wixDir "light.exe"))) {
+            throw "WiX Toolset 3.14.1 binaries were not extracted to $wixDir"
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value $wixDir
+          Add-Content -Path $env:GITHUB_ENV -Value "WIX=$wixDir"
+
+      - name: Check package_windows.ps1
+        shell: pwsh
+        run: |
+          $script = Join-Path (Get-Location) "package_windows.ps1"
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host $_ }
+            throw "package_windows.ps1 has $($errors.Count) parse error(s)"
+          }
+          # A mismatched -Version must fail before Gradle runs: cheap check that
+          # the script's version guard is wired up without a full build.
+          $rejected = $false
+          try { & $script -Version "0.0.0-ci-mismatch" } catch { $rejected = $true }
+          if (-not $rejected) {
+            throw "package_windows.ps1 accepted a -Version that does not match build.gradle.kts"
+          }
+          Write-Host "package_windows.ps1 parses and rejects a mismatched -Version."
+
+      - name: Unit tests
+        run: .\gradlew.bat test --no-daemon --console=plain
+
+      - name: Package MSI
+        run: .\gradlew.bat packageMsi --no-daemon --stacktrace
+
+      - name: Verify MSI output
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem -Path "build\compose\binaries\main\msi" -Filter "*.msi" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $msi) {
+            throw "No MSI was produced under build\compose\binaries\main\msi"
+          }
+          Write-Host "MSI: $($msi.FullName)"
+          Write-Host "Size: $($msi.Length) bytes"
+          $hash = Get-FileHash -LiteralPath $msi.FullName -Algorithm SHA256
+          Write-Host "SHA-256: $($hash.Hash.ToLowerInvariant())"
+
+      - name: Upload MSI
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: emmaus-windows
+          path: desktop/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14

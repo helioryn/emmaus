@@ -1,0 +1,44 @@
+name: Notify website of release
+
+# Tells helioryn/helioryn-web about a published Emmaus release. The website
+# workflow (emmaus-release-dispatch.yml) updates lib/emmaus.ts and opens a PR.
+# Requires the WEBSITE_DISPATCH_TOKEN secret: a fine-grained PAT for
+# helioryn/helioryn-web with Contents: read and write.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.0.3"
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release tag, for example v1.0.3"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.event.release.prerelease != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send release to helioryn-web
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TAG" ]; then
+            echo "No release tag found." >&2
+            exit 1
+          fi
+          gh api repos/helioryn/helioryn-web/dispatches \
+            -f event_type=emmaus-release \
+            -F client_payload[tag]="$TAG"
+          echo "Dispatched emmaus-release for $TAG."
