@@ -51,6 +51,12 @@ build of Emmaus, or a fork, you must preserve the attributions listed here.
 | HAW | Hawaiian Bible (1868) | eBible.org (`haw1868`) |
 | HAT | Haitian Creole Bible (1985) | eBible.org (`hat`) |
 | PES | Old Persian Version (1895) | eBible.org (`pesOPV`) |
+| HEB2 | Modern Hebrew Bible | eBible.org (`heb`) |
+| HRV | Croatian Bible (Šarić) | eBible.org (`hrv`) |
+| DIO | Diodati 1885 | eBible.org (`ita1885`) |
+| SBL | Biblia Libre Latinoamericano | eBible.org (`spabll`) |
+| FOB | French Ostervald 1996 | eBible.org (`fra_fob`) |
+| ASVB | American Standard Version Byzantine Text | eBible.org (`engasvbt`) |
 
 eBible.org distributes these texts with a per-translation license statement in
 `translations.csv`; each one above is marked there as public domain. The importer
@@ -82,6 +88,56 @@ sources in the 1.3.0 fix pass. eBible.org's translation detail pages identify
 Bridge Connectivity Solutions as the copyright holder and CC BY-SA 4.0 as the
 licence. Their required notices are stored in the translation catalogue and
 each generated pack's metadata/manifest.
+
+### More openly licensed full Bibles (added T-20261230-003)
+
+Twenty-one more full-Bible texts from eBible.org USFM, verified against
+`translations.csv` on 2027-01-01 (full Protestant canon with 39 OT + 27 NT
+books, `Redistributable=True`, no non-commercial term). Licence and copyright
+match each eBible.org details page; the notice below is stored in the
+translation catalogue, each pack's meta/manifest, and the About/attribution
+text.
+
+| Code | Translation | eBible id | License |
+|---|---|---|---|
+| BNC | Bengali Open Contemporary Version | `benobcv` | CC BY-SA 4.0 |
+| TEO | Telugu Open Contemporary Version | `telotsa` | CC BY-SA 4.0 |
+| MAO | Marathi Open Contemporary Version | `marc` | CC BY-SA 4.0 |
+| KNO | Kannada Open Contemporary Version | `kanokcv` | CC BY-SA 4.0 |
+| URD | Urdu Indian Revised Version (IRV) | `urd` | CC BY-SA 4.0 |
+| NPI | Nepali Unlocked Literal Bible | `npiulb` | CC BY-SA 4.0 |
+| CCBS / CCBT | Chinese Contemporary Bible (simplified / traditional) | `cmncbs` / `cmncbt` | CC BY-SA 4.0 |
+| TGL | Tagalog Unlocked Literal Bible | `tglulb` | CC BY-SA 4.0 |
+| CEB | Cebuano Unlocked Literal Bible | `cebulb` | CC BY-SA 4.0 |
+| SWA | Swahili Open Contemporary Version (Neno) | `swhonen` | CC BY-SA 4.0 |
+| HAU | Hausa Common Language Bible | `hausa` | CC BY-SA 4.0 |
+| YOR | Yoruba Open Contemporary Bible | `yor` | CC BY-SA 4.0 |
+| IBO | Igbo Open Contemporary Bible | `ibo` | CC BY-SA 4.0 |
+| SHO | Shona Common Language Bible 2017 | `sna` | CC BY-SA 4.0 |
+| SLT | Schlachter Bible 1951 | `deu1951` | CC BY 4.0 |
+| ULB | Unlocked Literal Bible | `engULB` | CC BY-SA 4.0 |
+| ZUL | Contemporary Zulu Bible 2024 | `zul` | CC BY-ND 4.0 |
+| POL | Polish UBG Bible | `polubg` | CC BY-ND 4.0 |
+
+Attribution strings (by copyright holder):
+
+- © 2022 Biblica, Inc., CC BY-SA 4.0 — `benobcv`; © 1976, 1990, 2022, 2024
+  Biblica, Inc. — `telotsa`; © 1978, 1982, 2008, 2022, 2024 Biblica, Inc. —
+  `marc`; © 1999, 2020, 2022 Biblica, Inc. — `kanokcv`; © 1984, 1989, 2009,
+  2015 Biblica, Inc. — `swhonen`; © 2009, 2020 Biblica, Inc. — `hausa`;
+  © 2009, 2017 Biblica, Inc. — `yor`; © 2020 Biblica, Inc. — `ibo`;
+  © 2005, 2018 Biblica, Inc. — `sna`; © 1979, 2005, 2007, 2011, 2022 Biblica,
+  Inc. — `cmncbs`; © 1979, 2005, 2007, 2012, 2023 Biblica, Inc. — `cmncbt`.
+- © 2019 Bridge Connectivity Solutions Pvt. Ltd. — `urd`.
+- © 2018 / 2019 Door43 World Missions Community — `tglulb`, `cebulb`,
+  `npiulb`, `engULB`.
+- © 2024 City Bible Foundation (CC BY-ND 4.0) — `zul`.
+- © 2018 Fundacja Wrota Nadziei (CC BY-ND 4.0) — `polubg`.
+- © 1951 Genfer Bibelgesellschaft / Geneva Bible Society (CC BY 4.0) —
+  `deu1951`.
+
+CC BY-ND texts (`zul`, `polubg`) are imported verbatim — only USFM markup is
+converted, never the wording or punctuation.
 
 The Turkish translation is imported directly from eBible.org's VPL text
 (`turytc_vpl.txt`) with no changes to the verse wording or punctuation, and is
@@ -115,14 +171,18 @@ each work's licence and is checked before a work is added.
 | `lightfoot` | John Lightfoot's Commentary | John Lightfoot (1602–1675) | A Commentary on the New Testament from the Talmud and Hebraica (Latin 1658–1674; English translation 1859) | Public domain (author d. 1675; translation pre-1929; CrossWire module licence: Public Domain) | `https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Lightfoot` (transcribed from philologos.org); Free Use Bible API `lightfoot` | John Lightfoot, A Commentary on the New Testament from the Talmud and Hebraica (English translation 1859), public domain. |
 | `scofield` | Scofield Reference Notes | C. I. Scofield (1843–1921) | 1917 edition | Public domain (CrossWire module licence: Public Domain) | `https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Scofield`; Free Use Bible API `scofield` | C. I. Scofield, Scofield Reference Notes (1917 edition), public domain. |
 | `tyndale` | Tyndale Open Study Notes | Tyndale House Publishers | © 2022 | **CC BY-SA 4.0** — attribution and share-alike required | `https://tyndaleopenresources.com/`; `https://creativecommons.org/licenses/by-sa/4.0/`; Free Use Bible API `tyndale` (format converted to JSON with no wording changes) | Tyndale Open Study Notes, Copyright © 2022 by Tyndale House Publishers, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source: https://tyndaleopenresources.com/. Format converted to JSON by the Free Use Bible API without wording changes. |
+| `adam-clarke` | Adam Clarke's Commentary | Adam Clarke (c. 1760/1762–1832) | Commentary and Critical Notes on the Bible, 1810–1826 | Public domain (author d. 1832; CrossWire `Clarke` module licence: Public Domain) | `https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Clarke`; Free Use Bible API `adam-clarke` | Adam Clarke, Commentary and Critical Notes on the Bible (1810–1826), public domain. |
+| `keil-delitzsch` | Keil & Delitzsch Commentary on the Old Testament | C. F. Keil (d. 1888), F. Delitzsch (d. 1890) | 19th-century English translation (OT only) | Public domain (authors pre-1929; CC Public Domain Mark 1.0 on API metadata) | `https://creativecommons.org/publicdomain/mark/1.0/`; Free Use Bible API `keil-delitzsch` | C. F. Keil and F. Delitzsch, Commentary on the Old Testament (English translation, 19th century), public domain. |
+| `barnes` | Barnes' Notes on the New Testament | Albert Barnes (1798–1870) | Notes, Explanatory and Practical, on the New Testament, 19th c. (NT only) | Public domain (author d. 1870; CrossWire `Barnes` module licence: Public Domain) | `https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Barnes`; Free Use Bible API `barnes` | Albert Barnes, Notes, Explanatory and Practical, on the New Testament (19th century), public domain. |
 
 Notes:
 
-- `john-gill` and `lightfoot` were added in December 2026 (T-20261222-128).
-  `adam-clarke` (Adam Clarke, 1760/1762–1832, *Commentary and Critical Notes on
-  the Bible*, 1810–1826; CrossWire `Clarke` module marked Public Domain) is
-  verified but held back for a future commentary study pack because its 18 MB
-  of text would grow the bundled library further.
+- `john-gill` and `lightfoot` were added in December 2026 (T-20261222-128);
+  `adam-clarke`, `keil-delitzsch` and `barnes` were added in January 2027
+  (T-20261230-003). `john-calvin` is verified public domain but its longest
+  entry (93,022 chars) exceeds the importer's 60,000-char segmenting cap, so
+  it stays deferred until entries are split at paragraph boundaries on import
+  (see `docs/commentary-expansion.md`).
 - The Lightfoot work is John Lightfoot (1602–1675), the Puritan divine, not
   J. B. Lightfoot's editions of the Apostolic Fathers. The Free Use Bible API
   data has no Matthew 28 or John 17 chapter for this work; those chapters have

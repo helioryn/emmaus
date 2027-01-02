@@ -62,14 +62,14 @@ fn draw_pack_card(mut v: ui.View<Msg>, s: State, pal: Palette, code: str, name: 
 
 pub fn draw_packs(mut v: ui.View<Msg>, s: State, pal: Palette) {
     v.text("pk-title", "Offline translations", h1(mut v, pal))
-    v.text("pk-sub", "The install ships KJV, BSB, Hebrew and Greek. The other 49 translations are free packs — download one or import a pack file; all work offline.", muted(mut v, pal, 13.5))
+    v.text("pk-sub", "The install ships KJV, BSB, Hebrew and Greek. The other 74 translations are free packs — download one or import a pack file; all work offline.", muted(mut v, pal, 13.5))
     // Summary
     let row_st = card(mut v, pal, 14.0)
     v.col("pk-summary", ui.Box { style: row_st, gap: 4.0 }) { mut v =>
         let inst = installed_count(s)
         let n_t = s.translations.len().to_i64()
         let hs = v.style(ui.Style.plain().with_font(ui.Font.sized(16.0, ui.FACE_SEMIBOLD)).with_color(pal.ink))
-        v.text("pk-sum", "${inst} of ${n_t} translations installed · 1.57 million verses in the full library · 249 MB core library", hs)
+        v.text("pk-sum", "${inst} of ${n_t} translations installed · 2.35 million verses in the full library · 312 MB core library", hs)
         v.text("pk-paths", "Library: ${s.db_path}  ·  Packs: ${s.packs_dir}", muted(mut v, pal, 11.5))
         v.row("pk-import", ui.Box { gap: 8.0, align: .Center }) { mut v =>
             v.field("pk-import-field", "Import a local pack file (path/to/CODE.db)…", s.packs.import_path, input_spec(mut v, pal, .Fixed(360.0))) { move t => .PackImportPath(t) }
@@ -91,10 +91,10 @@ pub fn draw_packs(mut v: ui.View<Msg>, s: State, pal: Palette) {
         }
     }
     // Free packs
-    v.text("pk-catalog-h", "Free translation packs (49)", h2(mut v, pal))
+    v.text("pk-catalog-h", "Free translation packs (74)", h2(mut v, pal))
     for i in 0..s.packs.catalog.len() {
         let e = s.packs.catalog[i]
         draw_pack_card(mut v, s, pal, e.code.clone(), e.name.clone(), e.lang.clone(), e.license.clone(), e.attribution.clone(), e.bytes, e.verses, 1000 + i)
     }
-    v.text("pk-footer", "Packs are fetched from the official 1.3.0 packs-v3 release and kept in your local Packs folder. Nothing else is sent anywhere.", muted(mut v, pal, 11.5))
+    v.text("pk-footer", "Packs are fetched from the official 1.3.0 packs-v4 release and kept in your local Packs folder. Nothing else is sent anywhere.", muted(mut v, pal, 11.5))
 }

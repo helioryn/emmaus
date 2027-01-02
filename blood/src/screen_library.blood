@@ -22,7 +22,7 @@ fn chapter_was_read(s: State, book: i64, chapter: i64) -> bool {
 
 fn draw_library(mut v: ui.View<Msg>, s: State, pal: Palette) {
     v.text("lib-title", "Library", h1(mut v, pal))
-    v.text("lib-sub", "The whole library lives on this device: 66 books, 53 translations, and the study desk.", muted(mut v, pal, 13.5))
+    v.text("lib-sub", "The whole library lives on this device: 66 books, 78 translations, and the study desk.", muted(mut v, pal, 13.5))
     v.row("lib-body", ui.Box { gap: 20.0, align: .Start }) { mut v =>
         // Book grid
         let grid_st = card(mut v, pal, 14.0)

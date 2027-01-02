@@ -9,6 +9,9 @@ fn work_author(id: str) -> str {
     if id == "matthew-henry" { return "Matthew Henry · 1662–1714 · Public domain" }
     if id == "scofield" { return "C. I. Scofield · 1843–1921 · Public domain" }
     if id == "tyndale" { return "Tyndale House · CC BY-SA 4.0" }
+    if id == "adam-clarke" { return "Adam Clarke · c. 1762–1832 · Public domain" }
+    if id == "keil-delitzsch" { return "Keil & Delitzsch · 19th century · Public domain" }
+    if id == "barnes" { return "Albert Barnes · 1798–1870 · Public domain" }
     id.clone()
 }
 
@@ -20,6 +23,9 @@ fn work_blurb(id: str) -> str {
     if id == "matthew-henry" { return "Devotional exposition and practical observations on the whole Bible." }
     if id == "scofield" { return "Reference notes and book introductions from the 1917 edition." }
     if id == "tyndale" { return "Open study notes with context, keywords and cross-references." }
+    if id == "adam-clarke" { return "Commentary and critical notes on the whole Bible by a Methodist scholar." }
+    if id == "keil-delitzsch" { return "Scholarly verse commentary on the Old Testament." }
+    if id == "barnes" { return "Explanatory and practical notes on the New Testament." }
     "Bundled commentary."
 }
 
@@ -31,6 +37,9 @@ fn work_section(id: str) -> str {
     if id == "matthew-henry" { return "DEVOTIONAL" }
     if id == "scofield" { return "REFERENCE" }
     if id == "tyndale" { return "MODERN" }
+    if id == "adam-clarke" { return "18TH–19TH CENTURY" }
+    if id == "keil-delitzsch" { return "19TH CENTURY" }
+    if id == "barnes" { return "19TH CENTURY" }
     id.clone()
 }
 

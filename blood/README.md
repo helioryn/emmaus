@@ -52,8 +52,8 @@ It is a full desktop port of the 1.3.0 surfaces, drawn with Blood's native
 - **Dictionary / Topics / Word study** — Easton, Smith and Hitchcock
   dictionaries, Nave's Topical Bible, and the Strong's lexicon with every
   occurrence.
-- **Offline translations** — 4 bundled + 49 free packs from the 1.3.0
-  `packs-v3` catalogue with SHA-256 verification, local `CODE.db` import, and
+- **Offline translations** — 4 bundled + 74 free packs from the 1.3.0
+  `packs-v4` catalogue with SHA-256 verification, local `CODE.db` import, and
   pack removal. Translation reads route through the installed pack files.
 - **Sermons / Sermon notes** — a sermon outline desk (context, observation,
   interpretation, fallen condition, Christ connection, audience, response and

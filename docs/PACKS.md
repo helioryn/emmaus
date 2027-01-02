@@ -3,7 +3,7 @@
 Status: **splitter and macOS, Android and Linux desktop runtimes landed.** The
 apps open the core plus any packs in their packs folder, import them from
 Settings and route every translation-specific read. Shipping builds bundle the
-four bundled texts and fetch the rest from the `packs-v3` release.
+four bundled texts and fetch the rest from the `packs-v4` release.
 
 ## Why
 
@@ -15,13 +15,13 @@ Measured on the current library (`python3 tools/build_packs.py`):
 
 | Piece | Size | Contents |
 |---|---|---|
-| `core.db` | **249 MiB** | Reference library + KJV, BSB, HEB, GRK |
-| 49 packs | **398 MiB** | One file per remaining translation; largest is 25 MiB |
-| Total | **647 MiB** | Same 1,569,914 verses as the full library; all hashes verified |
+| `core.db` | **312 MiB** | Reference library + KJV, BSB, HEB, GRK |
+| 74 packs | **558 MiB** | One file per remaining translation; largest is 25 MiB |
+| Total | **870 MiB** | Same 2,347,041 verses as the full library; all hashes verified |
 
-The core contains 93,349 verses for the four bundled translations, 84,813
+The core contains 93,349 verses for the four bundled translations, 119,810
 commentary rows, 6,100 chapter guides, and 90 book guides. The full local
-library contains 53 translation records and 1,569,914 verses.
+library contains 78 translation records and 2,347,041 verses.
 
 Making commentary a separate **study pack** would take the core to roughly
 135 MB. That is a product choice, not a technical one.
@@ -106,21 +106,21 @@ The 1.3.0 pack catalog is built locally and configured for these GitHub Release
 asset URLs:
 
 ```
-https://github.com/helioryn/emmaus/releases/download/packs-v3/manifest.json
-https://github.com/helioryn/emmaus/releases/download/packs-v3/<CODE>.db
+https://github.com/helioryn/emmaus/releases/download/packs-v4/manifest.json
+https://github.com/helioryn/emmaus/releases/download/packs-v4/<CODE>.db
 ```
 
 The manifest records each pack's size, verse count, SHA-256, licence and
-attribution. The 49 translation packs total 417,124,352 bytes. The matching
-compact library is 261,496,832 bytes, SHA-256
-`82707f125c3126463c412a01911247cb3fd52be4e6fbe4136c8524d302b99cd5`.
+attribution. The 74 translation packs total 585,383,936 bytes. The matching
+compact library is 327,544,832 bytes, SHA-256
+`07dab549aec1490292bdadeeb1d3fa632a31a7406a1233ccba2f05e300530bb1`.
 These v1.3.0 assets have not been published. Until the owner approves a release,
-the configured `packs-v3` URLs will not resolve.
+the configured `packs-v4` URLs will not resolve.
 
 Forge-0 is the project's only CI system. Before any release, run
 `sh scripts/forge ci --full` on a machine with the required macOS, Android and
 desktop toolchains, then build the platform artifacts locally and review the
-checksums. After explicit owner approval, create the `packs-v3` prerelease and
+checksums. After explicit owner approval, create the `packs-v4` prerelease and
 upload `Resources/bible.db`, `dist/packs/manifest.json`, and all
 `dist/packs/<CODE>.db` files. Create the versioned app release and upload the
 approved platform builds and checksum file manually. Do not dispatch a GitHub
@@ -147,9 +147,12 @@ same change, before releasing:
    downloader fails closed if the asset changes unexpectedly.
 
 For v1.3.0 the pinned asset is configured as
-`releases/download/v1.3.0/bible.db`, 261,500,928 bytes, SHA-256
-`82707f125c3126463c412a01911247cb3fd52be4e6fbe4136c8524d302b99cd5`. The
-asset is not published yet; the pin must match the file uploaded by the owner.
+`releases/download/v1.3.0/bible.db`. The rebuilt library is 327,544,832 bytes,
+SHA-256
+`07dab549aec1490292bdadeeb1d3fa632a31a7406a1233ccba2f05e300530bb1`;
+`BIBLE_DB_SHA256` is pinned to this digest, and `DOWNLOAD_URL` stays on the
+v1.3.0 asset (owned by T-20261230-001). The asset is not published yet; the pin
+must match the file uploaded by the owner.
 
 The desktop tests assert the URL and pin shape; a stale pin makes first-run
 downloads fail with a checksum error instead of installing a different library.

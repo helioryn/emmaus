@@ -18,9 +18,9 @@ test "app palette has seven themes and aliases" {
     assert emmaus.app.highlight_name(4) == "Lilac"
 }
 
-test "app pack catalogue carries the 49 free packs" {
+test "app pack catalogue carries the 74 free packs" {
     let cat = emmaus.packs.catalog()
-    assert cat.len() == 49
+    assert cat.len() == 74
     assert cat[0].code == "WEB"
     assert cat[0].sha256.len() == 64
     let total: i64 = 0
@@ -29,7 +29,7 @@ test "app pack catalogue carries the 49 free packs" {
         assert p.sha256.len() == 64
         assert p.file.ends_with(".db")
     }
-    assert total == 417124352
+    assert total == 585383936
 }
 
 test "app date helpers round trip" {
@@ -79,7 +79,7 @@ test "app library reads chapters, search, study and guides" {
         let books = emmaus.lib.load_books(APP_TEST_DB)
         assert books.len() == 66
         let tr = emmaus.lib.load_translations(APP_TEST_DB, "/tmp/emmaus-no-packs")
-        assert tr.len() == 53
+        assert tr.len() == 78
         assert emmaus.lib.is_installed(tr.clone(), "BSB")
         assert emmaus.lib.is_installed(tr.clone(), "KJV")
         assert !emmaus.lib.is_installed(tr.clone(), "WEB")

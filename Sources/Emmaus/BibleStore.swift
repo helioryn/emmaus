@@ -391,6 +391,8 @@ final class BibleStore {
         "scofield": "Scofield Reference Notes",
         "john-gill": "John Gill",
         "adam-clarke": "Adam Clarke",
+        "keil-delitzsch": "Keil & Delitzsch",
+        "barnes": "Barnes' Notes",
         "lightfoot": "John Lightfoot",
     ]
 

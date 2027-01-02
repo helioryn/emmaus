@@ -26,8 +26,8 @@ It looks for the library in this order:
 6. `/usr/share/emmaus/bible.db` (Linux only)
 7. `Resources/bible.db`, `../Resources/bible.db`, or the Android asset
 
-The rebuilt `Resources/bible.db` is the 249 MiB compact core for v1.3.0. The
-`packs-v3` release carries this library, its manifest and the 49 translation
+The rebuilt `Resources/bible.db` is the 312 MiB compact core for v1.3.0. The
+`packs-v4` release carries this library, its manifest and the 74 translation
 packs. The installed
 `emmaus` command and the desktop launcher accept `--db=` too:
 
@@ -44,7 +44,7 @@ launch. Install Git LFS before cloning and run `git lfs pull`; packaging fails
 if the database is missing or the worktree only contains an LFS pointer. When
 no library is found in a development run, Emmaus opens a first-run screen
 instead of failing: it explains that the app needs the Bible library
-(`bible.db`, 249 MiB for v1.3.0; earlier releases were 204–227 MB), offers
+(`bible.db`, 312 MiB for v1.3.0; earlier releases were 204–227 MB), offers
 **Download** from the official versioned release
 (`https://github.com/helioryn/emmaus/releases/download/v1.3.0/bible.db`,
 verified against the pinned SHA-256 in `DesktopLibrary.BIBLE_DB_SHA256`) with
@@ -399,8 +399,8 @@ the same app with the Windows paths and the TTS difference noted above.
   invalid files leave existing data untouched. Unknown top-level keys from
   either file are kept verbatim, and secret-shaped settings are left out of
   exports. **Open data folder** opens the personal-data directory.
-- Translation packs: **Translations & packs** in the sidebar lists the 49 extra
-  translations (sizes from the `packs-v3` manifest), downloads them with
+- Translation packs: **Translations & packs** in the sidebar lists the 74 extra
+  translations (sizes from the `packs-v4` manifest), downloads them with
   SHA-256 verification and progress/cancel (or **Import file…** for a local
   `<CODE>.db`), lists installed packs with **Remove**, and routes reading,
   search and credits to the pack database. Uninstalled translations are marked

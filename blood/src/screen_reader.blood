@@ -411,6 +411,9 @@ pub fn work_title(id: str) -> str {
     if id == "matthew-henry" { return "Matthew Henry's Commentary" }
     if id == "scofield" { return "Scofield Reference Notes" }
     if id == "tyndale" { return "Tyndale Open Study Notes" }
+    if id == "adam-clarke" { return "Adam Clarke's Commentary" }
+    if id == "keil-delitzsch" { return "Keil & Delitzsch Commentary" }
+    if id == "barnes" { return "Barnes' Notes" }
     id.clone()
 }
 

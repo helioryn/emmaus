@@ -78,7 +78,7 @@ pub fn draw_about(mut v: ui.View<Msg>, s: State, pal: Palette) {
         v.text("ab-name", "Emmaus", h)
         v.text("ab-tag", "Scripture, opened.", v.style(ui.Style.plain().with_font(ui.Font.sized(14.0, ui.FACE_SEMIBOLD)).with_color(pal.accent)))
         let bt = body(mut v, pal, 14.0)
-        v.text("ab-body", "A free, offline-first study Bible: 53 translations, the original languages, 344,000 cross-references, commentary, guides, plans, notes and a study desk — all on your own device. No account, no ads, no subscription, no telemetry.", bt)
+        v.text("ab-body", "A free, offline-first study Bible: 78 translations, the original languages, 344,000 cross-references, commentary, guides, plans, notes and a study desk — all on your own device. No account, no ads, no subscription, no telemetry.", bt)
         v.text("ab-body2", "This build is the Blood-language port of the 1.3.0 desktop release. It uses the same bible.db library, the same user.db schema and the same seven themes as the macOS, Android and Linux apps, drawn natively with Blood's ui package.", bt)
     }
     let p = card(mut v, pal, 18.0)
@@ -115,7 +115,7 @@ pub fn draw_feature_guide(mut v: ui.View<Msg>, s: State, pal: Palette) {
         ("Journey", "Seven curated paths through Scripture. Mark each stop visited and open the passage; progress is stored per path."),
         ("Chapter guides", "Chapter-by-chapter outlines, questions and Christ connections from public-domain sources with attribution."),
         ("Dictionary and Topics", "Easton, Smith and Hitchcock dictionaries, Nave's Topical Bible, and the Strong's lexicon with every occurrence."),
-        ("Offline translations", "The install bundles KJV, BSB, Hebrew and Greek. Download any of the 49 free packs (SHA-256 verified) or import a local CODE.db file; remove packs you no longer need."),
+        ("Offline translations", "The install bundles KJV, BSB, Hebrew and Greek. Download any of the 74 free packs (SHA-256 verified) or import a local CODE.db file; remove packs you no longer need."),
         ("Sermons and sermon notes", "An outline desk (context, observation, interpretation, fallen condition, Christ connection, audience, response) and a during-service notes pad."),
         ("Settings", "Seven shared themes, reader type size, library summary, local file paths and exports."),
     ]

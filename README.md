@@ -5,14 +5,14 @@
 **Scripture, opened.**
 
 A free, offline-first study Bible for macOS and Android, with Linux and early
-Windows previews. 53 translations, the original languages,
+Windows previews. 78 translations, the original languages,
 344,000 cross-references, and a real study desk — on your own device. No
 account. No ads. No subscription.
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
 [![CI: Forge-0 (local)](https://img.shields.io/badge/CI-Forge--0%20(local)-blue.svg)](CONTRIBUTING.md#tests)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Android%208%2B%20%7C%20Linux%20preview%20%7C%20Windows%20preview-lightgrey.svg)](#download)
-[![Bibles](https://img.shields.io/badge/offline%20Bibles-53-8a6d3b.svg)](#the-library)
+[![Bibles](https://img.shields.io/badge/offline%20Bibles-78-8a6d3b.svg)](#the-library)
 [![Status](https://img.shields.io/badge/status-beta-orange.svg)](#project-status)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -53,25 +53,27 @@ tracking, paywalls, or a required account will be declined — see
 
 ## The library
 
-**53 offline translations, 1.57 million verses.** All public domain or openly
-licensed. Four ship with the install; the other 49 are one-click packs, and all
+**78 offline translations, 2.35 million verses.** All public domain or openly
+licensed. Four ship with the install; the other 74 are one-click packs, and all
 of them are searchable once installed. The 1.3.0 pack set is built and awaits
 owner-approved publication.
 
 | | |
 |---|---|
-| **English (13)** | KJV with Strong's and red letters, BSB, WEB, ASV, YLT, BBE, Darby, Douay-Rheims, Geneva 1599, Majority Standard, Revised Version 1885, Webster, World Messianic |
-| **Original languages (6)** | Hebrew (Westminster Leningrad Codex), Greek New Testament, Textus Receptus, Byzantine Textform, Clementine Vulgate, Arabic Van Dyck |
-| **Chinese** | Union Version, simplified and traditional |
-| **Spanish · French · German · Portuguese · Italian** | Reina Valera 1909, Louis Segond 1910, Luther 1912, World Portuguese, Riveduta 1927 |
-| **Russian · Ukrainian · Serbian · Czech · Romanian · Dutch** | Synodal, Kulish, Daničić-Karadžić 1868, Kralická 1613, 1924, 1917 |
-| **Korean · Japanese · Vietnamese · Thai · Burmese · Persian** | 1910, Freedom Bible, 1923, Freedom Bible, Common Language, Old Persian Version |
+| **English (15)** | KJV with Strong's and red letters, BSB, WEB, ASV, YLT, BBE, Darby, Douay-Rheims, Geneva 1599, Majority Standard, Revised Version 1885, Webster, World Messianic, Unlocked Literal, ASV Byzantine |
+| **Original languages (6)** | Hebrew (Westminster Leningrad Codex), Modern Hebrew, Greek New Testament, Textus Receptus, Byzantine Textform, Clementine Vulgate |
+| **Arabic · Persian** | Arabic Van Dyck, Old Persian Version |
+| **Chinese** | Union Version (simplified and traditional), Contemporary Bible (simplified and traditional) |
+| **Spanish · French · German · Portuguese · Italian** | Reina Valera 1909, Biblia Libre Latinoamericano, Louis Segond 1910, Ostervald 1996, Luther 1912, Schlachter 1951, World Portuguese, Riveduta 1927, Diodati 1885 |
+| **Russian · Ukrainian · Serbian · Czech · Croatian · Romanian · Dutch · Polish** | Synodal, Kulish, Daničić-Karadžić 1868, Kralická 1613, Šarić, 1924, 1917, UBG |
+| **Korean · Japanese · Vietnamese · Thai · Burmese** | 1910, Freedom Bible, 1923, Freedom Bible, Common Language |
 | **Turkish** | Yorumsuz Türkçe Çeviri (YTC), CC BY-ND 4.0, © 2023-2025 İsmail Serinken and eBible.org |
 | **Esperanto · Hawaiian · Haitian Creole** | 1926, 1868, 1985 |
-| **Indian Revised Versions** | Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Oriya, Punjabi, Tamil and Telugu |
+| **Indian Revised / Open versions** | Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Oriya, Punjabi, Tamil, Telugu, Urdu, Nepali |
+| **Southeast Asian · African** | Tagalog, Cebuano, Swahili, Hausa, Yoruba, Igbo, Zulu, Shona |
 
 The install ships four translations (KJV with Strong's, BSB, Hebrew WLC and Greek
-New Testament) plus the full study library. The other 49 translations are free,
+New Testament) plus the full study library. The other 74 translations are free,
 one-click packs: download only the ones you want, and they work offline like the
 rest. Nothing copyrighted is shipped in the app; packs keep their own licence
 and attribution.
@@ -84,7 +86,7 @@ and attribution.
 | **Word study** — Strong's, BDB-style Hebrew, Abbott-Smith/LSJ Greek | **Five highlight colours** and bookmarks | **Streaks and progress** across every plan |
 | **Every occurrence** — concordance for each Strong's number | **Markdown export** of everything you've written | **Full-text search** — phrase, prefix, and reference |
 | **344,000 cross-references** ranked by votes | **Translation compare** — read a verse in every version at once | **⌘K** — jump to any reference instantly |
-| **Commentary** — Matthew Henry, Jamieson-Fausset-Brown, Geneva, John Gill, John Lightfoot, Scofield, Tyndale Open Study Notes | | **Pronunciation** — text-to-speech for Hebrew, Greek, Latin, and Arabic |
+| **Commentary** — Matthew Henry, Jamieson-Fausset-Brown, Geneva, John Gill, John Lightfoot, Adam Clarke, Keil & Delitzsch, Barnes, Scofield, Tyndale Open Study Notes | | **Pronunciation** — text-to-speech for Hebrew, Greek, Latin, and Arabic |
 | **Reference** — Easton, Smith, Hitchcock, Nave's Topical Bible | | |
 
 ## Screenshots
@@ -217,8 +219,8 @@ full workflow, schema rules, glossary/tone and what is still hardcoded.
 
 | | |
 |---|---|
-| **macOS** | Beta 1.3.0. Reader, study desk, word study, notes, plans with reminders, 53 translations, Journey v2, reading-position memory, chapter guides, search, packs, TTS, sermon desk, Sparkle updates. |
-| **Android** | Beta 1.3.0. Reader, study sheet, word study, notes, plans with reminders, 53 translations, Journey v2, reading-position memory, chapter guides, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
+| **macOS** | Beta 1.3.0. Reader, study desk, word study, notes, plans with reminders, 78 translations, Journey v2, reading-position memory, chapter guides, search, packs, TTS, sermon desk, Sparkle updates. |
+| **Android** | Beta 1.3.0. Reader, study sheet, word study, notes, plans with reminders, 78 translations, Journey v2, reading-position memory, chapter guides, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
 | **Linux** | Preview 1.3.0. Compose Multiplatform desktop app sharing the Android models and library: Home, Journey v2 and Follow, reader with resume reading, reading plans, study panel, whole-library search with scopes, dictionary and topics, translation packs, notes, highlights, bookmarks and Notebook, sermon desk, Markdown/PDF exports, JSON backup/import, share cards, read-aloud/TTS, Settings/About and a welcome tour. Packages include the 249 MB core library. Manual screen-reader check pending. |
 | **Windows** | Preview 1.3.0 (early, unsigned). `Emmaus-1.3.0.msi` is attached to the 1.3.0 release: the shared Compose desktop app with reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings. Per-machine MSI install (`C:\Program Files\Emmaus`) with app data in `%LOCALAPPDATA%\Emmaus`; the 249 MB library is bundled. Read-aloud/TTS is not available yet and there is no in-app update install. Unsigned, so SmartScreen warns. Installs and launches on Windows 10/11; expect early rough edges. |
 | **iOS** | No iOS version, and none planned. An unsigned app cannot install on a real iPhone, and Emmaus is never store-signed. |
@@ -235,11 +237,11 @@ useful, not ceremonial.
 - [x] Linux packages: `.deb`, `.rpm`, AppImage and tarball
 - [x] Linux parity: red letters, verse share cards and Journey mark cards join Settings/About, Home cards, reading plans, the sermon desk, notes/handout exports, JSON backup/import, read-aloud/TTS, update check and welcome tour on `main` for the next release (release is a separate owner decision)
 - [x] Signed Android sideload with in-app updates
-- [x] Full-text search across all 53 translations on macOS
+- [x] Full-text search across all 78 translations on macOS
 - [ ] Opt-in, end-to-end encrypted sync between desktop and mobile (notes, highlights, bookmarks) — never a required account.
 - [ ] VoiceOver and TalkBack pass
-- [x] Shrink the install: a compact 249 MiB core plus 49 on-demand translation packs
-- [ ] More public-domain translations, as licenses allow
+- [x] Shrink the install: a compact 312 MiB core plus 74 on-demand translation packs
+- [x] More public-domain translations, as licenses allow
 
 Have a look at the [open issues](../../issues) — anything labelled
 `good first issue` is scoped to be finishable in an evening.

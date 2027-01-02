@@ -10,14 +10,14 @@ Emmaus — Offline Study Bible
 
 ## Short description (80 characters)
 
-53 offline Bibles, Hebrew and Greek word study, notes. No account, no ads.
+78 offline Bibles, Hebrew and Greek word study, notes. No account, no ads.
 
 ## Full description
 
 Emmaus is a study Bible that works without a connection.
 
-**The library is included.** 53 public-domain and openly licensed translations
-and 1.57 million verses live on the device: KJV with Strong's numbers and red
+**The library is included.** 78 public-domain and openly licensed translations
+and 2.35 million verses live on the device: KJV with Strong's numbers and red
 letters, BSB, WEB, ASV, YLT, Darby, Douay-Rheims, Geneva 1599, plus Hebrew,
 Greek, Latin, Arabic, Chinese, Spanish, French, German, Portuguese, Russian,
 Korean, Japanese, Turkish, Thai, Persian and more. Nothing is downloaded when
