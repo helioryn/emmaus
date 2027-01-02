@@ -28,7 +28,7 @@ object PackCatalog {
 
     /**
      * Hard caps for remote pack inputs. The largest published pack in
-     * packs-v4 (74 packs, ~660 MiB total; largest pack is 25 MiB), so 128 MiB
+     * packs-v4 (74 packs, 558 MiB total; largest pack is 25 MiB), so 128 MiB
      * leaves ample headroom while refusing a hostile or corrupted response that could fill
      * the device's disk or memory.
      */

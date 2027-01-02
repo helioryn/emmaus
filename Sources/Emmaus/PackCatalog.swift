@@ -45,7 +45,7 @@ enum PackCatalog {
     )!
 
     /// Hard caps for remote inputs. The largest pack in the packs-v4 build is
-    /// about 25 MiB (74 packs, ~660 MiB total), so 128 MiB leaves headroom
+    /// about 25 MiB (74 packs, 558 MiB total), so 128 MiB leaves headroom
     /// while stopping an abusive response from filling disk or memory.
     static let maxPackBytes: Int64 = 128 * 1024 * 1024
     static let maxManifestBytes: Int64 = 1024 * 1024

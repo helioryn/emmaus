@@ -302,7 +302,7 @@ class DesktopLibraryTest {
         )
         assertFalse(DesktopLibrary.DOWNLOAD_URL.contains("/latest/"))
         assertEquals(
-            "07dab549aec1490292bdadeeb1d3fa632a31a7406a1233ccba2f05e300530bb1",
+            "82707f125c3126463c412a01911247cb3fd52be4e6fbe4136c8524d302b99cd5",
             DesktopLibrary.BIBLE_DB_SHA256
         )
         assertTrue(Regex("^[0-9a-f]{64}$").matches(DesktopLibrary.BIBLE_DB_SHA256))
