@@ -187,7 +187,8 @@ object BibleSearchSql {
         raw: String,
         verses: List<PlainVerse>,
         scope: SearchScope,
-        limit: Int
+        limit: Int,
+        translation: String = ""
     ): List<SearchHit> {
         val needles = foldedNeedles(raw)
         if (needles.isEmpty() || limit <= 0) return emptyList()
@@ -201,7 +202,8 @@ object BibleSearchSql {
                     verse = verse.verse,
                     text = verse.text,
                     snippet = verse.text,
-                    score = 1.0
+                    score = 1.0,
+                    translation = translation
                 )
                 if (out.size >= limit) break
             }

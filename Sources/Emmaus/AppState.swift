@@ -144,6 +144,8 @@ final class AppState: ObservableObject {
     @Published private(set) var parallelVerses: [Int: String] = [:]
     @Published var searchScope: SearchScope = .all
     @Published var searchResults: [SearchHit] = []
+    /// The spelling-corrected query that produced [searchResults], if any.
+    @Published var searchCorrectedQuery: String?
     /// Set when the last search failed in the database, as opposed to finding nothing.
     @Published var searchError: String?
     @Published var noteHits: [Note] = []
@@ -763,6 +765,7 @@ final class AppState: ObservableObject {
     /// Drops the last result set without touching the query text.
     private func clearSearchOutcome() {
         searchResults = []
+        searchCorrectedQuery = nil
         noteHits = []
         commentaryHits = []
         dictionaryHits = []
@@ -812,6 +815,7 @@ final class AppState: ObservableObject {
             DispatchQueue.main.async {
                 guard self.searchToken == token else { return }
                 self.searchResults = outcome.hits
+                self.searchCorrectedQuery = outcome.correctedQuery
                 self.searchError = outcome.error
                 self.noteHits = Array(self.user.allNotes.filter {
                     $0.body.localizedCaseInsensitiveContains(q)

@@ -301,6 +301,79 @@ final class SearchParityTests: XCTestCase {
         XCTAssertEqual(limited.count, 2)
     }
 
+    // MARK: - Typo-tolerant fallback
+
+    func testTypoSearchFallsBackToCorrectedQueryAndHighlights() throws {
+        let store = try makeFixture().store
+
+        let outcome = store.searchReportingErrors("begining", translation: "KJV")
+        XCTAssertNil(outcome.error)
+        XCTAssertEqual(outcome.correctedQuery, "beginning")
+        XCTAssertEqual(
+            outcome.hits.map { "\($0.book):\($0.chapter):\($0.verse)" },
+            ["1:1:1"]
+        )
+        let hit = try XCTUnwrap(outcome.hits.first)
+        XCTAssertEqual(hit.translation, "KJV")
+        XCTAssertTrue(hit.snippet.contains("⟦beginning⟧"))
+
+        // A valid word is not rewritten and reports no correction.
+        let exact = store.searchReportingErrors("beginning", translation: "KJV")
+        XCTAssertNil(exact.correctedQuery)
+        XCTAssertEqual(exact.hits.map { "\($0.book):\($0.chapter):\($0.verse)" }, ["1:1:1"])
+    }
+
+    func testMultiWordTypoAndUnindexedLiteralTypoAreCorrected() throws {
+        let store = try makeFixture().store
+
+        let multi = store.searchReportingErrors("beginning creatd", translation: "KJV")
+        XCTAssertEqual(multi.correctedQuery, "beginning created")
+        XCTAssertEqual(
+            multi.hits.map { "\($0.book):\($0.chapter):\($0.verse)" },
+            ["1:1:1"]
+        )
+        XCTAssertTrue(multi.hits.first?.snippet.contains("⟦") ?? false)
+
+        // LUT has no FTS rows, so this exercises the literal fallback.
+        let literal = store.searchReportingErrors("discountt", translation: "LUT")
+        XCTAssertEqual(literal.correctedQuery, "discount")
+        XCTAssertEqual(literal.hits.map(\.verse), [17, 18])
+        XCTAssertTrue(literal.hits.allSatisfy { $0.snippet.contains("⟦discount⟧") })
+    }
+
+    func testPhrasesStrongsAndReferencesStayUncorrected() throws {
+        let store = try makeFixture().store
+
+        XCTAssertNil(store.searchReportingErrors("\"in the begining\"", translation: "KJV").correctedQuery)
+        XCTAssertNil(store.searchReportingErrors("G26", translation: "KJV").correctedQuery)
+        XCTAssertNil(store.searchReportingErrors("John 3:16", translation: "KJV").correctedQuery)
+    }
+
+    func testAppStatePublishesCorrectedQueryForTypoSearches() async throws {
+        let fixture = try makeFixture()
+        let app = makeApp(fixture)
+        app.searchTranslation = "KJV"
+
+        app.searchQuery = "begining"
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertTrue(app.hasSearched)
+        XCTAssertEqual(app.searchCorrectedQuery, "beginning")
+        XCTAssertEqual(
+            app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" },
+            ["1:1:1"]
+        )
+
+        app.searchQuery = "beginning"
+        app.runSearch()
+        await waitForSearch(app)
+        XCTAssertNil(app.searchCorrectedQuery)
+        XCTAssertEqual(
+            app.searchResults.map { "\($0.book):\($0.chapter):\($0.verse)" },
+            ["1:1:1"]
+        )
+    }
+
     // MARK: - Book scope, FTS ranking and OR semantics
 
     func testBookScopeKeepsFtsRankingAndOrSemantics() throws {

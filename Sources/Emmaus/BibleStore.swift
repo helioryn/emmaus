@@ -737,25 +737,83 @@ final class BibleStore {
     /// Guards `indexedTranslations`; searches can arrive from a background task.
     private let indexLock = NSLock()
 
+    /// Folded word counts per translation, built once and reused for typo correction.
+    private var vocabularies: [String: [String: Int]] = [:]
+    private let vocabularyLock = NSLock()
+
+    struct SearchOutcome {
+        let hits: [SearchHit]
+        let error: String?
+        let correctedQuery: String?
+    }
+
     /// Like `search`, but a database failure is returned instead of looking like "no results".
+    /// A typo-corrected fallback also reports the query it actually searched.
     func searchReportingErrors(
         _ raw: String,
         translation: String,
         scope: SearchScope = .all,
         limit: Int = 200
-    ) -> (hits: [SearchHit], error: String?) {
+    ) -> SearchOutcome {
         let store = store(for: translation)
         store.clearError()
-        let hits = search(raw, translation: translation, scope: scope, limit: limit)
-        let failure = hits.isEmpty ? store.lastError : nil
-        return (hits, failure)
+        let outcome = performSearch(raw, translation: translation, scope: scope, limit: limit, store: store)
+        let failure = outcome.hits.isEmpty ? store.lastError : nil
+        return SearchOutcome(hits: outcome.hits, error: failure, correctedQuery: outcome.correctedQuery)
     }
 
     func search(_ raw: String, translation: String, scope: SearchScope = .all, limit: Int = 200) -> [SearchHit] {
-        let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty, limit > 0 else { return [] }
-
         let store = store(for: translation)
+        return performSearch(raw, translation: translation, scope: scope, limit: limit, store: store).hits
+    }
+
+    /// Exact/prefix search first; when it finds nothing, retries plain words
+    /// with the closest vocabulary spelling and reports the corrected query.
+    private func performSearch(
+        _ raw: String,
+        translation: String,
+        scope: SearchScope,
+        limit: Int,
+        store: Database
+    ) -> (hits: [SearchHit], correctedQuery: String?) {
+        let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty, limit > 0 else { return ([], nil) }
+        let exact = searchExact(query, translation: translation, scope: scope, limit: limit, store: store)
+        if !exact.isEmpty { return (exact, nil) }
+        guard let corrected = correctedQuery(query, translation: translation, in: store) else {
+            return ([], nil)
+        }
+        let hits = searchExact(corrected, translation: translation, scope: scope, limit: limit, store: store)
+        return (hits, corrected)
+    }
+
+    private func correctedQuery(_ query: String, translation: String, in store: Database) -> String? {
+        SearchCorrection.correctedQuery(query, vocabulary: vocabulary(translation, in: store))
+    }
+
+    private func vocabulary(_ code: String, in store: Database) -> [String: Int] {
+        vocabularyLock.lock()
+        if let cached = vocabularies[code] {
+            vocabularyLock.unlock()
+            return cached
+        }
+        vocabularyLock.unlock()
+        let texts = store.rows("SELECT text FROM verses WHERE translation = ?", [code])
+            .compactMap { $0["text"] as? String }
+        let built = SearchCorrection.buildVocabulary(texts)
+        vocabularyLock.lock()
+        vocabularies[code] = built
+        vocabularyLock.unlock()
+        return built
+    }
+
+    private func searchExact(
+        _ query: String,
+        translation: String,
+        scope: SearchScope,
+        limit: Int,
+        store: Database
+    ) -> [SearchHit] {
         let indexed = isIndexed(translation, in: store)
         if usesDiacritics(translation) {
             // Accent-insensitive matching is a superset of a literal scan:

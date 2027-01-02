@@ -120,6 +120,16 @@ fun SearchScreen(vm: AppViewModel) {
                     ) { apply(SearchScope(SearchScopeKind.BOOK, book.id)) }
                 }
             }
+            if (vm.hasSearched && !vm.searching && vm.searchCorrectedQuery != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.search_corrected_notice, vm.searchCorrectedQuery!!),
+                    color = c.accent,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
 
         when {
@@ -148,6 +158,16 @@ fun SearchScreen(vm: AppViewModel) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.search_empty_title), color = c.ink, fontFamily = ReadingFont, fontSize = 20.sp)
                     Text(stringResource(R.string.search_empty_body), color = c.muted, fontSize = 11.sp)
+                    vm.searchCorrectedQuery?.let { corrected ->
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            stringResource(R.string.search_empty_did_you_mean, corrected),
+                            color = c.accent,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
             vm.hasSearched -> LazyColumn(
@@ -307,7 +327,11 @@ private fun SearchResultRow(vm: AppViewModel, hit: SearchHit, onClick: () -> Uni
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.width(7.dp))
-                EmmausPill(vm.activeTranslation.short, filled = false)
+                val hitTranslation = hit.translation
+                    .takeIf { it.isNotBlank() }
+                    ?.let { vm.bible.translation(it)?.short ?: it }
+                    ?: vm.activeTranslation.short
+                EmmausPill(hitTranslation, filled = false)
             }
             Spacer(Modifier.height(3.dp))
             Text(

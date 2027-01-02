@@ -7,7 +7,9 @@ import com.btaylor.emmaus.data.CrossRef
 import com.btaylor.emmaus.data.DictionaryEntry
 import com.btaylor.emmaus.data.InterlinearWord
 import com.btaylor.emmaus.data.Occurrence
+import com.btaylor.emmaus.data.SearchCorrection
 import com.btaylor.emmaus.data.SearchHit
+import com.btaylor.emmaus.data.SearchOutcome
 import com.btaylor.emmaus.data.SearchQuery
 import com.btaylor.emmaus.data.SearchScope
 import com.btaylor.emmaus.data.SearchScopeKind
@@ -41,6 +43,8 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
     private val coreLock = Any()
     private val plainLock = Any()
     private val plainCorpora = HashMap<String, List<PlainVerse>>()
+    private val vocabLock = Any()
+    private val vocabularies = HashMap<String, Map<String, Int>>()
 
     private fun <T> withCore(block: (Connection) -> T): T =
         synchronized(coreLock) { block(connection) }
@@ -87,6 +91,7 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
     fun reloadPacks() {
         packs.reload()
         synchronized(plainLock) { plainCorpora.clear() }
+        synchronized(vocabLock) { vocabularies.clear() }
     }
 
     /** Loads the small core lookups once so startup can do it off the UI thread. */
@@ -215,6 +220,63 @@ class DesktopBible(path: String, val packs: DesktopPackStore = DesktopPackStore(
      * query runs under the T-050 core/pack locks.
      */
     fun search(
+        raw: String,
+        translation: String,
+        scope: SearchScope = SearchScope.All,
+        limit: Int = 200,
+        isActive: () -> Boolean = { true }
+    ): List<SearchHit> = searchWithOutcome(raw, translation, scope, limit, isActive).hits
+
+    /**
+     * Exact/prefix search first; when it finds nothing, retries plain words
+     * with the closest vocabulary spelling and reports the corrected query.
+     */
+    fun searchWithOutcome(
+        raw: String,
+        translation: String,
+        scope: SearchScope = SearchScope.All,
+        limit: Int = 200,
+        isActive: () -> Boolean = { true }
+    ): SearchOutcome {
+        if (limit <= 0 || raw.isBlank()) return SearchOutcome(emptyList())
+        val exact = searchExact(raw, translation, scope, limit, isActive)
+        if (exact.isNotEmpty()) return SearchOutcome(exact)
+        val corrected = correctedQuery(raw, translation, isActive) ?: return SearchOutcome(emptyList())
+        val hits = searchExact(corrected, translation, scope, limit, isActive)
+        return SearchOutcome(hits, corrected)
+    }
+
+    /** Returns the best typo correction for [raw] in [translation], or null. */
+    fun correctedQuery(raw: String, translation: String, isActive: () -> Boolean = { true }): String? {
+        if (raw.isBlank()) return null
+        checkActive(isActive)
+        return SearchCorrection.correctedQuery(raw, vocabulary(translation, isActive))
+    }
+
+    private fun vocabulary(code: String, isActive: () -> Boolean): Map<String, Int> {
+        synchronized(vocabLock) { vocabularies[code] }?.let { return it }
+        val texts = catchSql(emptyList()) {
+            val out = ArrayList<String>()
+            withReader(code) { store ->
+                store.prepareStatement("SELECT text FROM verses WHERE translation=?").use { statement ->
+                    statement.setString(1, code)
+                    statement.executeQuery().use { rs ->
+                        while (rs.next()) {
+                            checkActive(isActive)
+                            rs.getString(1)?.let { out += it }
+                        }
+                    }
+                }
+            }
+            out
+        }
+        val built = SearchCorrection.buildVocabulary(texts)
+        if (built.isNotEmpty()) synchronized(vocabLock) { vocabularies[code] = built }
+        return built
+    }
+
+    /** Literal/FTS search with no typo fallback. */
+    fun searchExact(
         raw: String,
         translation: String,
         scope: SearchScope = SearchScope.All,

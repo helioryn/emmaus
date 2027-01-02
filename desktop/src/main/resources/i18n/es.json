@@ -6985,8 +6985,26 @@
       ],
       "text": "{reference} — {text}"
     },
+    "search_corrected_notice": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "text": "Mostrando resultados para «{query}»"
+    },
     "search_empty_body": {
       "text": "Prueba con menos palabras o con otra traducción."
+    },
+    "search_empty_did_you_mean": {
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ],
+      "text": "¿Quisiste decir «{query}»?"
     },
     "search_empty_title": {
       "text": "No se encontró nada"

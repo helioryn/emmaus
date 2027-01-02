@@ -6630,8 +6630,26 @@
         }
       ]
     },
+    "search_corrected_notice": {
+      "text": "Showing results for “{query}”",
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ]
+    },
     "search_empty_body": {
       "text": "Try fewer words or a different translation."
+    },
+    "search_empty_did_you_mean": {
+      "text": "Did you mean “{query}”?",
+      "args": [
+        {
+          "name": "query",
+          "type": "string"
+        }
+      ]
     },
     "search_empty_title": {
       "text": "Nothing found"
