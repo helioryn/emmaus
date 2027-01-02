@@ -35,6 +35,42 @@ def clean(text):
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
+# The commentaries table is read by the apps without a column store limit, but
+# the importer has always capped body length at 60,000 chars. A very long entry
+# (e.g. John Calvin's 93,022-char chapter) cannot be represented as one row
+# without silently dropping the tail, which would corrupt the note. Fail loudly
+# instead of truncating; works with oversized entries must be segmented at
+# paragraph boundaries before import (see docs/commentary-expansion.md).
+MAX_BODY_CHARS = 60_000
+
+
+def split_on_paragraph_boundary(body, limit=MAX_BODY_CHARS):
+    """Split [body] into parts at paragraph boundaries no longer than [limit].
+
+    Splits prefer `\n\n` (paragraph) breaks, then single newlines, then spaces,
+    then hard character slices as a last resort. Returns a list of parts; a body
+    under the limit comes back unchanged (one part). Never mutates or drops
+    text: the parts always join back to the original body exactly.
+    """
+    if len(body) <= limit:
+        return [body]
+    parts = []
+    remainder = body
+    while len(remainder) > limit:
+        window = remainder[:limit]
+        cut = -1
+        for sep in ("\n\n", "\n", " "):
+            pos = window.rfind(sep)
+            if pos >= limit // 2:
+                cut = pos
+                break
+        if cut < 0:
+            cut = limit
+        parts.append(remainder[:cut])
+        remainder = remainder[cut:]
+    parts.append(remainder)
+    return parts
+
 def main():
     con = sqlite3.connect(DB)
     c = con.cursor()
@@ -74,7 +110,12 @@ def main():
                 nxt = entries[i+1][0] if i+1 < len(entries) else maxv + 1
                 end = max(v, min(nxt - 1, maxv if maxv else nxt - 1))
                 if end < v: end = v
-                body = body[:60000]
+                if len(body) > MAX_BODY_CHARS:
+                    raise SystemExit(
+                        f"{work} {bid}-{chn} verse {v}: note is {len(body)} chars, "
+                        f"over the {MAX_BODY_CHARS}-char cap. Segment the entry at "
+                        "paragraph boundaries before import; no silent truncation."
+                    )
                 c.execute("INSERT INTO commentaries(work,book,chapter,verse_start,verse_end,body) VALUES(?,?,?,?,?,?)",
                           (work, bid, chn, v, end, body))
                 n += 1

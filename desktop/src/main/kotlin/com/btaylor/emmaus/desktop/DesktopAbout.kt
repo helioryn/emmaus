@@ -28,7 +28,7 @@ object DesktopAbout {
     const val CC_BY_ND_URL = "https://creativecommons.org/licenses/by-nd/4.0/"
 
     val DATA_ATTRIBUTION =
-        "53 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, " +
+        "78 offline Bibles: KJV with Strong's and red letters, BSB, WEB, ASV, YLT, Geneva, " +
             "Douay-Rheims, Darby, BBE, plus Chinese, Spanish, French, German, Portuguese, " +
             "Russian, Korean, Japanese, Turkish, Vietnamese, Thai and more. Hebrew WLC, Greek " +
             "New Testament, Vulgate and Arabic Van Dyck. Public-domain texts courtesy of " +
@@ -37,7 +37,8 @@ object DesktopAbout {
             "Study data: STEPBible (CC BY 4.0, Tyndale House Cambridge) lexicons, interlinear " +
             "and morphology; Open Scriptures Strong's dictionaries (CC BY-SA); openbible.info " +
             "cross-references (CC BY 4.0); Matthew Henry, Jamieson–Fausset–Brown, Geneva notes, " +
-            "John Gill and John Lightfoot (public domain); Tyndale Open Study Notes, " +
+            "John Gill, John Lightfoot, Adam Clarke, Keil & Delitzsch and Barnes (public domain); " +
+            "Tyndale Open Study Notes, " +
             "Copyright © 2022 by Tyndale House Publishers, CC BY-SA 4.0 " +
             "(https://creativecommons.org/licenses/by-sa/4.0/), https://tyndaleopenresources.com/; " +
             "NEUU Bible Dictionary Dataset (Biblical Dictionaries from CCEL), © 2026 NEUU, " +

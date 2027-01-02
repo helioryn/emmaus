@@ -56,7 +56,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * "Translations & packs": the catalogue from `packs-v3` with sizes, Download
+ * "Translations & packs": the catalogue from `packs-v4` with sizes, Download
  * (progress, cancel, honest offline/error messages), import from a local file,
  * and the list of installed packs with Remove.
  *

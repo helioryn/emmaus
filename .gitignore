@@ -35,6 +35,7 @@ android_emulator.log
 __pycache__/
 *.pyc
 desktop/.gradle/
+desktop/.kotlin/
 desktop/build/
 marketing_videos/
 

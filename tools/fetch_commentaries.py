@@ -25,12 +25,11 @@ OUT = ROOT / "data" / "raw" / "commentaries"
 OUT.mkdir(parents=True, exist_ok=True)
 WORKS = [
     "matthew-henry", "jamieson-fausset-brown", "tyndale", "geneva", "scofield",
-    "john-gill", "lightfoot",
+    "john-gill", "lightfoot", "adam-clarke", "keil-delitzsch", "barnes",
 ]
-# Verified public-domain candidate held back for a future commentary study pack
-# (18 MB of text, +~21 MB to the bundled library): "adam-clarke". Add its id to
-# WORKS to fetch it; the importer reads every directory under
-# data/raw/commentaries, so remove any unshipped work directory before import.
+# `john-calvin` is verified public domain but its longest entry (93,022 chars)
+# exceeds the importer's 60,000-char cap, so it is not shipped until entries
+# are split at paragraph boundaries on import (see docs/commentary-expansion.md).
 BASE = "https://bible.helloao.org/api/c"
 
 

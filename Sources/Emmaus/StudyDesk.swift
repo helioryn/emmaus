@@ -174,6 +174,32 @@ enum CommentaryCatalog {
                 "the Old and New Testaments (1871), public domain."
         ),
         CommentaryWork(
+            id: "keil-delitzsch",
+            title: "Keil & Delitzsch Commentary on the Old Testament",
+            shortName: "Keil & Delitzsch",
+            author: "C. F. Keil & F. Delitzsch",
+            dates: "c. 1861–1891",
+            era: .eighteenthNineteenth,
+            about: "Scholarly verse commentary on the Old Testament by Keil and Delitzsch.",
+            license: "Public domain",
+            sourceUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+            attribution: "C. F. Keil and F. Delitzsch, Commentary on the Old Testament " +
+                "(English translation, 19th century), public domain."
+        ),
+        CommentaryWork(
+            id: "barnes",
+            title: "Barnes' Notes on the New Testament",
+            shortName: "Barnes' Notes",
+            author: "Albert Barnes",
+            dates: "1798–1870",
+            era: .eighteenthNineteenth,
+            about: "Explanatory and practical notes on the New Testament by Albert Barnes.",
+            license: "Public domain",
+            sourceUrl: "https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Barnes",
+            attribution: "Albert Barnes, Notes, Explanatory and Practical, on the New " +
+                "Testament (19th century), public domain."
+        ),
+        CommentaryWork(
             id: "scofield",
             title: "Scofield Reference Notes",
             shortName: "Scofield Reference Notes",
@@ -248,7 +274,7 @@ enum CommentaryCatalog {
     /// Stable preference order used when a verse has notes in several works.
     static func preferenceOrder() -> [String] {
         ["tyndale", "matthew-henry", "jamieson-fausset-brown", "geneva", "scofield",
-         "john-gill", "adam-clarke", "lightfoot"]
+         "john-gill", "adam-clarke", "keil-delitzsch", "barnes", "lightfoot"]
     }
 
     private static func prettifyUnknown(_ id: String) -> String {

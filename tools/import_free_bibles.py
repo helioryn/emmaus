@@ -63,6 +63,13 @@ TRANS = [
     ("HAW",  "haw1868",    "Hawaiian Bible 1868",                 "HAW",  "Hawaiian",    "haw", "1868", "Public domain", "ltr", 147),
     ("HAT",  "hat",        "Haitian Creole Bible 1985",           "HAT",  "Haitian",     "ht", "1985", "Public domain", "ltr", 148),
     ("PES",  "pesOPV",     "Old Persian Version Bible",           "PES",  "Persian",     "fa", "1895", "Public domain", "rtl", 149),
+
+    ("HEB2", "heb",        "Modern Hebrew Bible",                 "HEB2", "Hebrew",      "he", "2021", "Public domain", "rtl", 210),
+    ("HRV",  "hrv",        "Croatian Bible (Šarić)",              "HRV",  "Croatian",    "hr", "2017", "Public domain", "ltr", 211),
+    ("DIO",  "ita1885",    "Diodati 1885",                        "DIO",  "Italian",     "it", "1885", "Public domain", "ltr", 212),
+    ("SBL",  "spabll",     "Biblia Libre Latinoamericano",        "SBL",  "Spanish",     "es", "2023", "Public domain", "ltr", 213),
+    ("FOB",  "fra_fob",    "French Ostervald 1996",               "FOB",  "French",      "fr", "1996", "Public domain", "ltr", 214),
+    ("ASVB", "engasvbt",   "American Standard Version Byzantine Text", "ASVB", "English", "en", "2023", "Public domain", "ltr", 215),
 ]
 
 # Openly licensed texts from eBible.org. Their licence and copyright notice are
@@ -147,6 +154,124 @@ OPEN_TRANS = [
         "ASM", "asmfb", "Assamese Indian Revised Version (IRV)", "IRV", "Assamese", "as",
         "2019", "CC BY-SA 4.0", "ltr", 161,
         "© 2017-2019 Bridge Connectivity Solutions, CC BY-SA 4.0. https://ebible.org/asmfb/",
+        "usfm",
+    ),
+    # More freely redistributable texts from eBible.org, verified against
+    # translations.csv on 2027-01-01 (full Protestant canon, redistributable,
+    # no non-commercial licence). Attribution + licence follow each eBible.org
+    # details page and DATA-LICENSES.md.
+    (
+        "BNC", "benobcv", "Bengali Open Contemporary Version", "OCV", "Bengali", "bn",
+        "2022", "CC BY-SA 4.0", "ltr", 162,
+        "© 2022 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/benobcv/",
+        "usfm",
+    ),
+    (
+        "TEO", "telotsa", "Telugu Open Contemporary Version", "OCV", "Telugu", "te",
+        "2024", "CC BY-SA 4.0", "ltr", 163,
+        "© 1976, 1990, 2022, 2024 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/telotsa/",
+        "usfm",
+    ),
+    (
+        "MAO", "marc", "Marathi Open Contemporary Version", "OCV", "Marathi", "mr",
+        "2024", "CC BY-SA 4.0", "ltr", 164,
+        "© 1978, 1982, 2008, 2022, 2024 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/marc/",
+        "usfm",
+    ),
+    (
+        "KNO", "kanokcv", "Kannada Open Contemporary Version", "OCV", "Kannada", "kn",
+        "2022", "CC BY-SA 4.0", "ltr", 165,
+        "© 1999, 2020, 2022 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/kanokcv/",
+        "usfm",
+    ),
+    (
+        "URD", "urd", "Urdu Indian Revised Version (IRV)", "IRV", "Urdu", "ur",
+        "2019", "CC BY-SA 4.0", "ltr", 166,
+        "© 2019 Bridge Connectivity Solutions Pvt. Ltd., CC BY-SA 4.0. https://ebible.org/urd/",
+        "usfm",
+    ),
+    (
+        "NPI", "npiulb", "Nepali Unlocked Literal Bible", "ULB", "Nepali", "ne",
+        "2019", "CC BY-SA 4.0", "ltr", 167,
+        "© 2019 Door43 World Missions Community, CC BY-SA 4.0. https://ebible.org/npiulb/",
+        "usfm",
+    ),
+    (
+        "CCBS", "cmncbs", "Chinese Contemporary Bible (Simplified)", "当代译本·简", "Chinese", "zh",
+        "2022", "CC BY-SA 4.0", "ltr", 168,
+        "© 1979, 2005, 2007, 2011, 2022 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/cmncbs/",
+        "usfm",
+    ),
+    (
+        "CCBT", "cmncbt", "Chinese Contemporary Bible (Traditional)", "當代譯本·繁", "Chinese", "zh",
+        "2023", "CC BY-SA 4.0", "ltr", 169,
+        "© 1979, 2005, 2007, 2012, 2023 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/cmncbt/",
+        "usfm",
+    ),
+    (
+        "TGL", "tglulb", "Tagalog Unlocked Literal Bible", "ULB", "Tagalog", "tl",
+        "2018", "CC BY-SA 4.0", "ltr", 170,
+        "© 2018 Door43 World Missions Community, CC BY-SA 4.0. https://ebible.org/tglulb/",
+        "usfm",
+    ),
+    (
+        "CEB", "cebulb", "Cebuano Unlocked Literal Bible", "ULB", "Cebuano", "ceb",
+        "2019", "CC BY-SA 4.0", "ltr", 171,
+        "© 2019 Door43 World Missions Community, CC BY-SA 4.0. https://ebible.org/cebulb/",
+        "usfm",
+    ),
+    (
+        "SWA", "swhonen", "Swahili Open Contemporary Version (Neno)", "NEN", "Swahili", "sw",
+        "2015", "CC BY-SA 4.0", "ltr", 172,
+        "© 1984, 1989, 2009, 2015 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/swhonen/",
+        "usfm",
+    ),
+    (
+        "HAU", "hausa", "Hausa Common Language Bible", "CL", "Hausa", "ha",
+        "2020", "CC BY-SA 4.0", "ltr", 173,
+        "© 2009, 2020 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/hausa/",
+        "usfm",
+    ),
+    (
+        "YOR", "yor", "Yoruba Open Contemporary Bible", "OCV", "Yoruba", "yo",
+        "2017", "CC BY-SA 4.0", "ltr", 174,
+        "© 2009, 2017 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/yor/",
+        "usfm",
+    ),
+    (
+        "IBO", "ibo", "Igbo Open Contemporary Bible", "OCV", "Igbo", "ig",
+        "2020", "CC BY-SA 4.0", "ltr", 175,
+        "© 2020 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/ibo/",
+        "usfm",
+    ),
+    (
+        "ZUL", "zul", "Contemporary Zulu Bible 2024", "CZ24", "Zulu", "zu",
+        "2024", "CC BY-ND 4.0", "ltr", 176,
+        "© 2024 City Bible Foundation, CC BY-ND 4.0. https://ebible.org/zul/",
+        "usfm",
+    ),
+    (
+        "SHO", "sna", "Shona Common Language Bible 2017", "CL", "Shona", "sn",
+        "2018", "CC BY-SA 4.0", "ltr", 177,
+        "© 2005, 2018 Biblica, Inc., CC BY-SA 4.0. https://ebible.org/sna/",
+        "usfm",
+    ),
+    (
+        "POL", "polubg", "Polish UBG Bible", "UBG", "Polish", "pl",
+        "2018", "CC BY-ND 4.0", "ltr", 178,
+        "© 2018 Fundacja Wrota Nadziei, CC BY-ND 4.0. https://ebible.org/polubg/",
+        "usfm",
+    ),
+    (
+        "SLT", "deu1951", "Schlachter Bible 1951", "SLT", "German", "de",
+        "1951", "CC BY 4.0", "ltr", 179,
+        "© 1951 Genfer Bibelgesellschaft (Geneva Bible Society), CC BY 4.0. https://ebible.org/deu1951/",
+        "usfm",
+    ),
+    (
+        "ULB", "engULB", "Unlocked Literal Bible", "ULB", "English", "en",
+        "2017", "CC BY-SA 4.0", "ltr", 180,
+        "© 2017 Door43 World Missions Community, CC BY-SA 4.0. https://ebible.org/engULB/",
         "usfm",
     ),
 ]

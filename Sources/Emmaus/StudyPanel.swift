@@ -1040,7 +1040,7 @@ struct StudyPanel: View {
                     .frame(height: 220)
             } else {
                 commentarySection
-                Text("Matthew Henry, Jamieson–Fausset–Brown, Geneva, John Gill, John Lightfoot, and Scofield are public domain; Tyndale Open Study Notes are CC BY-SA 4.0. MacArthur's study notes are copyrighted and are linked, not bundled.")
+                Text("Matthew Henry, Jamieson–Fausset–Brown, Geneva, John Gill, John Lightfoot, Adam Clarke, Keil & Delitzsch, Barnes, and Scofield are public domain; Tyndale Open Study Notes are CC BY-SA 4.0. MacArthur's study notes are copyrighted and are linked, not bundled.")
                     .panelFont(9.5)
                     .foregroundColor(t.secondary.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)

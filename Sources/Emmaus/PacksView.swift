@@ -8,7 +8,7 @@ struct PacksView: View {
         VStack(spacing: 0) {
             SectionHeaderBar(
                 title: "Translations",
-                subtitle: "53 offline Bibles. The core is built in; add the rest as packs.",
+                subtitle: "78 offline Bibles. The core is built in; add the rest as packs.",
                 theme: t
             )
             ScrollView {

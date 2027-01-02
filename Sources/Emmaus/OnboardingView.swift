@@ -145,7 +145,7 @@ struct OnboardingView: View {
     private func welcome(_ t: Theme) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             heading("Scripture, opened.",
-                    "A study Bible that lives on your Mac: 53 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry.", t)
+                    "A study Bible that lives on your Mac: 78 translations (four bundled, the rest a tap away), the original languages, 344,000 cross-references, notes and reading plans. No account, no ads, no telemetry.", t)
             bullet("Works offline, always", "Bundled texts need no connection; packs download once and stay offline.", t)
             bullet("The study desk is one tap away", "Tap a word for Strong's, morphology and every occurrence.", t)
             bullet("Your notes stay yours", "Highlights, notes and history never leave the device.", t)

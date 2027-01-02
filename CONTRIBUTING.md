@@ -64,7 +64,7 @@ database:
 ```bash
 bash tools_download.sh          # ~1 GB of source texts
 python3 tools/import_bible.py   # core library -> Resources/bible.db
-python3 tools/import_free_bibles.py   # +31 public-domain and openly licensed translations
+python3 tools/import_free_bibles.py   # +78 public-domain and openly licensed translations
 python3 tools/fetch_commentaries.py
 python3 tools/import_commentaries.py
 python3 tools/fetch_chapter_guides.py
@@ -206,7 +206,8 @@ Open a **translation request** issue first, with:
 ## Doctrine
 
 Emmaus ships historical commentary — Matthew Henry, Jamieson-Fausset-Brown,
-Geneva, John Gill, John Lightfoot, Scofield, Tyndale Open Study Notes —
+Geneva, John Gill, John Lightfoot, Adam Clarke, Keil & Delitzsch, Barnes,
+Scofield, Tyndale Open Study Notes —
 because those works are public domain or openly licensed. Their presence is
 not an endorsement of every note.
 They disagree with each other, and with the maintainer, and that is fine.

@@ -48,7 +48,7 @@ MIN_ROWS = {
     "commentaries": 50000,
     "cross_refs": 1,
     "verses": 1,
-    "translations": 53,
+    "translations": 78,
 }
 
 
