@@ -555,6 +555,23 @@ final class UserStore: ObservableObject {
         return f.string(from: date)
     }
 
+    var streak: Int {
+        let cal = Calendar.current
+        var day = cal.startOfDay(for: Date())
+        var count = 0
+        // A streak is alive if today or yesterday was read.
+        if !activityDays.contains(Self.dayKey(day)) {
+            guard let y = cal.date(byAdding: .day, value: -1, to: day), activityDays.contains(Self.dayKey(y)) else { return 0 }
+            day = y
+        }
+        while activityDays.contains(Self.dayKey(day)) {
+            count += 1
+            guard let prev = cal.date(byAdding: .day, value: -1, to: day) else { break }
+            day = prev
+        }
+        return count
+    }
+
     var chaptersRead: Int {
         db.scalarInt("SELECT COUNT(*) FROM history")
     }
@@ -784,6 +801,10 @@ final class UserStore: ObservableObject {
 
     func memoryReviewedToday(today: String = DayKey.today()) -> Int {
         MemorySchedule.reviewedTodayCount(Array(memoryVerses.values), today: today)
+    }
+
+    func memoryReviewStreak(today: String = DayKey.today()) -> Int {
+        MemorySchedule.reviewStreak(Set(memoryReviewDays.keys), today: today)
     }
 
     func memorySavedOrdered() -> [MemoryVerse] {

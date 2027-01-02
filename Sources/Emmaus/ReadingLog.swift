@@ -65,6 +65,8 @@ struct ReadingStats {
     var daysThisYear: Int
     var chaptersThisYear: Int
     var totalDays: Int
+    var currentStreak: Int
+    var bestStreak: Int
     var totalChaptersLogged: Int
     var booksFinished: Int
     var biblePercentLabel: String
@@ -235,6 +237,20 @@ enum ReadingLog {
         )
     }
 
+    /// Consecutive reading days ending today, or yesterday when today is not read yet.
+    static func streak(days: Set<String>, today: String, calendar: Calendar = .current) -> Int {
+        guard !days.isEmpty else { return 0 }
+        var day = days.contains(today) ? today : (DayKey.add(-1, to: today, calendar: calendar) ?? today)
+        guard days.contains(day) else { return 0 }
+        var count = 0
+        while days.contains(day) {
+            count += 1
+            guard let previous = DayKey.add(-1, to: day, calendar: calendar) else { break }
+            day = previous
+        }
+        return count
+    }
+
     static func stats(
         books: [Book],
         history: [String: Double],
@@ -254,12 +270,15 @@ enum ReadingLog {
         let monthPrefix = String(format: "%04d-%02d-", year, month)
         let monthEntries = effective.filter { $0.date.hasPrefix(monthPrefix) }
         let yearEntries = effective.filter { $0.date.hasPrefix(yearPrefix) }
+        let dated = daySet.compactMap { DayKey.date(from: $0, calendar: calendar) }.sorted()
         return ReadingStats(
             daysThisMonth: daySet.filter { $0.hasPrefix(monthPrefix) }.count,
             chaptersThisMonth: Set(monthEntries.map { "\($0.book)-\($0.chapter)" }).count,
             daysThisYear: daySet.filter { $0.hasPrefix(yearPrefix) }.count,
             chaptersThisYear: Set(yearEntries.map { "\($0.book)-\($0.chapter)" }).count,
             totalDays: daySet.count,
+            currentStreak: streak(days: daySet, today: today, calendar: calendar),
+            bestStreak: ActivityRhythm.bestStreak(dated),
             totalChaptersLogged: Set(effective.map { "\($0.book)-\($0.chapter)" }).count,
             booksFinished: progress.booksFinished,
             biblePercentLabel: progress.percentLabel

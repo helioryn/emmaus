@@ -196,6 +196,21 @@ enum MemorySchedule {
         verses.filter { $0.lastReviewed == today }.count
     }
 
+    /// Consecutive review days ending today, or yesterday when today is not done yet.
+    static func reviewStreak(_ reviewDays: Set<String>, today: String) -> Int {
+        let days = Set(reviewDays.compactMap { DayKey.valid($0) })
+        if days.isEmpty { return 0 }
+        var day = days.contains(today) ? today : (DayKey.add(-1, to: today) ?? today)
+        guard days.contains(day) else { return 0 }
+        var count = 0
+        while days.contains(day) {
+            count += 1
+            guard let previous = DayKey.add(-1, to: day) else { break }
+            day = previous
+        }
+        return count
+    }
+
     static func dueLabel(_ verse: MemoryVerse, today: String) -> String {
         let days = DayKey.daysBetween(today, verse.due) ?? 0
         if days < 0 {

@@ -24,6 +24,8 @@ data class Milestone(
 /** Everything a milestone can ask about, computed locally from user.json / user.db. */
 data class MilestoneSnapshot(
     val daysRead: Int = 0,
+    val currentStreak: Int = 0,
+    val bestStreak: Int = 0,
     val fullWeek: Boolean = false,
     val steadyWeeks: Int = 0,
     val comeback: Boolean = false,
@@ -59,6 +61,7 @@ data class MilestoneProgress(
 /** Rhythm statistics derived from the stored `yyyy-MM-dd` activity days. */
 object ActivityRhythm {
     data class Stats(
+        val bestStreak: Int,
         val fullWeek: Boolean,
         val steadyWeeks: Int,
         val comeback: Boolean
@@ -69,6 +72,21 @@ object ActivityRhythm {
 
     fun weekStart(date: LocalDate): LocalDate =
         date.minusDays((date.dayOfWeek.value - DayOfWeek.MONDAY.value).toLong())
+
+    fun bestStreak(dates: List<LocalDate>): Int {
+        if (dates.isEmpty()) return 0
+        var best = 1
+        var run = 1
+        for (i in 1 until dates.size) {
+            if (dates[i - 1].plusDays(1) == dates[i]) {
+                run++
+                if (run > best) best = run
+            } else if (dates[i] != dates[i - 1]) {
+                run = 1
+            }
+        }
+        return best
+    }
 
     fun stats(days: Collection<String>): Stats {
         val dates = parse(days)
@@ -82,7 +100,7 @@ object ActivityRhythm {
                 break
             }
         }
-        return Stats(fullWeek, steadyWeeks, comeback)
+        return Stats(bestStreak(dates), fullWeek, steadyWeeks, comeback)
     }
 }
 
@@ -177,6 +195,16 @@ object Milestones {
             "comeback", "Welcome Back",
             "You returned to the Word — that is worth celebrating.",
             MilestoneCategory.RHYTHM, 1, { if (it.comeback) 1 else 0 }
+        ),
+        Milestone(
+            "seven_in_row", "Seven in a Row",
+            "Seven consecutive days of reading.",
+            MilestoneCategory.RHYTHM, 7, { it.bestStreak }
+        ),
+        Milestone(
+            "thirty_in_row", "Thirty in a Row",
+            "Thirty consecutive days of reading.",
+            MilestoneCategory.RHYTHM, 30, { it.bestStreak }
         ),
 
         // Scripture
@@ -338,6 +366,7 @@ object Milestones {
 
     fun buildSnapshot(
         activityDays: Collection<String>,
+        currentStreak: Int,
         history: Collection<Pair<Int, Int>>,
         books: List<Book>,
         translationsUsed: Int,
@@ -355,6 +384,8 @@ object Milestones {
         val rhythm = ActivityRhythm.stats(activityDays)
         return MilestoneSnapshot(
             daysRead = activityDays.distinct().size,
+            currentStreak = currentStreak,
+            bestStreak = rhythm.bestStreak,
             fullWeek = rhythm.fullWeek,
             steadyWeeks = rhythm.steadyWeeks,
             comeback = rhythm.comeback,

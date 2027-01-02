@@ -20,7 +20,7 @@ struct LibraryView: View {
         Entry(section: .wordStudy, subtitle: "Strong's numbers, original words and every occurrence"),
         Entry(section: .dictionary, subtitle: "Easton, Smith and Hitchcock Bible dictionaries"),
         Entry(section: .topics, subtitle: "Nave's topical index, by subject"),
-        Entry(section: .plans, subtitle: "Structured readings with reminders and progress"),
+        Entry(section: .plans, subtitle: "Structured readings with reminders and streaks"),
         Entry(section: .packs, subtitle: "Install more Bibles, or remove ones you no longer need"),
     ]
 

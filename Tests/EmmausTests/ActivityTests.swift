@@ -20,6 +20,7 @@ final class ActivityTests: XCTestCase {
         XCTAssertEqual(store.readingDaysTotal, 1)
         XCTAssertEqual(store.readingDaysThisYear, 1)
         XCTAssertTrue(store.didRead(on: Date()))
+        XCTAssertEqual(store.streak, 1)
     }
 
     func testRecentActivityEndsTodayAndMarksReadDays() throws {
@@ -44,6 +45,7 @@ final class ActivityTests: XCTestCase {
         XCTAssertEqual(store.readingDaysTotal, 0)
         XCTAssertEqual(store.readingDaysThisYear, 0)
         XCTAssertFalse(store.didRead(on: Date()))
+        XCTAssertEqual(store.streak, 0)
     }
 
     func testAppOpensCountOncePerCall() throws {

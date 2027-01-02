@@ -92,6 +92,7 @@ struct JourneyView: View {
                 HStack(spacing: 8) {
                     journeyStat("\(stats.daysThisMonth)", "days this month")
                     journeyStat("\(stats.chaptersThisMonth)", "chapters this month")
+                    journeyStat("\(stats.currentStreak)", "day streak")
                 }
                 Text("Day-by-day log, month and year totals, and a 66-book fill-in map. Add reading you did elsewhere too. Based on what is recorded on this device.")
                     .font(.system(size: 10))
@@ -152,7 +153,11 @@ struct JourneyView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 ProgressBar(value: fraction, theme: t)
                     .frame(height: 5)
-                journeyStat("\(user.readingDaysTotal)", "days read")
+                HStack(spacing: 8) {
+                    journeyStat("\(user.streak)", "day streak")
+                    journeyStat("\(rhythm.bestStreak)", "best streak")
+                    journeyStat("\(user.readingDaysTotal)", "days read")
+                }
                 if let next = nextMark {
                     HStack(spacing: 8) {
                         Text("NEXT MARK")

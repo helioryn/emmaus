@@ -26,6 +26,8 @@ struct Milestone: Identifiable {
 /// Everything a milestone can ask about, computed locally from user.db.
 struct MilestoneSnapshot {
     var daysRead = 0
+    var currentStreak = 0
+    var bestStreak = 0
     var fullWeek = false
     var steadyWeeks = 0
     var comeback = false
@@ -62,6 +64,7 @@ struct MilestoneProgress: Identifiable {
 /// Rhythm statistics derived from the stored `yyyy-MM-dd` activity days.
 enum ActivityRhythm {
     struct Stats {
+        var bestStreak: Int
         var fullWeek: Bool
         var steadyWeeks: Int
         var comeback: Bool
@@ -88,6 +91,25 @@ enum ActivityRhythm {
             ?? calendar.startOfDay(for: date)
     }
 
+    static func bestStreak(_ dates: [Date]) -> Int {
+        guard let first = dates.first else { return 0 }
+        let calendar = Calendar.current
+        var best = 1
+        var run = 1
+        var previous = first
+        for date in dates.dropFirst() {
+            if let next = calendar.date(byAdding: .day, value: 1, to: previous),
+               calendar.isDate(next, inSameDayAs: date) {
+                run += 1
+                best = max(best, run)
+            } else {
+                run = 1
+            }
+            previous = date
+        }
+        return best
+    }
+
     static func stats(_ days: Set<String>) -> Stats {
         let dates = parse(days)
         let calendar = Calendar.current
@@ -103,7 +125,7 @@ enum ActivityRhythm {
             let gap = calendar.dateComponents([.day], from: dates[i - 1], to: dates[i]).day ?? 0
             if gap >= 15 { comeback = true; break }
         }
-        return Stats(fullWeek: fullWeek, steadyWeeks: steadyWeeks, comeback: comeback)
+        return Stats(bestStreak: bestStreak(dates), fullWeek: fullWeek, steadyWeeks: steadyWeeks, comeback: comeback)
     }
 }
 
@@ -172,6 +194,12 @@ enum Milestones {
         Milestone(id: "comeback", title: "Welcome Back",
                   detail: "You returned to the Word — that is worth celebrating.",
                   category: .rhythm, target: 1) { $0.comeback ? 1 : 0 },
+        Milestone(id: "seven_in_row", title: "Seven in a Row",
+                  detail: "Seven consecutive days of reading.",
+                  category: .rhythm, target: 7) { $0.bestStreak },
+        Milestone(id: "thirty_in_row", title: "Thirty in a Row",
+                  detail: "Thirty consecutive days of reading.",
+                  category: .rhythm, target: 30) { $0.bestStreak },
 
         // Scripture
         Milestone(id: "first_book", title: "A Book Finished",

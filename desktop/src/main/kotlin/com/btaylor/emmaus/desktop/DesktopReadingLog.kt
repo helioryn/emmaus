@@ -75,6 +75,8 @@ data class ReadingStats(
     val daysThisYear: Int,
     val chaptersThisYear: Int,
     val totalDays: Int,
+    val currentStreak: Int,
+    val bestStreak: Int,
     val totalChaptersLogged: Int,
     val booksFinished: Int,
     val biblePercentLabel: String
@@ -296,6 +298,19 @@ object DesktopReadingLog {
      * (in-app reading recorded now, hand-added reading, and history-derived
      * last-opened entries).
      */
+    /** Consecutive reading days ending today, or yesterday when today is not read yet. */
+    fun streak(days: Set<LocalDate>, today: LocalDate): Int {
+        if (days.isEmpty()) return 0
+        var day = if (today in days) today else today.minusDays(1)
+        if (day !in days) return 0
+        var count = 0
+        while (day in days) {
+            count++
+            day = day.minusDays(1)
+        }
+        return count
+    }
+
     fun stats(
         books: List<Book>,
         history: Map<String, Long>,
@@ -315,6 +330,8 @@ object DesktopReadingLog {
             daysThisYear = daySet.count { it.year == today.year },
             chaptersThisYear = yearEntries.map { it.book to it.chapter }.distinct().size,
             totalDays = daySet.size,
+            currentStreak = streak(daySet, today),
+            bestStreak = ActivityRhythm.bestStreak(daySet.sorted()),
             totalChaptersLogged = effective.map { it.book to it.chapter }.distinct().size,
             booksFinished = progress.booksFinished,
             biblePercentLabel = progress.percentLabel

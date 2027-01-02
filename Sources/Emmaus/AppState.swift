@@ -634,6 +634,8 @@ final class AppState: ObservableObject {
         let plans = Set(user.completedDays.compactMap { $0.split(separator: "#").first.map(String.init) })
         var snapshot = MilestoneSnapshot()
         snapshot.daysRead = user.readingDaysTotal
+        snapshot.currentStreak = user.streak
+        snapshot.bestStreak = rhythm.bestStreak
         snapshot.fullWeek = rhythm.fullWeek
         snapshot.steadyWeeks = rhythm.steadyWeeks
         snapshot.comeback = rhythm.comeback

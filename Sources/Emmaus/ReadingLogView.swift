@@ -128,6 +128,8 @@ struct ReadingLogView: View {
                 logStat("\(stats.chaptersThisYear)", "chapters this year")
             }
             HStack(spacing: 10) {
+                logStat("\(stats.currentStreak)", "current streak")
+                logStat("\(stats.bestStreak)", "best streak")
             }
             Text("Counts come from the chapters in your log and the days you have read in Emmaus (including hand-added reading).")
                 .font(.system(size: 10))

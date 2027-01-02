@@ -394,6 +394,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val plansStarted = user.planDays.keys.map { it.substringBefore(":") }.distinct().size
         return Milestones.buildSnapshot(
             activityDays = user.activityDays.keys,
+            currentStreak = user.streak,
             history = history,
             books = runCatching { bible.books }.getOrDefault(emptyList()),
             translationsUsed = user.translationsUsed.size,
