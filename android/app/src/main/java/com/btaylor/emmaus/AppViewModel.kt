@@ -2,6 +2,7 @@ package com.btaylor.emmaus
 
 import android.app.Application
 import android.net.Uri
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -86,7 +87,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Public string lookup for screens that build copy outside composition. */
     fun text(@StringRes id: Int, vararg args: Any): String =
         getApplication<Application>().getString(id, *args)
-    private fun qty(@StringRes id: Int, count: Int, vararg args: Any): String =
+    private fun qty(@PluralsRes id: Int, count: Int, vararg args: Any): String =
         getApplication<Application>().resources.getQuantityString(id, count, *args)
 
     /** False until the bundled library has been unpacked on first launch. */
@@ -393,7 +394,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val plansStarted = user.planDays.keys.map { it.substringBefore(":") }.distinct().size
         return Milestones.buildSnapshot(
             activityDays = user.activityDays.keys,
-            currentStreak = user.streak,
             history = history,
             books = runCatching { bible.books }.getOrDefault(emptyList()),
             translationsUsed = user.translationsUsed.size,
@@ -827,7 +827,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun recentNotes(limit: Int = 4): List<BookNote> = user.recentNotes(limit)
     fun recentReadings(limit: Int = 6): List<ReadingLocation> = user.recentReadings(limit)
-    val streak: Int get() = user.streak
     val startedBooks: Int get() = user.startedBooks
 
     fun versePreview(book: Int, chapter: Int): String =

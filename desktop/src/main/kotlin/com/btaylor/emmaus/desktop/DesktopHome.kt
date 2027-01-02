@@ -470,11 +470,6 @@ fun DesktopHomeScreen(
                 trackColor = c.border.copy(alpha = 0.6f)
             )
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DesktopStat("${store.streak}", DesktopStrings.text(DesktopStringKeys.journey_day_streak), Modifier.weight(1f))
-                DesktopStat("${rhythm.bestStreak}", DesktopStrings.text(DesktopStringKeys.journey_best_streak), Modifier.weight(1f))
-                DesktopStat("${store.readingDaysTotal}", DesktopStrings.text(DesktopStringKeys.journey_days_read), Modifier.weight(1f))
-            }
             next?.let { item ->
                 Spacer(Modifier.height(12.dp))
                 Row(

@@ -134,8 +134,6 @@ internal fun JourneySceneCard(
             )
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DesktopStat("${store.streak}", DesktopStrings.text(DesktopStringKeys.journey_day_streak), Modifier.weight(1f))
-                DesktopStat("${rhythm.bestStreak}", DesktopStrings.text(DesktopStringKeys.journey_best_streak), Modifier.weight(1f))
                 DesktopStat("${store.readingDaysTotal}", DesktopStrings.text(DesktopStringKeys.journey_days_read), Modifier.weight(1f))
                 DesktopStat("$daysThisYear", DesktopStrings.text(DesktopStringKeys.journey_days_this_year_label), Modifier.weight(1f))
             }

@@ -151,7 +151,7 @@ class DesktopExportsTest {
             assertTrue(text.contains("Nicodemus"), text)
             assertTrue(text.contains("1 "), text)
             assertTrue(text.contains("16 For God so loved the world."), text)
-            assertTrue(text.contains("Notes"), text)
+            assertTrue(text.contains("Saved"), text)
             assertTrue(text.contains("God's love for the world"), text)
             assertTrue(text.contains("Scripture: Public domain"), text)
             assertTrue(text.contains("Prepared with Emmaus on 2026-12-17."), text)

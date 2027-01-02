@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Reading log and "Bible read so far": day-by-day chapters read (in-app,
 /// hand-added, and dated from the older history table), month/year totals,
-/// streaks and a 66-book fill-in map. Opened from Journey.
+/// reading totals and a 66-book fill-in map. Opened from Journey.
 struct ReadingLogView: View {
     @EnvironmentObject var app: AppState
     @EnvironmentObject var user: UserStore
@@ -128,8 +128,6 @@ struct ReadingLogView: View {
                 logStat("\(stats.chaptersThisYear)", "chapters this year")
             }
             HStack(spacing: 10) {
-                logStat("\(stats.currentStreak)", "current streak")
-                logStat("\(stats.bestStreak)", "best streak")
             }
             Text("Counts come from the chapters in your log and the days you have read in Emmaus (including hand-added reading).")
                 .font(.system(size: 10))
@@ -207,7 +205,7 @@ struct ReadingLogView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 SectionLabel(text: "Reading done elsewhere", theme: t)
-                Text("Read on paper or in another app? Add the chapter so your log, streak and Bible read so far include it.")
+                Text("Read on paper or in another app? Add the chapter so your log and Bible read so far include it.")
                     .font(.system(size: 11))
                     .foregroundColor(t.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -303,7 +301,7 @@ private struct AddReadingView: View {
             Text("Add reading")
                 .font(Typography.reading(size: 22, serif: true, weight: .semibold))
                 .foregroundColor(t.ink)
-            Text("Record a chapter you read on paper or in another app. It counts toward your log, streak and Bible read so far.")
+            Text("Record a chapter you read on paper or in another app. It counts toward your log and Bible read so far.")
                 .font(.system(size: 12))
                 .foregroundColor(t.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -21,6 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +35,11 @@ import com.btaylor.emmaus.R
 fun ExportDialog(vm: AppViewModel, onDismiss: () -> Unit) {
     val c = Emmaus.colors
     val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val shareJsonTitle = stringResource(R.string.export_share_json)
+    val shareHandoutTitle = stringResource(R.string.export_share_handout)
+    val shareNotesTitle = stringResource(R.string.export_share_notes)
+    val bookFallbackFormat = stringResource(R.string.export_book_fallback)
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
@@ -48,7 +54,7 @@ fun ExportDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                         context,
                         vm.user.exportJson(),
                         "application/json",
-                        context.getString(R.string.export_share_json)
+                        shareJsonTitle
                     )
                     onDismiss()
                 }
@@ -62,7 +68,7 @@ fun ExportDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                             context,
                             Handout.chapter(it),
                             "text/markdown",
-                            context.getString(R.string.export_share_handout)
+                            shareHandoutTitle
                         )
                     }
                     onDismiss()
@@ -83,10 +89,10 @@ fun ExportDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                     share(
                         context,
                         vm.user.exportMarkdown { id ->
-                            vm.bible.book(id)?.name ?: context.getString(R.string.export_book_fallback, id)
+                            vm.bible.book(id)?.name ?: String.format(locale, bookFallbackFormat, id)
                         },
                         "text/markdown",
-                        context.getString(R.string.export_share_notes)
+                        shareNotesTitle
                     )
                     onDismiss()
                 }

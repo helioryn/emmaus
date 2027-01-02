@@ -29,16 +29,15 @@ same place the APK is published.
 
 ### Release signing
 
-The Android sideload APK is signed by the release workflow with the testing
-keystore. The keystore passwords reach Gradle through the environment
-(`EMMAUS_KEYSTORE_PASSWORD`, `EMMAUS_KEY_ALIAS`, `EMMAUS_KEY_PASSWORD`), never
-as `-P` command-line arguments. After `apksigner verify --print-certs` the
-workflow requires exactly one signer certificate whose SHA-256 matches the
-repository variable `EMMAUS_APK_CERT_SHA256`; an unset variable or a mismatch
-fails the release before the APK is uploaded. Maintainers set that variable once
-to the sideload key's certificate digest (read it from a published APK with
-`apksigner verify --print-certs`). Dry runs without the keystore build an
-unsigned APK and skip this check.
+The owner-run release process signs the Android sideload APK with the
+configured sideload keystore. The keystore passwords reach Gradle through the
+environment (`EMMAUS_KEYSTORE_PASSWORD`, `EMMAUS_KEY_ALIAS`,
+`EMMAUS_KEY_PASSWORD`), never as `-P` command-line arguments. Before approving
+an APK, run `tools/verify_android_apk.sh <apk>` with
+`EMMAUS_APK_CERT_SHA256` set to the expected sideload certificate digest. An
+unset digest, invalid signature, multiple signers, or mismatch fails closed.
+Unsigned local debug builds are not release candidates and do not pass this
+check.
 
 ### Known limitations
 
@@ -61,10 +60,10 @@ daily. Updates are EdDSA-signed; the public key is in `Info.plist`
 
 - The Sparkle release zip is downloaded and checksum-verified by
   `tools/ensure_sparkle.sh`, then embedded by `build_app.sh`.
-- The app is built universal (`--arch arm64 --arch x86_64`); `build_app.sh`,
-  CI and the release DMG job fail unless `lipo -archs` reports both `arm64` and
-  `x86_64` for Emmaus and Sparkle. Release copy must say “macOS 14+ (Apple
-  Silicon and Intel)”.
+- The app is built universal (`--arch arm64 --arch x86_64`); `build_app.sh`
+  checks that `lipo -archs` reports both `arm64` and `x86_64` for Emmaus and
+  Sparkle. Verify those architectures before an owner-approved release. Release
+  copy must say “macOS 14+ (Apple Silicon and Intel)”.
 - The appcast is generated with Sparkle’s `generate_appcast` from the DMG and
   published at `https://helioryn.com/appcast.xml` (the `public/appcast.xml` file
   in the website repo). The feed carries one signed item per published release.

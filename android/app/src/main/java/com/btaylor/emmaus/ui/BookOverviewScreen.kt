@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -55,7 +56,6 @@ import com.btaylor.emmaus.data.BookNote
 import com.btaylor.emmaus.data.refLabel
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.max
 
 @Composable
@@ -157,12 +157,13 @@ private fun OverviewTopBar(vm: AppViewModel) {
 @Composable
 private fun OverviewHeader(book: Book, readCount: Int, progress: Float) {
     val c = Emmaus.colors
+    val locale = LocalConfiguration.current.locales[0]
     Column(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp)) {
         Text(
             listOf(
                 book.genre.uppercase(),
                 stringResource(if (book.testament == "OT") R.string.testament_old else R.string.testament_new)
-                    .uppercase(Locale.getDefault())
+                    .uppercase(locale)
             )
                 .filter { it.isNotBlank() }
                 .joinToString("  ·  "),
@@ -361,7 +362,7 @@ private fun ChapterTile(
 @Composable
 private fun RecentNotes(vm: AppViewModel, book: Book, notes: List<BookNote>) {
     val c = Emmaus.colors
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val formatter = SimpleDateFormat(AndroidDateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
     val shown = notes.take(4)
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {

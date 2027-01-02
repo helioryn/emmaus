@@ -23,7 +23,7 @@ date will be agreed with you, and you will be credited unless you prefer not to 
 
 In scope:
 
-- The macOS and Android applications in this repository
+- The macOS, Android, Linux and Windows applications in this repository
 - Data handling: notes, highlights, bookmarks, reading history
 - Translation-pack download and verification
 - Update checks and installation (Android APK, macOS Sparkle)
@@ -55,13 +55,12 @@ Out of scope:
 - **Android updates** must have the same package name and signing certificate as the
   installed app and a higher `versionCode`; GitHub's SHA-256 digest is required and
   verified, so an update without a digest is refused (fail closed).
-- **Android release signing** passes the keystore passwords to Gradle through the
-  environment, not `-P` command-line arguments. After `apksigner verify --print-certs`
-  the release workflow requires exactly one signer certificate whose SHA-256 matches
-  the repository variable `EMMAUS_APK_CERT_SHA256` (the sideload key's certificate
-  digest); an unset variable or a mismatch fails the build before upload (fail
-  closed). Maintainers set the variable once to the digest from
-  `apksigner verify --print-certs` on a published APK.
+- **Android release signing** passes keystore passwords to Gradle through the
+  environment, not `-P` command-line arguments. Before a sideload APK is
+  approved, the owner runs `tools/verify_android_apk.sh` with
+  `EMMAUS_APK_CERT_SHA256` set to the expected sideload certificate digest. The
+  script requires a valid APK signature and exactly one signer matching that
+  digest; a missing value or mismatch fails closed.
 - **macOS updates** use Sparkle 2.10.1 with EdDSA-signed archives. The app now sets
   `SURequireSignedFeed`, so an unsigned appcast item is refused. The DMG itself is
   ad-hoc signed and not notarized or store-signed, by policy; Gatekeeper trust
@@ -79,12 +78,14 @@ No custom cryptography is implemented. The app relies on:
   authenticity.
 - **TLS** through the platform HTTP stacks; cleartext traffic is disabled on Android.
 
-### CI and pull requests from forks
+### Local checks
 
-Pull requests from forks do not run on the self-hosted macOS build runner, by
-design: the macOS CI job only runs for branches in this repository and for
-pushes to `main` (plus manual runs). Fork PRs still get the hosted Linux,
-Android and Windows checks.
+The repository uses `scripts/forge` for local verification. Run
+`./scripts/forge ci --quick --no-cache` for localization and Python importer
+checks, then run the Android and desktop Gradle test/build tasks on the
+appropriate development machine. The macOS Swift app and XCTest suite require
+macOS with Xcode. GitHub stores the repository and release assets; this project
+does not run GitHub Actions.
 
 ### Known limitations
 
@@ -103,7 +104,7 @@ Android and Windows checks.
 
 The `main` branch and the latest release are supported. There are no long-term
 support branches; fixes ship forward. This policy covers the current release
-line (1.2.x) and later releases.
+line (1.3.x) and later releases.
 
 ## Safe harbour
 

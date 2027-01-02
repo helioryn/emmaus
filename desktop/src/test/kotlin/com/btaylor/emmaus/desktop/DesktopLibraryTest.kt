@@ -29,9 +29,12 @@ class DesktopLibraryTest {
 
     private fun sqliteFile(file: File): File {
         file.parentFile?.mkdirs()
-        file.outputStream().use { out ->
-            out.write("SQLite format 3\u0000".toByteArray(Charsets.US_ASCII))
-            out.write(ByteArray(64))
+        java.sql.DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { connection ->
+            connection.createStatement().use { statement ->
+                statement.execute("CREATE TABLE chapter_guides (book INTEGER, chapter INTEGER)")
+                statement.execute("CREATE TABLE book_guides (book INTEGER)")
+                statement.execute("INSERT INTO chapter_guides VALUES (1, 1)")
+            }
         }
         return file
     }
@@ -287,9 +290,9 @@ class DesktopLibraryTest {
     }
 
     @Test
-    fun officialLibraryUrlAndChecksumPinAreVersioned() {
+    fun libraryUrlAndChecksumPinMatchExistingAsset() {
         assertEquals(
-            "https://github.com/helioryn/emmaus/releases/download/v1.3.0/bible.db",
+            "https://github.com/helioryn/emmaus/releases/download/packs-v3/bible.db",
             DesktopLibrary.DOWNLOAD_URL
         )
         assertFalse(DesktopLibrary.DOWNLOAD_URL.contains("/latest/"))

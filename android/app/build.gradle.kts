@@ -35,21 +35,17 @@ val hasUploadKey = uploadPropsFile.exists()
 
 // The sideload key lives outside the repository. When it is present, debug
 // and release builds share it, so installing one over the other is an
-// upgrade rather than a signature mismatch. CI writes the keystore from the
-// EMMAUS_TESTING_KEYSTORE_BASE64 secret for release builds; dry runs and
-// local builds without the keystore fall back to Gradle's debug signing.
+// upgrade rather than a signature mismatch. Local builds without the
+// keystore fall back to Gradle's debug signing.
 val testKeystore = rootProject.file("emmaus-testing.jks")
 val hasTestKeystore = testKeystore.exists()
 val playUpload = providers.gradleProperty("playUpload").isPresent && hasUploadKey
 
-// Release passwords may come from Gradle properties (-P) or the environment;
-// debug builds keep the historical local fallback so adb upgrades still work.
-val releaseKeystorePassword = providers.gradleProperty("EMMAUS_KEYSTORE_PASSWORD")
-    .orElse(providers.environmentVariable("EMMAUS_KEYSTORE_PASSWORD"))
-val releaseKeyAlias = providers.gradleProperty("EMMAUS_KEY_ALIAS")
-    .orElse(providers.environmentVariable("EMMAUS_KEY_ALIAS"))
-val releaseKeyPassword = providers.gradleProperty("EMMAUS_KEY_PASSWORD")
-    .orElse(providers.environmentVariable("EMMAUS_KEY_PASSWORD"))
+// Release passwords must come from the environment so they do not appear in
+// Gradle command-line arguments or process listings.
+val releaseKeystorePassword = providers.environmentVariable("EMMAUS_KEYSTORE_PASSWORD")
+val releaseKeyAlias = providers.environmentVariable("EMMAUS_KEY_ALIAS")
+val releaseKeyPassword = providers.environmentVariable("EMMAUS_KEY_PASSWORD")
 
 if (hasTestKeystore && !playUpload) {
     gradle.taskGraph.whenReady {
@@ -62,7 +58,7 @@ if (hasTestKeystore && !playUpload) {
         ) {
             throw GradleException(
                 "EMMAUS_KEYSTORE_PASSWORD and EMMAUS_KEY_PASSWORD are required to sign a release build. " +
-                    "Set them in the environment or as Gradle properties; there is no default release password."
+                    "Set them in the environment; there is no default release password."
             )
         }
     }
@@ -97,7 +93,7 @@ android {
                 keyPassword = releaseKeyPassword.getOrElse("emmaus-testing")
             }
             // Release builds must receive the keystore passwords explicitly
-            // (environment or Gradle properties); there is no default password.
+            // through the environment; there is no default password.
             create("testingRelease") {
                 storeFile = testKeystore
                 storePassword = releaseKeystorePassword.orNull

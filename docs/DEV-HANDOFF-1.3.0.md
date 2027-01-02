@@ -1,6 +1,7 @@
 # Emmaus 1.3.0 fix pass — developer handoff (2026-12-31)
 
-Branch: `emmaus-1.3.0-fixes` (not merged, not tagged, not released).
+Source branch: `emmaus-1.3.0-fixes` (fast-forwarded into local `main`).
+It has not been pushed, tagged, or released.
 Release is owner-gated: no tag/publish/public 1.3.0 claim without the
 owner's explicit go naming the exact action.
 
@@ -52,6 +53,40 @@ desktop first-run download fails closed. Before any release: rebuild the
 library (import_bible + import_free_bibles + commentaries + chapter
 guides), run `tools/verify_release_db.py`, publish asset + SHA256SUMS,
 update the desktop pin in `DesktopLibrary.kt` in the same change.
+
+## Follow-up in this checkout
+
+- Fast-forwarded the imported fix branch into local `main`; it has not been
+  pushed, tagged, or released. Removed the GitHub Actions workflow files to
+  match the local-only Forge policy above.
+- Rebuilt the library from the documented upstream inputs. The full database
+  has 53 translations, 1,569,969 verses, 84,813 commentary rows, 6,100 chapter
+  guide rows, 90 book-guide rows, and 5 guide sources. The rebuilt core is
+  277,274,624 bytes with SHA-256
+  `5afb5404fdd1c1ebf2b5a1d8980c9d0b36e4da737811f84f278f15b81e127041`.
+  Pack splitting and the release-database guard pass. The Turkish VPL check
+  matches all 31,059 text rows exactly. Android's bundled database and stamp
+  now match the rebuilt core.
+- Pointed desktop's library URL at the existing `packs-v3` asset, which matches
+  the current 277,270,528-byte SHA-256 pin. The old `v1.3.0/bible.db` asset is
+  still missing guide tables. The newly rebuilt 53-translation library and
+  packs have not been published, so do not change the desktop pin until the
+  owner approves that publication.
+- Android SDK is now installed locally. Android unit tests (285 tests), debug
+  APK assembly, and `lintDebug` pass with zero lint errors. Android lint still
+  reports 931 warnings, primarily unused cross-platform/generated resources and
+  plural fallback warnings.
+- Desktop Kotlin compilation and all 351 desktop tests pass. The local Forge
+  check-in gate also passes. Swift/XCTest could not run here because this
+  Linux machine has no Swift toolchain or Xcode.
+- Added `tools/verify_android_apk.sh` to restore the owner-run APK signer gate
+  after removing hosted workflows. It accepted a matching signer digest and
+  rejected a mismatch. Gradle release passwords now come only from environment
+  variables rather than `-P` arguments.
+- OSV's advisory API returned no matches across all 222 resolved Android and
+  desktop Maven runtime dependency coordinates.
+- GitHub release metadata confirms `v1.3.0/bible.db` is 213,872,640 bytes and
+  `packs-v3/bible.db` is 277,270,528 bytes. No release assets were changed.
 
 ## What was done per owner item
 

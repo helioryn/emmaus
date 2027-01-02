@@ -83,6 +83,5 @@ class PersonalProgressTest {
         assertTrue(store.didRead(LocalDate.now()))
         assertEquals(1, store.chaptersRead)
         assertEquals(1, store.readingDaysTotal)
-        assertTrue(store.streak >= 1)
     }
 }

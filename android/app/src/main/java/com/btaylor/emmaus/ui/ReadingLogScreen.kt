@@ -119,7 +119,6 @@ fun ReadingLogSummaryCard(vm: AppViewModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LogStat("${stats.daysThisMonth}", stringResource(R.string.reading_log_days_this_month), Modifier.weight(1f))
             LogStat("${stats.chaptersThisMonth}", stringResource(R.string.reading_log_chapters_this_month), Modifier.weight(1f))
-            LogStat("${stats.currentStreak}", stringResource(R.string.reading_log_current_streak), Modifier.weight(1f))
         }
         Text(
             stringResource(R.string.journey_reading_log_hint),
@@ -133,7 +132,7 @@ fun ReadingLogSummaryCard(vm: AppViewModel) {
 /**
  * Reading log and "Bible read so far": day-by-day chapters read (in-app,
  * hand-added, and dated from the older history map), month/year totals,
- * streaks and a 66-book fill-in grid. Opened from Journey.
+ * and a 66-book fill-in grid. Opened from Journey.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -218,10 +217,6 @@ fun ReadingLogScreen(vm: AppViewModel) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LogStat("${stats.daysThisYear}", stringResource(R.string.reading_log_days_this_year), Modifier.weight(1f))
                         LogStat("${stats.chaptersThisYear}", stringResource(R.string.reading_log_chapters_this_year), Modifier.weight(1f))
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LogStat("${stats.currentStreak}", stringResource(R.string.reading_log_current_streak), Modifier.weight(1f))
-                        LogStat("${stats.bestStreak}", stringResource(R.string.reading_log_best_streak), Modifier.weight(1f))
                     }
                     Text(
                         stringResource(R.string.reading_log_rhythm_hint),

@@ -143,9 +143,9 @@ misnamed. It then runs `gradlew.bat test packageMsi --no-daemon --stacktrace`, c
 `..\dist\Emmaus-<version>.msi` (or `$env:EMMAUS_DIST`) and prints the path,
 size and SHA-256. The underlying Gradle tasks are `packageMsi` (and `test`);
 `createDistributable` builds the unpacked app image. Do not run `packageMsi` on
-Linux or macOS. The release workflow's `windows` job runs this script on
-`windows-latest` (JDK 21 + WiX 3.14.1) and uploads `Emmaus-<version>.msi` as a
-release asset, which is also listed in `SHA256SUMS-<version>.txt`.
+Linux or macOS. For releases, an owner runs this script on a Windows machine,
+then verifies and uploads `Emmaus-<version>.msi` with the other approved release
+assets.
 
 The MSI is a per-machine install (UAC) that installs to `C:\Program Files\Emmaus`
 with an **Emmaus** Start menu group, a desktop shortcut and a stable upgrade
@@ -330,7 +330,7 @@ the same app with the Windows paths and the TTS difference noted above.
   verse whose text later goes missing shows an honest note (or a KJV fallback
   labelled as such) with a Remove action so a bad reference cannot jam the due
   queue; the screen shows due today, reviewed
-  today, review streak and saved count. Practice shows a first-letter prompt
+  today and saved count. Practice shows a first-letter prompt
   (first letter of each word, the rest blanked, punctuation kept) with reveal
   steps **First letters → Peek words** (sentence-opening words shown) **→ Full
   verse**, plus an optional "type from memory" self-check that ignores case and
@@ -339,11 +339,11 @@ the same app with the Windows paths and the TTS difference noted above.
   entries (chapters opened in Emmaus going forward, hand-added chapters for
   reading done elsewhere, and earlier chapters dated by their last-opened
   `history` timestamp and labelled "from earlier reading"), month/year totals
-  (days and chapters read, current and best streak from `ActivityRhythm`), a
+  (days and chapters read from `ActivityRhythm`), a
   66-book fill-in grid showing chapters read out of each book's total with an
   overall percentage, and **Add reading…** (date + reference parsed by the
   shared reference parser, with validation and duplicate protection; a
-  hand-added date also counts as a reading day for rhythm and streaks, and
+  hand-added date also counts as a reading day for rhythm, and
   removing that entry drops the day again when nothing else remains on that
   date). Saved
   memory verses, review days and the reading log live in `user.json` under
@@ -453,7 +453,7 @@ the same app with the Windows paths and the TTS difference noted above.
   Thai, Persian and others on minimal installs) may fall back to the engine's
   default voice or fail with an error shown in the reader. Emmaus does not
   bundle voice data. Pause/resume, current-verse highlighting, per-voice
-  selection and non-Linux voice pickers are not built yet. Headless CI cannot
+  selection and non-Linux voice pickers are not built yet. Headless checks cannot
   verify actual audio output: **manual audio verification on a real Linux
   desktop with `speech-dispatcher` or `espeak-ng` installed is still needed**
   (including checking a bracketed passage such as GRK Mark 16 and a Chinese
@@ -526,7 +526,7 @@ the same app with the Windows paths and the TTS difference noted above.
   toggleable state and progress, but not `stateDescription`, `paneTitle`,
   `heading` or `liveRegion` hints yet, so those hints are best-effort only;
   selected/completed state is exposed through `selected`/toggleable rather
-  than repeated in labels. Headless CI cannot run a screen reader or real Tab
+  than repeated in labels. Headless checks cannot run a screen reader or real Tab
   traversal, so a manual Orca/screen-reader and keyboard walkthrough on a real
   Linux desktop is still pending. Focus trapping/restoration in dialogs has
   not been manually verified beyond Compose Desktop's dialog behaviour.

@@ -10,7 +10,6 @@ Windows previews. 42 translations, the original languages,
 account. No ads. No subscription.
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
-[![CI](https://github.com/helioryn/emmaus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/helioryn/emmaus/actions/workflows/ci.yml)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Android%208%2B%20%7C%20Linux%20preview%20%7C%20Windows%20preview-lightgrey.svg)](#download)
 [![Bibles](https://img.shields.io/badge/offline%20Bibles-42-8a6d3b.svg)](#the-library)
 [![Status](https://img.shields.io/badge/status-beta-orange.svg)](#project-status)
@@ -69,7 +68,7 @@ of them are searchable once installed.
 | **Esperanto · Hawaiian · Haitian Creole** | 1926, 1868, 1985 |
 
 The install ships four translations (KJV with Strong's, BSB, Hebrew WLC and Greek
-New Testament) plus the full study library. The other 38 translations are free,
+New Testament) plus the full study library. The other 49 translations are free,
 one-click packs: download only the ones you want, and they work offline like the
 rest. Nothing copyrighted is shipped in the app; packs keep their own licence
 and attribution.
@@ -79,7 +78,7 @@ and attribution.
 | Study | Notes | Reading |
 |---|---|---|
 | **Interlinear** — Hebrew and Greek word by word, with morphology | **Verse notes** — written in place, kept locally | **Reading plans** — Bible in a year, NT in 90 days, Gospels in 60, Psalms & Proverbs in 31, Paul in 30, Wisdom in 30 |
-| **Word study** — Strong's, BDB-style Hebrew, Abbott-Smith/LSJ Greek | **Five highlight colours** and bookmarks | **Streaks and progress** across every plan |
+| **Word study** — Strong's, BDB-style Hebrew, Abbott-Smith/LSJ Greek | **Five highlight colours** and bookmarks | **Progress** across every plan |
 | **Every occurrence** — concordance for each Strong's number | **Markdown export** of everything you've written | **Full-text search** — phrase, prefix, and reference |
 | **344,000 cross-references** ranked by votes | **Translation compare** — read a verse in every version at once | **⌘K** — jump to any reference instantly |
 | **Commentary** — Matthew Henry, Jamieson-Fausset-Brown, Geneva, John Gill, John Lightfoot, Scofield, Tyndale Open Study Notes | | **Pronunciation** — text-to-speech for Hebrew, Greek, Latin, and Arabic |
@@ -89,7 +88,7 @@ and attribution.
 
 <table>
 <tr>
-<td align="center"><img src="docs/screenshots/android-home.jpg" width="240"><br><sub>Home — continue reading, streaks</sub></td>
+<td align="center"><img src="docs/screenshots/android-home.jpg" width="240"><br><sub>Home — continue reading and progress</sub></td>
 <td align="center"><img src="docs/screenshots/android-reader.jpg" width="240"><br><sub>Reader — KJV with Strong's</sub></td>
 <td align="center"><img src="docs/screenshots/android-search.jpg" width="240"><br><sub>Search — every word, offline</sub></td>
 </tr>

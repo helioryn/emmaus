@@ -9,7 +9,7 @@ tile).
 This script crops the tile out of the master, applies the rounded tile mask
 (matching the macOS/Linux/Windows rounded-tile convention with a transparent
 margin) and derives every platform asset with no third-party dependencies
-(Python 3 standard library only, so it runs on Linux CI and macOS).
+(Python 3 standard library only, so it runs on Linux and macOS).
 
 Outputs
 -------

@@ -124,6 +124,7 @@ fun ReaderScreen(vm: AppViewModel, listState: LazyListState) {
             else -> {
                 val data = vm.chapterData!!
                 val wide = LocalConfiguration.current.screenWidthDp >= 720
+                val layoutDirection = LocalLayoutDirection.current
                 LazyColumn(
                     state = listState,
                     contentPadding = PaddingValues(horizontal = if (wide) 40.dp else 16.dp, vertical = 14.dp),

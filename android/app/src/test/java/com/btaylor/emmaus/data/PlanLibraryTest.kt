@@ -104,7 +104,7 @@ class ThematicPlansTest {
         val chapterCounts = mapOf(
             1 to 50, 2 to 40, 5 to 34, 18 to 42, 19 to 150, 20 to 31, 21 to 12,
             23 to 66, 25 to 5, 40 to 28, 41 to 16, 42 to 24, 43 to 21, 44 to 28,
-            45 to 16, 46 to 13, 47 to 13, 49 to 6, 50 to 4, 51 to 4, 52 to 5,
+            45 to 16, 46 to 16, 47 to 13, 49 to 6, 50 to 4, 51 to 4, 52 to 5,
             54 to 6, 58 to 13, 59 to 5, 60 to 5, 62 to 5, 66 to 22
         )
         org.junit.Assert.assertTrue(ThematicPlans.definitions.size >= 8)

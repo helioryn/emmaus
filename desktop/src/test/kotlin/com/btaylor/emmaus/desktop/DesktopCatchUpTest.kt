@@ -13,6 +13,8 @@ import kotlin.test.AfterTest
 
 class DesktopCatchUpTest {
     private val tempDirs = mutableListOf<File>()
+    private val today = LocalDate.of(2026, 12, 31)
+    private val zone = ZoneId.systemDefault()
 
     @AfterTest
     fun cleanUpTempDirs() {
@@ -24,50 +26,48 @@ class DesktopCatchUpTest {
         return File(dir, "user.json")
     }
 
-    private fun millis(date: LocalDate): Long =
-        date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    private fun millis(daysAgo: Long): Long =
+        today.minusDays(daysAgo).atStartOfDay(zone).toInstant().toEpochMilli()
+
+    private fun book(id: Int, chapters: Int) = Book(id, "Book$id", "B$id", "OT", "History", chapters)
 
     @Test
     fun defaultEmpty() {
         val store = DesktopUserStore(tempFile())
-        assertTrue(store.chaptersNotReadSince(30).isEmpty())
+        assertTrue(store.catchUp(today = today).isEmpty())
         assertNull(store.lastReadAt(43, 1))
     }
 
     @Test
-    fun nDayFilter() {
+    fun startedStalledBookOffersNextChapter() {
         val store = DesktopUserStore(tempFile())
-        val today = LocalDate.now()
-        store.history["43-1"] = millis(today.minusDays(40))
-        val result = store.chaptersNotReadSince(30, today = today)
-        assertEquals(listOf(43 to 1), result)
+        store.history["43-1"] = millis(40)
+        val result = store.catchUp(listOf(book(43, 10)), today)
+        assertEquals(1, result.size)
+        assertEquals(2, result[0].chapter)
+        assertEquals(1, result[0].lastChapterRead)
+        assertEquals(40, result[0].daysSinceRead)
     }
 
     @Test
-    fun perChapter() {
+    fun activeAndFinishedBooksAreHidden() {
         val store = DesktopUserStore(tempFile())
-        val today = LocalDate.now()
-        store.history["43-1"] = millis(today.minusDays(2))
-        store.history["43-2"] = millis(today.minusDays(40))
-        val result = store.chaptersNotReadSince(30, today = today)
-        assertEquals(listOf(43 to 2), result)
+        store.history["43-1"] = millis(2)
+        store.history["43-2"] = millis(2)
+        store.history["44-1"] = millis(90)
+        store.history["44-2"] = millis(90)
+        assertTrue(store.catchUp(listOf(book(43, 21), book(44, 2)), today).isEmpty())
     }
 
     @Test
-    fun unreadChapters() {
+    fun firstGapIsSuggestedAndRowsAreCapped() {
         val store = DesktopUserStore(tempFile())
-        val today = LocalDate.now()
-        store.history["43-1"] = millis(today.minusDays(2))
-        val book = Book(43, "John", "Jn", "NT", "Gospel", 3)
-        val result = store.chaptersNotReadSince(30, books = listOf(book), today = today)
-        assertEquals(listOf(43 to 2, 43 to 3), result)
-    }
-
-    @Test
-    fun lastReadAtConvertsTimestamp() {
-        val store = DesktopUserStore(tempFile())
-        val today = LocalDate.now()
-        store.history["43-1"] = millis(today)
-        assertEquals(today, store.lastReadAt(43, 1))
+        store.history["1-1"] = millis(20)
+        store.history["1-3"] = millis(20)
+        for (id in 2..9) store.history["$id-1"] = millis(30L + id)
+        val result = store.catchUp((1..9).map { book(it, 10) }, today)
+        assertEquals(com.btaylor.emmaus.data.CatchUp.MAX_ROWS, result.size)
+        assertEquals(2, result[0].chapter)
+        assertTrue(result.all { it.daysSinceRead >= com.btaylor.emmaus.data.CatchUp.STALLED_AFTER_DAYS })
     }
 }

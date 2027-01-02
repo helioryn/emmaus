@@ -163,7 +163,7 @@ fun SermonNotesScreen(vm: AppViewModel) {
                     vm.saveSermonNote(updated)
                 }
             } else {
-                photoError = context.getString(R.string.sermon_notes_photo_error, uri.lastPathSegment ?: "photo")
+                photoError = vm.text(R.string.sermon_notes_photo_error, uri.lastPathSegment ?: "photo")
             }
         }
     }
@@ -591,6 +591,10 @@ fun SermonNotesScreen(vm: AppViewModel) {
                     )
                 } else {
                     notebookRows.values.forEach { (note, label) ->
+                        val rowA11y = stringResource(
+                            R.string.sermon_notes_notebook_row_a11y,
+                            "$label ${note.chapter}:${note.verse}"
+                        )
                         Column(
                             Modifier
                                 .fillMaxWidth()
@@ -611,10 +615,7 @@ fun SermonNotesScreen(vm: AppViewModel) {
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.semantics {
-                                    contentDescription = context.getString(
-                                        R.string.sermon_notes_notebook_row_a11y,
-                                        "$label ${note.chapter}:${note.verse}"
-                                    )
+                                    contentDescription = rowA11y
                                 }
                             )
                             Text(
@@ -675,12 +676,13 @@ fun SermonNotesScreen(vm: AppViewModel) {
     }
 
     if (showExport) {
+        val exportTitle = stringResource(R.string.sermon_notes_export_title)
         AlertDialog(
             onDismissRequest = { showExport = false },
             containerColor = c.surface,
             title = {
                 Text(
-                    stringResource(R.string.sermon_notes_export_title),
+                    exportTitle,
                     color = c.ink,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -695,7 +697,7 @@ fun SermonNotesScreen(vm: AppViewModel) {
                             context,
                             vm.sermonNoteMarkdown(current),
                             "text/markdown",
-                            context.getString(R.string.sermon_notes_export_title)
+                            exportTitle
                         )
                         showExport = false
                     }
@@ -708,7 +710,7 @@ fun SermonNotesScreen(vm: AppViewModel) {
                             context,
                             vm.sermonNoteJson(current),
                             "application/json",
-                            context.getString(R.string.sermon_notes_export_title)
+                            exportTitle
                         )
                         showExport = false
                     }

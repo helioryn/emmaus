@@ -93,7 +93,6 @@ fun MemoryScreen(vm: AppViewModel) {
     val saved = user.memorySavedOrdered()
     val due = user.memoryDue(today)
     val reviewedToday = user.memoryReviewedToday(today)
-    val reviewStreak = user.memoryReviewStreak(today)
     val parsedRef = remember(referenceInput, books) { ReferenceParser.parse(referenceInput, books) }
     val selectedPractice = MemoryPractice.practiceTarget(saved, due, practiceKey)
     val selectedKey = selectedPractice?.key
@@ -211,7 +210,6 @@ fun MemoryScreen(vm: AppViewModel) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MemoryStat("${due.size}", stringResource(R.string.memory_due_today), Modifier.weight(1f))
                     MemoryStat("$reviewedToday", stringResource(R.string.memory_reviewed_today), Modifier.weight(1f))
-                    MemoryStat("$reviewStreak", stringResource(R.string.memory_review_streak), Modifier.weight(1f))
                     MemoryStat("${saved.size}", stringResource(R.string.memory_saved), Modifier.weight(1f))
                 }
             }

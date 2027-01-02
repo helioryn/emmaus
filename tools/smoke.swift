@@ -6,7 +6,7 @@
 //
 //   bash tools/smoke.sh
 //
-// The same expectations live in Tests/EmmausTests for CI.
+// The same expectations live in Tests/EmmausTests for the macOS test run.
 
 import Foundation
 

@@ -40,7 +40,6 @@ struct MemoryView: View {
         let saved = user.memorySavedOrdered()
         let due = user.memoryDue(today: today)
         let reviewedToday = user.memoryReviewedToday(today: today)
-        let reviewStreak = user.memoryReviewStreak(today: today)
         let selected = MemoryPractice.practiceTarget(saved: saved, due: due, chosenKey: practiceKey)
 
         VStack(spacing: 0) {
@@ -51,7 +50,7 @@ struct MemoryView: View {
             )
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    statsCard(saved: saved, due: due, reviewedToday: reviewedToday, reviewStreak: reviewStreak)
+                    statsCard(saved: saved, due: due, reviewedToday: reviewedToday)
                     dueCard(due: due, saved: saved)
                     practiceCard(saved: saved, selected: selected)
                     addCard()
@@ -79,11 +78,10 @@ struct MemoryView: View {
 
     // MARK: - Cards
 
-    private func statsCard(saved: [MemoryVerse], due: [MemoryVerse], reviewedToday: Int, reviewStreak: Int) -> some View {
+    private func statsCard(saved: [MemoryVerse], due: [MemoryVerse], reviewedToday: Int) -> some View {
         HStack(spacing: 12) {
             memoryStat("\(due.count)", "due today")
             memoryStat("\(reviewedToday)", "reviewed today")
-            memoryStat("\(reviewStreak)", "review streak")
             memoryStat("\(saved.count)", "saved")
         }
         .cardSurface(t, padding: 16)

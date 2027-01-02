@@ -21,7 +21,7 @@ python3 tools/make_icons.py
 ```
 
 The script uses only the Python 3 standard library (no Pillow/ImageMagick), so
-it runs on CI and macOS alike. It crops the rounded tile out of the master,
+it runs on Linux and macOS alike. It crops the rounded tile out of the master,
 applies an anti-aliased rounded-square mask matching the previous icon
 geometry (4.3 % transparent margin, corner radius 190 on the 936px tile), and
 resizes with Lanczos-3. Do not edit the derived files by hand.
@@ -52,7 +52,7 @@ Not generated here:
   updated separately.
 
 Platform builds that display the icon natively (macOS `.app`/Dock, Windows MSI, Android launcher masks) still need an on-device visual
-check in addition to CI.
+check in addition to the local Forge checks.
 
 ## Commentaries
 
@@ -126,11 +126,24 @@ candidates and rebuild order are in
 unless it is a valid SQLite library (`PRAGMA quick_check` ok) with the
 chapter-guide, commentary, verse and translation tables the apps expect
 (`chapter_guides` ≥ 6,000 rows, `book_guides` ≥ 60, `guide_sources` ≥ 1,
-`commentaries` ≥ 50,000, plus non-empty `verses` and `translations`). The
-release workflow preflight runs it against the resolved `db_tag` library so an
-old library without the guide tables can never be packaged again:
+`commentaries` ≥ 50,000, plus non-empty `verses` and `translations`). Run it as a
+local pre-release check against the library selected for packaging
+so an old library without the guide tables cannot be packaged by mistake:
 
 ```bash
 python3 tools/verify_release_db.py Resources/bible.db
 python3 tools/test_release_db.py
 ```
+
+## Android APK signer check
+
+Before approving a sideload APK, provide the expected sideload certificate
+digest independently as `EMMAUS_APK_CERT_SHA256` and run:
+
+```bash
+tools/verify_android_apk.sh path/to/Emmaus.apk
+```
+
+The helper verifies the APK signature and requires one signer whose SHA-256
+matches the configured digest. Keystore passwords belong in environment
+variables, never Gradle `-P` arguments.

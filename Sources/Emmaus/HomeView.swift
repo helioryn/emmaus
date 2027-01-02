@@ -69,17 +69,6 @@ struct HomeView: View {
                     .foregroundColor(t.secondary)
             }
             Spacer()
-            HStack(spacing: 6) {
-                Image(systemName: "flame.fill")
-                    .font(.system(size: 12))
-                    .foregroundColor(t.accent)
-                Text("\(user.streak) day streak")
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundColor(t.secondary)
-            }
-            .padding(.horizontal, 11)
-            .padding(.vertical, 6)
-            .background(Capsule().fill(t.card))
         }
     }
 
@@ -209,7 +198,6 @@ struct HomeView: View {
         let days = user.readingDaysThisYear
         let fraction = elapsed > 0 ? Double(days) / Double(elapsed) : 0
         let recent = user.recentActivity(14)
-        let best = ActivityRhythm.stats(user.activityDays).bestStreak
         let next = app.milestoneProgress()
             .filter { !$0.earned }
             .min { Double($0.remaining) / Double(max(1, $0.target)) < Double($1.remaining) / Double(max(1, $1.target)) }
@@ -263,11 +251,6 @@ struct HomeView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Reading days this year")
                     .accessibilityValue("\(days) of \(elapsed) days")
-                HStack(spacing: 8) {
-                    stat("\(user.streak)", "day streak", "flame")
-                    stat("\(best)", "best streak", "flame.fill")
-                    stat("\(user.readingDaysTotal)", "days read", "calendar")
-                }
                 if let next {
                     HStack(spacing: 8) {
                         Text("NEXT MARK")

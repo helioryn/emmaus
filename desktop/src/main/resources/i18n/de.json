@@ -4997,18 +4997,6 @@
     "home_start_here": {
       "text": "HIER STARTEN"
     },
-    "home_streak_days": {
-      "args": [
-        {
-          "name": "count",
-          "type": "int"
-        }
-      ],
-      "plural": {
-        "one": "{count} Tag",
-        "other": "{count} Tage"
-      }
-    },
     "home_tip_read_plans": {
       "text": "Wähle in der Bibliothek einen Lesplan, wenn du einen Weg durch die Schrift suchst."
     },
@@ -5041,12 +5029,6 @@
         "one": "Still hinzugefügt: {count} Marke, die du durch dein früheres Lesen schon verdient hattest.",
         "other": "Still hinzugefügt: {count} Marken, die du durch dein früheres Lesen schon verdient hattest."
       }
-    },
-    "journey_best_streak": {
-      "text": "beste Serie"
-    },
-    "journey_day_streak": {
-      "text": "Tage in Folge"
     },
     "journey_days_of_year": {
       "args": [
@@ -5240,7 +5222,7 @@
       "text": "Übersetzungen & Pakete"
     },
     "library_plans_subtitle": {
-      "text": "Strukturierte Lesungen mit Erinnerungen und Serien"
+      "text": "Geführte Bibellesepläne mit Erinnerungen"
     },
     "library_plans_title": {
       "text": "Lespläne"
@@ -5456,9 +5438,6 @@
         }
       ],
       "text": "{reference} wurde aus dem Auswendiglernen entfernt."
-    },
-    "memory_review_streak": {
-      "text": "Wiederholungsserie"
     },
     "memory_reviewed_times": {
       "args": [
@@ -5690,9 +5669,6 @@
     "milestone_detail_scribe_50": {
       "text": "Fünfzig Notizen in deinem Notizbuch."
     },
-    "milestone_detail_seven_in_row": {
-      "text": "Sieben Tage in Folge gelesen."
-    },
     "milestone_detail_songs_wisdom": {
       "text": "Du hast Zeit in Psalmen und Sprüchen verbracht."
     },
@@ -5701,9 +5677,6 @@
     },
     "milestone_detail_ten_books": {
       "text": "Zehn Bücher ganz gelesen."
-    },
-    "milestone_detail_thirty_in_row": {
-      "text": "Dreißig Tage in Folge gelesen."
     },
     "milestone_detail_three_paths": {
       "text": "Drei geführte Wege abgeschlossen."
@@ -5801,9 +5774,6 @@
     "milestone_title_scribe_50": {
       "text": "Treuer Schreiber"
     },
-    "milestone_title_seven_in_row": {
-      "text": "Sieben in Folge"
-    },
     "milestone_title_songs_wisdom": {
       "text": "Lieder und Weisheit"
     },
@@ -5812,9 +5782,6 @@
     },
     "milestone_title_ten_books": {
       "text": "Zehn Bücher"
-    },
-    "milestone_title_thirty_in_row": {
-      "text": "Dreißig in Folge"
     },
     "milestone_title_three_paths": {
       "text": "Drei Wege"
@@ -6574,7 +6541,7 @@
       "text": "Ausgewählt"
     },
     "plans_subtitle": {
-      "text": "Wähle ein Tempo und halte die Serie. Der Fortschritt wird auf diesem Gerät gespeichert."
+      "text": "Wähle ein Tempo. Dein Fortschritt bleibt auf diesem Gerät."
     },
     "plans_title": {
       "text": "Lespläne"
@@ -6762,9 +6729,6 @@
     "reading_log_back": {
       "text": "← Weg"
     },
-    "reading_log_best_streak": {
-      "text": "beste Serie"
-    },
     "reading_log_bible_so_far": {
       "text": "Bisher gelesene Bibel"
     },
@@ -6803,9 +6767,6 @@
     "reading_log_chapters_this_year": {
       "text": "Kapitel dieses Jahr"
     },
-    "reading_log_current_streak": {
-      "text": "aktuelle Serie"
-    },
     "reading_log_date_a11y": {
       "text": "Lesedatum als YYYY-MM-DD"
     },
@@ -6828,13 +6789,13 @@
       "text": "Tage dieses Jahr"
     },
     "reading_log_dialog_body": {
-      "text": "Halte ein Kapitel fest, das du auf Papier oder in einer anderen App gelesen hast. Es zählt für dein Lesetagebuch, deine Serie und die bisher gelesene Bibel."
+      "text": "Halte ein Kapitel fest, das du auf Papier oder in einer anderen App gelesen hast. Es wird deinem Lesetagebuch und deinem Bibelfortschritt hinzugefügt."
     },
     "reading_log_earlier_hint": {
       "text": "Frühere Kapitel werden nach dem letzten Öffnen in Emmaus datiert."
     },
     "reading_log_elsewhere_body": {
-      "text": "Auf Papier oder in einer anderen App gelesen? Füge das Kapitel hinzu, damit dein Lesetagebuch, deine Serie und die bisher gelesene Bibel es mitzählen."
+      "text": "Auf Papier oder in einer anderen App gelesen? Füge das Kapitel hinzu, damit es in deinem Lesetagebuch und Bibelfortschritt erscheint."
     },
     "reading_log_elsewhere_title": {
       "text": "Anderswo gelesen"

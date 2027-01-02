@@ -257,23 +257,10 @@ class DesktopReadingLogTest {
         assertEquals(4, stats.daysThisYear)
         assertEquals(4, stats.chaptersThisYear)
         assertEquals(5, stats.totalDays)
-        assertEquals(3, stats.currentStreak)
-        assertEquals(3, stats.bestStreak)
         assertEquals(5, stats.totalChaptersLogged)
         assertEquals(0, stats.booksFinished)
         assertEquals("2.1%", stats.biblePercentLabel)
 
-        // A day after the last read still counts the streak while yesterday is read.
-        val nextDay = DesktopReadingLog.stats(statsBooks, history, entries, activity, LocalDate.of(2026, 12, 22), utc)
-        assertEquals(3, nextDay.currentStreak)
-        assertEquals(4, nextDay.daysThisYear)
-
-        // Streak helper mirrors the store's rule.
-        val days = setOf(today, today.minusDays(1), today.minusDays(3))
-        assertEquals(2, DesktopReadingLog.streak(days, today))
-        assertEquals(0, DesktopReadingLog.streak(emptySet(), today))
-        assertEquals(0, DesktopReadingLog.streak(setOf(today.minusDays(2)), today))
-        assertEquals(1, DesktopReadingLog.streak(setOf(today.minusDays(1)), today))
     }
 
     @Test
@@ -500,8 +487,6 @@ class DesktopReadingLogTest {
         assertEquals(2, stats.daysThisYear)
         assertEquals(3, stats.chaptersThisYear)
         assertEquals(2, stats.totalDays)
-        assertEquals(2, stats.currentStreak)
-        assertEquals(2, stats.bestStreak)
         assertEquals(3, stats.totalChaptersLogged)
         assertEquals("1.4%", stats.biblePercentLabel)
     }

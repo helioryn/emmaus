@@ -4736,18 +4736,6 @@
       "text": "START HERE",
       "note": "Uppercase card heading; keep it short."
     },
-    "home_streak_days": {
-      "plural": {
-        "one": "{count} day",
-        "other": "{count} days"
-      },
-      "args": [
-        {
-          "name": "count",
-          "type": "int"
-        }
-      ]
-    },
     "home_tip_read_plans": {
       "text": "Pick a reading plan in Library when you want a path through Scripture."
     },
@@ -4780,12 +4768,6 @@
           "type": "int"
         }
       ]
-    },
-    "journey_best_streak": {
-      "text": "best streak"
-    },
-    "journey_day_streak": {
-      "text": "day streak"
     },
     "journey_days_of_year": {
       "text": "{days} of {total} days this year",
@@ -4955,7 +4937,7 @@
       "text": "Translations & packs"
     },
     "library_plans_subtitle": {
-      "text": "Structured readings with reminders and streaks"
+      "text": "Guided Bible reading plans with reminders"
     },
     "library_plans_title": {
       "text": "Reading plans"
@@ -5163,9 +5145,6 @@
           "type": "string"
         }
       ]
-    },
-    "memory_review_streak": {
-      "text": "review streak"
     },
     "memory_reviewed_times": {
       "text": "reviewed {count}×",
@@ -5398,9 +5377,6 @@
     "milestone_detail_scribe_50": {
       "text": "Fifty notes in your notebook."
     },
-    "milestone_detail_seven_in_row": {
-      "text": "Seven consecutive days of reading."
-    },
     "milestone_detail_songs_wisdom": {
       "text": "You have spent time in Psalms and Proverbs."
     },
@@ -5409,9 +5385,6 @@
     },
     "milestone_detail_ten_books": {
       "text": "Ten books read through."
-    },
-    "milestone_detail_thirty_in_row": {
-      "text": "Thirty consecutive days of reading."
     },
     "milestone_detail_three_paths": {
       "text": "Three guided paths completed."
@@ -5509,9 +5482,6 @@
     "milestone_title_scribe_50": {
       "text": "Faithful Scribe"
     },
-    "milestone_title_seven_in_row": {
-      "text": "Seven in a Row"
-    },
     "milestone_title_songs_wisdom": {
       "text": "Songs and Wisdom"
     },
@@ -5520,9 +5490,6 @@
     },
     "milestone_title_ten_books": {
       "text": "Ten Books"
-    },
-    "milestone_title_thirty_in_row": {
-      "text": "Thirty in a Row"
     },
     "milestone_title_three_paths": {
       "text": "Three Paths"
@@ -6249,7 +6216,7 @@
       "text": "Selected"
     },
     "plans_subtitle": {
-      "text": "Pick a pace, then keep the streak. Progress is stored on this device."
+      "text": "Choose a pace. Your progress stays on this device."
     },
     "plans_title": {
       "text": "Reading Plans"
@@ -6425,9 +6392,6 @@
     "reading_log_back": {
       "text": "← Journey"
     },
-    "reading_log_best_streak": {
-      "text": "best streak"
-    },
     "reading_log_bible_so_far": {
       "text": "Bible read so far"
     },
@@ -6466,9 +6430,6 @@
     "reading_log_chapters_this_year": {
       "text": "chapters this year"
     },
-    "reading_log_current_streak": {
-      "text": "current streak"
-    },
     "reading_log_date_a11y": {
       "text": "Reading date as YYYY-MM-DD"
     },
@@ -6491,13 +6452,13 @@
       "text": "days this year"
     },
     "reading_log_dialog_body": {
-      "text": "Record a chapter you read on paper or in another app. It counts toward your log, streak and Bible read so far."
+      "text": "Record a chapter you read on paper or in another app. It updates your log and Bible read so far."
     },
     "reading_log_earlier_hint": {
       "text": "Earlier chapters are dated by when each chapter was last opened in Emmaus."
     },
     "reading_log_elsewhere_body": {
-      "text": "Read on paper or in another app? Add the chapter so your log, streak and Bible read so far include it."
+      "text": "Read on paper or in another app? Add the chapter to include it in your log and Bible read so far."
     },
     "reading_log_elsewhere_title": {
       "text": "Reading done elsewhere"

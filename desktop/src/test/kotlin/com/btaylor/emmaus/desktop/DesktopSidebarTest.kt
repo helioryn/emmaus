@@ -15,7 +15,7 @@ class DesktopSidebarTest {
         assertEquals(
             listOf(
                 "Home", "Study desk", "Read", "Journey", "Chapter guides", "Follow", "Memory",
-                "Sermons", "Notebook", "Dictionary", "Topics", "Translations & packs", "Reading plans",
+                "Sermons", "Saved", "Dictionary", "Topics", "Translations & packs", "Reading plans",
                 "Sermon notes"
             ),
             items.map { it.title }
@@ -43,12 +43,12 @@ class DesktopSidebarTest {
     }
 
     @Test
-    fun labelsPreserveSettingsNameAndNotebookCount() {
+    fun labelsPreserveSettingsNameAndSavedCount() {
         assertEquals("Settings", DesktopSidebar.itemLabel(DesktopScreen.SETTINGS))
         assertEquals("Settings", DesktopSidebar.itemLabel(DesktopScreen.SETTINGS, 7))
         assertEquals("Home", DesktopSidebar.itemLabel(DesktopScreen.HOME, 4))
-        assertEquals("Notebook", DesktopSidebar.itemLabel(DesktopScreen.NOTES, 0))
-        assertEquals("Notebook, 3 saved", DesktopSidebar.itemLabel(DesktopScreen.NOTES, 3))
+        assertEquals("Saved", DesktopSidebar.itemLabel(DesktopScreen.NOTES, 0))
+        assertEquals("Saved, 3 saved", DesktopSidebar.itemLabel(DesktopScreen.NOTES, 3))
         // Label-in-name: the accessible name of the gear row is its visible label.
         assertEquals(DesktopScreen.SETTINGS.title, DesktopSidebar.itemLabel(DesktopScreen.SETTINGS))
     }

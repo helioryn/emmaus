@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Search
@@ -41,6 +40,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.sp
 import com.btaylor.emmaus.AppViewModel
 import com.btaylor.emmaus.R
 import com.btaylor.emmaus.Screen
-import com.btaylor.emmaus.data.ActivityRhythm
 import com.btaylor.emmaus.data.Book
 import com.btaylor.emmaus.data.BookNote
 import com.btaylor.emmaus.data.GuidedPaths
@@ -65,7 +64,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun HomeScreen(vm: AppViewModel) {
@@ -84,13 +82,13 @@ fun HomeScreen(vm: AppViewModel) {
         in 12..17 -> stringResource(R.string.home_greeting_afternoon)
         else -> stringResource(R.string.home_greeting_evening)
     }
-    val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault()))
+    val locale = LocalConfiguration.current.locales[0]
+    val date = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, MMMM d", locale))
 
     Column(Modifier.fillMaxSize().background(c.background)) {
         HomeTopBar(
             greeting = greeting,
             date = date,
-            streak = vm.streak,
             onSearch = { vm.screen = Screen.SEARCH },
             onSettings = { vm.settingsOpen = true }
         )
@@ -261,7 +259,6 @@ fun HomeScreen(vm: AppViewModel) {
 private fun HomeTopBar(
     greeting: String,
     date: String,
-    streak: Int,
     onSearch: () -> Unit,
     onSettings: () -> Unit
 ) {
@@ -277,27 +274,6 @@ private fun HomeTopBar(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(date, color = c.muted, fontSize = 11.5.sp)
-            }
-            Row(
-                Modifier
-                    .clip(RoundedCornerShape(99.dp))
-                    .background(c.surface)
-                    .padding(horizontal = 11.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Filled.LocalFireDepartment,
-                    contentDescription = null,
-                    tint = if (streak > 0) c.accent else c.muted.copy(alpha = 0.5f),
-                    modifier = Modifier.width(15.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    pluralStringResource(R.plurals.home_streak_days, streak, streak),
-                    color = c.ink,
-                    fontSize = 10.5.sp,
-                    fontWeight = FontWeight.Medium
-                )
             }
             IconButton(onClick = onSearch) {
                 Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.app_tab_search), tint = c.muted)
@@ -471,8 +447,8 @@ private fun StatsRow(chapters: Int, notes: Int, bookmarks: Int) {
 }
 
 /**
- * The hero Rhythm card: lit lanterns for the last fortnight, streak and year
- * progress. All local, from activity days in `user.json`.
+ * The hero Rhythm card: lit lanterns for the last fortnight and year progress.
+ * All local, from activity days in `user.json`.
  */
 @Composable
 private fun RhythmHeroCard(vm: AppViewModel) {
@@ -483,9 +459,6 @@ private fun RhythmHeroCard(vm: AppViewModel) {
     val elapsed = LocalDate.now().dayOfYear
     val fraction = if (elapsed > 0) (days.toFloat() / elapsed).coerceIn(0f, 1f) else 0f
     val recent = user.recentActivityDays(14)
-    val best = remember(user.activityDays.size, user.activityDays.keys.toList()) {
-        ActivityRhythm.stats(user.activityDays.keys).bestStreak
-    }
     val progress = vm.milestoneProgress()
     val next = progress.filter { !it.earned }.minByOrNull { it.remaining.toFloat() / it.target.coerceAtLeast(1) }
     val shape = RoundedCornerShape(16.dp)
@@ -540,11 +513,6 @@ private fun RhythmHeroCard(vm: AppViewModel) {
             trackColor = c.border.copy(alpha = 0.6f)
         )
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActivityStat(user.streak, stringResource(R.string.journey_day_streak), Modifier.weight(1f))
-            ActivityStat(best, stringResource(R.string.journey_best_streak), Modifier.weight(1f))
-            ActivityStat(user.readingDaysTotal, stringResource(R.string.journey_days_read), Modifier.weight(1f))
-        }
         next?.let { item ->
             Spacer(Modifier.height(10.dp))
             Row(
@@ -652,21 +620,6 @@ private fun FollowHomeCard(vm: AppViewModel) {
 }
 
 @Composable
-private fun ActivityStat(value: Int, label: String, modifier: Modifier = Modifier) {
-    val c = Emmaus.colors
-    Column(modifier) {
-        Text(
-            "$value",
-            color = c.ink,
-            fontFamily = ReadingFont,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold
-        )
-        Text(label, color = c.muted, fontSize = 8.5.sp)
-    }
-}
-
-@Composable
 private fun StatCard(value: Int, label: String, modifier: Modifier = Modifier) {
     val c = Emmaus.colors
     Column(
@@ -690,7 +643,7 @@ private fun StatCard(value: Int, label: String, modifier: Modifier = Modifier) {
 @Composable
 private fun RecentNotesCard(vm: AppViewModel, notes: List<BookNote>) {
     val c = Emmaus.colors
-    val formatter = SimpleDateFormat("MMM d", Locale.getDefault())
+    val formatter = SimpleDateFormat("MMM d", LocalConfiguration.current.locales[0])
     Column(
         Modifier
             .fillMaxWidth()

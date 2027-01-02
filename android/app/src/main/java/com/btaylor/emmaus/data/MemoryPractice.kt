@@ -143,20 +143,6 @@ object MemorySchedule {
     fun reviewedTodayCount(verses: Collection<MemoryVerse>, today: LocalDate): Int =
         verses.count { it.lastReviewed == today }
 
-    /** Consecutive review days ending today, or yesterday when today is not done yet. */
-    fun reviewStreak(reviewDays: Collection<String>, today: LocalDate): Int {
-        val days = reviewDays.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }.toSet()
-        if (days.isEmpty()) return 0
-        var day = if (today in days) today else today.minusDays(1)
-        if (day !in days) return 0
-        var count = 0
-        while (day in days) {
-            count++
-            day = day.minusDays(1)
-        }
-        return count
-    }
-
     fun dueLabel(verse: MemoryVerse, today: LocalDate): String {
         val days = java.time.temporal.ChronoUnit.DAYS.between(today, verse.due)
         return when {

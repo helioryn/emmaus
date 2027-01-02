@@ -9,14 +9,13 @@ final class MilestonesTests: XCTestCase {
         return (UserStore(path: dir.appendingPathComponent(name)), dir)
     }
 
-    func testRhythmFindsBestStreakFullWeekAndSteadyPace() {
+    func testRhythmFindsFullWeekAndSteadyPace() {
         let days: Set<String> = [
             "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08",
             "2026-01-09", "2026-01-10", "2026-01-11",
             "2026-01-20", "2026-01-21", "2026-01-22",
         ]
         let stats = ActivityRhythm.stats(days)
-        XCTAssertEqual(stats.bestStreak, 7)
         XCTAssertTrue(stats.fullWeek)
         XCTAssertEqual(stats.steadyWeeks, 2)
     }
@@ -29,12 +28,10 @@ final class MilestonesTests: XCTestCase {
     func testMilestonesRewardShowingUpEncouragingly() {
         var snapshot = MilestoneSnapshot()
         snapshot.daysRead = 7
-        snapshot.bestStreak = 7
         snapshot.notes = 10
         let eligible = Set(Milestones.eligible(snapshot).map(\.id))
         XCTAssertTrue(eligible.contains("first_light"))
         XCTAssertTrue(eligible.contains("week_road"))
-        XCTAssertTrue(eligible.contains("seven_in_row"))
         XCTAssertTrue(eligible.contains("scribe_10"))
         XCTAssertFalse(eligible.contains("month_manna"))
 

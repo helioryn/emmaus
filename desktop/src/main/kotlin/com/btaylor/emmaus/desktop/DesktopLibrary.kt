@@ -19,13 +19,12 @@ import java.time.Duration
  */
 object DesktopLibrary {
     const val DOWNLOAD_URL =
-        "https://github.com/helioryn/emmaus/releases/download/v1.3.0/bible.db"
+        "https://github.com/helioryn/emmaus/releases/download/packs-v3/bible.db"
     const val FILE_NAME = "bible.db"
 
     /**
-     * SHA-256 of the official v1.3.0 `bible.db` asset (277,270,528 bytes, the
-     * `packs-v3` library; matches the release's `SHA256SUMS-1.3.0.txt` and
-     * GitHub asset digest).
+     * SHA-256 of the existing `packs-v3` `bible.db` asset (277,270,528 bytes;
+     * matches the GitHub asset digest).
      *
      * The core library is downloaded over the network, so like packs it fails
      * closed when this pin is missing or does not match. When `bible.db` is
@@ -38,8 +37,8 @@ object DesktopLibrary {
     /** Hard cap for a library download; the compact core is about 277 MB. */
     const val MAX_LIBRARY_BYTES: Long = 512L * 1024 * 1024
     // Earlier published libraries: v1.1.2 is 238,071,808 bytes (227 MB) and the
-    // packs-v2 rebuild is 213,872,640 bytes (204 MB). The v1.3.0 library (the
-    // packs-v3 build) with the full commentary and chapter-guide tables is
+    // packs-v2 rebuild is 213,872,640 bytes (204 MB). The packs-v3 library with
+    // the full commentary and chapter-guide tables is
     // 277,270,528 bytes (277 MB / 264 MiB).
     const val APPROX_BYTES: Long = 277_000_000L
     const val APPROX_LABEL = "277 MB"

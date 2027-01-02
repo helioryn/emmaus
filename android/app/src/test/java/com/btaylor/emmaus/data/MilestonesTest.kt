@@ -9,14 +9,13 @@ import java.time.LocalDate
 class MilestonesTest {
 
     @Test
-    fun rhythmFindsBestStreakFullWeekAndSteadyPace() {
+    fun rhythmFindsFullWeekAndSteadyPace() {
         val days = setOf(
             "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08",
             "2026-01-09", "2026-01-10", "2026-01-11",
             "2026-01-20", "2026-01-21", "2026-01-22"
         )
         val stats = ActivityRhythm.stats(days)
-        assertEquals(7, stats.bestStreak)
         assertTrue(stats.fullWeek)
         assertEquals(2, stats.steadyWeeks)
     }
@@ -29,11 +28,10 @@ class MilestonesTest {
 
     @Test
     fun milestonesEncourageShowingUp() {
-        val snapshot = MilestoneSnapshot(daysRead = 7, bestStreak = 7, notes = 10)
+        val snapshot = MilestoneSnapshot(daysRead = 7, notes = 10)
         val eligible = Milestones.eligible(snapshot).map { it.id }.toSet()
         assertTrue("first_light" in eligible)
         assertTrue("week_road" in eligible)
-        assertTrue("seven_in_row" in eligible)
         assertTrue("scribe_10" in eligible)
         assertFalse("month_manna" in eligible)
 

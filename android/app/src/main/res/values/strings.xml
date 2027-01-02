@@ -994,10 +994,6 @@
     <string name="home_sermon_summary">"%1$s · %2$s"</string>
     <string name="home_sermons_hint">"Start from a template; the text and study tools are here."</string>
     <string name="home_start_here">"START HERE"</string>
-    <plurals name="home_streak_days">
-        <item quantity="one">"%1$d day"</item>
-        <item quantity="other">"%1$d days"</item>
-    </plurals>
     <string name="home_tip_read_plans">"Pick a reading plan in Library when you want a path through Scripture."</string>
     <string name="home_tip_read_search">"Search finds any word in the translation you are reading."</string>
     <string name="home_tip_read_verse">"Tap a verse number to see its cross-references and commentary."</string>
@@ -1009,8 +1005,6 @@
         <item quantity="one">"Quietly added: %1$d mark you had already earned from your earlier reading."</item>
         <item quantity="other">"Quietly added: %1$d marks you had already earned from your earlier reading."</item>
     </plurals>
-    <string name="journey_best_streak">"best streak"</string>
-    <string name="journey_day_streak">"day streak"</string>
     <string name="journey_days_of_year">"%1$d of %2$d days this year"</string>
     <string name="journey_days_read">"days read"</string>
     <string name="journey_days_this_year_label">"days this year"</string>
@@ -1054,7 +1048,7 @@
     <string name="library_memory_title">"Memory"</string>
     <string name="library_packs_subtitle">"Install more Bibles, or remove ones you no longer need"</string>
     <string name="library_packs_title">"Translations &amp; packs"</string>
-    <string name="library_plans_subtitle">"Structured readings with reminders and streaks"</string>
+    <string name="library_plans_subtitle">"Guided Bible reading plans with reminders"</string>
     <string name="library_plans_title">"Reading plans"</string>
     <string name="library_saved_subtitle">"Your notes, highlights and bookmarks, grouped by book"</string>
     <string name="library_saved_title">"Saved"</string>
@@ -1102,7 +1096,6 @@
     <string name="memory_remove_a11y">"Remove %1$s from memory practice"</string>
     <string name="memory_remove_from_practice">"Remove from memory practice"</string>
     <string name="memory_removed_notice">"Removed %1$s from memory practice."</string>
-    <string name="memory_review_streak">"review streak"</string>
     <string name="memory_reviewed_times">"reviewed %1$d×"</string>
     <string name="memory_reviewed_today">"reviewed today"</string>
     <string name="memory_save_a11y">"Save the verse for memory practice"</string>
@@ -1163,11 +1156,9 @@
     <string name="milestone_detail_old_testament">"Every Old Testament chapter read."</string>
     <string name="milestone_detail_scribe_10">"Ten notes in your notebook."</string>
     <string name="milestone_detail_scribe_50">"Fifty notes in your notebook."</string>
-    <string name="milestone_detail_seven_in_row">"Seven consecutive days of reading."</string>
     <string name="milestone_detail_songs_wisdom">"You have spent time in Psalms and Proverbs."</string>
     <string name="milestone_detail_steady_pace">"Twelve weeks with three or more reading days."</string>
     <string name="milestone_detail_ten_books">"Ten books read through."</string>
-    <string name="milestone_detail_thirty_in_row">"Thirty consecutive days of reading."</string>
     <string name="milestone_detail_three_paths">"Three guided paths completed."</string>
     <string name="milestone_detail_three_plans">"Three reading plans started."</string>
     <string name="milestone_detail_three_sermons">"Three sermons prepared."</string>
@@ -1200,11 +1191,9 @@
     <string name="milestone_title_old_testament">"The Old Testament"</string>
     <string name="milestone_title_scribe_10">"Scribe"</string>
     <string name="milestone_title_scribe_50">"Faithful Scribe"</string>
-    <string name="milestone_title_seven_in_row">"Seven in a Row"</string>
     <string name="milestone_title_songs_wisdom">"Songs and Wisdom"</string>
     <string name="milestone_title_steady_pace">"A Steady Pace"</string>
     <string name="milestone_title_ten_books">"Ten Books"</string>
-    <string name="milestone_title_thirty_in_row">"Thirty in a Row"</string>
     <string name="milestone_title_three_paths">"Three Paths"</string>
     <string name="milestone_title_three_plans">"Three Plans"</string>
     <string name="milestone_title_three_sermons">"Outlines to Spare"</string>
@@ -1418,7 +1407,7 @@
     <string name="plans_scope_whole_bible">"Whole Bible"</string>
     <string name="plans_scope_wisdom">"Wisdom"</string>
     <string name="plans_selected">"Selected"</string>
-    <string name="plans_subtitle">"Pick a pace, then keep the streak. Progress is stored on this device."</string>
+    <string name="plans_subtitle">"Choose a pace. Your progress stays on this device."</string>
     <string name="plans_title">"Reading Plans"</string>
     <string name="plans_wisdom_30_name">"Wisdom Literature in 30 Days"</string>
     <string name="plans_wisdom_30_subtitle">"Job, Psalms, Proverbs, Ecclesiastes, Song"</string>
@@ -1449,7 +1438,6 @@
     <string name="reading_log_added_notice">"Added %1$s on %2$s."</string>
     <string name="reading_log_already_notice">"%1$s is already in your log for %2$s."</string>
     <string name="reading_log_back">"← Journey"</string>
-    <string name="reading_log_best_streak">"best streak"</string>
     <string name="reading_log_bible_so_far">"Bible read so far"</string>
     <string name="reading_log_book_a11y">"%1$s: %2$d of %3$d chapters read"</string>
     <plurals name="reading_log_chapters_count">
@@ -1458,7 +1446,6 @@
     </plurals>
     <string name="reading_log_chapters_this_month">"chapters this month"</string>
     <string name="reading_log_chapters_this_year">"chapters this year"</string>
-    <string name="reading_log_current_streak">"current streak"</string>
     <string name="reading_log_date_a11y">"Reading date as YYYY-MM-DD"</string>
     <string name="reading_log_date_error">"Enter a date as YYYY-MM-DD."</string>
     <string name="reading_log_date_future">"Choose today or an earlier date."</string>
@@ -1466,9 +1453,9 @@
     <string name="reading_log_day_by_day">"Day by day"</string>
     <string name="reading_log_days_this_month">"days this month"</string>
     <string name="reading_log_days_this_year">"days this year"</string>
-    <string name="reading_log_dialog_body">"Record a chapter you read on paper or in another app. It counts toward your log, streak and Bible read so far."</string>
+    <string name="reading_log_dialog_body">"Record a chapter you read on paper or in another app. It updates your log and Bible read so far."</string>
     <string name="reading_log_earlier_hint">"Earlier chapters are dated by when each chapter was last opened in Emmaus."</string>
-    <string name="reading_log_elsewhere_body">"Read on paper or in another app? Add the chapter so your log, streak and Bible read so far include it."</string>
+    <string name="reading_log_elsewhere_body">"Read on paper or in another app? Add the chapter to include it in your log and Bible read so far."</string>
     <string name="reading_log_elsewhere_title">"Reading done elsewhere"</string>
     <string name="reading_log_empty">"Nothing logged yet. Open a chapter in Emmaus to start your log, or add reading you did elsewhere."</string>
     <string name="reading_log_logs_preview">"Logs %1$s on %2$s."</string>

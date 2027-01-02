@@ -28,7 +28,7 @@ No account, no ads, no subscription, no telemetry. Free and offline-first.
 - Translation compare — read a verse in every installed version at once
 - **Resume reading position** — pick up where you left off (chapter + scroll/verse) across app restarts and navigation (Android, desktop, macOS)
 - Reading plans — Bible in a year, NT in 90 days, Gospels in 60, Psalms & Proverbs in 31, Paul in 30, Wisdom in 30
-- Streaks and progress across every plan
+- Progress tracking across every plan
 - Pronunciation / text-to-speech for Hebrew, Greek, Latin, Arabic
 - Red-letter words of Christ, verse share-card PNG export
 
@@ -79,13 +79,13 @@ No account, no ads, no subscription, no telemetry. Free and offline-first.
 - Windows: MSI (unsigned preview), no bundled bible.db
 - i18n complete first wave
 - Security hardening: pack path escapes, update fail-closed, bible.db pin, trusted_schema
-- CI: self-hosted macOS runner, pinned tool downloads, workflow hardening
+- Local verification gates for localization, importers, Android, and desktop
 - Windows build follow-ups (version guard, CI script check, honest update/read-aloud state)
 
 ## Journey / progress
 
 - Journey scenes v2 (Galilee shore-trail) on all platforms
-- Milestones, reading streaks
+- Reading milestones and progress
 - Memory practice
 
 ## New in 1.3.0 (since 1.1.3/1.2.x)

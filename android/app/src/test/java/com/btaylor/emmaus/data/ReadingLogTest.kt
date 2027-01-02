@@ -234,21 +234,13 @@ class ReadingLogTest {
             assertEquals(4, stats.daysThisYear)
             assertEquals(4, stats.chaptersThisYear)
             assertEquals(5, stats.totalDays)
-            assertEquals(3, stats.currentStreak)
-            assertEquals(3, stats.bestStreak)
             assertEquals(5, stats.totalChaptersLogged)
             assertEquals(0, stats.booksFinished)
             assertEquals("2.1%", stats.biblePercentLabel)
 
             val nextDay = ReadingLogModel.stats(statsBooks, history, entries, activity, LocalDate.of(2026, 12, 22), utc)
-            assertEquals(3, nextDay.currentStreak)
             assertEquals(4, nextDay.daysThisYear)
 
-            val days = setOf(today, today.minusDays(1), today.minusDays(3))
-            assertEquals(2, ReadingLogModel.streak(days, today))
-            assertEquals(0, ReadingLogModel.streak(emptySet(), today))
-            assertEquals(0, ReadingLogModel.streak(setOf(today.minusDays(2)), today))
-            assertEquals(1, ReadingLogModel.streak(setOf(today.minusDays(1)), today))
         } finally {
             Locale.setDefault(old)
         }
@@ -494,8 +486,6 @@ class ReadingLogTest {
             assertEquals(2, stats.daysThisYear)
             assertEquals(3, stats.chaptersThisYear)
             assertEquals(2, stats.totalDays)
-            assertEquals(2, stats.currentStreak)
-            assertEquals(2, stats.bestStreak)
             assertEquals(3, stats.totalChaptersLogged)
             assertEquals("1.4%", stats.biblePercentLabel)
         } finally {

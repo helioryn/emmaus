@@ -33,7 +33,7 @@ and Strong's numbers. Hebrew points and Greek accents are optional — type
 `אלהים` and it finds `אֱלֹהִים`.
 
 **Read with a plan.** Bible in a year, New Testament in 90 days, Gospels in 60,
-Psalms & Proverbs in 31, Paul in 30, Wisdom in 30. Streaks and progress stay on
+Psalms & Proverbs in 31, Paul in 30, Wisdom in 30. Reading progress stays on
 the device.
 
 **Your notes stay yours.** Highlights, bookmarks, notes and reading history are

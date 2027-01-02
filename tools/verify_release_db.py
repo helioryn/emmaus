@@ -13,9 +13,9 @@ counts match the shipping library:
 - `commentaries` — 50,000+ rows
 - `verses` and `translations` — present and non-empty
 
-The release workflow preflight runs this against the resolved `db_tag` library,
-so an old library without the chapter-guide tables (such as v1.1.3) can never
-be packaged into a release again. Exit status is non-zero on any problem.
+Run this as a local pre-release check so an old library without the
+chapter-guide tables (such as v1.1.3) is not packaged into a release. Exit
+status is non-zero on any problem.
 """
 from __future__ import annotations
 

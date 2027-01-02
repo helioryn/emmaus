@@ -81,6 +81,7 @@ import com.btaylor.emmaus.Screen
 fun SettingsSheet(vm: AppViewModel) {
     val c = Emmaus.colors
     val context = LocalContext.current
+    val notificationsOffMessage = stringResource(R.string.app_notifications_off)
     var exportOpen by remember { mutableStateOf(false) }
     var pendingTest by remember { mutableStateOf(false) }
     val packPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -88,7 +89,7 @@ fun SettingsSheet(vm: AppViewModel) {
     }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) {
-            vm.toast = context.getString(R.string.app_notifications_off)
+            vm.toast = notificationsOffMessage
         } else if (pendingTest) {
             pendingTest = false
             Reminders.notifyNow(context)

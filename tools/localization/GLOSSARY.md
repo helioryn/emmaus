@@ -59,7 +59,6 @@ that status in its top-level `note`.
 | bookmark | marcador | marcador | marque-page | Lesezeichen |
 | tag | etiqueta | etiqueta | étiquette | Tag |
 | reading plan | plan de lectura | plano de leitura | plan de lecture | Lesplan |
-| streak | racha | sequência | série | Serie |
 | pack(s) | paquete(s) | pacote(s) | pack(s) | Paket(e) |
 | sermon | sermón | sermão | sermon | Predigt |
 | outline | esquema | esboço | plan | Gliederung |

@@ -388,7 +388,7 @@ class UserStore(private val file: File) {
 
     /**
      * Records a chapter read outside the app (paper, another app) on [date].
-     * The date also counts as a reading day for rhythm and streaks. Returns
+     * The date also counts as a reading day for activity history. Returns
      * false when the chapter is already logged for that day or is invalid.
      */
     fun addManualReading(date: LocalDate, book: Int, chapter: Int): Boolean {
@@ -541,28 +541,10 @@ class UserStore(private val file: File) {
     fun memoryReviewedToday(today: LocalDate = LocalDate.now()): Int =
         MemorySchedule.reviewedTodayCount(memoryVerses.values, today)
 
-    fun memoryReviewStreak(today: LocalDate = LocalDate.now()): Int =
-        MemorySchedule.reviewStreak(memoryReviewDays.keys, today)
-
     fun memorySavedOrdered(): List<MemoryVerse> =
         memoryVerses.values.sortedWith(
             compareBy<MemoryVerse> { it.book }.thenBy { it.chapter }.thenBy { it.verse }.thenBy { it.endVerse ?: 0 }
         )
-
-    val streak: Int
-        get() {
-            var day = LocalDate.now()
-            if (activityDays[day.toString()] == null) {
-                day = day.minusDays(1)
-                if (activityDays[day.toString()] == null) return 0
-            }
-            var count = 0
-            while (activityDays[day.toString()] != null) {
-                count++
-                day = day.minusDays(1)
-            }
-            return count
-        }
 
     val chaptersRead: Int get() = history.size
 

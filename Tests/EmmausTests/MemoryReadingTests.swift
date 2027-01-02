@@ -96,30 +96,6 @@ final class MemoryReadingTests: XCTestCase {
         }
     }
 
-    func testDueQueueOrdersEarlierDueFirstAndReviewedTodayLast() {
-        let newVerse = MemorySchedule.newVerse(book: 43, chapter: 3, verse: 16, translation: "KJV", today: today)
-        let reviewed = MemorySchedule.next(
-            MemorySchedule.newVerse(book: 1, chapter: 1, verse: 1, translation: "KJV", today: today),
-            grade: .again, today: today
-        )
-        var overdue = MemorySchedule.newVerse(book: 19, chapter: 23, verse: 1, translation: "KJV", today: today)
-        overdue.due = "2026-12-19"
-        var future = MemorySchedule.newVerse(book: 45, chapter: 8, verse: 28, translation: "KJV", today: today)
-        future.due = "2026-12-22"
-        let queue = MemorySchedule.dueQueue([newVerse, reviewed, overdue, future], today: today)
-        XCTAssertEqual(queue.map { $0.key }, [overdue.key, newVerse.key, reviewed.key])
-        XCTAssertEqual(MemorySchedule.reviewedTodayCount([newVerse, reviewed, overdue], today: today), 1)
-        XCTAssertEqual(MemorySchedule.dueLabel(overdue, today: today), "Due 2 days ago")
-    }
-
-    func testReviewStreakCountsConsecutiveDaysEndingTodayOrYesterday() {
-        let days: Set<String> = ["2026-12-21", "2026-12-20", "2026-12-19", "2026-12-16"]
-        XCTAssertEqual(MemorySchedule.reviewStreak(days, today: today), 3)
-        XCTAssertEqual(MemorySchedule.reviewStreak(Set(["2026-12-20", "2026-12-19", "2026-12-16"]), today: today), 2)
-        XCTAssertEqual(MemorySchedule.reviewStreak(Set(["not-a-date", "2026-12-21", "2026-12-20"]), today: today), 2)
-        XCTAssertEqual(MemorySchedule.reviewStreak([], today: today), 0)
-    }
-
     // MARK: - Prompt & recall
 
     func testMaskAndRenderFirstLettersPeekAndFull() {
@@ -215,7 +191,7 @@ final class MemoryReadingTests: XCTestCase {
 
     // MARK: - Store (memory)
 
-    func testStorePersistsMemoryVersesReviewsAndStreak() throws {
+    func testStorePersistsMemoryVersesAndReviews() throws {
         let (store, file) = try makeStore()
         XCTAssertTrue(store.addMemoryVerse(book: 43, chapter: 3, verse: 16, translation: "KJV", today: today))
         XCTAssertFalse(store.addMemoryVerse(book: 43, chapter: 3, verse: 16, translation: "BSB", today: today))
@@ -227,7 +203,6 @@ final class MemoryReadingTests: XCTestCase {
         let reviewed = store.reviewMemoryVerse(key: "43-3-16", grade: .good, today: today)
         XCTAssertEqual(reviewed?.due, "2026-12-22")
         XCTAssertEqual(store.memoryReviewedToday(today: today), 1)
-        XCTAssertEqual(store.memoryReviewStreak(today: today), 1)
         XCTAssertEqual(store.memoryDue(today: today).map { $0.key }, ["50-4-6-7"])
         XCTAssertNil(store.reviewMemoryVerse(key: "99-1-1", grade: .good, today: today))
 
@@ -237,7 +212,6 @@ final class MemoryReadingTests: XCTestCase {
         XCTAssertEqual(reopened.memoryVerse(book: 43, chapter: 3, verse: 16)?.translation, "KJV")
         XCTAssertEqual(reopened.memoryVerse(book: 43, chapter: 3, verse: 16)?.due, "2026-12-22")
         XCTAssertEqual(reopened.memoryVerse(book: 43, chapter: 3, verse: 16)?.reps, 1)
-        XCTAssertEqual(reopened.memoryReviewStreak(today: today), 1)
 
         XCTAssertFalse(reopened.toggleMemoryVerse(book: 43, chapter: 3, verse: 16, translation: "KJV"))
         XCTAssertNil(reopened.memoryVerse(book: 43, chapter: 3, verse: 16))
@@ -307,8 +281,6 @@ final class MemoryReadingTests: XCTestCase {
             today: today
         )
         XCTAssertEqual(stats.daysThisMonth, 3)
-        XCTAssertEqual(stats.currentStreak, 3)
-        XCTAssertEqual(stats.bestStreak, 3)
         XCTAssertEqual(stats.totalDays, 5)
     }
 

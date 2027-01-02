@@ -4997,18 +4997,6 @@
     "home_start_here": {
       "text": "COMECE AQUI"
     },
-    "home_streak_days": {
-      "args": [
-        {
-          "name": "count",
-          "type": "int"
-        }
-      ],
-      "plural": {
-        "one": "{count} dia",
-        "other": "{count} dias"
-      }
-    },
     "home_tip_read_plans": {
       "text": "Escolha um plano de leitura na Biblioteca quando quiser uma trilha pelas Escrituras."
     },
@@ -5041,12 +5029,6 @@
         "one": "Adicionado em silêncio: {count} marca que você já tinha conquistado nas leituras anteriores.",
         "other": "Adicionadas em silêncio: {count} marcas que você já tinha conquistado nas leituras anteriores."
       }
-    },
-    "journey_best_streak": {
-      "text": "melhor sequência"
-    },
-    "journey_day_streak": {
-      "text": "dias seguidos"
     },
     "journey_days_of_year": {
       "args": [
@@ -5240,7 +5222,7 @@
       "text": "Traduções e pacotes"
     },
     "library_plans_subtitle": {
-      "text": "Leituras estruturadas com lembretes e sequências"
+      "text": "Planos guiados de leitura bíblica com lembretes"
     },
     "library_plans_title": {
       "text": "Planos de leitura"
@@ -5456,9 +5438,6 @@
         }
       ],
       "text": "{reference} foi removido da prática de memorização."
-    },
-    "memory_review_streak": {
-      "text": "sequência de revisão"
     },
     "memory_reviewed_times": {
       "args": [
@@ -5690,9 +5669,6 @@
     "milestone_detail_scribe_50": {
       "text": "Cinquenta notas no seu caderno."
     },
-    "milestone_detail_seven_in_row": {
-      "text": "Sete dias seguidos de leitura."
-    },
     "milestone_detail_songs_wisdom": {
       "text": "Você passou tempo nos Salmos e Provérbios."
     },
@@ -5701,9 +5677,6 @@
     },
     "milestone_detail_ten_books": {
       "text": "Dez livros lidos por completo."
-    },
-    "milestone_detail_thirty_in_row": {
-      "text": "Trinta dias seguidos de leitura."
     },
     "milestone_detail_three_paths": {
       "text": "Três caminhos guiados concluídos."
@@ -5801,9 +5774,6 @@
     "milestone_title_scribe_50": {
       "text": "Escriba fiel"
     },
-    "milestone_title_seven_in_row": {
-      "text": "Sete seguidos"
-    },
     "milestone_title_songs_wisdom": {
       "text": "Cânticos e sabedoria"
     },
@@ -5812,9 +5782,6 @@
     },
     "milestone_title_ten_books": {
       "text": "Dez livros"
-    },
-    "milestone_title_thirty_in_row": {
-      "text": "Trinta seguidos"
     },
     "milestone_title_three_paths": {
       "text": "Três caminhos"
@@ -6574,7 +6541,7 @@
       "text": "Selecionado"
     },
     "plans_subtitle": {
-      "text": "Escolha um ritmo e mantenha a sequência. O progresso é guardado neste dispositivo."
+      "text": "Escolha um ritmo. Seu progresso fica neste dispositivo."
     },
     "plans_title": {
       "text": "Planos de leitura"
@@ -6762,9 +6729,6 @@
     "reading_log_back": {
       "text": "← Jornada"
     },
-    "reading_log_best_streak": {
-      "text": "melhor sequência"
-    },
     "reading_log_bible_so_far": {
       "text": "Bíblia lida até agora"
     },
@@ -6803,9 +6767,6 @@
     "reading_log_chapters_this_year": {
       "text": "capítulos este ano"
     },
-    "reading_log_current_streak": {
-      "text": "sequência atual"
-    },
     "reading_log_date_a11y": {
       "text": "Data da leitura como YYYY-MM-DD"
     },
@@ -6828,13 +6789,13 @@
       "text": "dias este ano"
     },
     "reading_log_dialog_body": {
-      "text": "Registre um capítulo que você leu no papel ou em outro app. Ele conta para o seu registro, sua sequência e a Bíblia lida até agora."
+      "text": "Registre um capítulo que você leu no papel ou em outro app. Ele será adicionado ao seu registro e ao seu progresso de leitura bíblica."
     },
     "reading_log_earlier_hint": {
       "text": "Os capítulos anteriores são datados pela última vez que cada capítulo foi aberto no Emmaus."
     },
     "reading_log_elsewhere_body": {
-      "text": "Leu no papel ou em outro app? Adicione o capítulo para que seu registro, sua sequência e a Bíblia lida até agora o incluam."
+      "text": "Leu no papel ou em outro app? Adicione o capítulo ao seu registro e ao seu progresso de leitura bíblica."
     },
     "reading_log_elsewhere_title": {
       "text": "Leitura feita em outros lugares"

@@ -208,17 +208,6 @@ struct SidebarView: View {
     private var footer: some View {
         let t = app.theme
         return HStack(spacing: 10) {
-            Image(systemName: "flame.fill")
-                .font(.system(size: 12))
-                .foregroundColor(user.streak > 0 ? t.accent : t.secondary.opacity(0.5))
-            VStack(alignment: .leading, spacing: 0) {
-                Text("\(user.streak) day\(user.streak == 1 ? "" : "s")")
-                    .font(.system(size: 11.5, weight: .semibold))
-                    .foregroundColor(t.ink)
-                Text("reading streak")
-                    .font(.system(size: 9))
-                    .foregroundColor(t.secondary)
-            }
             Spacer()
             Button {
                 app.section = .settings

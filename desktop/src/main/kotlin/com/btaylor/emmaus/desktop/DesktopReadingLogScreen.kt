@@ -117,7 +117,6 @@ fun ReadingLogSummaryCard(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             DesktopStat("${stats.daysThisMonth}", DesktopStrings.text(DesktopStringKeys.reading_log_days_this_month), Modifier.weight(1f))
             DesktopStat("${stats.chaptersThisMonth}", DesktopStrings.text(DesktopStringKeys.reading_log_chapters_this_month), Modifier.weight(1f))
-            DesktopStat("${stats.currentStreak}", DesktopStrings.text(DesktopStringKeys.journey_day_streak), Modifier.weight(1f))
         }
         Text(
             DesktopStrings.text(DesktopStringKeys.desktop_reading_log_summary_note),
@@ -131,7 +130,7 @@ fun ReadingLogSummaryCard(
 /**
  * Reading log and "Bible read so far": day-by-day chapters read (in-app,
  * hand-added, and dated from the older history map), month/year totals,
- * streaks and a 66-book fill-in grid. Auxiliary screen opened from Journey.
+ * reading totals and a 66-book fill-in grid. Auxiliary screen opened from Journey.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -228,10 +227,6 @@ fun DesktopReadingLogScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         DesktopStat("${stats.daysThisYear}", DesktopStrings.text(DesktopStringKeys.reading_log_days_this_year), Modifier.weight(1f))
                         DesktopStat("${stats.chaptersThisYear}", DesktopStrings.text(DesktopStringKeys.reading_log_chapters_this_year), Modifier.weight(1f))
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        DesktopStat("${stats.currentStreak}", DesktopStrings.text(DesktopStringKeys.reading_log_current_streak), Modifier.weight(1f))
-                        DesktopStat("${stats.bestStreak}", DesktopStrings.text(DesktopStringKeys.reading_log_best_streak), Modifier.weight(1f))
                     }
                     Text(
                         DesktopStrings.text(DesktopStringKeys.reading_log_rhythm_hint),

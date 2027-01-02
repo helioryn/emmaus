@@ -149,22 +149,6 @@ class DesktopMemoryTest {
     }
 
     @Test
-    fun reviewStreakCountsConsecutiveDaysEndingTodayOrYesterday() {
-        val days = listOf(
-            today.toString(),
-            today.minusDays(1).toString(),
-            today.minusDays(2).toString(),
-            today.minusDays(5).toString()
-        )
-        assertEquals(3, MemorySchedule.reviewStreak(days, today))
-        assertEquals(2, MemorySchedule.reviewStreak(days.drop(1), today))
-        assertEquals(2, MemorySchedule.reviewStreak(days.drop(1), today.minusDays(1)))
-        assertEquals(0, MemorySchedule.reviewStreak(days.drop(2), today))
-        assertEquals(0, MemorySchedule.reviewStreak(emptyList(), today))
-        assertEquals(2, MemorySchedule.reviewStreak(listOf("not-a-date", today.toString(), today.minusDays(1).toString()), today))
-    }
-
-    @Test
     fun maskWordKeepsFirstLetterAndPunctuation() {
         assertEquals("F__", MemoryPrompt.maskWord("For"))
         assertEquals("w____,", MemoryPrompt.maskWord("world,"))
@@ -335,7 +319,7 @@ class DesktopMemoryTest {
     }
 
     @Test
-    fun storePersistsMemoryVersesReviewsAndStreak() {
+    fun storePersistsMemoryVersesAndReviews() {
         val file = tempFile()
         val store = DesktopUserStore(file)
         assertTrue(store.addMemoryVerse(43, 3, 16, null, "KJV", today))
@@ -350,13 +334,11 @@ class DesktopMemoryTest {
         assertEquals(listOf("43-3-16", "50-4-6-7"), store.memoryDue(today).map { it.key })
         assertEquals(2, store.memoryDue(today).size)
         assertEquals(0, store.memoryReviewedToday(today))
-        assertEquals(0, store.memoryReviewStreak(today))
 
         val reviewed = assertNotNull(store.reviewMemoryVerse("43-3-16", MemoryGrade.GOOD, today))
         assertEquals(today.plusDays(1), reviewed.due)
         assertEquals(1, reviewed.reps)
         assertEquals(1, store.memoryReviewedToday(today))
-        assertEquals(1, store.memoryReviewStreak(today))
         assertEquals(listOf("50-4-6-7"), store.memoryDue(today).map { it.key })
         assertNull(store.reviewMemoryVerse("99-1-1", MemoryGrade.GOOD, today))
 
@@ -370,7 +352,6 @@ class DesktopMemoryTest {
         assertEquals(today, persisted.lastReviewed)
         assertEquals(today, reopened.memoryVerse(50, 4, 6, 7)?.due)
         assertTrue(reopened.memoryReviewDays.containsKey(today.toString()))
-        assertEquals(1, reopened.memoryReviewStreak(today))
 
         // Toggle used by the reader verse action bar.
         assertFalse(reopened.toggleMemoryVerse(43, 3, 16, "KJV"))

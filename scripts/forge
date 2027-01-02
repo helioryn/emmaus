@@ -167,8 +167,11 @@ cmd_gate() {
   else DIFF="git diff HEAD"; NAMES="git diff --name-only HEAD"; fi
   FILES="$($NAMES 2>/dev/null)"
   echo "== forge gate: $MODE =="
-  if [ "$(conf gate.ban_github)" != "0" ] && echo "$FILES" | grep -q '^\.github/'; then
-    echo "FAIL: .github/ present — hosted CI banned for this project"; FAIL=1
+  if [ "$(conf gate.ban_github)" != "0" ]; then
+    GH_CHANGES="$($DIFF --name-status -- .github/ 2>/dev/null | awk '$1 != "D" { print $2 }')"
+    if [ -n "$GH_CHANGES" ]; then
+      echo "FAIL: .github/ additions or edits found — hosted CI is disabled for this project"; FAIL=1
+    fi
   fi
   SECRETS="$($DIFF 2>/dev/null | grep -E '^\+' | grep -vE '^\+\+\+' \
     | grep -iE '(api[_-]?key|secret|password|passwd|private[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"']{8,}' \

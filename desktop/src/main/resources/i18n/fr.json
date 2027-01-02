@@ -4997,18 +4997,6 @@
     "home_start_here": {
       "text": "COMMENCER ICI"
     },
-    "home_streak_days": {
-      "args": [
-        {
-          "name": "count",
-          "type": "int"
-        }
-      ],
-      "plural": {
-        "one": "{count} jour",
-        "other": "{count} jours"
-      }
-    },
     "home_tip_read_plans": {
       "text": "Choisissez un plan de lecture dans Bibliothèque quand vous voulez un parcours à travers l’Écriture."
     },
@@ -5041,12 +5029,6 @@
         "one": "Ajout discrètement : {count} marque que vous aviez déjà gagnée lors de vos lectures précédentes.",
         "other": "Ajout discrètement : {count} marques que vous aviez déjà gagnées lors de vos lectures précédentes."
       }
-    },
-    "journey_best_streak": {
-      "text": "meilleure série"
-    },
-    "journey_day_streak": {
-      "text": "jours d’affilée"
     },
     "journey_days_of_year": {
       "args": [
@@ -5240,7 +5222,7 @@
       "text": "Traductions et packs"
     },
     "library_plans_subtitle": {
-      "text": "Lectures structurées avec rappels et séries"
+      "text": "Plans de lecture biblique guidés avec rappels"
     },
     "library_plans_title": {
       "text": "Plans de lecture"
@@ -5456,9 +5438,6 @@
         }
       ],
       "text": "{reference} a été retiré de l'entraînement à la mémorisation."
-    },
-    "memory_review_streak": {
-      "text": "série de révision"
     },
     "memory_reviewed_times": {
       "args": [
@@ -5690,9 +5669,6 @@
     "milestone_detail_scribe_50": {
       "text": "Cinquante notes dans votre carnet."
     },
-    "milestone_detail_seven_in_row": {
-      "text": "Sept jours de lecture d’affilée."
-    },
     "milestone_detail_songs_wisdom": {
       "text": "Vous avez passé du temps dans les Psaumes et les Proverbes."
     },
@@ -5701,9 +5677,6 @@
     },
     "milestone_detail_ten_books": {
       "text": "Dix livres lus en entier."
-    },
-    "milestone_detail_thirty_in_row": {
-      "text": "Trente jours de lecture d’affilée."
     },
     "milestone_detail_three_paths": {
       "text": "Trois parcours guidés terminés."
@@ -5801,9 +5774,6 @@
     "milestone_title_scribe_50": {
       "text": "Scribe fidèle"
     },
-    "milestone_title_seven_in_row": {
-      "text": "Sept d’affilée"
-    },
     "milestone_title_songs_wisdom": {
       "text": "Chants et sagesse"
     },
@@ -5812,9 +5782,6 @@
     },
     "milestone_title_ten_books": {
       "text": "Dix livres"
-    },
-    "milestone_title_thirty_in_row": {
-      "text": "Trente d’affilée"
     },
     "milestone_title_three_paths": {
       "text": "Trois parcours"
@@ -6574,7 +6541,7 @@
       "text": "Sélectionné"
     },
     "plans_subtitle": {
-      "text": "Choisissez un rythme, puis tenez la série. La progression est enregistrée sur cet appareil."
+      "text": "Choisissez un rythme. Votre progression reste sur cet appareil."
     },
     "plans_title": {
       "text": "Plans de lecture"
@@ -6762,9 +6729,6 @@
     "reading_log_back": {
       "text": "← Chemin"
     },
-    "reading_log_best_streak": {
-      "text": "meilleure série"
-    },
     "reading_log_bible_so_far": {
       "text": "Bible lue jusqu'ici"
     },
@@ -6803,9 +6767,6 @@
     "reading_log_chapters_this_year": {
       "text": "chapitres cette année"
     },
-    "reading_log_current_streak": {
-      "text": "série actuelle"
-    },
     "reading_log_date_a11y": {
       "text": "Date de lecture au format YYYY-MM-DD"
     },
@@ -6828,13 +6789,13 @@
       "text": "jours cette année"
     },
     "reading_log_dialog_body": {
-      "text": "Enregistrez un chapitre lu sur papier ou dans une autre application. Il compte pour votre journal, votre série et la Bible lue jusqu'ici."
+      "text": "Enregistrez un chapitre lu sur papier ou dans une autre application. Il sera ajouté à votre journal et à votre progression biblique."
     },
     "reading_log_earlier_hint": {
       "text": "Les chapitres plus anciens sont datés de la dernière fois que chacun a été ouvert dans Emmaus."
     },
     "reading_log_elsewhere_body": {
-      "text": "Lu sur papier ou dans une autre application ? Ajoutez le chapitre pour que votre journal, votre série et la Bible lue jusqu'ici l'incluent."
+      "text": "Lu sur papier ou dans une autre application ? Ajoutez le chapitre à votre journal et à votre progression biblique."
     },
     "reading_log_elsewhere_title": {
       "text": "Lectures faites ailleurs"

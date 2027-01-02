@@ -80,7 +80,6 @@ fun DesktopMemoryScreen(
     val saved = store.memorySavedOrdered()
     val due = store.memoryDue(today)
     val reviewedToday = store.memoryReviewedToday(today)
-    val reviewStreak = store.memoryReviewStreak(today)
     val parsedRef = remember(referenceInput, books) { DesktopReferenceParser.parse(referenceInput, books) }
     val selectedPractice = DesktopMemory.practiceTarget(saved, due, practiceKey)
     val selectedKey = selectedPractice?.key
@@ -187,7 +186,6 @@ fun DesktopMemoryScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     DesktopStat("${due.size}", DesktopStrings.text(DesktopStringKeys.memory_due_today), Modifier.weight(1f))
                     DesktopStat("$reviewedToday", DesktopStrings.text(DesktopStringKeys.memory_reviewed_today), Modifier.weight(1f))
-                    DesktopStat("$reviewStreak", DesktopStrings.text(DesktopStringKeys.memory_review_streak), Modifier.weight(1f))
                     DesktopStat("${saved.size}", DesktopStrings.text(DesktopStringKeys.memory_saved), Modifier.weight(1f))
                 }
             }

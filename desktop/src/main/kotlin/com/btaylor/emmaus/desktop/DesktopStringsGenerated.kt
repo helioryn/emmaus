@@ -917,7 +917,6 @@ internal object DesktopStringKeys {
     const val home_sermon_summary = "home_sermon_summary"
     const val home_sermons_hint = "home_sermons_hint"
     const val home_start_here = "home_start_here"
-    const val home_streak_days = "home_streak_days"
     const val home_tip_read_plans = "home_tip_read_plans"
     const val home_tip_read_search = "home_tip_read_search"
     const val home_tip_read_verse = "home_tip_read_verse"
@@ -926,8 +925,6 @@ internal object DesktopStringKeys {
     const val home_tip_study_word = "home_tip_study_word"
     const val home_verse_for_today = "home_verse_for_today"
     const val journey_backfill_added = "journey_backfill_added"
-    const val journey_best_streak = "journey_best_streak"
-    const val journey_day_streak = "journey_day_streak"
     const val journey_days_of_year = "journey_days_of_year"
     const val journey_days_read = "journey_days_read"
     const val journey_days_this_year_label = "journey_days_this_year_label"
@@ -1010,7 +1007,6 @@ internal object DesktopStringKeys {
     const val memory_remove_a11y = "memory_remove_a11y"
     const val memory_remove_from_practice = "memory_remove_from_practice"
     const val memory_removed_notice = "memory_removed_notice"
-    const val memory_review_streak = "memory_review_streak"
     const val memory_reviewed_times = "memory_reviewed_times"
     const val memory_reviewed_today = "memory_reviewed_today"
     const val memory_save_a11y = "memory_save_a11y"
@@ -1068,11 +1064,9 @@ internal object DesktopStringKeys {
     const val milestone_detail_old_testament = "milestone_detail_old_testament"
     const val milestone_detail_scribe_10 = "milestone_detail_scribe_10"
     const val milestone_detail_scribe_50 = "milestone_detail_scribe_50"
-    const val milestone_detail_seven_in_row = "milestone_detail_seven_in_row"
     const val milestone_detail_songs_wisdom = "milestone_detail_songs_wisdom"
     const val milestone_detail_steady_pace = "milestone_detail_steady_pace"
     const val milestone_detail_ten_books = "milestone_detail_ten_books"
-    const val milestone_detail_thirty_in_row = "milestone_detail_thirty_in_row"
     const val milestone_detail_three_paths = "milestone_detail_three_paths"
     const val milestone_detail_three_plans = "milestone_detail_three_plans"
     const val milestone_detail_three_sermons = "milestone_detail_three_sermons"
@@ -1105,11 +1099,9 @@ internal object DesktopStringKeys {
     const val milestone_title_old_testament = "milestone_title_old_testament"
     const val milestone_title_scribe_10 = "milestone_title_scribe_10"
     const val milestone_title_scribe_50 = "milestone_title_scribe_50"
-    const val milestone_title_seven_in_row = "milestone_title_seven_in_row"
     const val milestone_title_songs_wisdom = "milestone_title_songs_wisdom"
     const val milestone_title_steady_pace = "milestone_title_steady_pace"
     const val milestone_title_ten_books = "milestone_title_ten_books"
-    const val milestone_title_thirty_in_row = "milestone_title_thirty_in_row"
     const val milestone_title_three_paths = "milestone_title_three_paths"
     const val milestone_title_three_plans = "milestone_title_three_plans"
     const val milestone_title_three_sermons = "milestone_title_three_sermons"
@@ -1342,13 +1334,11 @@ internal object DesktopStringKeys {
     const val reading_log_added_notice = "reading_log_added_notice"
     const val reading_log_already_notice = "reading_log_already_notice"
     const val reading_log_back = "reading_log_back"
-    const val reading_log_best_streak = "reading_log_best_streak"
     const val reading_log_bible_so_far = "reading_log_bible_so_far"
     const val reading_log_book_a11y = "reading_log_book_a11y"
     const val reading_log_chapters_count = "reading_log_chapters_count"
     const val reading_log_chapters_this_month = "reading_log_chapters_this_month"
     const val reading_log_chapters_this_year = "reading_log_chapters_this_year"
-    const val reading_log_current_streak = "reading_log_current_streak"
     const val reading_log_date_a11y = "reading_log_date_a11y"
     const val reading_log_date_error = "reading_log_date_error"
     const val reading_log_date_future = "reading_log_date_future"
@@ -1730,7 +1720,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1719)
+        val map = LinkedHashMap<String, DesktopString>(1709)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -2643,7 +2633,6 @@ internal object DesktopStringsGenerated {
         map["home_sermon_summary"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("status", "string")), text = "{reference} · {status}")
         map["home_sermons_hint"] = DesktopString(text = "Start from a template; the text and study tools are here.")
         map["home_start_here"] = DesktopString(text = "START HERE")
-        map["home_streak_days"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} day", "other" to "{count} days"))
         map["home_tip_read_plans"] = DesktopString(text = "Pick a reading plan in Library when you want a path through Scripture.")
         map["home_tip_read_search"] = DesktopString(text = "Search finds any word in the translation you are reading.")
         map["home_tip_read_verse"] = DesktopString(text = "Tap a verse number to see its cross-references and commentary.")
@@ -2652,8 +2641,6 @@ internal object DesktopStringsGenerated {
         map["home_tip_study_word"] = DesktopString(text = "Open Library, then Word study, to explore a Hebrew or Greek word directly.")
         map["home_verse_for_today"] = DesktopString(text = "Verse for today")
         map["journey_backfill_added"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "Quietly added: {count} mark you had already earned from your earlier reading.", "other" to "Quietly added: {count} marks you had already earned from your earlier reading."))
-        map["journey_best_streak"] = DesktopString(text = "best streak")
-        map["journey_day_streak"] = DesktopString(text = "day streak")
         map["journey_days_of_year"] = DesktopString(args = listOf(DesktopArg("days", "int"), DesktopArg("total", "int")), text = "{days} of {total} days this year")
         map["journey_days_read"] = DesktopString(text = "days read")
         map["journey_days_this_year_label"] = DesktopString(text = "days this year")
@@ -2688,7 +2675,7 @@ internal object DesktopStringsGenerated {
         map["library_memory_title"] = DesktopString(text = "Memory")
         map["library_packs_subtitle"] = DesktopString(text = "Install more Bibles, or remove ones you no longer need")
         map["library_packs_title"] = DesktopString(text = "Translations & packs")
-        map["library_plans_subtitle"] = DesktopString(text = "Structured readings with reminders and streaks")
+        map["library_plans_subtitle"] = DesktopString(text = "Guided Bible reading plans with reminders")
         map["library_plans_title"] = DesktopString(text = "Reading plans")
         map["library_saved_subtitle"] = DesktopString(text = "Your notes, highlights and bookmarks, grouped by book")
         map["library_saved_title"] = DesktopString(text = "Saved")
@@ -2736,7 +2723,6 @@ internal object DesktopStringsGenerated {
         map["memory_remove_a11y"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Remove {reference} from memory practice")
         map["memory_remove_from_practice"] = DesktopString(text = "Remove from memory practice")
         map["memory_removed_notice"] = DesktopString(args = listOf(DesktopArg("reference", "string")), text = "Removed {reference} from memory practice.")
-        map["memory_review_streak"] = DesktopString(text = "review streak")
         map["memory_reviewed_times"] = DesktopString(args = listOf(DesktopArg("count", "int")), text = "reviewed {count}×")
         map["memory_reviewed_today"] = DesktopString(text = "reviewed today")
         map["memory_save_a11y"] = DesktopString(text = "Save the verse for memory practice")
@@ -2794,11 +2780,9 @@ internal object DesktopStringsGenerated {
         map["milestone_detail_old_testament"] = DesktopString(text = "Every Old Testament chapter read.")
         map["milestone_detail_scribe_10"] = DesktopString(text = "Ten notes in your notebook.")
         map["milestone_detail_scribe_50"] = DesktopString(text = "Fifty notes in your notebook.")
-        map["milestone_detail_seven_in_row"] = DesktopString(text = "Seven consecutive days of reading.")
         map["milestone_detail_songs_wisdom"] = DesktopString(text = "You have spent time in Psalms and Proverbs.")
         map["milestone_detail_steady_pace"] = DesktopString(text = "Twelve weeks with three or more reading days.")
         map["milestone_detail_ten_books"] = DesktopString(text = "Ten books read through.")
-        map["milestone_detail_thirty_in_row"] = DesktopString(text = "Thirty consecutive days of reading.")
         map["milestone_detail_three_paths"] = DesktopString(text = "Three guided paths completed.")
         map["milestone_detail_three_plans"] = DesktopString(text = "Three reading plans started.")
         map["milestone_detail_three_sermons"] = DesktopString(text = "Three sermons prepared.")
@@ -2831,11 +2815,9 @@ internal object DesktopStringsGenerated {
         map["milestone_title_old_testament"] = DesktopString(text = "The Old Testament")
         map["milestone_title_scribe_10"] = DesktopString(text = "Scribe")
         map["milestone_title_scribe_50"] = DesktopString(text = "Faithful Scribe")
-        map["milestone_title_seven_in_row"] = DesktopString(text = "Seven in a Row")
         map["milestone_title_songs_wisdom"] = DesktopString(text = "Songs and Wisdom")
         map["milestone_title_steady_pace"] = DesktopString(text = "A Steady Pace")
         map["milestone_title_ten_books"] = DesktopString(text = "Ten Books")
-        map["milestone_title_thirty_in_row"] = DesktopString(text = "Thirty in a Row")
         map["milestone_title_three_paths"] = DesktopString(text = "Three Paths")
         map["milestone_title_three_plans"] = DesktopString(text = "Three Plans")
         map["milestone_title_three_sermons"] = DesktopString(text = "Outlines to Spare")
@@ -3037,7 +3019,7 @@ internal object DesktopStringsGenerated {
         map["plans_scope_whole_bible"] = DesktopString(text = "Whole Bible")
         map["plans_scope_wisdom"] = DesktopString(text = "Wisdom")
         map["plans_selected"] = DesktopString(text = "Selected")
-        map["plans_subtitle"] = DesktopString(text = "Pick a pace, then keep the streak. Progress is stored on this device.")
+        map["plans_subtitle"] = DesktopString(text = "Choose a pace. Your progress stays on this device.")
         map["plans_title"] = DesktopString(text = "Reading Plans")
         map["plans_wisdom_30_name"] = DesktopString(text = "Wisdom Literature in 30 Days")
         map["plans_wisdom_30_subtitle"] = DesktopString(text = "Job, Psalms, Proverbs, Ecclesiastes, Song")
@@ -3068,13 +3050,11 @@ internal object DesktopStringsGenerated {
         map["reading_log_added_notice"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("date", "string")), text = "Added {reference} on {date}.")
         map["reading_log_already_notice"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("date", "string")), text = "{reference} is already in your log for {date}.")
         map["reading_log_back"] = DesktopString(text = "← Journey")
-        map["reading_log_best_streak"] = DesktopString(text = "best streak")
         map["reading_log_bible_so_far"] = DesktopString(text = "Bible read so far")
         map["reading_log_book_a11y"] = DesktopString(args = listOf(DesktopArg("book", "string"), DesktopArg("read", "int"), DesktopArg("total", "int")), text = "{book}: {read} of {total} chapters read")
         map["reading_log_chapters_count"] = DesktopString(args = listOf(DesktopArg("count", "int")), plural = mapOf("one" to "{count} chapter", "other" to "{count} chapters"))
         map["reading_log_chapters_this_month"] = DesktopString(text = "chapters this month")
         map["reading_log_chapters_this_year"] = DesktopString(text = "chapters this year")
-        map["reading_log_current_streak"] = DesktopString(text = "current streak")
         map["reading_log_date_a11y"] = DesktopString(text = "Reading date as YYYY-MM-DD")
         map["reading_log_date_error"] = DesktopString(text = "Enter a date as YYYY-MM-DD.")
         map["reading_log_date_future"] = DesktopString(text = "Choose today or an earlier date.")
@@ -3082,9 +3062,9 @@ internal object DesktopStringsGenerated {
         map["reading_log_day_by_day"] = DesktopString(text = "Day by day")
         map["reading_log_days_this_month"] = DesktopString(text = "days this month")
         map["reading_log_days_this_year"] = DesktopString(text = "days this year")
-        map["reading_log_dialog_body"] = DesktopString(text = "Record a chapter you read on paper or in another app. It counts toward your log, streak and Bible read so far.")
+        map["reading_log_dialog_body"] = DesktopString(text = "Record a chapter you read on paper or in another app. It updates your log and Bible read so far.")
         map["reading_log_earlier_hint"] = DesktopString(text = "Earlier chapters are dated by when each chapter was last opened in Emmaus.")
-        map["reading_log_elsewhere_body"] = DesktopString(text = "Read on paper or in another app? Add the chapter so your log, streak and Bible read so far include it.")
+        map["reading_log_elsewhere_body"] = DesktopString(text = "Read on paper or in another app? Add the chapter to include it in your log and Bible read so far.")
         map["reading_log_elsewhere_title"] = DesktopString(text = "Reading done elsewhere")
         map["reading_log_empty"] = DesktopString(text = "Nothing logged yet. Open a chapter in Emmaus to start your log, or add reading you did elsewhere.")
         map["reading_log_logs_preview"] = DesktopString(args = listOf(DesktopArg("reference", "string"), DesktopArg("date", "string")), text = "Logs {reference} on {date}.")

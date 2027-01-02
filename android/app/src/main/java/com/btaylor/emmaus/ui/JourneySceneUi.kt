@@ -282,8 +282,6 @@ internal fun JourneySceneCard(
             )
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                JourneyStat("${user.streak}", stringResource(R.string.journey_day_streak), Modifier.weight(1f))
-                JourneyStat("${rhythm.bestStreak}", stringResource(R.string.journey_best_streak), Modifier.weight(1f))
                 JourneyStat("${user.readingDaysTotal}", stringResource(R.string.journey_days_read), Modifier.weight(1f))
                 JourneyStat("$daysThisYear", stringResource(R.string.journey_days_this_year_label), Modifier.weight(1f))
             }
