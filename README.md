@@ -55,7 +55,7 @@ tracking, paywalls, or a required account will be declined — see
 
 **78 offline translations, 2.35 million verses.** All public domain or openly
 licensed. Four ship with the install; the other 74 are one-click packs, and all
-of them are searchable once installed. The 1.3.0 pack set is built and awaits
+of them are searchable once installed. The 1.3.1 pack set is built and awaits
 owner-approved publication.
 
 | | |
@@ -108,10 +108,10 @@ and attribution.
 
 | Platform | Status | How |
 |---|---|---|
-| **macOS 14+** | Beta 1.3.0 | Get the current [v1.3.0 release](../../releases/tag/v1.3.0), or build from source (below). |
-| **Android 8+** | Beta 1.3.0 | Get the current [v1.3.0 release](../../releases/tag/v1.3.0), or build it (below). |
-| **Linux (preview)** | Preview 1.3.0 | Get the current [v1.3.0 release](../../releases/tag/v1.3.0), or build locally. |
-| **Windows (preview)** | Preview 1.3.0 | Get the current [v1.3.0 release](../../releases/tag/v1.3.0), or build locally with the steps in [desktop/README.md](desktop/README.md). |
+| **macOS 14+** | Beta 1.3.1 | Get the current [v1.3.1 release](../../releases/tag/v1.3.1), or build from source (below). |
+| **Android 8+** | Beta 1.3.1 | Get the current [v1.3.1 release](../../releases/tag/v1.3.1), or build it (below). |
+| **Linux (preview)** | Preview 1.3.1 | Get the current [v1.3.1 release](../../releases/tag/v1.3.1), or build locally. |
+| **Windows (preview)** | Preview 1.3.1 | Get the current [v1.3.1 release](../../releases/tag/v1.3.1), or build locally with the steps in [desktop/README.md](desktop/README.md). |
 
 All of them share the same idea in native toolkits: SwiftUI on the Mac, Kotlin +
 Compose on Android, and Compose Multiplatform for the Linux and Windows previews.
@@ -219,12 +219,12 @@ full workflow, schema rules, glossary/tone and what is still hardcoded.
 
 | | |
 |---|---|
-| **macOS** | Beta 1.3.0. Reader, study desk, word study, notes, plans with reminders, 78 translations, Journey v2, reading-position memory, chapter guides, search, packs, TTS, sermon desk, Sparkle updates. |
-| **Android** | Beta 1.3.0. Reader, study sheet, word study, notes, plans with reminders, 78 translations, Journey v2, reading-position memory, chapter guides, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
-| **Linux** | Preview 1.3.0. Compose Multiplatform desktop app sharing the Android models and library: Home, Journey v2 and Follow, reader with resume reading, reading plans, study panel, whole-library search with scopes, dictionary and topics, translation packs, notes, highlights, bookmarks and Notebook, sermon desk, Markdown/PDF exports, JSON backup/import, share cards, read-aloud/TTS, Settings/About and a welcome tour. Packages include the 249 MB core library. Manual screen-reader check pending. |
-| **Windows** | Preview 1.3.0 (early, unsigned). `Emmaus-1.3.0.msi` is attached to the 1.3.0 release: the shared Compose desktop app with reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings. Per-machine MSI install (`C:\Program Files\Emmaus`) with app data in `%LOCALAPPDATA%\Emmaus`; the 249 MB library is bundled. Read-aloud/TTS is not available yet and there is no in-app update install. Unsigned, so SmartScreen warns. Installs and launches on Windows 10/11; expect early rough edges. |
+| **macOS** | Beta 1.3.1. Reader, study desk, word study, notes, plans with reminders, 78 translations, Journey v2, reading-position memory, chapter guides, search, packs, TTS, sermon desk, Sparkle updates. |
+| **Android** | Beta 1.3.1. Reader, study sheet, word study, notes, plans with reminders, 78 translations, Journey v2, reading-position memory, chapter guides, search, packs, trails, glosses, tags/backlinks, parsing search, dictionary, topics, sermon desk, Markdown export, tablet side panel, in-app updates. |
+| **Linux** | Preview 1.3.1. Compose Multiplatform desktop app sharing the Android models and library: Home, Journey v2 and Follow, reader with resume reading, reading plans, study panel, whole-library search with scopes, dictionary and topics, translation packs, notes, highlights, bookmarks and Notebook, sermon desk, Markdown/PDF exports, JSON backup/import, share cards, read-aloud/TTS, Settings/About and a welcome tour. Packages include the 249 MB core library. Manual screen-reader check pending. |
+| **Windows** | Preview 1.3.1 (early, unsigned). `Emmaus-1.3.1.msi` is attached to the 1.3.1 release: the shared Compose desktop app with reading plans (no OS reminders), the sermon desk, Markdown/PDF notes and handout exports, JSON backup/import, share cards and Settings. Per-machine MSI install (`C:\Program Files\Emmaus`) with app data in `%LOCALAPPDATA%\Emmaus`; the 249 MB library is bundled. Read-aloud/TTS is not available yet and there is no in-app update install. Unsigned, so SmartScreen warns. Installs and launches on Windows 10/11; expect early rough edges. |
 | **iOS** | No iOS version, and none planned. An unsigned app cannot install on a real iPhone, and Emmaus is never store-signed. |
-| **Blood port (macOS + Linux)** | Full 1.3.0 desktop port in Blood 0.0.30 over the same `bible.db` and `user.db`: Parchment UI, reader + study desk, search, library, plans, notebook, memory, reading log, journey, guides, dictionary, topics, packs, sermons, settings; plus the CLI companion. Packages: universal `Emmaus-Blood.app` and Linux arm64/x86_64 tarballs. See [blood/README.md](blood/README.md). |
+| **Blood port (macOS + Linux)** | Full 1.3.1 desktop port in Blood 0.0.30 over the same `bible.db` and `user.db`: Parchment UI, reader + study desk, search, library, plans, notebook, memory, reading log, journey, guides, dictionary, topics, packs, sermons, settings; plus the CLI companion. Packages: universal `Emmaus-Blood.app` and Linux arm64/x86_64 tarballs. See [blood/README.md](blood/README.md). |
 | **Sync** | Not built (planned): cross-device sync of notes, highlights and bookmarks between desktop and mobile — opt-in, end-to-end encrypted, never a required account. |
 
 Emmaus is maintained by one developer. That is the honest reason features arrive

@@ -114,7 +114,7 @@ The manifest records each pack's size, verse count, SHA-256, licence and
 attribution. The 74 translation packs total 585,383,936 bytes. The matching
 compact library is 327,544,832 bytes, SHA-256
 `07dab549aec1490292bdadeeb1d3fa632a31a7406a1233ccba2f05e300530bb1`.
-These v1.3.0 assets have not been published. Until the owner approves a release,
+These v1.3.1 assets have not been published. Until the owner approves a release,
 the configured `packs-v4` URLs will not resolve.
 
 Forge-0 is the project's only CI system. Before any release, run
@@ -129,7 +129,7 @@ Actions workflow; none is used by this project.
 The Android and macOS apps bundle the core database inside the app (or use
 the core produced locally by `tools/build_packs.py` for a core-only build) and
 never download it. The desktop first-run flow is the only core downloader: it
-fetches the versioned `releases/download/v1.3.0/bible.db` asset and verifies it
+fetches the versioned `releases/download/v1.3.1/bible.db` asset and verifies it
 against `DesktopLibrary.BIBLE_DB_SHA256` (failing closed on a missing pin or a
 mismatch).
 
@@ -146,12 +146,12 @@ same change, before releasing:
    `SHA256SUMS-X.Y.Z.txt` (or the GitHub release asset digest) so the desktop
    downloader fails closed if the asset changes unexpectedly.
 
-For v1.3.0 the pinned asset is configured as
-`releases/download/v1.3.0/bible.db`. The rebuilt library is 327,544,832 bytes,
+For v1.3.1 the pinned asset is configured as
+`releases/download/v1.3.1/bible.db`. The rebuilt library is 327,544,832 bytes,
 SHA-256
 `07dab549aec1490292bdadeeb1d3fa632a31a7406a1233ccba2f05e300530bb1`;
 `BIBLE_DB_SHA256` is pinned to this digest, and `DOWNLOAD_URL` stays on the
-v1.3.0 asset (owned by T-20261230-001). The asset is not published yet; the pin
+v1.3.1 asset (owned by T-20261230-001). The asset is not published yet; the pin
 must match the file uploaded by the owner.
 
 The desktop tests assert the URL and pin shape; a stale pin makes first-run
