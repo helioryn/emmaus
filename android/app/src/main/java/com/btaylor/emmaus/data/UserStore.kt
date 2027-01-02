@@ -844,6 +844,48 @@ class UserStore(private val file: File) {
         return save()
     }
 
+    /**
+     * Replaces all personal data with a merged Emmaus Sync document mapped to
+     * user.json. Unlike [importJson] (a backup merge), absent records are
+     * removed, so deletions propagate through sync.
+     */
+    fun applySyncJson(text: String): Boolean = synchronized(lock) {
+        val root = try {
+            JSONObject(text)
+        } catch (_: JSONException) {
+            return false
+        }
+        notes.clear()
+        noteTimes.clear()
+        highlights.clear()
+        bookmarks.clear()
+        settings.clear()
+        history.clear()
+        activityDays.clear()
+        planDays.clear()
+        noteTags.clear()
+        sermons.clear()
+        sermonNotes.clear()
+        threads.clear()
+        activeThreadId = null
+        milestones.clear()
+        milestoneSeen.clear()
+        pathProgress.clear()
+        translationsUsed.clear()
+        events.clear()
+        memoryVerses.clear()
+        memoryReviewDays.clear()
+        readingLog.clear()
+        preservedKeys.clear()
+        if (!importJson(root.toString())) return false
+        root.optJSONObject("settings")?.let { o ->
+            for (k in o.keys()) settings[k] = o.optString(k)
+        }
+        save()
+        changed()
+        true
+    }
+
     // Threads and guided paths
 
     fun recordTranslationUse(code: String) {

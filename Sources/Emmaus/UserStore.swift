@@ -235,7 +235,7 @@ final class UserStore: ObservableObject {
         }
     }
 
-    private func loadAll() {
+    func loadAll() {
         notes = [:]
         for r in db.rows("SELECT * FROM notes") {
             let k = VerseKey(book: r["book"] as? Int ?? 0, chapter: r["chapter"] as? Int ?? 0, verse: r["verse"] as? Int ?? 0)
@@ -341,7 +341,7 @@ final class UserStore: ObservableObject {
         }
     }
 
-    private func loadThreads() {
+    func loadThreads() {
         var loaded: [SavedThread] = []
         for row in db.rows("SELECT id, title, updated FROM threads ORDER BY updated DESC") {
             guard let id = row["id"] as? String else { continue }

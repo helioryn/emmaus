@@ -285,6 +285,7 @@
     "desktop_milestone_tap_continue": {"text": "Clique em qualquer lugar para continuar"},
     "desktop_nav_memory": {"text": "Memorização"},
     "desktop_nav_study": {"text": "Mesa de estudo"},
+    "desktop_nav_sync": {"text": "Sincronizar"},
     "desktop_note_add_tag": {"text": "Adicionar uma etiqueta"},
     "desktop_note_add_tag_button": {"text": "Adicionar etiqueta"},
     "desktop_note_add_tag_placeholder": {"text": "Adicionar uma etiqueta…"},

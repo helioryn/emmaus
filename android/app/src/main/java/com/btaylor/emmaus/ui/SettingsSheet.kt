@@ -127,7 +127,19 @@ fun SettingsSheet(vm: AppViewModel) {
         ) {
             Text(stringResource(R.string.settings_title), color = c.ink, fontFamily = ReadingFont, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.app_tagline), color = c.muted, fontSize = 10.5.sp)
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = {
+                    vm.settingsOpen = false
+                    vm.syncOpen = true
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Sync with your devices — no account", color = c.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Text("Nearby by default; encrypted file/folder optional. Nothing leaves your devices.", color = c.muted, fontSize = 11.5.sp)
+            Spacer(Modifier.height(16.dp))
 
             SectionLabel(stringResource(R.string.settings_section_appearance))
             Spacer(Modifier.height(8.dp))

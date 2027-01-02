@@ -315,6 +315,7 @@ internal object DesktopStringKeys {
     const val desktop_nav_chapter_guides = "desktop_nav_chapter_guides"
     const val desktop_nav_memory = "desktop_nav_memory"
     const val desktop_nav_study = "desktop_nav_study"
+    const val desktop_nav_sync = "desktop_nav_sync"
     const val desktop_note_add_tag = "desktop_note_add_tag"
     const val desktop_note_add_tag_button = "desktop_note_add_tag_button"
     const val desktop_note_add_tag_placeholder = "desktop_note_add_tag_placeholder"
@@ -1744,7 +1745,7 @@ internal object DesktopStringsGenerated {
     val english: Map<String, DesktopString> by lazy { buildEnglish() }
 
     private fun buildEnglish(): Map<String, DesktopString> {
-        val map = LinkedHashMap<String, DesktopString>(1733)
+        val map = LinkedHashMap<String, DesktopString>(1734)
         map["app_bookmark_removed"] = DesktopString(text = "Bookmark removed")
         map["app_bookmarked"] = DesktopString(text = "Bookmarked")
         map["app_chapter_unavailable_named"] = DesktopString(args = listOf(DesktopArg("translation", "string")), text = "This chapter is not available in {translation}.")
@@ -2055,6 +2056,7 @@ internal object DesktopStringsGenerated {
         map["desktop_nav_chapter_guides"] = DesktopString(text = "Chapter guides")
         map["desktop_nav_memory"] = DesktopString(text = "Memory")
         map["desktop_nav_study"] = DesktopString(text = "Study desk")
+        map["desktop_nav_sync"] = DesktopString(text = "Sync")
         map["desktop_note_add_tag"] = DesktopString(text = "Add a tag")
         map["desktop_note_add_tag_button"] = DesktopString(text = "Add tag")
         map["desktop_note_add_tag_placeholder"] = DesktopString(text = "Add a tag…")

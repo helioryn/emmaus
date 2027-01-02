@@ -115,6 +115,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var overviewOpen by mutableStateOf(false)
     var bookPickerOpen by mutableStateOf(false)
     var settingsOpen by mutableStateOf(false)
+    var syncOpen by mutableStateOf(false)
 
     // Reader back/forward history
 
@@ -1559,6 +1560,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         user.notesMentioning(refLabel(activeBook, chapter, verse), bookId, chapter, verse)
 
     // Appearance
+
+    /** Reload settings/position after Nearby or file sync replaced personal data. */
+    fun refreshFromUserAfterSync() {
+        themeName = user.setting("theme", themeName)
+        fontSize = user.intSetting("fontSize", fontSize)
+        showStrongs = user.boolSetting("showStrongs", showStrongs)
+        redLetter = user.boolSetting("redLetter", redLetter)
+        translationCode = user.setting("translation", translationCode)
+        bookId = user.intSetting("book", bookId)
+        chapter = user.intSetting("chapter", chapter)
+        loadChapter()
+    }
 
     fun setTheme(theme: String) {
         themeName = theme

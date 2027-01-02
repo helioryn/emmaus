@@ -313,6 +313,7 @@
     "desktop_nav_chapter_guides": {"text": "Kapitelübersicht"},
     "desktop_nav_memory": {"text": "Auswendiglernen"},
     "desktop_nav_study": {"text": "Studientisch"},
+    "desktop_nav_sync": {"text": "Synchronisieren"},
     "desktop_note_add_tag": {"text": "Tag hinzufügen"},
     "desktop_note_add_tag_button": {"text": "Tag hinzufügen"},
     "desktop_note_add_tag_placeholder": {"text": "Tag hinzufügen…"},

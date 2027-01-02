@@ -116,7 +116,7 @@ internal enum class DesktopScreen(val titleKey: String, val inSidebar: Boolean =
     NOTES(DesktopStringKeys.notebook_title),
     DICTIONARY(DesktopStringKeys.dictionary_title), TOPICS(DesktopStringKeys.topics_title),
     PACKS(DesktopStringKeys.library_packs_title), PLANS(DesktopStringKeys.library_plans_title),
-    SERMON_NOTES(DesktopStringKeys.sermon_notes_title), SETTINGS(DesktopStringKeys.settings_title),
+    SERMON_NOTES(DesktopStringKeys.sermon_notes_title), SYNC(DesktopStringKeys.desktop_nav_sync), SETTINGS(DesktopStringKeys.settings_title),
     GUIDE(DesktopStringKeys.guide_title, inSidebar = false),
     SEARCH(DesktopStringKeys.app_tab_search, inSidebar = false), ABOUT(DesktopStringKeys.desktop_screen_about, inSidebar = false);
 
@@ -732,6 +732,20 @@ private fun DesktopMainContent(
                             updateResult = updateResult,
                             onCheckForUpdates = { checkForUpdates() },
                             onShowTour = { showTour = true },
+                            onImported = {
+                                appearance = ReadingAppearance.load(store)
+                                panelScale = DesktopSettings.loadPanelScale(store)
+                                readingSpeed = DesktopSettings.loadReadingSpeed(store)
+                                val restored = DesktopSettings.loadPosition(store, books, installedCodes)
+                                translationCode = restored.translationCode
+                                bookId = restored.book
+                                chapter = restored.chapter
+                                selectedVerse = restored.verse
+                            }
+                        )
+                        DesktopScreen.SYNC -> DesktopSyncScreen(
+                            store = store,
+                            onOpenSettings = { screen = DesktopScreen.SETTINGS },
                             onImported = {
                                 appearance = ReadingAppearance.load(store)
                                 panelScale = DesktopSettings.loadPanelScale(store)

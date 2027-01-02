@@ -6,6 +6,7 @@ struct SettingsView: View {
     @EnvironmentObject var app: AppState
     @EnvironmentObject var user: UserStore
     @EnvironmentObject var speech: SpeechService
+    @State private var showSync = false
 
     var body: some View {
         let t = app.theme
@@ -31,6 +32,7 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity)
         }
         .background(t.bg)
+        .sheet(isPresented: $showSync) { SyncView() }
     }
 
     private var header: some View {
@@ -475,6 +477,8 @@ struct SettingsView: View {
                 Spacer()
             }
             HStack(spacing: 10) {
+                Button("Sync with your devices — no account") { showSync = true }
+                    .buttonStyle(SoftButtonStyle(theme: t))
                 Button("Export notes as Markdown") { exportNotes() }
                     .buttonStyle(SoftButtonStyle(theme: t))
                 Button("Open data folder") {

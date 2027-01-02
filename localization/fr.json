@@ -285,6 +285,7 @@
     "desktop_milestone_tap_continue": {"text": "Cliquez n’importe où pour continuer"},
     "desktop_nav_memory": {"text": "Mémorisation"},
     "desktop_nav_study": {"text": "Bureau d’étude"},
+    "desktop_nav_sync": {"text": "Synchroniser"},
     "desktop_note_add_tag": {"text": "Ajouter une étiquette"},
     "desktop_note_add_tag_button": {"text": "Ajouter l’étiquette"},
     "desktop_note_add_tag_placeholder": {"text": "Ajouter une étiquette…"},

@@ -1698,6 +1698,9 @@
     "desktop_nav_study": {
       "text": "Study desk"
     },
+    "desktop_nav_sync": {
+      "text": "Sync"
+    },
     "desktop_note_add_tag": {
       "text": "Add a tag"
     },

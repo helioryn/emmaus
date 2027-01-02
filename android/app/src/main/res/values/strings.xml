@@ -365,6 +365,7 @@
     <string name="desktop_nav_chapter_guides">"Chapter guides"</string>
     <string name="desktop_nav_memory">"Memory"</string>
     <string name="desktop_nav_study">"Study desk"</string>
+    <string name="desktop_nav_sync">"Sync"</string>
     <string name="desktop_note_add_tag">"Add a tag"</string>
     <string name="desktop_note_add_tag_button">"Add tag"</string>
     <string name="desktop_note_add_tag_placeholder">"Add a tag…"</string>

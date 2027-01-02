@@ -570,6 +570,32 @@ class DesktopUserStore(private val file: File = defaultFile()) {
         }
     }
 
+    /**
+     * Replaces all personal data with a merged Emmaus Sync document mapped to
+     * user.json. No safety copy is kept here: Sync keeps its own snapshot
+     * history, so every merge stays reachable.
+     */
+    fun applySyncJson(text: String): Boolean = synchronized(lock) {
+        val root = try {
+            JSONObject(text)
+        } catch (_: Exception) {
+            return false
+        }
+        return try {
+            val mergedUnknown = linkedMapOf<String, Any>()
+            unknownKeys(root).forEach { (key, value) -> mergedUnknown[key] = value }
+            preservedKeys.forEach { (key, value) -> if (key !in mergedUnknown) mergedUnknown[key] = value }
+            val staged = parseState(root, mergedUnknown)
+            writeAtomically(buildRoot(staged, filterSecrets = false).toString())
+            applyState(staged)
+            readError = null
+            saveError = null
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun dismissReadError() {
         readError = null
     }

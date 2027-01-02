@@ -244,6 +244,12 @@ fun EmmausApp(vm: AppViewModel) {
             }
         }
 
+        if (vm.syncOpen) {
+            Surface(Modifier.fillMaxSize(), color = c.background) {
+                SyncScreen(vm)
+            }
+        }
+
         if (vm.availableUpdate != null) UpdateDialog(vm)
         if (vm.dictionaryDetail != null) DictionaryDetailDialog(vm)
 
